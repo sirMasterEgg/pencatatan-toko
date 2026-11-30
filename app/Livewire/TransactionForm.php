@@ -10,6 +10,7 @@ use App\Models\Product;
 use App\Models\Transaction;
 use App\Models\TransactionItem;
 use App\Services\CustomerPriceService;
+use App\Services\ProductSearchService;
 use App\Services\TransactionService;
 use App\Support\Format;
 use App\Support\Parse;
@@ -183,18 +184,18 @@ class TransactionForm extends Component
     }
 
     /**
-     * Maksimal 20 barang yang namanya cocok, dikelompokkan per satuan
-     * (urutan satuan mengikuti config('shop.units')), lalu urut nama di dalam kelompok.
+     * Maksimal 20 barang yang cocok menurut ProductSearchService (tahan salah ketik),
+     * dikelompokkan per satuan (urutan satuan mengikuti config('shop.units')),
+     * lalu urut nama di dalam kelompok.
      */
     private function searchProducts(string $term): array
     {
         $unitOrder = array_flip(config('shop.units'));
+        $ids = array_slice(app(ProductSearchService::class)->matchingIds(Product::selectable(), $term), 0, 20);
 
-        return Product::selectable()
+        return Product::query()
             ->with('currentPrice')
-            ->where('name', 'like', '%'.$term.'%')
-            ->orderBy('name')
-            ->limit(20)
+            ->whereIn('id', $ids)
             ->get()
             ->sortBy([
                 fn (Product $a, Product $b) => ($unitOrder[$a->unit] ?? PHP_INT_MAX) <=> ($unitOrder[$b->unit] ?? PHP_INT_MAX),
