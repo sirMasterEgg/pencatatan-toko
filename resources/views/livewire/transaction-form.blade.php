@@ -76,6 +76,11 @@
                         <label for="customerPhone" class="form-label">Nomor HP</label>
                         <input type="tel" id="customerPhone" class="form-control" wire:model="customerPhone">
                     </div>
+                    <div class="mb-2">
+                        <label for="customerAddress" class="form-label">Alamat <span class="text-muted">(opsional)</span></label>
+                        <input type="text" id="customerAddress" class="form-control text-uppercase @error('customer.address') is-invalid @enderror" autocapitalize="characters" wire:model="customerAddress">
+                        @error('customer.address') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                    </div>
                     <button type="button" class="btn btn-outline-secondary btn-sm" wire:click="clearCustomer">Batal</button>
                 @endif
             </div>

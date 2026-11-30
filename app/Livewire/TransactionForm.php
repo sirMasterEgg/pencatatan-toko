@@ -57,6 +57,8 @@ class TransactionForm extends Component
 
     public string $customerPhone = '';
 
+    public string $customerAddress = '';
+
     public array $items = [];
 
     public function mount(?Transaction $transaction = null): void
@@ -318,6 +320,7 @@ class TransactionForm extends Component
         $this->customerResults = [];
         $this->customerName = '';
         $this->customerPhone = '';
+        $this->customerAddress = '';
         $this->refreshCustomerPrices();
     }
 
@@ -457,7 +460,7 @@ class TransactionForm extends Component
 
         $customer = match ($this->customerMode) {
             'existing' => ['id' => $this->customerId],
-            'new' => ['name' => $this->customerName, 'phone' => $this->customerPhone],
+            'new' => ['name' => $this->customerName, 'phone' => $this->customerPhone, 'address' => $this->customerAddress],
             default => null,
         };
 
