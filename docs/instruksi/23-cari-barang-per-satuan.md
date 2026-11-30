@@ -44,6 +44,8 @@ Tes e2e dijalankan seperti di tugas 11. Lihat bagian "Tentang tes e2e" di `11-al
 
 ### 1. searchProducts
 
+Catatan: tugas 27 (`27-cari-barang-full-text.md`) mengganti `where('name', 'like', ...)` di method ini dengan `ProductSearch`. Pengelompokan per satuan tetap.
+
 Di `app/Livewire/TransactionForm.php`, ganti method `searchProducts` dengan:
 
 ```php

@@ -35,12 +35,14 @@ File ini untuk Anda (pemilik proyek), bukan untuk model AI. Isinya cara memakai 
 | `24-pelanggan-huruf-besar.md` | Nama dan alamat pelanggan huruf besar, tampil "NAMA - ALAMAT" | Model AI |
 | `25-tanggal-berjalan.md` | Tanggal transaksi berjalan sendiri, bisa diubah manual | Model AI |
 | `26-nominal-bayar-sebagian.md` | Nominal dibayar untuk status "Sebagian" dan piutang dari sisa | Model AI |
+| `27-cari-barang-full-text.md` | Pencarian barang full-text (MySQL FULLTEXT, SQLite FTS5) yang tahan salah ketik | Model AI |
+| `28-alamat-pelanggan-baru.md` | Kolom alamat opsional untuk pelanggan baru di form transaksi | Model AI |
 
 ## Cara pakai
 
 1. Salin folder ini ke dalam proyek, misalnya ke `docs/instruksi/`.
 2. Pindahkan `CLAUDE.md` ke akar proyek jika Anda memakai Claude Code. File itu ringkasan `00-aturan-umum.md` dan mengandaikan file tugas berada di `docs/instruksi/`. Untuk alat lain yang membaca file aturan otomatis, salin isinya ke file yang sesuai, misalnya `AGENTS.md`.
-3. Kerjakan tugas berurutan dari 01 sampai 26. Satu tugas satu sesi percakapan baru. Tugas 01 sampai 10 membangun tahap 1. Tugas 11 dan seterusnya adalah perbaikan setelah tahap 1 selesai.
+3. Kerjakan tugas berurutan dari 01 sampai 28. Satu tugas satu sesi percakapan baru. Tugas 01 sampai 10 membangun tahap 1. Tugas 11 dan seterusnya adalah perbaikan setelah tahap 1 selesai.
 4. Di awal setiap sesi, berikan perintah seperti ini:
 
    ```
@@ -62,6 +64,7 @@ File ini untuk Anda (pemilik proyek), bukan untuk model AI. Isinya cara memakai 
 - Dari tugas 12 sampai 16, yang paling berisiko adalah 15 dan 16, karena mengubah aturan bisnis inti. Kode dan tesnya sudah ditulis lengkap di file tugas, tetapi tetap periksa laporannya dengan teliti.
 - Tugas 15 dan 16 saling bergantung. Setelah tugas 15 dan sebelum tugas 16 selesai, halaman "Ubah transaksi" masih menampilkan form kosong. Jangan dipakai untuk data sungguhan di antara keduanya.
 - Tugas 25 dan 26 mengubah form transaksi dan `TransactionService`. Periksa laporannya dengan teliti.
+- Tugas 27 memakai SQL khusus MySQL dan SQLite. Jika ada server MySQL, minta model menjalankan tes juga di MySQL (caranya ada di file tugas).
 - Tugas 17 dan 18 juga berpasangan. Setelah tugas 17, harga pelanggan sudah bisa diatur, tetapi form transaksi baru memakainya setelah tugas 18. Tugas 18 paling berisiko di rangkaian ini, karena mengubah form transaksi dan `TransactionService`.
 
 ## Keputusan yang sudah diambil
@@ -91,6 +94,9 @@ File ini untuk Anda (pemilik proyek), bukan untuk model AI. Isinya cara memakai 
 | Pelanggan | Nama dan alamat huruf besar. Tampil "NAMA - ALAMAT" di semua tempat, atau "NAMA" jika alamat kosong (tugas 24) |
 | Tanggal transaksi | Form baru mengikuti waktu sekarang dan disimpan dengan waktu saat simpan. Diubah manual menghentikannya. Mengubah draf atau transaksi tetap memakai tanggal asli (tugas 25) |
 | Bayar sebagian | Satu angka "sudah dibayar" (bukan riwayat cicilan). Piutang = sisa yang belum dibayar (tugas 26) |
+| Database produksi | MySQL. Lokal dan tes memakai SQLite. Kode harus jalan di keduanya |
+| Pencarian barang | Full-text di nama dan kode: urutan kata bebas, cukup awal kata, paling cocok di atas. Jika tidak ketemu, dicari yang mirip (salah ketik 1-2 huruf) dengan keterangan "Mungkin maksud Anda". Berlaku di form transaksi, daftar barang, dan ubah harga massal (tugas 27) |
+| Pelanggan baru di form transaksi | Ada kolom alamat opsional (tugas 28) |
 | Ubah harga massal | Naik atau turun dalam rupiah, harga modal opsional, bisa dijadwalkan, ada pratinjau. Harga pelanggan ikut berubah jika dicentang (bawaan tercentang) (tugas 19) |
 
 ## Yang sengaja belum dibuat

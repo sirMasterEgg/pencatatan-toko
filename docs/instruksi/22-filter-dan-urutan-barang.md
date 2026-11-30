@@ -49,6 +49,8 @@ Tes e2e dijalankan seperti di tugas 11. Lihat bagian "Tentang tes e2e" di `11-al
 
 ### 1. ProductController
 
+Catatan: tugas 27 (`27-cari-barang-full-text.md`) mengganti pencarian `q` yang memakai `LIKE` dengan `ProductSearch` dan menambah urutan "Paling cocok".
+
 Tambahkan `use App\Models\ProductPrice;` di bagian atas. `TransactionStatus`, `TransactionItem`, `Parse`, dan `Rule` sudah di-`use`.
 
 Ganti method `index` dengan konstanta dan method berikut:

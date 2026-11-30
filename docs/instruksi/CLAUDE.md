@@ -4,7 +4,7 @@ Aplikasi pencatatan penjualan untuk satu toko kecil, dipakai pemilik lewat HP. P
 
 ## Cara kerja di proyek ini
 
-- Pekerjaan dibagi menjadi file tugas di `docs/instruksi/`, bernomor `01` sampai `26`. Kerjakan satu file tugas dalam satu waktu, sesuai urutan.
+- Pekerjaan dibagi menjadi file tugas di `docs/instruksi/`, bernomor `01` sampai `28`. Kerjakan satu file tugas dalam satu waktu, sesuai urutan.
 - Sebelum mengerjakan tugas, baca `docs/instruksi/00-aturan-umum.md`. File itu memuat kamus istilah lengkap dan daftar semua rute.
 - Kerjakan persis yang tertulis di file tugas. Jangan menambah fitur, paket, tabel, atau kolom.
 - Jika instruksi tidak bisa dijalankan atau saling bertentangan, berhenti dan laporkan. Jangan mengarang jalan keluar.
@@ -66,7 +66,8 @@ Livewire 4:
 - Controller tipis: validasi, panggil service atau model, kembalikan view atau redirect.
 - Semua view memakai `@extends('layouts.app')` dan `@section('content')`.
 - Tampilan dirancang untuk layar HP lebih dulu (lebar 375px).
-- Jangan menulis SQL khusus satu database. Jangan memakai `whereDate` atau `DATE()`.
+- Jangan menulis SQL khusus satu database. Jangan memakai `whereDate` atau `DATE()`. Satu-satunya pengecualian: `app/Services/ProductSearch.php` dan migrasi indeks pencariannya (tugas 27).
+- Produksi memakai MySQL. Lokal dan tes memakai SQLite. Kode harus jalan di keduanya.
 
 ## Aturan bisnis yang tidak boleh dilanggar
 
@@ -87,6 +88,7 @@ Livewire 4:
 15. Ubah harga massal tidak berlaku mundur dan ditolak seluruhnya jika ada harga di bawah Rp0.
 16. `transactions.paid_amount`: Lunas = total, Belum bayar = 0, Sebagian = isian (lebih dari 0, kurang dari total). Piutang = total dikurangi `paid_amount`. Tidak ada tabel cicilan.
 17. Form transaksi baru memakai waktu otomatis (`$autoTime`): disimpan dengan `now()` saat simpan, kecuali tanggal diubah manual.
+18. Semua pencarian barang lewat `ProductSearch::search()`. Jangan memakai `LIKE` untuk mencari barang.
 
 ## Batas tanggung jawab kelas
 
@@ -97,6 +99,7 @@ Livewire 4:
 | `App\Services\CustomerService` | mencari atau membuat `Customer` dari form transaksi, merapikan nama dan alamat (`normalizeText`) |
 | `App\Services\CustomerPriceService` | membaca dan membuat `CustomerPrice` (harga pelanggan) |
 | `App\Services\BulkPriceService` | menghitung dan menyimpan ubah harga massal, lewat `ProductService` dan `CustomerPriceService` |
+| `App\Services\ProductSearch` | mencari barang (full-text dan salah ketik), satu-satunya tempat SQL khusus database |
 | `App\Support\Format` | `number_format` |
 | `App\Support\Parse` | mengubah isian form (jumlah, uang) menjadi angka |
 | `App\Models\Transaction::isEditable()` | aturan kapan transaksi boleh diubah |
@@ -109,7 +112,7 @@ app/Enums/            ProductStatus, TransactionStatus, PaymentStatus, Channel
 app/Http/Controllers/ satu controller per bagian
 app/Livewire/         TransactionForm
 app/Models/           Product, ProductPrice, Customer, CustomerPrice, Transaction, TransactionItem, User
-app/Services/         ProductService, CustomerService, CustomerPriceService, TransactionService, BulkPriceService, DailyReportService
+app/Services/         ProductService, ProductSearch, CustomerService, CustomerPriceService, TransactionService, BulkPriceService, DailyReportService
 app/Support/          Format, Parse, Phone
 config/shop.php       daftar satuan, satuan desimal, dan data akun pemilik
 resources/views/      layouts, auth, products, customers, transactions, reports, livewire

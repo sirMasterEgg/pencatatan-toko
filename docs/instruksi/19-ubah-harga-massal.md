@@ -231,6 +231,8 @@ Penjelasan:
 
 ### 3. BulkPriceController
 
+Catatan: tugas 27 (`27-cari-barang-full-text.md`) mengganti pencarian `q` yang memakai `LIKE` di method `create` dengan `ProductSearch`.
+
 Buat `app/Http/Controllers/BulkPriceController.php` dengan isi persis ini:
 
 ```php

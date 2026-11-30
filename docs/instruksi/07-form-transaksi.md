@@ -107,7 +107,7 @@ Hook Livewire. Tangani dua kasus:
 
 - Jika `$property` cocok dengan pola `items.{angka}.search`: jalankan pencarian barang untuk baris itu.
   - Jika panjang teks kurang dari 2 huruf, kosongkan `results` baris itu.
-  - Jika 2 huruf atau lebih: `Product::selectable()->with('currentPrice')->where('name', 'like', '%'.$value.'%')->orderBy('name')->limit(8)->get()`. Ubah tiap barang menjadi array `['id', 'name', 'unit', 'price']`, dengan `price` dari `currentPrice?->sell_price`. (Catatan: tugas 23 mengubahnya menjadi maksimal 20 hasil yang dikelompokkan per satuan.)
+  - Jika 2 huruf atau lebih: `Product::selectable()->with('currentPrice')->where('name', 'like', '%'.$value.'%')->orderBy('name')->limit(8)->get()`. Ubah tiap barang menjadi array `['id', 'name', 'unit', 'price']`, dengan `price` dari `currentPrice?->sell_price`. (Catatan: tugas 23 mengubahnya menjadi maksimal 20 hasil yang dikelompokkan per satuan, dan tugas 27 mengganti `LIKE` dengan `ProductSearch`.)
 - Jika `$property` adalah `customerSearch`: cari pelanggan.
   - Kurang dari 2 huruf: kosongkan `customerResults`.
   - 2 huruf atau lebih: cari di `name` dengan `like`. Jika hasil `Phone::normalize($value)` tidak `null`, cari juga `phone` dengan `like` memakai nomor yang sudah dinormalkan. Batasi 8 hasil. Simpan sebagai array `['id', 'name', 'phone']`.
@@ -203,7 +203,7 @@ Susunan dari atas ke bawah:
 
 - Mode `'none'`: kolom pencarian `wire:model.live.debounce.300ms="customerSearch"` dengan placeholder `Cari nama atau nomor HP (kosongkan untuk pembeli umum)`. Di bawahnya daftar hasil (`list-group`), tiap hasil adalah tombol `wire:click="selectCustomer({{ $c['id'] }})"`. Jika `customerSearch` berisi 2 huruf atau lebih, tampilkan tombol `+ Pelanggan baru` dengan `wire:click="startNewCustomer"`.
 - Mode `'existing'`: tampilkan `customerLabel` dan tombol "Ganti" (`wire:click="clearCustomer"`).
-- Mode `'new'`: kolom "Nama" (`wire:model="customerName"`), kolom "Nomor HP" (`wire:model="customerPhone"`, `type="tel"`), dan tombol "Batal" (`wire:click="clearCustomer"`).
+- Mode `'new'`: kolom "Nama" (`wire:model="customerName"`), kolom "Nomor HP" (`wire:model="customerPhone"`, `type="tel"`), dan tombol "Batal" (`wire:click="clearCustomer"`). (Catatan: tugas 28 menambah kolom "Alamat" opsional, `wire:model="customerAddress"`.)
 
 **Daftar barang**
 

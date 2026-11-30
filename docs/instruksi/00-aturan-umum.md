@@ -97,7 +97,7 @@ Livewire 4:
 - Semua view memakai `@extends('layouts.app')` dan `@section('content')`.
 - Semua form `POST`, `PUT`, `DELETE` memakai `@csrf`.
 - Tampilan dirancang untuk layar HP lebih dulu. Pakai komponen Bootstrap: `card`, `list-group`, `table-responsive`, `btn`, `form-control`, `form-select`, `badge`, `alert`.
-- Jangan menulis SQL khusus satu database. Pakai query builder dan Eloquent.
+- Jangan menulis SQL khusus satu database. Pakai query builder dan Eloquent. Satu-satunya pengecualian adalah `app/Services/ProductSearch.php` dan migrasi `2026_11_30_000001_add_product_search_index.php` (sejak tugas 27). Database produksi adalah MySQL, sedangkan lokal dan tes memakai SQLite.
 
 ## 7. Kamus istilah
 
@@ -170,6 +170,7 @@ Dokumen desain memakai bahasa Indonesia. Kode memakai bahasa Inggris.
 15. Perubahan harga massal tidak boleh berlaku mundur, dan ditolak seluruhnya jika ada harga yang menjadi di bawah Rp0 (sejak tugas 19).
 16. Setiap transaksi menyimpan `paid_amount`: Lunas sama dengan total, Belum bayar 0, Sebagian diisi pemilik (lebih dari Rp0 dan kurang dari total). Piutang adalah total dikurangi `paid_amount`. Tidak ada tabel cicilan (sejak tugas 26).
 17. Transaksi baru yang tanggalnya tidak diubah manual disimpan dengan waktu saat simpan di server. Mengubah draf atau transaksi tidak mengubah tanggalnya kecuali pemilik memintanya (sejak tugas 25).
+18. Semua pencarian barang (form transaksi, daftar barang, ubah harga massal) lewat `ProductSearch::search()`: full-text, lalu pencocokan salah ketik jika tidak ketemu. Pencegahan barang ganda tetap memakai pencocokan persis `findByNameAndUnit` (sejak tugas 27).
 
 ## 9. Daftar rute
 
@@ -220,7 +221,7 @@ app/
   Http/Controllers/ satu controller per bagian
   Livewire/         TransactionForm
   Models/           Product, ProductPrice, Customer, CustomerPrice, Transaction, TransactionItem, User
-  Services/         ProductService, CustomerService, CustomerPriceService, TransactionService, BulkPriceService, DailyReportService
+  Services/         ProductService, ProductSearch, CustomerService, CustomerPriceService, TransactionService, BulkPriceService, DailyReportService
   Support/          Format, Parse, Phone
 config/shop.php     daftar satuan, satuan desimal, dan data akun pemilik
 resources/views/
