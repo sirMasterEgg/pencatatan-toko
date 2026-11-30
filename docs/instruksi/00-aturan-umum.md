@@ -26,6 +26,7 @@ Yang dibuat:
 - Draf transaksi, dan mengubah transaksi yang belum dibayar (sejak tugas 15 dan 16).
 - Harga pelanggan, yaitu harga tetap per pelanggan per barang (sejak tugas 17 dan 18).
 - Ubah harga massal dalam rupiah untuk banyak barang sekaligus (sejak tugas 19).
+- Cari barang tahan salah ketik, dikerjakan di PHP tanpa layanan luar (sejak tugas 28).
 
 Yang TIDAK dibuat. Jangan membuatnya walaupun terlihat berguna:
 
@@ -37,6 +38,7 @@ Yang TIDAK dibuat. Jangan membuatnya walaupun terlihat berguna:
 - Mode offline, PWA.
 - API JSON.
 - Menghapus transaksi yang sudah dikonfirmasi atau dibatalkan. Yang boleh dihapus hanya draf.
+- Mesin atau layanan pencarian luar (Algolia, Meilisearch, Typesense, Laravel Scout) dan full text search khusus database.
 - Harga pelanggan dalam bentuk potongan atau persen, dan perubahan harga massal dalam persen.
 
 ## 4. Tech stack
@@ -93,6 +95,8 @@ Livewire 4:
 - Zona waktu aplikasi `Asia/Jakarta`. Tanggal ditampilkan dengan format `d/m/Y H:i`.
 - Nilai status memakai enum PHP di `app/Enums`. Jangan menulis teks status langsung di banyak tempat.
 - Controller tipis: validasi, panggil service atau model, kembalikan view atau redirect.
+- Pencarian barang (form transaksi dan daftar barang) wajib lewat `App\Services\ProductSearchService::matchingIds()`. Jangan menulis `LIKE` baru untuk nama barang (sejak tugas 28).
+- Kolom cari di form transaksi memakai `wire:model.live.debounce.300ms` dan jalan sejak huruf pertama. Jangan menambah syarat minimal huruf (sejak tugas 27).
 - Semua penulisan data transaksi wajib lewat `App\Services\TransactionService`. Controller dan komponen Livewire tidak boleh membuat `Transaction` atau `TransactionItem` sendiri.
 - Semua view memakai `@extends('layouts.app')` dan `@section('content')`.
 - Semua form `POST`, `PUT`, `DELETE` memakai `@csrf`.
@@ -220,7 +224,7 @@ app/
   Http/Controllers/ satu controller per bagian
   Livewire/         TransactionForm
   Models/           Product, ProductPrice, Customer, CustomerPrice, Transaction, TransactionItem, User
-  Services/         ProductService, CustomerService, CustomerPriceService, TransactionService, BulkPriceService, DailyReportService
+  Services/         ProductService, ProductSearchService, CustomerService, CustomerPriceService, TransactionService, BulkPriceService, DailyReportService
   Support/          Format, Parse, Phone
 config/shop.php     daftar satuan, satuan desimal, dan data akun pemilik
 resources/views/

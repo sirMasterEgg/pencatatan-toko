@@ -10,6 +10,7 @@ use App\Models\Product;
 use App\Models\Transaction;
 use App\Models\TransactionItem;
 use App\Services\CustomerPriceService;
+use App\Services\ProductSearchService;
 use App\Services\TransactionService;
 use App\Support\Format;
 use App\Support\Parse;
@@ -55,6 +56,8 @@ class TransactionForm extends Component
     public string $customerName = '';
 
     public string $customerPhone = '';
+
+    public string $customerAddress = '';
 
     public array $items = [];
 
@@ -171,30 +174,30 @@ class TransactionForm extends Component
             $index = (int) $m[1];
             $value = trim((string) $value);
 
-            $this->items[$index]['results'] = mb_strlen($value) < 2 ? [] : $this->searchProducts($value);
+            $this->items[$index]['results'] = $value === '' ? [] : $this->searchProducts($value);
 
             return;
         }
 
         if ($property === 'customerSearch') {
             $value = trim((string) $value);
-            $this->customerResults = mb_strlen($value) < 2 ? [] : $this->searchCustomers($value);
+            $this->customerResults = $value === '' ? [] : $this->searchCustomers($value);
         }
     }
 
     /**
-     * Maksimal 20 barang yang namanya cocok, dikelompokkan per satuan
-     * (urutan satuan mengikuti config('shop.units')), lalu urut nama di dalam kelompok.
+     * Maksimal 20 barang yang cocok menurut ProductSearchService (tahan salah ketik),
+     * dikelompokkan per satuan (urutan satuan mengikuti config('shop.units')),
+     * lalu urut nama di dalam kelompok.
      */
     private function searchProducts(string $term): array
     {
         $unitOrder = array_flip(config('shop.units'));
+        $ids = array_slice(app(ProductSearchService::class)->matchingIds(Product::selectable(), $term), 0, 20);
 
-        return Product::selectable()
+        return Product::query()
             ->with('currentPrice')
-            ->where('name', 'like', '%'.$term.'%')
-            ->orderBy('name')
-            ->limit(20)
+            ->whereIn('id', $ids)
             ->get()
             ->sortBy([
                 fn (Product $a, Product $b) => ($unitOrder[$a->unit] ?? PHP_INT_MAX) <=> ($unitOrder[$b->unit] ?? PHP_INT_MAX),
@@ -317,6 +320,7 @@ class TransactionForm extends Component
         $this->customerResults = [];
         $this->customerName = '';
         $this->customerPhone = '';
+        $this->customerAddress = '';
         $this->refreshCustomerPrices();
     }
 
@@ -456,7 +460,7 @@ class TransactionForm extends Component
 
         $customer = match ($this->customerMode) {
             'existing' => ['id' => $this->customerId],
-            'new' => ['name' => $this->customerName, 'phone' => $this->customerPhone],
+            'new' => ['name' => $this->customerName, 'phone' => $this->customerPhone, 'address' => $this->customerAddress],
             default => null,
         };
 

@@ -7,6 +7,7 @@ use App\Enums\TransactionStatus;
 use App\Models\Product;
 use App\Models\ProductPrice;
 use App\Models\TransactionItem;
+use App\Services\ProductSearchService;
 use App\Services\ProductService;
 use App\Support\Parse;
 use Illuminate\Http\RedirectResponse;
@@ -32,7 +33,7 @@ class ProductController extends Controller
         'best_selling' => 'Paling laku',
     ];
 
-    public function index(Request $request): View
+    public function index(Request $request, ProductSearchService $productSearch): View
     {
         $request->merge([
             'min_price' => Parse::rupiah($request->query('min_price')),
@@ -57,11 +58,6 @@ class ProductController extends Controller
             $query->where('status', '!=', ProductStatus::Merged);
         }
 
-        if (! empty($validated['q'])) {
-            $term = '%'.$validated['q'].'%';
-            $query->where(fn ($q) => $q->where('name', 'like', $term)->orWhere('code', 'like', $term));
-        }
-
         if (! empty($validated['unit'])) {
             $query->where('unit', $validated['unit']);
         }
@@ -76,6 +72,10 @@ class ProductController extends Controller
 
         if (isset($validated['max_price'])) {
             $query->whereHas('currentPrice', fn ($q) => $q->where('sell_price', '<=', $validated['max_price']));
+        }
+
+        if (! empty($validated['q'])) {
+            $query->whereIn('products.id', $productSearch->matchingIds($query, $validated['q'], includeCode: true));
         }
 
         $sort = $validated['sort'] ?? 'name_asc';

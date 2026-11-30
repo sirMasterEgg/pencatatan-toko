@@ -58,7 +58,7 @@
                             @endforeach
                         </div>
                     @endif
-                    @if (mb_strlen(trim($customerSearch)) >= 2)
+                    @if (trim($customerSearch) !== '')
                         <button type="button" class="btn btn-outline-primary btn-sm mt-2" wire:click="startNewCustomer">+ Pelanggan baru</button>
                     @endif
                 @elseif ($customerMode === 'existing')
@@ -76,6 +76,11 @@
                         <label for="customerPhone" class="form-label">Nomor HP</label>
                         <input type="tel" id="customerPhone" class="form-control" wire:model="customerPhone">
                     </div>
+                    <div class="mb-2">
+                        <label for="customerAddress" class="form-label">Alamat <span class="text-muted">(opsional)</span></label>
+                        <input type="text" id="customerAddress" class="form-control text-uppercase @error('customer.address') is-invalid @enderror" autocapitalize="characters" wire:model="customerAddress">
+                        @error('customer.address') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                    </div>
                     <button type="button" class="btn btn-outline-secondary btn-sm" wire:click="clearCustomer">Batal</button>
                 @endif
             </div>
@@ -91,7 +96,7 @@
                         @if (count($row['results']) > 0)
                             @include('livewire._product-results', ['results' => $row['results'], 'i' => $i, 'keyPrefix' => 'res-'.$row['key']])
                         @endif
-                        @if (mb_strlen(trim($row['search'])) >= 2)
+                        @if (trim($row['search']) !== '')
                             <button type="button" class="btn btn-outline-primary btn-sm mt-2" wire:click="startNewProduct({{ $i }})">+ Tambah "{{ $row['search'] }}" sebagai barang baru</button>
                         @endif
                     @else
