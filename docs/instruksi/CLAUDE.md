@@ -4,7 +4,7 @@ Aplikasi pencatatan penjualan untuk satu toko kecil, dipakai pemilik lewat HP. P
 
 ## Cara kerja di proyek ini
 
-- Pekerjaan dibagi menjadi file tugas di `docs/instruksi/`, bernomor `01` sampai `26`. Kerjakan satu file tugas dalam satu waktu, sesuai urutan.
+- Pekerjaan dibagi menjadi file tugas di `docs/instruksi/`, bernomor `01` sampai `29`. Kerjakan satu file tugas dalam satu waktu, sesuai urutan.
 - Sebelum mengerjakan tugas, baca `docs/instruksi/00-aturan-umum.md`. File itu memuat kamus istilah lengkap dan daftar semua rute.
 - Kerjakan persis yang tertulis di file tugas. Jangan menambah fitur, paket, tabel, atau kolom.
 - Jika instruksi tidak bisa dijalankan atau saling bertentangan, berhenti dan laporkan. Jangan mengarang jalan keluar.
@@ -56,6 +56,7 @@ Livewire 4:
 - Semua teks di layar berbahasa Indonesia: label, tombol, pesan galat, pesan sukses.
 - Uang disimpan sebagai bilangan bulat rupiah. Jangan memakai `float` atau `decimal` untuk uang.
 - Tampilkan uang dengan `App\Support\Format::rupiah()` dan jumlah barang dengan `Format::quantity()`.
+- Cari barang lewat `ProductSearchService::matchingIds()` (tahan salah ketik, di PHP). Jangan `LIKE` baru untuk nama barang. Kolom cari di form transaksi: `wire:model.live.debounce.300ms`, tanpa minimal huruf.
 - Normalkan nomor HP dengan `App\Support\Phone::normalize()` sebelum disimpan atau dicari.
 - Rapikan isian form dengan `App\Support\Parse::quantity()` (jumlah, koma = desimal) dan `Parse::rupiah()` (uang, titik ribuan dibuang).
 - Kolom uang: `type="text"`, `inputmode="numeric"`, `data-rupiah`, nilai awal `Format::thousands()`. Jangan `type="number"` untuk uang atau jumlah.
@@ -94,6 +95,7 @@ Livewire 4:
 |---|---|
 | `App\Services\TransactionService` | membuat (`confirmed` atau `draft`), mengubah, dan menghapus draf `Transaction` dan `TransactionItem`, membatalkan, mengubah status bayar, rumus subtotal |
 | `App\Services\ProductService` | membuat `Product` dan `ProductPrice`, merapikan nama barang (`normalizeName`) |
+| `App\Services\ProductSearchService` | mencari barang tahan salah ketik (`matchingIds`) untuk form transaksi dan daftar barang |
 | `App\Services\CustomerService` | mencari atau membuat `Customer` dari form transaksi, merapikan nama dan alamat (`normalizeText`) |
 | `App\Services\CustomerPriceService` | membaca dan membuat `CustomerPrice` (harga pelanggan) |
 | `App\Services\BulkPriceService` | menghitung dan menyimpan ubah harga massal, lewat `ProductService` dan `CustomerPriceService` |
@@ -109,7 +111,7 @@ app/Enums/            ProductStatus, TransactionStatus, PaymentStatus, Channel
 app/Http/Controllers/ satu controller per bagian
 app/Livewire/         TransactionForm
 app/Models/           Product, ProductPrice, Customer, CustomerPrice, Transaction, TransactionItem, User
-app/Services/         ProductService, CustomerService, CustomerPriceService, TransactionService, BulkPriceService, DailyReportService
+app/Services/         ProductService, ProductSearchService, CustomerService, CustomerPriceService, TransactionService, BulkPriceService, DailyReportService
 app/Support/          Format, Parse, Phone
 config/shop.php       daftar satuan, satuan desimal, dan data akun pemilik
 resources/views/      layouts, auth, products, customers, transactions, reports, livewire
@@ -138,7 +140,7 @@ Kamus lengkap ada di `docs/instruksi/00-aturan-umum.md`.
 
 ## Di luar lingkup
 
-Jangan membuat hal berikut walaupun terlihat berguna: stok dan pembelian, unggah foto nota, pembacaan chat WhatsApp, antrean review, gabung barang, ekspor, cetak struk, grafik, pendaftaran pengguna, lupa kata sandi, hak akses, mode offline, API JSON, menghapus transaksi yang bukan draf.
+Jangan membuat hal berikut walaupun terlihat berguna: stok dan pembelian, unggah foto nota, pembacaan chat WhatsApp, antrean review, gabung barang, ekspor, cetak struk, grafik, pendaftaran pengguna, lupa kata sandi, hak akses, mode offline, API JSON, menghapus transaksi yang bukan draf, Algolia/Scout/Meilisearch/Typesense atau paket pencarian lain.
 
 ## Larangan
 

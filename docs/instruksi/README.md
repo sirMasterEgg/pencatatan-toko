@@ -35,12 +35,15 @@ File ini untuk Anda (pemilik proyek), bukan untuk model AI. Isinya cara memakai 
 | `24-pelanggan-huruf-besar.md` | Nama dan alamat pelanggan huruf besar, tampil "NAMA - ALAMAT" | Model AI |
 | `25-tanggal-berjalan.md` | Tanggal transaksi berjalan sendiri, bisa diubah manual | Model AI |
 | `26-nominal-bayar-sebagian.md` | Nominal dibayar untuk status "Sebagian" dan piutang dari sisa | Model AI |
+| `27-cari-tanpa-minimal-huruf.md` | Cari barang dan pelanggan di form transaksi jalan sejak huruf pertama (debounce saja, tanpa minimal 2 huruf) | Model AI |
+| `28-cari-barang-salah-ketik.md` | Cari barang tahan salah ketik di form transaksi dan daftar barang, tanpa paket tambahan | Model AI |
+| `29-alamat-pelanggan-baru.md` | Kolom alamat opsional saat membuat pelanggan baru di form transaksi | Model AI |
 
 ## Cara pakai
 
 1. Salin folder ini ke dalam proyek, misalnya ke `docs/instruksi/`.
 2. Pindahkan `CLAUDE.md` ke akar proyek jika Anda memakai Claude Code. File itu ringkasan `00-aturan-umum.md` dan mengandaikan file tugas berada di `docs/instruksi/`. Untuk alat lain yang membaca file aturan otomatis, salin isinya ke file yang sesuai, misalnya `AGENTS.md`.
-3. Kerjakan tugas berurutan dari 01 sampai 26. Satu tugas satu sesi percakapan baru. Tugas 01 sampai 10 membangun tahap 1. Tugas 11 dan seterusnya adalah perbaikan setelah tahap 1 selesai.
+3. Kerjakan tugas berurutan dari 01 sampai 29. Satu tugas satu sesi percakapan baru. Tugas 01 sampai 10 membangun tahap 1. Tugas 11 dan seterusnya adalah perbaikan setelah tahap 1 selesai.
 4. Di awal setiap sesi, berikan perintah seperti ini:
 
    ```
@@ -62,6 +65,8 @@ File ini untuk Anda (pemilik proyek), bukan untuk model AI. Isinya cara memakai 
 - Dari tugas 12 sampai 16, yang paling berisiko adalah 15 dan 16, karena mengubah aturan bisnis inti. Kode dan tesnya sudah ditulis lengkap di file tugas, tetapi tetap periksa laporannya dengan teliti.
 - Tugas 15 dan 16 saling bergantung. Setelah tugas 15 dan sebelum tugas 16 selesai, halaman "Ubah transaksi" masih menampilkan form kosong. Jangan dipakai untuk data sungguhan di antara keduanya.
 - Tugas 25 dan 26 mengubah form transaksi dan `TransactionService`. Periksa laporannya dengan teliti.
+- Tugas 28 menambah kelas baru `ProductSearchService` yang kodenya sudah ditulis lengkap. Jika model mengusulkan Algolia, Laravel Scout, atau paket pencarian lain, tolak. Keputusannya sudah diambil: pencarian dikerjakan di PHP.
+- Tugas 27, 28, dan 29 sudah diuji sebelum ditulis: semua tes PHPUnit dan e2e lulus dengan kode di file tugas. Jika model melaporkan tes gagal, kemungkinan besar ada langkah yang disalin tidak persis.
 - Tugas 17 dan 18 juga berpasangan. Setelah tugas 17, harga pelanggan sudah bisa diatur, tetapi form transaksi baru memakainya setelah tugas 18. Tugas 18 paling berisiko di rangkaian ini, karena mengubah form transaksi dan `TransactionService`.
 
 ## Keputusan yang sudah diambil
@@ -87,7 +92,10 @@ File ini untuk Anda (pemilik proyek), bukan untuk model AI. Isinya cara memakai 
 | Simpan & transaksi baru | Tombol ketiga di form transaksi baru dan saat mengubah draf. Menyimpan sebagai transaksi, lalu membuka form kosong (tanggal sekarang) dengan tautan ke transaksi tadi. Tidak tampil saat mengubah transaksi yang sudah dikonfirmasi (tugas 20) |
 | Jumlah dan Diskon di form transaksi | Berisi 1 dan 0. Saat pertama kali disentuh langsung kosong, dan kembali ke 1 atau 0 jika ditinggal kosong (tugas 21) |
 | Daftar barang | Filter satuan, kategori, rentang harga. Urutan nama, harga, tanggal ditambahkan, dan paling laku (tugas 22) |
-| Hasil cari barang | Dikelompokkan per satuan mengikuti urutan config, nama A-Z di dalam kelompok, maksimal 20 (tugas 23) |
+| Hasil cari barang | Dikelompokkan per satuan mengikuti urutan config, nama A-Z di dalam kelompok, maksimal 20 (tugas 23). 20 barang diambil menurut urutan `ProductSearchService` (tugas 28) |
+| Kapan pencarian jalan | Di form transaksi, cari barang dan pelanggan jalan sejak huruf pertama setelah berhenti mengetik 300 ms (debounce). Tidak ada minimal 2 huruf lagi. Daftar barang tetap memakai tombol "Cari" (tugas 27) |
+| Cari barang tahan salah ketik | Dikerjakan di PHP oleh `ProductSearchService`, tanpa Algolia, Scout, atau paket lain (katalog di bawah 2.000 barang). Dipakai di form transaksi dan daftar barang. Barang mirip hanya tampil jika tidak ada yang cocok persis. Cari pelanggan tetap `LIKE` (tugas 28) |
+| Alamat pelanggan baru | Kolom opsional di form transaksi saat "+ Pelanggan baru" (tugas 29) |
 | Pelanggan | Nama dan alamat huruf besar. Tampil "NAMA - ALAMAT" di semua tempat, atau "NAMA" jika alamat kosong (tugas 24) |
 | Tanggal transaksi | Form baru mengikuti waktu sekarang dan disimpan dengan waktu saat simpan. Diubah manual menghentikannya. Mengubah draf atau transaksi tetap memakai tanggal asli (tugas 25) |
 | Bayar sebagian | Satu angka "sudah dibayar" (bukan riwayat cicilan). Piutang = sisa yang belum dibayar (tugas 26) |
