@@ -366,4 +366,42 @@ class TransactionFormTest extends TestCase
         $this->assertSame('KOPI 01', $results[0]['name']);
         $this->assertSame('KOPI 20', $results[19]['name']);
     }
+
+    public function test_one_letter_product_search_shows_results(): void
+    {
+        $this->miInstan();
+
+        Livewire::test(TransactionForm::class)
+            ->set('items.0.search', 'm')
+            ->assertSet('items.0.results.0.name', 'Mi Instan')
+            ->assertSee('sebagai barang baru');
+    }
+
+    public function test_blank_product_search_clears_results(): void
+    {
+        $this->miInstan();
+
+        Livewire::test(TransactionForm::class)
+            ->set('items.0.search', 'mi')
+            ->set('items.0.search', '   ')
+            ->assertSet('items.0.results', [])
+            ->assertDontSee('sebagai barang baru');
+    }
+
+    public function test_one_letter_customer_search_shows_results(): void
+    {
+        Customer::factory()->create(['name' => 'SARI', 'phone' => null, 'address' => null]);
+
+        Livewire::test(TransactionForm::class)
+            ->set('customerSearch', 's')
+            ->assertSet('customerResults.0.label', 'SARI')
+            ->assertSee('+ Pelanggan baru');
+    }
+
+    public function test_search_inputs_use_debounce(): void
+    {
+        Livewire::test(TransactionForm::class)
+            ->assertSeeHtml('wire:model.live.debounce.300ms="items.0.search"')
+            ->assertSeeHtml('wire:model.live.debounce.300ms="customerSearch"');
+    }
 }

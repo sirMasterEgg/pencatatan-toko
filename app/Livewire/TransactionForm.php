@@ -171,14 +171,14 @@ class TransactionForm extends Component
             $index = (int) $m[1];
             $value = trim((string) $value);
 
-            $this->items[$index]['results'] = mb_strlen($value) < 2 ? [] : $this->searchProducts($value);
+            $this->items[$index]['results'] = $value === '' ? [] : $this->searchProducts($value);
 
             return;
         }
 
         if ($property === 'customerSearch') {
             $value = trim((string) $value);
-            $this->customerResults = mb_strlen($value) < 2 ? [] : $this->searchCustomers($value);
+            $this->customerResults = $value === '' ? [] : $this->searchCustomers($value);
         }
     }
 

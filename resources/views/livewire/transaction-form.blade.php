@@ -58,7 +58,7 @@
                             @endforeach
                         </div>
                     @endif
-                    @if (mb_strlen(trim($customerSearch)) >= 2)
+                    @if (trim($customerSearch) !== '')
                         <button type="button" class="btn btn-outline-primary btn-sm mt-2" wire:click="startNewCustomer">+ Pelanggan baru</button>
                     @endif
                 @elseif ($customerMode === 'existing')
@@ -91,7 +91,7 @@
                         @if (count($row['results']) > 0)
                             @include('livewire._product-results', ['results' => $row['results'], 'i' => $i, 'keyPrefix' => 'res-'.$row['key']])
                         @endif
-                        @if (mb_strlen(trim($row['search'])) >= 2)
+                        @if (trim($row['search']) !== '')
                             <button type="button" class="btn btn-outline-primary btn-sm mt-2" wire:click="startNewProduct({{ $i }})">+ Tambah "{{ $row['search'] }}" sebagai barang baru</button>
                         @endif
                     @else
