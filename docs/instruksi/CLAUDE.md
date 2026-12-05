@@ -4,7 +4,7 @@ Aplikasi pencatatan penjualan untuk satu toko kecil, dipakai pemilik lewat HP. P
 
 ## Cara kerja di proyek ini
 
-- Pekerjaan dibagi menjadi file tugas di `docs/instruksi/`, bernomor `01` sampai `30`. Kerjakan satu file tugas dalam satu waktu, sesuai urutan.
+- Pekerjaan dibagi menjadi file tugas di `docs/instruksi/`, bernomor `01` sampai `31`. Kerjakan satu file tugas dalam satu waktu, sesuai urutan.
 - Sebelum mengerjakan tugas, baca `docs/instruksi/00-aturan-umum.md`. File itu memuat kamus istilah lengkap dan daftar semua rute.
 - Kerjakan persis yang tertulis di file tugas. Jangan menambah fitur, paket, tabel, atau kolom.
 - Jika instruksi tidak bisa dijalankan atau saling bertentangan, berhenti dan laporkan. Jangan mengarang jalan keluar.
@@ -56,7 +56,7 @@ Livewire 4:
 - Semua teks di layar berbahasa Indonesia: label, tombol, pesan galat, pesan sukses.
 - Uang disimpan sebagai bilangan bulat rupiah. Jangan memakai `float` atau `decimal` untuk uang.
 - Tampilkan uang dengan `App\Support\Format::rupiah()` dan jumlah barang dengan `Format::quantity()`.
-- Cari barang lewat `ProductSearchService::matchingIds()` (tahan salah ketik, di PHP). Jangan `LIKE` baru untuk nama barang. Kolom cari di form transaksi: `wire:model.live.debounce.300ms`, tanpa minimal huruf.
+- Cari barang lewat `ProductSearchService::matchingIds()` (tahan salah ketik, di PHP). Jangan `LIKE` baru untuk nama barang. Kolom cari di form transaksi: `wire:model.live.debounce.300ms`, tanpa minimal huruf. Halaman ubah harga massal menyaring di browser (`bulk-price-filter.js`), bukan di server, agar centang tidak hilang.
 - Normalkan nomor HP dengan `App\Support\Phone::normalize()` sebelum disimpan atau dicari.
 - Rapikan isian form dengan `App\Support\Parse::quantity()` (jumlah, koma = desimal) dan `Parse::rupiah()` (uang, titik ribuan dibuang).
 - Kolom uang: `type="text"`, `inputmode="numeric"`, `data-rupiah`, nilai awal `Format::thousands()`. Jangan `type="number"` untuk uang atau jumlah.
