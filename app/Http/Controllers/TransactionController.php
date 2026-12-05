@@ -55,6 +55,11 @@ class TransactionController extends Controller
         return view('transactions.create');
     }
 
+    public function bulk(): View
+    {
+        return view('transactions.bulk');
+    }
+
     public function show(Transaction $transaction): View
     {
         $transaction->load('items.product', 'customer');

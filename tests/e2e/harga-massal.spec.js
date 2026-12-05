@@ -23,8 +23,8 @@ test('harga massal: pilih barang, pratinjau, simpan', async ({ page }) => {
     await page.getByRole('link', { name: 'Ubah harga massal' }).click();
     await page.waitForURL(/\/products\/bulk-price$/);
 
+    // Tugas 31: daftar langsung tersaring saat mengetik, tanpa tombol Cari.
     await page.getByPlaceholder('Cari nama atau kode').fill(String(suffix));
-    await page.getByRole('button', { name: 'Cari' }).click();
     await page.getByLabel(/Pilih semua \(2\)/).check();
     await expect(page.locator("input[name='product_ids[]']:checked")).toHaveCount(2);
 

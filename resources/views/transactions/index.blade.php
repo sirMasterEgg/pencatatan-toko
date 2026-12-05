@@ -5,7 +5,10 @@
 @section('content')
     <div class="d-flex justify-content-between align-items-center mb-3">
         <h1 class="h4 mb-0">Transaksi</h1>
-        <a href="{{ route('transactions.create') }}" class="btn btn-primary btn-sm">Transaksi baru</a>
+        <div class="d-flex gap-2">
+            <a href="{{ route('transactions.bulk') }}" class="btn btn-outline-primary btn-sm">Input terlewat</a>
+            <a href="{{ route('transactions.create') }}" class="btn btn-primary btn-sm">Transaksi baru</a>
+        </div>
     </div>
 
     <form method="GET" action="{{ route('transactions.index') }}" class="card card-body mb-3">
