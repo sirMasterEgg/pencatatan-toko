@@ -2,7 +2,7 @@
 
 Aplikasi pencatatan penjualan untuk satu toko kecil, dipakai pemilik lewat HP. Prinsipnya transaction-first: pemilik langsung mencatat transaksi, dan barang serta harga yang belum ada dibuat di layar transaksi yang sama.
 
-Status: **tahap 1 selesai** (Tugas 01 sampai 30 di `docs/instruksi/`).
+Status: **tahap 1 selesai** (Tugas 01 sampai 31 di `docs/instruksi/`).
 
 ## Tech stack
 
@@ -72,7 +72,7 @@ Tes e2e berjalan dengan satu worker dan emulasi layar HP, karena semua tes berba
 - **Nama barang huruf besar**: nama barang selalu disimpan dalam huruf besar
 - **Draf dan ubah transaksi**: transaksi bisa disimpan sebagai draf (tidak masuk laporan, bisa dihapus). Transaksi yang belum dibayar bisa diubah. Setelah dibayar sebagian atau lunas, isinya terkunci
 - **Harga pelanggan**: harga tetap per pelanggan per barang, diatur di halaman pelanggan atau dari form transaksi ("Jadikan harga pelanggan"). Urutan harga di nota: harga khusus nota, lalu harga pelanggan, lalu harga umum
-- **Ubah harga massal**: pilih banyak barang, naikkan atau turunkan harganya sekian rupiah, lihat pratinjau, lalu simpan. Bisa dijadwalkan dan bisa ikut mengubah harga pelanggan
+- **Ubah harga massal**: pilih banyak barang, naikkan atau turunkan harganya sekian rupiah, lihat pratinjau, lalu simpan. Bisa dijadwalkan dan bisa ikut mengubah harga pelanggan. Pencarian menyaring daftar tanpa muat ulang, jadi barang bisa dipilih dari beberapa pencarian sekaligus
 - **Simpan & transaksi baru**: menyimpan transaksi lalu langsung membuka form kosong untuk pembeli berikutnya, dengan tautan ke transaksi yang baru disimpan
 - **Jumlah dan diskon cepat diisi**: di form transaksi, kolom Jumlah (1) dan Diskon (0) langsung kosong saat pertama kali disentuh, dan kembali ke nilai bawaan jika ditinggal kosong
 - **Filter dan urutan barang**: daftar barang bisa disaring per satuan, kategori, dan rentang harga, dan diurutkan menurut nama, harga, tanggal ditambahkan, atau paling laku

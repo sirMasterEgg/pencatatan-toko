@@ -5,11 +5,6 @@
 @section('content')
     <h1 class="h4 mb-3">Ubah harga massal</h1>
 
-    <form method="GET" action="{{ route('products.bulk-price.create') }}" class="d-flex gap-2 mb-3">
-        <input type="text" name="q" value="{{ request('q') }}" class="form-control" placeholder="Cari nama atau kode" aria-label="Cari">
-        <button type="submit" class="btn btn-outline-primary">Cari</button>
-    </form>
-
     @if ($errors->has('product_ids'))
         <div class="alert alert-danger">
             @foreach ($errors->get('product_ids') as $message)
@@ -19,19 +14,29 @@
     @endif
 
     @if ($products->isEmpty())
-        <p class="text-muted">Tidak ada barang yang cocok.</p>
+        <p class="text-muted">Belum ada barang yang punya harga.</p>
     @else
+        {{-- Di luar form: Enter di kolom cari tidak mengirim form pratinjau. --}}
+        <input type="search" id="bulk-price-filter" value="{{ $q }}" class="form-control mb-3" placeholder="Cari nama atau kode" aria-label="Cari" autocomplete="off" data-filter-list="#bulk-price-list">
+
         <form method="POST" action="{{ route('products.bulk-price.preview') }}">
             @csrf
             <div class="card mb-3">
                 <div class="card-body">
-                    <div class="form-check mb-2">
-                        <input class="form-check-input" type="checkbox" id="check-all" data-check-all="input[name='product_ids[]']">
-                        <label class="form-check-label fw-semibold" for="check-all">Pilih semua ({{ $products->count() }})</label>
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                        <div class="form-check mb-0">
+                            <input class="form-check-input" type="checkbox" id="check-all" data-check-all="input[name='product_ids[]']">
+                            <label class="form-check-label fw-semibold" for="check-all">Pilih semua (<span data-visible-count>{{ $products->count() }}</span>)</label>
+                        </div>
+                        <span class="badge text-bg-primary" data-selected-count>0 barang dipilih</span>
                     </div>
-                    <div class="list-group">
+                    <div class="form-check form-switch mb-2">
+                        <input class="form-check-input" type="checkbox" role="switch" id="only-selected" data-only-selected>
+                        <label class="form-check-label" for="only-selected">Tampilkan hanya yang dipilih</label>
+                    </div>
+                    <div class="list-group" id="bulk-price-list">
                         @foreach ($products as $product)
-                            <label class="list-group-item d-flex gap-2 align-items-start">
+                            <label class="list-group-item d-flex gap-2 align-items-start" data-filter-text="{{ mb_strtolower(trim($product->name.' '.$product->code)) }}">
                                 <input class="form-check-input mt-1" type="checkbox" name="product_ids[]" value="{{ $product->id }}" @checked(in_array($product->id, array_map('intval', old('product_ids', [])), true))>
                                 <span class="flex-fill">
                                     <span class="fw-semibold">{{ $product->name }}</span>
@@ -41,6 +46,7 @@
                             </label>
                         @endforeach
                     </div>
+                    <p class="text-muted mb-0 mt-2 d-none" data-filter-empty>Tidak ada barang yang cocok.</p>
                 </div>
             </div>
 

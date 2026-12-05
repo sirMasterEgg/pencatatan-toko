@@ -59,12 +59,56 @@ class BulkPriceTest extends TestCase
             ->assertDontSee('LAMA');
     }
 
-    public function test_create_page_search_filters_products(): void
+    public function test_create_page_loads_all_products_and_prefills_search(): void
     {
         $this->product('GULA PASIR', 18000);
         $this->product('KOPI', 2000);
 
-        $this->get('/products/bulk-price?q=gula')->assertOk()->assertSee('GULA PASIR')->assertDontSee('KOPI');
+        // Sejak tugas 31, pencarian menyaring di browser. ?q= hanya mengisi kolom cari.
+        $this->get('/products/bulk-price?q=gula')
+            ->assertOk()
+            ->assertSee('GULA PASIR')
+            ->assertSee('KOPI')
+            ->assertSee('value="gula"', false)
+            ->assertSee('data-filter-list="#bulk-price-list"', false)
+            ->assertDontSee('>Cari</button>', false);
+    }
+
+    public function test_create_page_has_filter_text_selected_count_and_only_selected_switch(): void
+    {
+        $gula = $this->product('GULA PASIR', 18000);
+        $gula->update(['code' => 'GP-01']);
+
+        $this->get('/products/bulk-price')
+            ->assertOk()
+            ->assertSee('data-filter-text="gula pasir gp-01"', false)
+            ->assertSee('data-selected-count', false)
+            ->assertSee('Tampilkan hanya yang dipilih')
+            ->assertSee('Tidak ada barang yang cocok.');
+    }
+
+    public function test_create_page_without_priced_products_shows_message(): void
+    {
+        Product::factory()->create(['name' => 'TANPA HARGA']);
+
+        $this->get('/products/bulk-price')
+            ->assertOk()
+            ->assertSee('Belum ada barang yang punya harga.')
+            ->assertDontSee('data-filter-list', false);
+    }
+
+    public function test_checked_products_survive_validation_error(): void
+    {
+        $gula = $this->product('GULA PASIR', 18000);
+        $kopi = $this->product('KOPI', 2000);
+
+        $this->from('/products/bulk-price?q=kopi')
+            ->post('/products/bulk-price/preview', $this->form([$gula->id, $kopi->id], ['sell_amount' => '']))
+            ->assertRedirect('/products/bulk-price?q=kopi');
+
+        $this->get('/products/bulk-price?q=kopi')
+            ->assertSee('value="'.$gula->id.'" checked', false)
+            ->assertSee('value="'.$kopi->id.'" checked', false);
     }
 
     public function test_product_list_has_bulk_price_button(): void
