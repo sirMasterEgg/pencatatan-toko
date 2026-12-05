@@ -38,12 +38,14 @@ File ini untuk Anda (pemilik proyek), bukan untuk model AI. Isinya cara memakai 
 | `27-cari-tanpa-minimal-huruf.md` | Cari barang dan pelanggan di form transaksi jalan sejak huruf pertama (debounce saja, tanpa minimal 2 huruf) | Model AI |
 | `28-cari-barang-salah-ketik.md` | Cari barang tahan salah ketik di form transaksi dan daftar barang, tanpa paket tambahan | Model AI |
 | `29-alamat-pelanggan-baru.md` | Kolom alamat opsional saat membuat pelanggan baru di form transaksi | Model AI |
+| `30-input-transaksi-terlewat.md` | Halaman input transaksi terlewat: banyak nota dalam satu tabel, disimpan sekali tekan | Model AI |
+| `31-centang-harga-massal.md` | Ubah harga massal: pencarian menyaring di browser, centang tidak hilang dan bisa bertambah | Model AI |
 
 ## Cara pakai
 
 1. Salin folder ini ke dalam proyek, misalnya ke `docs/instruksi/`.
 2. Pindahkan `CLAUDE.md` ke akar proyek jika Anda memakai Claude Code. File itu ringkasan `00-aturan-umum.md` dan mengandaikan file tugas berada di `docs/instruksi/`. Untuk alat lain yang membaca file aturan otomatis, salin isinya ke file yang sesuai, misalnya `AGENTS.md`.
-3. Kerjakan tugas berurutan dari 01 sampai 29. Satu tugas satu sesi percakapan baru. Tugas 01 sampai 10 membangun tahap 1. Tugas 11 dan seterusnya adalah perbaikan setelah tahap 1 selesai.
+3. Kerjakan tugas berurutan dari 01 sampai 31. Satu tugas satu sesi percakapan baru. Tugas 01 sampai 10 membangun tahap 1. Tugas 11 dan seterusnya adalah perbaikan setelah tahap 1 selesai.
 4. Di awal setiap sesi, berikan perintah seperti ini:
 
    ```
@@ -67,6 +69,8 @@ File ini untuk Anda (pemilik proyek), bukan untuk model AI. Isinya cara memakai 
 - Tugas 25 dan 26 mengubah form transaksi dan `TransactionService`. Periksa laporannya dengan teliti.
 - Tugas 28 menambah kelas baru `ProductSearchService` yang kodenya sudah ditulis lengkap. Jika model mengusulkan Algolia, Laravel Scout, atau paket pencarian lain, tolak. Keputusannya sudah diambil: pencarian dikerjakan di PHP.
 - Tugas 27, 28, dan 29 sudah diuji sebelum ditulis: semua tes PHPUnit dan e2e lulus dengan kode di file tugas. Jika model melaporkan tes gagal, kemungkinan besar ada langkah yang disalin tidak persis.
+- Tugas 30 menambah komponen Livewire kedua (`BulkTransactionForm`) dan parameter ketiga `$inputSource` di `TransactionService::create`. Kode dan tesnya sudah ditulis lengkap dan sudah diuji sebelum ditulis: semua tes PHPUnit dan e2e lulus. Periksa laporannya dengan teliti, terutama bahwa `TransactionService::update` tidak ikut diubah dan semua nota TIDAK dibungkus dalam satu `DB::transaction`. File tugasnya panjang karena memuat kode lengkap; jika model kehabisan konteks atau mulai menyingkat kode, pakai model yang lebih kuat untuk tugas ini.
+- Tugas 31 kecil dan sudah diuji sebelum ditulis (PHPUnit dan e2e lulus). Satu tes PHPUnit dan satu baris tes e2e lama memang diminta diubah karena tombol "Cari" dihapus. Jika model mengusulkan Livewire, `ProductSearchService`, atau rute pencarian untuk halaman ini, tolak: keputusannya penyaringan di browser.
 - Tugas 17 dan 18 juga berpasangan. Setelah tugas 17, harga pelanggan sudah bisa diatur, tetapi form transaksi baru memakainya setelah tugas 18. Tugas 18 paling berisiko di rangkaian ini, karena mengubah form transaksi dan `TransactionService`.
 
 ## Keputusan yang sudah diambil
@@ -76,7 +80,7 @@ File ini untuk Anda (pemilik proyek), bukan untuk model AI. Isinya cara memakai 
 | Lingkup | Tahap 1: transaksi, barang dan harga saat transaksi, pelanggan, laporan harian |
 | Framework | Laravel 13, PHP 8.3 atau lebih baru |
 | Tampilan | Blade dan Bootstrap 5.3 lewat Vite, tanpa Sass |
-| Interaksi form | Livewire 4, gaya class-based, hanya untuk form transaksi |
+| Interaksi form | Livewire 4, gaya class-based, hanya untuk form transaksi dan input transaksi terlewat (sejak tugas 30) |
 | Koneksi | Online saja. Fitur offline ditunda |
 | Penamaan kode | Bahasa Inggris. Teks di layar bahasa Indonesia |
 | Database | SQLite (bawaan Laravel). Bisa diganti MySQL lewat `.env` tanpa mengubah kode |
@@ -96,10 +100,11 @@ File ini untuk Anda (pemilik proyek), bukan untuk model AI. Isinya cara memakai 
 | Kapan pencarian jalan | Di form transaksi, cari barang dan pelanggan jalan sejak huruf pertama setelah berhenti mengetik 300 ms (debounce). Tidak ada minimal 2 huruf lagi. Daftar barang tetap memakai tombol "Cari" (tugas 27) |
 | Cari barang tahan salah ketik | Dikerjakan di PHP oleh `ProductSearchService`, tanpa Algolia, Scout, atau paket lain (katalog di bawah 2.000 barang). Dipakai di form transaksi dan daftar barang. Barang mirip hanya tampil jika tidak ada yang cocok persis. Cari pelanggan tetap `LIKE` (tugas 28) |
 | Alamat pelanggan baru | Kolom opsional di form transaksi saat "+ Pelanggan baru" (tugas 29) |
+| Input transaksi terlewat | Halaman `/transactions/bulk`. Tabel per item (satu baris satu barang), dikelompokkan per nomor nota; tanggal dan pelanggan di baris pertama nota. Tanggal saja (jam 12:00). Hanya barang dan pelanggan yang sudah ada. Harga bawaan = harga pada tanggal nota, boleh diubah hanya untuk nota itu, riwayat harga tidak bertambah. Saluran dan status bayar (Lunas/Belum bayar) punya bawaan di atas tabel dan bisa diganti per nota. Disimpan sekali tekan: nota yang benar tersimpan, nota yang salah tetap di layar. Rapi di HP dan desktop. Komponen Livewire kedua `BulkTransactionForm` (tugas 30) |
 | Pelanggan | Nama dan alamat huruf besar. Tampil "NAMA - ALAMAT" di semua tempat, atau "NAMA" jika alamat kosong (tugas 24) |
 | Tanggal transaksi | Form baru mengikuti waktu sekarang dan disimpan dengan waktu saat simpan. Diubah manual menghentikannya. Mengubah draf atau transaksi tetap memakai tanggal asli (tugas 25) |
 | Bayar sebagian | Satu angka "sudah dibayar" (bukan riwayat cicilan). Piutang = sisa yang belum dibayar (tugas 26) |
-| Ubah harga massal | Naik atau turun dalam rupiah, harga modal opsional, bisa dijadwalkan, ada pratinjau. Harga pelanggan ikut berubah jika dicentang (bawaan tercentang) (tugas 19) |
+| Ubah harga massal | Naik atau turun dalam rupiah, harga modal opsional, bisa dijadwalkan, ada pratinjau. Harga pelanggan ikut berubah jika dicentang (bawaan tercentang) (tugas 19). Pencarian menyaring di browser tanpa muat ulang (cocok sebagian, tidak tahan salah ketik), centang tidak hilang dan bisa bertambah, "Pilih semua" hanya untuk yang tampil, ada penanda "N barang dipilih" dan saklar "Tampilkan hanya yang dipilih" (tugas 31) |
 
 ## Yang sengaja belum dibuat
 

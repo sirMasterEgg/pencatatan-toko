@@ -4,7 +4,7 @@ Aplikasi pencatatan penjualan untuk satu toko kecil, dipakai pemilik lewat HP. P
 
 ## Cara kerja di proyek ini
 
-- Pekerjaan dibagi menjadi file tugas di `docs/instruksi/`, bernomor `01` sampai `29`. Kerjakan satu file tugas dalam satu waktu, sesuai urutan.
+- Pekerjaan dibagi menjadi file tugas di `docs/instruksi/`, bernomor `01` sampai `31`. Kerjakan satu file tugas dalam satu waktu, sesuai urutan.
 - Sebelum mengerjakan tugas, baca `docs/instruksi/00-aturan-umum.md`. File itu memuat kamus istilah lengkap dan daftar semua rute.
 - Kerjakan persis yang tertulis di file tugas. Jangan menambah fitur, paket, tabel, atau kolom.
 - Jika instruksi tidak bisa dijalankan atau saling bertentangan, berhenti dan laporkan. Jangan mengarang jalan keluar.
@@ -29,7 +29,7 @@ php artisan make:livewire Nama --class  # SELALU pakai --class
 
 - PHP 8.3 atau lebih baru, Laravel 13.
 - Blade dan Bootstrap 5.3 lewat npm dan Vite. Tanpa Sass, tanpa CDN.
-- Livewire 4 gaya class-based, hanya untuk form transaksi.
+- Livewire 4 gaya class-based, hanya untuk form transaksi (`TransactionForm`) dan input transaksi terlewat (`BulkTransactionForm`).
 - SQLite. Kode harus tetap jalan di MySQL.
 - PHPUnit. Tes e2e memakai Playwright (`@playwright/test`, sudah terpasang).
 - Paket yang boleh dipasang hanya `livewire/livewire`, `bootstrap`, `@popperjs/core`.
@@ -56,7 +56,7 @@ Livewire 4:
 - Semua teks di layar berbahasa Indonesia: label, tombol, pesan galat, pesan sukses.
 - Uang disimpan sebagai bilangan bulat rupiah. Jangan memakai `float` atau `decimal` untuk uang.
 - Tampilkan uang dengan `App\Support\Format::rupiah()` dan jumlah barang dengan `Format::quantity()`.
-- Cari barang lewat `ProductSearchService::matchingIds()` (tahan salah ketik, di PHP). Jangan `LIKE` baru untuk nama barang. Kolom cari di form transaksi: `wire:model.live.debounce.300ms`, tanpa minimal huruf.
+- Cari barang lewat `ProductSearchService::matchingIds()` (tahan salah ketik, di PHP). Jangan `LIKE` baru untuk nama barang. Kolom cari di form transaksi: `wire:model.live.debounce.300ms`, tanpa minimal huruf. Halaman ubah harga massal menyaring di browser (`bulk-price-filter.js`), bukan di server, agar centang tidak hilang.
 - Normalkan nomor HP dengan `App\Support\Phone::normalize()` sebelum disimpan atau dicari.
 - Rapikan isian form dengan `App\Support\Parse::quantity()` (jumlah, koma = desimal) dan `Parse::rupiah()` (uang, titik ribuan dibuang).
 - Kolom uang: `type="text"`, `inputmode="numeric"`, `data-rupiah`, nilai awal `Format::thousands()`. Jangan `type="number"` untuk uang atau jumlah.
@@ -88,13 +88,14 @@ Livewire 4:
 15. Ubah harga massal tidak berlaku mundur dan ditolak seluruhnya jika ada harga di bawah Rp0.
 16. `transactions.paid_amount`: Lunas = total, Belum bayar = 0, Sebagian = isian (lebih dari 0, kurang dari total). Piutang = total dikurangi `paid_amount`. Tidak ada tabel cicilan.
 17. Form transaksi baru memakai waktu otomatis (`$autoTime`): disimpan dengan `now()` saat simpan, kecuali tanggal diubah manual.
+18. Input transaksi terlewat (`/transactions/bulk`): `input_source` `bulk`, status `confirmed`, harga acuan pada tanggal transaksi, tanpa barang/pelanggan baru, tanpa menambah riwayat harga. Tiap nota disimpan sendiri: nota salah ditolak utuh, nota lain tetap tersimpan.
 
 ## Batas tanggung jawab kelas
 
 | Kelas | Satu-satunya tempat untuk |
 |---|---|
-| `App\Services\TransactionService` | membuat (`confirmed` atau `draft`), mengubah, dan menghapus draf `Transaction` dan `TransactionItem`, membatalkan, mengubah status bayar, rumus subtotal |
-| `App\Services\ProductService` | membuat `Product` dan `ProductPrice`, merapikan nama barang (`normalizeName`) |
+| `App\Services\TransactionService` | membuat (`confirmed` atau `draft`, `input_source` `form` atau `bulk`), mengubah, dan menghapus draf `Transaction` dan `TransactionItem`, membatalkan, mengubah status bayar, rumus subtotal |
+| `App\Services\ProductService` | membuat `Product` dan `ProductPrice`, merapikan nama barang (`normalizeName`), membaca harga umum pada waktu tertentu (`priceAt`) |
 | `App\Services\ProductSearchService` | mencari barang tahan salah ketik (`matchingIds`) untuk form transaksi dan daftar barang |
 | `App\Services\CustomerService` | mencari atau membuat `Customer` dari form transaksi, merapikan nama dan alamat (`normalizeText`) |
 | `App\Services\CustomerPriceService` | membaca dan membuat `CustomerPrice` (harga pelanggan) |
@@ -103,13 +104,14 @@ Livewire 4:
 | `App\Support\Parse` | mengubah isian form (jumlah, uang) menjadi angka |
 | `App\Models\Transaction::isEditable()` | aturan kapan transaksi boleh diubah |
 | `App\Livewire\TransactionForm` | keadaan dan tampilan form transaksi. Tidak menyimpan data sendiri |
+| `App\Livewire\BulkTransactionForm` | keadaan dan tampilan input transaksi terlewat. Setiap nota disimpan lewat `TransactionService::create(..., 'bulk')` |
 
 ## Struktur folder
 
 ```
 app/Enums/            ProductStatus, TransactionStatus, PaymentStatus, Channel
 app/Http/Controllers/ satu controller per bagian
-app/Livewire/         TransactionForm
+app/Livewire/         TransactionForm, BulkTransactionForm
 app/Models/           Product, ProductPrice, Customer, CustomerPrice, Transaction, TransactionItem, User
 app/Services/         ProductService, ProductSearchService, CustomerService, CustomerPriceService, TransactionService, BulkPriceService, DailyReportService
 app/Support/          Format, Parse, Phone
@@ -135,6 +137,7 @@ docs/instruksi/       file tugas
 | Perlu dirapikan | `needs_review` |
 | Draf | `draft` |
 | Sudah dibayar | `paid_amount` |
+| Input transaksi terlewat | `input_source` `bulk` |
 
 Kamus lengkap ada di `docs/instruksi/00-aturan-umum.md`.
 
@@ -147,7 +150,7 @@ Jangan membuat hal berikut walaupun terlihat berguna: stok dan pembelian, unggah
 - Jangan mengerjakan tugas berikutnya sebelum diminta.
 - Jangan mengubah migrasi dari tugas sebelumnya, kecuali file tugas memintanya.
 - Jangan memasang starter kit, Breeze, Jetstream, Sass, jQuery, Alpine, atau pustaka grafik.
-- Jangan membuat komponen Livewire selain `TransactionForm`.
+- Jangan membuat komponen Livewire selain `TransactionForm` dan `BulkTransactionForm`.
 - Jangan menaruh logika simpan transaksi di controller atau komponen Livewire.
 - Jangan menulis kata sandi atau rahasia di dalam kode.
 

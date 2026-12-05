@@ -51,6 +51,18 @@ class ProductService
         });
     }
 
+    /**
+     * Harga jual umum yang berlaku pada waktu tertentu. Jika barang belum punya harga
+     * pada waktu itu, dipakai harga pertamanya. Null jika barang tidak punya harga sama sekali.
+     */
+    public function priceAt(int $productId, CarbonInterface $at): ?int
+    {
+        $prices = ProductPrice::query()->where('product_id', $productId);
+
+        return (clone $prices)->where('effective_from', '<=', $at)->orderByDesc('effective_from')->orderByDesc('id')->value('sell_price')
+            ?? (clone $prices)->orderBy('effective_from')->orderBy('id')->value('sell_price');
+    }
+
     public function addPrice(
         Product $product,
         int $sellPrice,

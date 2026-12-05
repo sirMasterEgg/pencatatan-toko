@@ -15,18 +15,15 @@ class BulkPriceController extends Controller
 {
     public function __construct(private BulkPriceService $bulk) {}
 
+    /**
+     * Semua barang yang punya harga dimuat sekaligus. Pencarian menyaring daftar di browser
+     * (bulk-price-filter.js), jadi centang tidak hilang saat mencari. ?q= hanya mengisi kolom cari.
+     */
     public function create(Request $request): View
     {
-        $q = trim((string) $request->query('q', ''));
-
-        $query = Product::selectable()->with('currentPrice')->has('currentPrice');
-
-        if ($q !== '') {
-            $query->where(fn ($query) => $query->where('name', 'like', '%'.$q.'%')->orWhere('code', 'like', '%'.$q.'%'));
-        }
-
         return view('products.bulk-price', [
-            'products' => $query->orderBy('name')->get(),
+            'products' => Product::selectable()->with('currentPrice')->has('currentPrice')->orderBy('name')->get(),
+            'q' => trim((string) $request->query('q', '')),
         ]);
     }
 
