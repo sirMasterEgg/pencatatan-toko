@@ -27,6 +27,7 @@ Yang dibuat:
 - Harga pelanggan, yaitu harga tetap per pelanggan per barang (sejak tugas 17 dan 18).
 - Ubah harga massal dalam rupiah untuk banyak barang sekaligus (sejak tugas 19).
 - Cari barang tahan salah ketik, dikerjakan di PHP tanpa layanan luar (sejak tugas 28).
+- Input transaksi terlewat: banyak nota dicatat dalam satu tabel lalu disimpan sekali tekan (sejak tugas 30).
 
 Yang TIDAK dibuat. Jangan membuatnya walaupun terlihat berguna:
 
@@ -49,7 +50,7 @@ Yang TIDAK dibuat. Jangan membuatnya walaupun terlihat berguna:
 | Framework | Laravel 13 |
 | Tampilan | Blade |
 | UI kit | Bootstrap 5.3, dipasang lewat npm dan Vite |
-| Interaksi form | Livewire 4, gaya class-based |
+| Interaksi form | Livewire 4, gaya class-based. Hanya dua komponen: `TransactionForm` dan `BulkTransactionForm` (sejak tugas 30) |
 | Database | SQLite (bawaan). Kode harus tetap jalan di MySQL |
 | Tes | PHPUnit bawaan Laravel |
 
@@ -97,7 +98,7 @@ Livewire 4:
 - Controller tipis: validasi, panggil service atau model, kembalikan view atau redirect.
 - Pencarian barang (form transaksi dan daftar barang) wajib lewat `App\Services\ProductSearchService::matchingIds()`. Jangan menulis `LIKE` baru untuk nama barang (sejak tugas 28).
 - Kolom cari di form transaksi memakai `wire:model.live.debounce.300ms` dan jalan sejak huruf pertama. Jangan menambah syarat minimal huruf (sejak tugas 27).
-- Semua penulisan data transaksi wajib lewat `App\Services\TransactionService`. Controller dan komponen Livewire tidak boleh membuat `Transaction` atau `TransactionItem` sendiri.
+- Semua penulisan data transaksi wajib lewat `App\Services\TransactionService`. Controller dan komponen Livewire tidak boleh membuat `Transaction` atau `TransactionItem` sendiri. Ini juga berlaku untuk `BulkTransactionForm`, yang menyimpan setiap nota lewat `TransactionService::create($data, TransactionStatus::Confirmed, 'bulk')` (sejak tugas 30).
 - Semua view memakai `@extends('layouts.app')` dan `@section('content')`.
 - Semua form `POST`, `PUT`, `DELETE` memakai `@csrf`.
 - Tampilan dirancang untuk layar HP lebih dulu. Pakai komponen Bootstrap: `card`, `list-group`, `table-responsive`, `btn`, `form-control`, `form-select`, `badge`, `alert`.
@@ -174,6 +175,7 @@ Dokumen desain memakai bahasa Indonesia. Kode memakai bahasa Inggris.
 15. Perubahan harga massal tidak boleh berlaku mundur, dan ditolak seluruhnya jika ada harga yang menjadi di bawah Rp0 (sejak tugas 19).
 16. Setiap transaksi menyimpan `paid_amount`: Lunas sama dengan total, Belum bayar 0, Sebagian diisi pemilik (lebih dari Rp0 dan kurang dari total). Piutang adalah total dikurangi `paid_amount`. Tidak ada tabel cicilan (sejak tugas 26).
 17. Transaksi baru yang tanggalnya tidak diubah manual disimpan dengan waktu saat simpan di server. Mengubah draf atau transaksi tidak mengubah tanggalnya kecuali pemilik memintanya (sejak tugas 25).
+18. Transaksi dari halaman input transaksi terlewat disimpan dengan `input_source` `bulk` dan status `confirmed`. Harga bawaan, `list_price`, dan `customer_price`-nya diambil pada tanggal transaksi (`ProductService::priceAt`, `CustomerPriceService::priceAt`). Halaman itu tidak membuat barang atau pelanggan baru dan tidak pernah menambah riwayat harga. Setiap nota disimpan sendiri-sendiri: nota yang salah ditolak utuh, nota lain tetap tersimpan (sejak tugas 30).
 
 ## 9. Daftar rute
 
@@ -207,6 +209,7 @@ Semua rute selain login wajib memakai middleware `auth`.
 | POST | `/customers/{customer}/prices/{product}/stop` | `customers.prices.stop` | 17 |
 | GET | `/transactions` | `transactions.index` | 08 |
 | GET | `/transactions/create` | `transactions.create` | 07 |
+| GET | `/transactions/bulk` | `transactions.bulk` | 30 |
 | GET | `/transactions/{transaction}` | `transactions.show` | 08 |
 | GET | `/transactions/{transaction}/edit` | `transactions.edit` | 15 |
 | DELETE | `/transactions/{transaction}` | `transactions.destroy` | 15 |
@@ -214,7 +217,7 @@ Semua rute selain login wajib memakai middleware `auth`.
 | POST | `/transactions/{transaction}/payment-status` | `transactions.payment-status` | 08 |
 | GET | `/reports/daily` | `reports.daily` | 09 |
 
-Rute `/transactions/create` harus didaftarkan sebelum `/transactions/{transaction}`. Rute `/products/bulk-price` harus didaftarkan sebelum `Route::resource('products', ...)`.
+Rute `/transactions/create` dan `/transactions/bulk` harus didaftarkan sebelum `/transactions/{transaction}`. Rute `/products/bulk-price` harus didaftarkan sebelum `Route::resource('products', ...)`.
 
 ## 10. Struktur folder
 
@@ -222,7 +225,7 @@ Rute `/transactions/create` harus didaftarkan sebelum `/transactions/{transactio
 app/
   Enums/            ProductStatus, TransactionStatus, PaymentStatus, Channel
   Http/Controllers/ satu controller per bagian
-  Livewire/         TransactionForm
+  Livewire/         TransactionForm, BulkTransactionForm (sejak tugas 30)
   Models/           Product, ProductPrice, Customer, CustomerPrice, Transaction, TransactionItem, User
   Services/         ProductService, ProductSearchService, CustomerService, CustomerPriceService, TransactionService, BulkPriceService, DailyReportService
   Support/          Format, Parse, Phone
@@ -267,7 +270,7 @@ Hal yang tidak bisa dikerjakan atau menyimpang dari instruksi: <daftar, atau "ti
 - Jangan memasang paket selain yang disebut di bagian 4.
 - Jangan memakai starter kit Laravel (React, Vue, Livewire starter kit, Breeze, Jetstream).
 - Jangan memakai kelas Tailwind, jQuery, atau CDN.
-- Jangan membuat komponen Livewire selain yang diminta.
+- Jangan membuat komponen Livewire selain yang diminta. Sampai tugas 30 hanya ada `TransactionForm` dan `BulkTransactionForm`.
 - Jangan menaruh logika simpan transaksi di controller atau komponen Livewire.
 - Jangan menulis teks antarmuka dalam bahasa Inggris.
 - Jangan menghapus tes yang sudah ada.
