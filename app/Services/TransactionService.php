@@ -28,13 +28,17 @@ class TransactionService
         return (int) round((float) $quantity * $unitPrice) - $discount;
     }
 
-    public function create(array $data, TransactionStatus $status = TransactionStatus::Confirmed): Transaction
+    /**
+     * $inputSource 'form' (form transaksi) atau 'bulk' (input transaksi terlewat, sejak tugas 30).
+     * Untuk 'bulk', harga acuan item diambil pada tanggal transaksi dan riwayat harga tidak pernah bertambah.
+     */
+    public function create(array $data, TransactionStatus $status = TransactionStatus::Confirmed, string $inputSource = 'form'): Transaction
     {
         $this->assertSavableStatus($status);
         $data = $this->normalize($data);
         $this->validate($data);
 
-        return DB::transaction(function () use ($data, $status) {
+        return DB::transaction(function () use ($data, $status, $inputSource) {
             $transactedAt = Carbon::parse($data['transacted_at']);
 
             $transaction = Transaction::create([
@@ -42,14 +46,14 @@ class TransactionService
                 'transacted_at' => $transactedAt,
                 'customer_id' => $this->resolveCustomerId($data['customer'] ?? null),
                 'channel' => $data['channel'],
-                'input_source' => 'form',
+                'input_source' => $inputSource,
                 'status' => $status,
                 'payment_status' => $data['payment_status'],
                 'total' => 0,
                 'note' => $data['note'] ?? null,
             ]);
 
-            $total = $this->createItems($transaction, $data['items']);
+            $total = $this->createItems($transaction, $data['items'], atTransactionTime: $inputSource === 'bulk');
             $transaction->update([
                 'total' => $total,
                 'paid_amount' => $this->paidAmountFor($data['payment_status'], $total, $data['paid_amount'] ?? null),
@@ -115,8 +119,11 @@ class TransactionService
 
     /**
      * Membuat semua item untuk transaksi dan mengembalikan totalnya.
+     *
+     * $atTransactionTime true (input transaksi terlewat): list_price dan customer_price disalin
+     * dari harga yang berlaku pada tanggal transaksi, price_mode diabaikan, dan riwayat harga tidak bertambah.
      */
-    private function createItems(Transaction $transaction, array $items): int
+    private function createItems(Transaction $transaction, array $items, bool $atTransactionTime = false): int
     {
         $total = 0;
 
@@ -125,7 +132,14 @@ class TransactionService
             $discount = (int) ($item['discount'] ?? 0);
             $priceMode = $item['price_mode'] ?? 'this_only';
 
-            if (! empty($item['product_id'])) {
+            if (! empty($item['product_id']) && $atTransactionTime) {
+                $product = Product::findOrFail($item['product_id']);
+                $this->assertSelectable($product, $index);
+                $listPrice = $this->products->priceAt($product->id, $transaction->transacted_at);
+                $customerPrice = $transaction->customer_id === null
+                    ? null
+                    : $this->customerPrices->priceAt($transaction->customer_id, $product->id, $transaction->transacted_at);
+            } elseif (! empty($item['product_id'])) {
                 $product = Product::with('currentPrice')->findOrFail($item['product_id']);
                 $this->assertSelectable($product, $index);
                 $customerPrice = $this->customerPriceFor($transaction, $product);
