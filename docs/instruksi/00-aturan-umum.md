@@ -25,7 +25,7 @@ Yang dibuat:
 - Laporan harian.
 - Draf transaksi, dan mengubah transaksi yang belum dibayar (sejak tugas 15 dan 16).
 - Harga pelanggan, yaitu harga tetap per pelanggan per barang (sejak tugas 17 dan 18).
-- Ubah harga massal dalam rupiah untuk banyak barang sekaligus (sejak tugas 19).
+- Ubah harga massal dalam rupiah untuk banyak barang sekaligus (sejak tugas 19). Pencarian di halaman itu menyaring daftar di browser, jadi centang tidak hilang (sejak tugas 31).
 - Cari barang tahan salah ketik, dikerjakan di PHP tanpa layanan luar (sejak tugas 28).
 - Input transaksi terlewat: banyak nota dicatat dalam satu tabel lalu disimpan sekali tekan (sejak tugas 30).
 
@@ -96,7 +96,7 @@ Livewire 4:
 - Zona waktu aplikasi `Asia/Jakarta`. Tanggal ditampilkan dengan format `d/m/Y H:i`.
 - Nilai status memakai enum PHP di `app/Enums`. Jangan menulis teks status langsung di banyak tempat.
 - Controller tipis: validasi, panggil service atau model, kembalikan view atau redirect.
-- Pencarian barang (form transaksi dan daftar barang) wajib lewat `App\Services\ProductSearchService::matchingIds()`. Jangan menulis `LIKE` baru untuk nama barang (sejak tugas 28).
+- Pencarian barang (form transaksi dan daftar barang) wajib lewat `App\Services\ProductSearchService::matchingIds()`. Jangan menulis `LIKE` baru untuk nama barang (sejak tugas 28). Pengecualian: halaman ubah harga massal menyaring di browser dengan `bulk-price-filter.js` (cocok sebagian, tanpa permintaan ke server), agar centang tidak hilang (sejak tugas 31).
 - Kolom cari di form transaksi memakai `wire:model.live.debounce.300ms` dan jalan sejak huruf pertama. Jangan menambah syarat minimal huruf (sejak tugas 27).
 - Semua penulisan data transaksi wajib lewat `App\Services\TransactionService`. Controller dan komponen Livewire tidak boleh membuat `Transaction` atau `TransactionItem` sendiri. Ini juga berlaku untuk `BulkTransactionForm`, yang menyimpan setiap nota lewat `TransactionService::create($data, TransactionStatus::Confirmed, 'bulk')` (sejak tugas 30).
 - Semua view memakai `@extends('layouts.app')` dan `@section('content')`.
@@ -233,9 +233,10 @@ config/shop.php     daftar satuan, satuan desimal, dan data akun pemilik
 resources/views/
   layouts/app.blade.php
   auth/ products/ customers/ transactions/ reports/ livewire/
-resources/js/       app.js, rupiah.js (titik ribuan, sejak tugas 13), check-all.js ("Pilih semua", sejak tugas 19),
+resources/js/       app.js, rupiah.js (titik ribuan, sejak tugas 13), check-all.js ("Pilih semua" untuk kotak yang tampil, sejak tugas 19 dan 31),
                     clear-default.js (Jumlah dan Diskon kosong saat difokus pertama kali, sejak tugas 21),
-                    live-clock.js (tanggal transaksi berjalan, sejak tugas 25)
+                    live-clock.js (tanggal transaksi berjalan, sejak tugas 25),
+                    bulk-price-filter.js (saring daftar ubah harga massal tanpa muat ulang, sejak tugas 31)
 tests/Feature/      satu file tes per bagian
 tests/Unit/         tes untuk Format dan Phone
 tests/e2e/          tes Playwright
