@@ -28,28 +28,35 @@
         </div>
     @endif
 
-    <div class="card mb-3">
-        <div class="card-body">
-            <h2 class="h6">Barang terlaris</h2>
-            @if (empty($report['top_products']))
-                <p class="text-muted mb-0">Belum ada penjualan.</p>
-            @else
-                <div class="table-responsive">
-                    <table class="table table-sm mb-0">
-                        <thead><tr><th>Barang</th><th>Jumlah</th><th class="text-end">Omzet</th></tr></thead>
-                        <tbody>
-                            @foreach ($report['top_products'] as $row)
-                                <tr>
-                                    <td>{{ $row['name'] }}</td>
-                                    <td>{{ \App\Support\Format::quantity($row['quantity']) }} {{ $row['unit'] }}</td>
-                                    <td class="text-end">{{ \App\Support\Format::rupiah($row['revenue']) }}</td>
-                                </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
+    {{-- Barang terlaris dipisah per jenis penjualan (tugas 37). --}}
+    <div class="row g-3 mb-3">
+        @foreach (['Barang terlaris eceran' => $report['top_products_retail'], 'Barang terlaris grosir' => $report['top_products_wholesale']] as $title => $rows)
+            <div class="col-12 col-md-6">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h2 class="h6">{{ $title }}</h2>
+                        @if (empty($rows))
+                            <p class="text-muted mb-0">Belum ada penjualan.</p>
+                        @else
+                            <div class="table-responsive">
+                                <table class="table table-sm mb-0">
+                                    <thead><tr><th>Barang</th><th>Jumlah</th><th class="text-end">Omzet</th></tr></thead>
+                                    <tbody>
+                                        @foreach ($rows as $row)
+                                            <tr>
+                                                <td>{{ $row['name'] }}</td>
+                                                <td>{{ \App\Support\Format::quantity($row['quantity']) }} {{ $row['unit'] }}</td>
+                                                <td class="text-end">{{ \App\Support\Format::rupiah($row['revenue']) }}</td>
+                                            </tr>
+                                        @endforeach
+                                    </tbody>
+                                </table>
+                            </div>
+                        @endif
+                    </div>
                 </div>
-            @endif
-        </div>
+            </div>
+        @endforeach
     </div>
 
     <div class="card mb-3">

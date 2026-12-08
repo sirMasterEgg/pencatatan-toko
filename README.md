@@ -2,7 +2,7 @@
 
 Aplikasi pencatatan penjualan untuk satu toko kecil, dipakai pemilik lewat HP. Prinsipnya transaction-first: pemilik langsung mencatat transaksi, dan barang serta harga yang belum ada dibuat di layar transaksi yang sama.
 
-Status: **tahap 1 selesai** (Tugas 01 sampai 36 di `docs/instruksi/`).
+Status: **tahap 1 selesai** (Tugas 01 sampai 37 di `docs/instruksi/`).
 
 ## Tech stack
 
@@ -89,7 +89,7 @@ Tes e2e berjalan dengan satu worker dan emulasi layar HP, karena semua tes berba
 - **Arsip transaksi dibatalkan**: transaksi yang dibatalkan bisa dipindah ke arsip agar tidak tampil di daftar transaksi. Arsip dilihat lewat status "Arsip" dan transaksinya bisa dikeluarkan lagi
 - **Eceran dan grosir**: setiap nota punya jenis penjualan Eceran atau Grosir. Pelanggan punya jenis bawaan yang otomatis terpilih saat pelanggan dipilih di form transaksi atau input transaksi terlewat, dan tetap bisa diganti per nota. Pembeli umum bawaannya Eceran
 - **Satu pintu pemesanan**: semua transaksi tercatat lewat satu saluran (Toko). Pilihan saluran WhatsApp dan Telepon sudah dihapus, dan transaksi lama ikut dipindah ke Toko
-- **Beranda dan laporan harian**: omzet, jumlah transaksi, rata-rata nota, piutang, dan barang terlaris. Hanya transaksi yang dikonfirmasi yang dihitung
+- **Beranda dan laporan harian**: omzet, jumlah transaksi, rata-rata nota, piutang, dan barang terlaris (dipisah eceran dan grosir). Hanya transaksi yang dikonfirmasi yang dihitung
 - **Peringatan belum lunas**: laporan harian dan beranda menampilkan peringatan berisi semua transaksi yang belum bayar atau baru dibayar sebagian, dari tanggal berapa pun, beserta total piutangnya. Yang terlama tampil paling atas
 
 ## Belum ada
