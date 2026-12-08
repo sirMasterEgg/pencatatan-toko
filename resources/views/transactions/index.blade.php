@@ -66,6 +66,9 @@
                         @elseif ($transaction->status === \App\Enums\TransactionStatus::Draft)
                             <span class="badge text-bg-secondary">{{ $transaction->status->label() }}</span>
                         @endif
+                        @if ($transaction->sale_type === \App\Enums\SaleType::Wholesale)
+                            <span class="badge text-bg-info">{{ $transaction->sale_type->label() }}</span>
+                        @endif
                         @include('transactions._payment_badge', ['status' => $transaction->payment_status])
                         @if ($transaction->payment_status === \App\Enums\PaymentStatus::Partial && ! $cancelled)
                             <span>Kurang {{ \App\Support\Format::rupiah($transaction->remainingAmount()) }}</span>

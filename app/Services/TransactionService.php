@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Enums\Channel;
 use App\Enums\PaymentStatus;
 use App\Enums\ProductStatus;
+use App\Enums\SaleType;
 use App\Enums\TransactionStatus;
 use App\Models\Product;
 use App\Models\Transaction;
@@ -41,10 +42,13 @@ class TransactionService
         return DB::transaction(function () use ($data, $status, $inputSource) {
             $transactedAt = Carbon::parse($data['transacted_at']);
 
+            $saleType = SaleType::from($data['sale_type'] ?? SaleType::Retail->value);
+
             $transaction = Transaction::create([
                 'number' => $this->generateNumber($transactedAt),
                 'transacted_at' => $transactedAt,
-                'customer_id' => $this->resolveCustomerId($data['customer'] ?? null),
+                'customer_id' => $this->resolveCustomerId($data['customer'] ?? null, $saleType),
+                'sale_type' => $saleType,
                 'channel' => Channel::Store,
                 'input_source' => $inputSource,
                 'status' => $status,
@@ -83,10 +87,12 @@ class TransactionService
             $newProductIds = $transaction->items()->whereNull('list_price')->pluck('product_id')->all();
 
             $transaction->items()->delete();
+            $saleType = isset($data['sale_type']) ? SaleType::from($data['sale_type']) : $transaction->sale_type;
 
             $transaction->update([
                 'transacted_at' => Carbon::parse($data['transacted_at']),
-                'customer_id' => $this->resolveCustomerId($data['customer'] ?? null),
+                'customer_id' => $this->resolveCustomerId($data['customer'] ?? null, $saleType),
+                'sale_type' => $saleType,
                 'status' => $status,
                 'payment_status' => $data['payment_status'],
                 'note' => $data['note'] ?? null,
@@ -289,7 +295,7 @@ class TransactionService
         }
     }
 
-    private function resolveCustomerId(?array $customer): ?int
+    private function resolveCustomerId(?array $customer, SaleType $saleType = SaleType::Retail): ?int
     {
         if (empty($customer)) {
             return null;
@@ -303,6 +309,7 @@ class TransactionService
             $customer['name'],
             $customer['phone'] ?? null,
             $customer['address'] ?? null,
+            $saleType,
         )->id;
     }
 
@@ -337,6 +344,7 @@ class TransactionService
         $rules = [
             'transacted_at' => ['required', 'date', 'before_or_equal:now'],
             'payment_status' => ['required', Rule::enum(PaymentStatus::class)],
+            'sale_type' => ['nullable', Rule::enum(SaleType::class)],
             'paid_amount' => ['nullable', 'integer', 'min:0'],
             'note' => ['nullable', 'string', 'max:1000'],
             'customer' => ['nullable', 'array'],

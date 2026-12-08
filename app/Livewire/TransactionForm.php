@@ -3,6 +3,7 @@
 namespace App\Livewire;
 
 use App\Enums\PaymentStatus;
+use App\Enums\SaleType;
 use App\Enums\TransactionStatus;
 use App\Models\Customer;
 use App\Models\Product;
@@ -33,6 +34,11 @@ class TransactionForm extends Component
      * false: tanggal diisi manual, atau tanggal asli transaksi yang sedang diubah.
      */
     public bool $autoTime = true;
+
+    /**
+     * Eceran atau Grosir. Mengikuti jenis bawaan pelanggan saat pelanggan dipilih (tugas 34).
+     */
+    public string $saleType = 'retail';
 
     public string $paymentStatus = 'paid';
 
@@ -109,6 +115,9 @@ class TransactionForm extends Component
         if ($transaction->customer) {
             $this->selectCustomer($transaction->customer->id);
         }
+
+        // Setelah selectCustomer, agar jenis penjualan asli nota tidak tertimpa jenis bawaan pelanggan.
+        $this->saleType = $transaction->sale_type->value;
 
         $this->items = $transaction->items
             ->map(fn (TransactionItem $item) => array_merge($this->emptyRow(), [
@@ -289,6 +298,7 @@ class TransactionForm extends Component
         $this->customerLabel = $customer->phone ? $customer->displayName().' ('.$customer->phone.')' : $customer->displayName();
         $this->customerSearch = '';
         $this->customerResults = [];
+        $this->saleType = $customer->sale_type->value;
         $this->refreshCustomerPrices();
     }
 
@@ -317,6 +327,7 @@ class TransactionForm extends Component
         $this->customerName = '';
         $this->customerPhone = '';
         $this->customerAddress = '';
+        $this->saleType = SaleType::Retail->value;
         $this->refreshCustomerPrices();
     }
 
@@ -462,6 +473,7 @@ class TransactionForm extends Component
 
         $data = [
             'transacted_at' => $this->autoTime ? now()->format('Y-m-d H:i:s') : str_replace('T', ' ', $this->transactedAt),
+            'sale_type' => $this->saleType,
             'payment_status' => $this->paymentStatus,
             'paid_amount' => $this->paymentStatus === PaymentStatus::Partial->value ? Parse::rupiah($this->paidAmount) : null,
             'note' => $this->note !== '' ? $this->note : null,
@@ -498,6 +510,7 @@ class TransactionForm extends Component
             'units' => config('shop.units'),
             'decimalUnits' => config('shop.decimal_units'),
             'paymentStatuses' => PaymentStatus::cases(),
+            'saleTypes' => SaleType::cases(),
         ]);
     }
 }

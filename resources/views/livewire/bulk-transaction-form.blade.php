@@ -2,7 +2,7 @@
     <form wire:submit="save">
         <div class="card mb-3">
             <div class="card-body">
-                <p class="small text-muted mb-2">Satu baris untuk satu barang. Baris dengan nomor nota yang sama menjadi satu transaksi. Tanggal, pelanggan, dan status bayar diisi di baris pertama nota.</p>
+                <p class="small text-muted mb-2">Satu baris untuk satu barang. Baris dengan nomor nota yang sama menjadi satu transaksi. Tanggal, pelanggan, jenis penjualan, dan status bayar diisi di baris pertama nota.</p>
                 <div class="row g-2">
                     <div class="col-6 col-lg-3">
                         <label for="defaultPaymentStatus" class="form-label small mb-0">Status bayar bawaan</label>
@@ -73,7 +73,14 @@
                                 @endif
                             @endif
                             <div class="row g-1 mt-1">
-                                <div class="col-12">
+                                <div class="col-6">
+                                    <select class="form-select form-select-sm @error("rows.$i.sale_type") is-invalid @enderror" aria-label="Jenis penjualan baris {{ $n }}" wire:model="rows.{{ $i }}.sale_type">
+                                        @foreach ($saleTypes as $option)
+                                            <option value="{{ $option->value }}">{{ $option->label() }}</option>
+                                        @endforeach
+                                    </select>
+                                </div>
+                                <div class="col-6">
                                     <select class="form-select form-select-sm @error("rows.$i.payment_status") is-invalid @enderror" aria-label="Status bayar baris {{ $n }}" wire:model="rows.{{ $i }}.payment_status">
                                         @foreach ($paymentStatuses as $option)
                                             <option value="{{ $option->value }}">{{ $option->label() }}</option>

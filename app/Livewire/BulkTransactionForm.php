@@ -3,6 +3,7 @@
 namespace App\Livewire;
 
 use App\Enums\PaymentStatus;
+use App\Enums\SaleType;
 use App\Enums\TransactionStatus;
 use App\Models\Customer;
 use App\Models\Product;
@@ -21,8 +22,8 @@ use Livewire\Component;
 /**
  * Input transaksi terlewat: banyak baris barang, dikelompokkan per nomor nota, disimpan sekali tekan.
  *
- * Baris pertama dari setiap nomor nota adalah "baris kepala": tanggal, pelanggan, dan status bayar
- * nota diambil dari baris itu. Baris lain dengan nomor nota yang sama ikut nota tersebut.
+ * Baris pertama dari setiap nomor nota adalah "baris kepala": tanggal, pelanggan, jenis penjualan, dan
+ * status bayar nota diambil dari baris itu. Baris lain dengan nomor nota yang sama ikut nota tersebut.
  */
 class BulkTransactionForm extends Component
 {
@@ -54,6 +55,7 @@ class BulkTransactionForm extends Component
             'customer_label' => '',
             'customer_search' => '',
             'customer_results' => [],
+            'sale_type' => SaleType::Retail->value,
             'payment_status' => $this->defaultPaymentStatus,
             'product_search' => '',
             'product_results' => [],
@@ -67,7 +69,7 @@ class BulkTransactionForm extends Component
     }
 
     /**
-     * Data kepala nota (tanggal, pelanggan, status bayar) dari satu baris.
+     * Data kepala nota (tanggal, pelanggan, jenis penjualan, status bayar) dari satu baris.
      */
     private function headerValues(array $row): array
     {
@@ -75,6 +77,7 @@ class BulkTransactionForm extends Component
             'date' => $row['date'],
             'customer_id' => $row['customer_id'],
             'customer_label' => $row['customer_label'],
+            'sale_type' => $row['sale_type'],
             'payment_status' => $row['payment_status'],
         ];
     }
@@ -309,6 +312,7 @@ class BulkTransactionForm extends Component
             'customer_label' => $customer->displayName(),
             'customer_search' => '',
             'customer_results' => [],
+            'sale_type' => $customer->sale_type->value,
         ]);
 
         $this->refreshPrices();
@@ -325,6 +329,7 @@ class BulkTransactionForm extends Component
             'customer_label' => '',
             'customer_search' => '',
             'customer_results' => [],
+            'sale_type' => SaleType::Retail->value,
         ]);
 
         $this->refreshPrices();
@@ -499,6 +504,7 @@ class BulkTransactionForm extends Component
 
         $data = [
             'transacted_at' => $transactedAt->format('Y-m-d H:i:s'),
+            'sale_type' => $header['sale_type'],
             'payment_status' => $header['payment_status'],
             'paid_amount' => null,
             'note' => null,
@@ -548,6 +554,7 @@ class BulkTransactionForm extends Component
             $field === 'transacted_at' => [$headerKey, 'date'],
             str_starts_with($field, 'customer') => [$headerKey, 'customer_search'],
             $field === 'payment_status' => [$headerKey, 'payment_status'],
+            $field === 'sale_type' => [$headerKey, 'sale_type'],
             default => [$headerKey, 'nota'],
         };
     }
@@ -558,6 +565,7 @@ class BulkTransactionForm extends Component
             'headers' => array_flip($this->headerIndexes()),
             'decimalUnits' => config('shop.decimal_units'),
             'paymentStatuses' => [PaymentStatus::Paid, PaymentStatus::Unpaid],
+            'saleTypes' => SaleType::cases(),
         ]);
     }
 }

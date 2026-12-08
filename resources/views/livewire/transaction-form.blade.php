@@ -16,7 +16,16 @@
                     @endif
                 </div>
                 <div class="row g-2">
-                    <div class="col-12">
+                    <div class="col-6">
+                        <label for="saleType" class="form-label">Jenis penjualan</label>
+                        <select id="saleType" class="form-select @error('sale_type') is-invalid @enderror" wire:model="saleType">
+                            @foreach ($saleTypes as $option)
+                                <option value="{{ $option->value }}">{{ $option->label() }}</option>
+                            @endforeach
+                        </select>
+                        @error('sale_type') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                    </div>
+                    <div class="col-6">
                         <label for="paymentStatus" class="form-label">Status bayar</label>
                         <select id="paymentStatus" class="form-select" wire:model.live="paymentStatus">
                             @foreach ($paymentStatuses as $option)
