@@ -17,6 +17,7 @@ class DailyReportController extends Controller
 
         return view('reports.daily', [
             'report' => $service->forDate($date),
+            'outstanding' => $service->outstanding(),
             'previousDate' => $date->copy()->subDay(),
             'nextDate' => $date->copy()->addDay(),
             'isToday' => $date->isSameDay(today()),

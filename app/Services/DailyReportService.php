@@ -13,6 +13,26 @@ use Illuminate\Support\Facades\DB;
 
 class DailyReportService
 {
+    /**
+     * Semua transaksi dikonfirmasi yang belum lunas (Belum bayar atau Sebagian) dari tanggal berapa pun,
+     * untuk peringatan di laporan harian dan beranda (tugas 36).
+     * 'transactions' berisi paling banyak $limit transaksi, yang terlama lebih dulu.
+     *
+     * @return array{count: int, total: int, transactions: \Illuminate\Support\Collection<int, Transaction>}
+     */
+    public function outstanding(int $limit = 10): array
+    {
+        $query = fn () => Transaction::query()
+            ->where('status', TransactionStatus::Confirmed)
+            ->whereIn('payment_status', [PaymentStatus::Unpaid, PaymentStatus::Partial]);
+
+        return [
+            'count' => $query()->count(),
+            'total' => (int) $query()->sum('total') - (int) $query()->sum('paid_amount'),
+            'transactions' => $query()->with('customer')->orderBy('transacted_at')->orderBy('id')->limit($limit)->get(),
+        ];
+    }
+
     public function forDate(CarbonInterface $date): array
     {
         $start = $date->copy()->startOfDay();

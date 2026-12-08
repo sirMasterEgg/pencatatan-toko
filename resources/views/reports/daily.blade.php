@@ -19,6 +19,8 @@
 
     @include('reports._summary')
 
+    @include('reports._outstanding')
+
     @if ($report['new_products_count'] > 0)
         <div class="alert alert-warning">
             {{ $report['new_products_count'] }} barang baru perlu dirapikan.
