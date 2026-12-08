@@ -5,6 +5,7 @@ namespace App\Livewire;
 use App\Enums\PaymentStatus;
 use App\Enums\SaleType;
 use App\Enums\TransactionStatus;
+use App\Models\BulkTransactionDraft;
 use App\Models\Customer;
 use App\Models\Product;
 use App\Services\CustomerPriceService;
@@ -40,9 +41,113 @@ class BulkTransactionForm extends Component
      */
     public array $saved = [];
 
+    /**
+     * Waktu draf terakhir disimpan atau dimuat ("d/m/Y H:i"), atau null jika tidak ada draf (tugas 39).
+     */
+    public ?string $draftSavedAt = null;
+
+    /**
+     * Kolom baris yang disimpan di draf. Hasil cari dan key tidak disimpan.
+     */
+    private const DRAFT_FIELDS = [
+        'nota', 'date', 'customer_id', 'customer_label', 'customer_search', 'sale_type', 'payment_status',
+        'product_search', 'product_id', 'name', 'unit', 'quantity', 'unit_price', 'reference_price',
+    ];
+
     public function mount(): void
     {
+        $draft = BulkTransactionDraft::current();
+
+        if ($draft === null) {
+            $this->startFresh();
+
+            return;
+        }
+
+        $this->loadDraft($draft);
+    }
+
+    /**
+     * Tabel kosong: satu baris nota 1 bertanggal kemarin.
+     */
+    private function startFresh(): void
+    {
         $this->rows = [$this->newRow(['nota' => '1', 'date' => now()->subDay()->format('Y-m-d')])];
+    }
+
+    /**
+     * Muat isian dari draf. Barang yang sudah tidak bisa dipilih dan pelanggan yang sudah dihapus
+     * dikosongkan, agar dipilih ulang.
+     */
+    private function loadDraft(BulkTransactionDraft $draft): void
+    {
+        $this->defaultPaymentStatus = in_array($draft->default_payment_status, [PaymentStatus::Paid->value, PaymentStatus::Unpaid->value], true)
+            ? $draft->default_payment_status
+            : PaymentStatus::Paid->value;
+
+        $productIds = Product::selectable()->whereIn('id', array_filter(array_column($draft->rows, 'product_id')))->pluck('id')->all();
+        $customerIds = Customer::query()->whereIn('id', array_filter(array_column($draft->rows, 'customer_id')))->pluck('id')->all();
+
+        $this->rows = array_map(function (array $stored) use ($productIds, $customerIds) {
+            $row = $this->newRow(array_intersect_key($stored, array_flip(self::DRAFT_FIELDS)));
+
+            if ($row['product_id'] !== null && ! in_array($row['product_id'], $productIds, true)) {
+                $row = array_merge($row, ['product_search' => $row['name'], 'product_id' => null, 'name' => '', 'unit' => '', 'unit_price' => '', 'reference_price' => null]);
+            }
+
+            if ($row['customer_id'] !== null && ! in_array($row['customer_id'], $customerIds, true)) {
+                $row = array_merge($row, ['customer_id' => null, 'customer_label' => '']);
+            }
+
+            return $row;
+        }, $draft->rows);
+
+        if ($this->rows === []) {
+            $this->startFresh();
+        }
+
+        $this->ensureTrailingRow();
+        $this->draftSavedAt = $draft->updated_at->format('d/m/Y H:i');
+    }
+
+    /**
+     * Isian yang disimpan di draf: semua baris kecuali baris kosong yang hanya ikut nota lain.
+     */
+    private function draftRows(): array
+    {
+        $rows = [];
+
+        foreach ($this->rows as $i => $row) {
+            if (! self::isBlankRow($row) || $this->isHeader($i)) {
+                $rows[] = array_intersect_key($row, array_flip(self::DRAFT_FIELDS));
+            }
+        }
+
+        return $rows;
+    }
+
+    public function saveDraft(): void
+    {
+        $this->resetErrorBag();
+
+        if ($this->filledRowCount() === 0) {
+            $this->addError('rows', 'Belum ada barang untuk disimpan sebagai draf.');
+
+            return;
+        }
+
+        $draft = BulkTransactionDraft::replaceWith($this->draftRows(), $this->defaultPaymentStatus);
+        $this->draftSavedAt = $draft->updated_at->format('d/m/Y H:i');
+    }
+
+    public function discardDraft(): void
+    {
+        BulkTransactionDraft::discard();
+        $this->resetErrorBag();
+        $this->saved = [];
+        $this->draftSavedAt = null;
+        $this->defaultPaymentStatus = PaymentStatus::Paid->value;
+        $this->startFresh();
     }
 
     private function newRow(array $values = []): array
@@ -185,7 +290,7 @@ class BulkTransactionForm extends Component
         $this->rows = array_values($this->rows);
 
         if ($this->rows === []) {
-            $this->mount();
+            $this->startFresh();
         }
 
         $this->ensureTrailingRow();
@@ -482,7 +587,7 @@ class BulkTransactionForm extends Component
         $this->rows = array_values(array_filter($this->rows, fn (array $row) => ! self::isBlankRow($row)));
 
         if ($this->rows === []) {
-            $this->mount();
+            $this->startFresh();
             $this->addError('rows', 'Isi minimal satu barang.');
 
             return;
@@ -509,6 +614,7 @@ class BulkTransactionForm extends Component
         }
 
         if ($failedKeys === []) {
+            BulkTransactionDraft::discard();
             session()->flash('success', count($this->saved).' transaksi terlewat berhasil disimpan.');
 
             return $this->redirect(route('transactions.index'));
@@ -523,6 +629,12 @@ class BulkTransactionForm extends Component
         }
 
         $this->ensureTrailingRow();
+
+        // Draf diperbarui berisi nota yang belum tersimpan saja, agar nota yang sudah tersimpan tidak tersimpan dua kali.
+        if ($this->draftSavedAt !== null && $this->saved !== []) {
+            $this->draftSavedAt = BulkTransactionDraft::replaceWith($this->draftRows(), $this->defaultPaymentStatus)->updated_at->format('d/m/Y H:i');
+        }
+
         $this->addError('rows', 'Nota yang ditandai merah belum tersimpan. Perbaiki lalu tekan "Simpan semua" lagi.');
     }
 

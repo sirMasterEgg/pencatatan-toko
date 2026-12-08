@@ -16,6 +16,13 @@
             </div>
         </div>
 
+        @if ($draftSavedAt !== null)
+            <div class="alert alert-info d-flex flex-wrap justify-content-between align-items-center gap-2" data-draft-info>
+                <span>Draf tersimpan {{ $draftSavedAt }}. Buka halaman ini lagi kapan saja untuk melanjutkan.</span>
+                <button type="button" class="btn btn-outline-danger btn-sm" wire:click="discardDraft" wire:confirm="Buang draf? Semua isian tabel akan dikosongkan.">Buang draf</button>
+            </div>
+        @endif
+
         @if (count($saved) > 0)
             <div class="alert alert-success">
                 {{ count($saved) }} transaksi tersimpan:
@@ -140,7 +147,10 @@
                 <span>{{ $this->notaCount() }} nota, {{ $this->filledRowCount() }} baris</span>
                 <strong>{{ \App\Support\Format::rupiah($this->total()) }}</strong>
             </div>
-            <button type="submit" class="btn btn-primary w-100" wire:loading.attr="disabled">Simpan semua</button>
+            <div class="d-flex gap-2">
+                <button type="button" class="btn btn-outline-secondary flex-fill" wire:click="saveDraft" wire:loading.attr="disabled">Simpan draf</button>
+                <button type="submit" class="btn btn-primary flex-fill" wire:loading.attr="disabled">Simpan semua</button>
+            </div>
         </div>
     </form>
 </div>
