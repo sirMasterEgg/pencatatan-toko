@@ -36,8 +36,7 @@ test('jumlah dan diskon: kosong saat difokus pertama kali, kembali ke bawaan jik
     await disc.click();
     await expect(disc).toHaveValue('1.000');
 
-    // Baris kedua: difokus lalu ditinggal kosong, kembali ke 1 dan 0.
-    await page.getByRole('button', { name: '+ Tambah barang' }).click();
+    // Baris kedua (sudah muncul sendiri sejak tugas 38): difokus lalu ditinggal kosong, kembali ke 1 dan 0.
     await newItemRow(page, 1, `Susu ${suffix}`, '7000');
     const qty2 = page.getByLabel('Jumlah').nth(1);
     const disc2 = page.getByLabel('Diskon').nth(1);
@@ -51,7 +50,9 @@ test('jumlah dan diskon: kosong saat difokus pertama kali, kembali ke bawaan jik
     await expect(page.getByText('Subtotal: Rp7.000')).toBeVisible();
 
     // Setelah form digambar ulang, kolom yang sudah pernah difokus tidak dikosongkan lagi.
-    await page.getByRole('button', { name: '+ Tambah barang' }).click();
+    // Tugas 38: tombol "+ Tambah barang" sudah tidak ada, jadi form digambar ulang lewat Status bayar.
+    await page.getByLabel('Status bayar').selectOption('unpaid');
+    await page.getByLabel('Status bayar').selectOption('paid');
     await expect(page.getByPlaceholder('Ketik nama barang')).toHaveCount(1);
     await qty2.click();
     await expect(qty2).toHaveValue('1');

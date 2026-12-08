@@ -133,9 +133,7 @@ class TransactionForm extends Component
             ]))
             ->all();
 
-        if (count($this->items) === 0) {
-            $this->items = [$this->emptyRow()];
-        }
+        $this->ensureTrailingRow();
     }
 
     private function emptyRow(): array
@@ -158,9 +156,32 @@ class TransactionForm extends Component
         ];
     }
 
+    /**
+     * Tidak punya tombol lagi sejak tugas 38 (baris baru muncul sendiri). Tetap ada untuk tes lama.
+     */
     public function addRow(): void
     {
         $this->items[] = $this->emptyRow();
+    }
+
+    /**
+     * Baris kosong (mode cari, belum diketik) yang selalu ada di paling bawah (tugas 38).
+     */
+    private static function isBlankRow(array $row): bool
+    {
+        return $row['mode'] === 'search' && trim((string) $row['search']) === '';
+    }
+
+    /**
+     * Pastikan baris terakhir adalah baris kosong. Jika tidak, tambahkan satu di bawahnya.
+     */
+    private function ensureTrailingRow(): void
+    {
+        $last = end($this->items);
+
+        if ($last === false || ! self::isBlankRow($last)) {
+            $this->items[] = $this->emptyRow();
+        }
     }
 
     public function removeRow(int $index): void
@@ -168,9 +189,7 @@ class TransactionForm extends Component
         unset($this->items[$index]);
         $this->items = array_values($this->items);
 
-        if (count($this->items) === 0) {
-            $this->items = [$this->emptyRow()];
-        }
+        $this->ensureTrailingRow();
     }
 
     public function updated($property, $value): void
@@ -180,6 +199,11 @@ class TransactionForm extends Component
             $value = trim((string) $value);
 
             $this->items[$index]['results'] = $value === '' ? [] : $this->searchProducts($value);
+
+            // Mengetik di baris mana pun (termasuk baris paling bawah) memunculkan baris kosong baru di bawah.
+            if ($value !== '') {
+                $this->ensureTrailingRow();
+            }
 
             return;
         }
@@ -259,6 +283,8 @@ class TransactionForm extends Component
             'search' => '',
             'results' => [],
         ]);
+
+        $this->ensureTrailingRow();
     }
 
     public function startNewProduct(int $index): void
@@ -276,6 +302,8 @@ class TransactionForm extends Component
             'unit_price' => null,
             'cost_price' => null,
         ]);
+
+        $this->ensureTrailingRow();
     }
 
     public function resetRow(int $index): void
@@ -418,10 +446,7 @@ class TransactionForm extends Component
     {
         $this->resetErrorBag();
 
-        $this->items = array_values(array_filter(
-            $this->items,
-            fn (array $row) => ! ($row['mode'] === 'search' && trim($row['search']) === ''),
-        ));
+        $this->items = array_values(array_filter($this->items, fn (array $row) => ! self::isBlankRow($row)));
 
         $pending = false;
         foreach ($this->items as $i => $row) {
@@ -431,6 +456,8 @@ class TransactionForm extends Component
             }
         }
         if ($pending) {
+            $this->ensureTrailingRow();
+
             return;
         }
 
@@ -480,6 +507,10 @@ class TransactionForm extends Component
             'customer' => $customer,
             'items' => $items,
         ];
+
+        // Jika simpan ditolak (galat validasi), form tetap punya baris kosong di bawah.
+        // Baris kosong ditaruh paling akhir, jadi nomor baris pada pesan galat tidak bergeser.
+        $this->ensureTrailingRow();
 
         if ($this->transactionId !== null) {
             $transaction = $service->update(Transaction::findOrFail($this->transactionId), $data, $status);

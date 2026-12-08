@@ -119,6 +119,28 @@ class BulkTransactionForm extends Component
         return $this->headerIndexFor($index) === $index;
     }
 
+    /**
+     * Baris yang barangnya belum dipilih dan belum diketik.
+     */
+    private static function isBlankRow(array $row): bool
+    {
+        return $row['product_id'] === null && trim((string) $row['product_search']) === '';
+    }
+
+    /**
+     * Pastikan baris terakhir adalah baris kosong yang ikut nota baris sebelumnya (tugas 38).
+     * Tidak menambah baris jika sudah MAX_ROWS.
+     */
+    private function ensureTrailingRow(): void
+    {
+        if (! self::isBlankRow($this->rows[array_key_last($this->rows)])) {
+            $this->addRow();
+        }
+    }
+
+    /**
+     * Tidak punya tombol lagi sejak tugas 38 (baris baru muncul sendiri). Tetap ada untuk tes lama.
+     */
     public function addRow(): void
     {
         if (count($this->rows) >= self::MAX_ROWS) {
@@ -136,6 +158,13 @@ class BulkTransactionForm extends Component
     {
         if (count($this->rows) >= self::MAX_ROWS) {
             return;
+        }
+
+        // Baris kosong di paling bawah yang hanya ikut nota sebelumnya diganti oleh baris nota baru.
+        $lastIndex = array_key_last($this->rows);
+        if (count($this->rows) > 1 && self::isBlankRow($this->rows[$lastIndex]) && ! $this->isHeader($lastIndex)) {
+            unset($this->rows[$lastIndex]);
+            $this->rows = array_values($this->rows);
         }
 
         $numbers = array_filter(array_map(fn (array $row) => self::notaKey($row['nota']), $this->rows));
@@ -159,6 +188,7 @@ class BulkTransactionForm extends Component
             $this->mount();
         }
 
+        $this->ensureTrailingRow();
         $this->refreshPrices();
     }
 
@@ -209,6 +239,11 @@ class BulkTransactionForm extends Component
 
         $index = (int) $m[1];
         $term = trim((string) $value);
+
+        if ($m[2] === 'product_search' && $term !== '') {
+            // Mengetik barang memunculkan baris kosong baru di bawah (tugas 38).
+            $this->ensureTrailingRow();
+        }
 
         match ($m[2]) {
             'product_search' => $this->rows[$index]['product_results'] = $term === '' ? [] : $this->searchProducts($term),
@@ -281,6 +316,7 @@ class BulkTransactionForm extends Component
             'product_results' => [],
         ]);
 
+        $this->ensureTrailingRow();
         $this->refreshPrices();
     }
 
@@ -414,9 +450,28 @@ class BulkTransactionForm extends Component
         return array_sum(array_map(fn (array $row) => $this->rowSubtotal($row), $this->rows));
     }
 
+    /**
+     * Jumlah nota yang punya minimal satu barang. Baris kosong di bawah tidak dihitung.
+     */
     public function notaCount(): int
     {
-        return count($this->headerIndexes());
+        $keys = [];
+
+        foreach ($this->rows as $row) {
+            if (! self::isBlankRow($row)) {
+                $keys[self::notaKey($row['nota']) ?? 'baris-'.$row['key']] = true;
+            }
+        }
+
+        return count($keys);
+    }
+
+    /**
+     * Jumlah baris yang sudah berisi barang (tugas 38).
+     */
+    public function filledRowCount(): int
+    {
+        return count(array_filter($this->rows, fn (array $row) => ! self::isBlankRow($row)));
     }
 
     public function save(TransactionService $service)
@@ -424,10 +479,7 @@ class BulkTransactionForm extends Component
         $this->resetErrorBag();
         $this->saved = [];
 
-        $this->rows = array_values(array_filter(
-            $this->rows,
-            fn (array $row) => $row['product_id'] !== null || trim($row['product_search']) !== '',
-        ));
+        $this->rows = array_values(array_filter($this->rows, fn (array $row) => ! self::isBlankRow($row)));
 
         if ($this->rows === []) {
             $this->mount();
@@ -470,6 +522,7 @@ class BulkTransactionForm extends Component
             }
         }
 
+        $this->ensureTrailingRow();
         $this->addError('rows', 'Nota yang ditandai merah belum tersimpan. Perbaiki lalu tekan "Simpan semua" lagi.');
     }
 

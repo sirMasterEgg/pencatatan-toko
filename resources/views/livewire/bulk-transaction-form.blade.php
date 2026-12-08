@@ -129,7 +129,6 @@
         @endforeach
 
         <div class="d-flex flex-wrap gap-2 mb-3">
-            <button type="button" class="btn btn-outline-primary" wire:click="addRow" @disabled(count($rows) >= \App\Livewire\BulkTransactionForm::MAX_ROWS)>+ Tambah barang</button>
             <button type="button" class="btn btn-outline-primary" wire:click="addNota" @disabled(count($rows) >= \App\Livewire\BulkTransactionForm::MAX_ROWS)>+ Nota baru</button>
         </div>
         @if (count($rows) >= \App\Livewire\BulkTransactionForm::MAX_ROWS)
@@ -138,7 +137,7 @@
 
         <div class="sticky-actions bg-white border-top p-3">
             <div class="d-flex justify-content-between align-items-center mb-2">
-                <span>{{ $this->notaCount() }} nota, {{ count($rows) }} baris</span>
+                <span>{{ $this->notaCount() }} nota, {{ $this->filledRowCount() }} baris</span>
                 <strong>{{ \App\Support\Format::rupiah($this->total()) }}</strong>
             </div>
             <button type="submit" class="btn btn-primary w-100" wire:loading.attr="disabled">Simpan semua</button>

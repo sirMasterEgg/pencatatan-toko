@@ -200,7 +200,7 @@
             </div>
         @endforeach
 
-        <button type="button" class="btn btn-outline-primary mb-2" wire:click="addRow">+ Tambah barang</button>
+        <p class="small text-muted mb-2">Baris barang baru muncul sendiri di bawah setelah Anda mengetik.</p>
         @error('items') <div class="text-danger small mb-2">{{ $message }}</div> @enderror
 
         <div class="card mb-3 mt-2">

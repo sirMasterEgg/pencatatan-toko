@@ -160,6 +160,7 @@ class BulkTransactionTest extends TestCase
             ->call('addRow')
             ->assertSet('rows.1.nota', '1')
             ->assertSet('rows.1.customer_id', $sari->id)
+            ->call('selectProduct', 1, $this->gula->id)
             ->call('addNota')
             ->assertSet('rows.2.nota', '2')
             ->assertSet('rows.2.date', '2026-11-25')
@@ -263,8 +264,9 @@ class BulkTransactionTest extends TestCase
             ->call('save')
             ->assertHasErrors(['rows.0.quantity', 'rows'])
             ->assertNoRedirect()
-            ->assertCount('rows', 1)
+            ->assertCount('rows', 2)
             ->assertSet('rows.0.product_id', $this->beras->id)
+            ->assertSet('rows.1.product_id', null)
             ->assertCount('saved', 1)
             ->assertSee('1 transaksi tersimpan');
 
@@ -287,7 +289,7 @@ class BulkTransactionTest extends TestCase
             ->set('rows.1.product_search', 'barang tidak ada')
             ->call('save')
             ->assertHasErrors(['rows.1.product_search'])
-            ->assertCount('rows', 2);
+            ->assertCount('rows', 3);
 
         $this->assertSame(0, Transaction::count());
     }
