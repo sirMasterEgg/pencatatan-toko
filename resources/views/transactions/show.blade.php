@@ -17,6 +17,10 @@
         </div>
     @endif
 
+    @if ($transaction->isArchived())
+        <div class="alert alert-secondary">Diarsipkan pada {{ $transaction->archived_at->format('d/m/Y H:i') }}. Transaksi ini tidak tampil di daftar transaksi.</div>
+    @endif
+
     @if ($errors->any())
         <div class="alert alert-danger">
             @foreach ($errors->all() as $message)
@@ -84,6 +88,21 @@
 
     @if ($transaction->isEditable())
         <a href="{{ route('transactions.edit', $transaction) }}" class="btn btn-primary w-100 mb-3">Ubah transaksi</a>
+    @endif
+
+    @if ($cancelled)
+        @if ($transaction->isArchived())
+            <form method="POST" action="{{ route('transactions.unarchive', $transaction) }}">
+                @csrf
+                <button type="submit" class="btn btn-outline-secondary w-100">Keluarkan dari arsip</button>
+            </form>
+        @else
+            <form method="POST" action="{{ route('transactions.archive', $transaction) }}">
+                @csrf
+                <button type="submit" class="btn btn-outline-secondary w-100">Arsipkan</button>
+            </form>
+            <p class="small text-muted mt-2">Transaksi yang diarsipkan tidak tampil di daftar transaksi. Lihat lagi lewat status "Arsip".</p>
+        @endif
     @endif
 
     @if ($draft)

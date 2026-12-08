@@ -62,7 +62,7 @@ class CustomerController extends Controller
             'customer' => $customer,
             'transactionCount' => (clone $confirmed)->count(),
             'totalSpent' => (int) (clone $confirmed)->sum('total'),
-            'transactions' => $customer->transactions()->latest('transacted_at')->latest('id')->limit(20)->get(),
+            'transactions' => $customer->transactions()->notArchived()->latest('transacted_at')->latest('id')->limit(20)->get(),
             'specialPrices' => $specialPrices,
             'specialProducts' => Product::with('currentPrice')->whereKey(array_keys($specialPrices))->orderBy('name')->get(),
             'selectableProducts' => Product::selectable()->with('currentPrice')->orderBy('name')->get(),

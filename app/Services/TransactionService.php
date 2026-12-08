@@ -216,6 +216,35 @@ class TransactionService
         return $transaction;
     }
 
+    /**
+     * Pindahkan transaksi dibatalkan ke arsip. Hanya transaksi dibatalkan yang belum diarsipkan (tugas 35).
+     */
+    public function archive(Transaction $transaction): Transaction
+    {
+        if ($transaction->status !== TransactionStatus::Cancelled) {
+            throw ValidationException::withMessages(['status' => 'Hanya transaksi yang dibatalkan yang bisa diarsipkan.']);
+        }
+
+        if ($transaction->isArchived()) {
+            throw ValidationException::withMessages(['status' => 'Transaksi ini sudah ada di arsip.']);
+        }
+
+        $transaction->update(['archived_at' => now()]);
+
+        return $transaction;
+    }
+
+    public function unarchive(Transaction $transaction): Transaction
+    {
+        if (! $transaction->isArchived()) {
+            throw ValidationException::withMessages(['status' => 'Transaksi ini tidak ada di arsip.']);
+        }
+
+        $transaction->update(['archived_at' => null]);
+
+        return $transaction;
+    }
+
     public function updatePaymentStatus(Transaction $transaction, PaymentStatus $status, ?int $paidAmount = null): Transaction
     {
         if ($transaction->status !== TransactionStatus::Confirmed) {

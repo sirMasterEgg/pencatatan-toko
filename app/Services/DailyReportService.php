@@ -31,6 +31,7 @@ class DailyReportService
 
         $cancelledCount = Transaction::query()
             ->where('status', TransactionStatus::Cancelled)
+            ->whereNull('archived_at')
             ->whereBetween('transacted_at', [$start, $end])
             ->count();
 

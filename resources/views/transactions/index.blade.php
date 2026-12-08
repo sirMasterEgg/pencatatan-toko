@@ -30,6 +30,7 @@
                     @foreach ($statuses as $status)
                         <option value="{{ $status->value }}" @selected(request('status') === $status->value)>{{ $status->label() }}</option>
                     @endforeach
+                    <option value="archived" @selected(request('status') === 'archived')>Arsip</option>
                 </select>
             </div>
             <div class="col-6">
@@ -61,6 +62,9 @@
                     <div class="d-flex flex-wrap gap-2 align-items-center small text-muted">
                         <span>{{ $transaction->transacted_at->format('d/m/Y H:i') }}</span>
                         <span>{{ $transaction->customer?->displayName() ?? 'Pembeli umum' }}</span>
+                        @if ($transaction->isArchived())
+                            <span class="badge text-bg-dark">Arsip</span>
+                        @endif
                         @if ($cancelled)
                             <span class="badge text-bg-danger">{{ $transaction->status->label() }}</span>
                         @elseif ($transaction->status === \App\Enums\TransactionStatus::Draft)

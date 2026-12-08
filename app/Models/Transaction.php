@@ -12,7 +12,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['number', 'transacted_at', 'customer_id', 'channel', 'input_source', 'status', 'payment_status', 'total', 'paid_amount', 'note', 'cancelled_at', 'cancel_reason', 'sale_type'])]
+#[Fillable(['number', 'transacted_at', 'customer_id', 'channel', 'input_source', 'status', 'payment_status', 'total', 'paid_amount', 'note', 'cancelled_at', 'cancel_reason', 'sale_type', 'archived_at'])]
 class Transaction extends Model
 {
     /**
@@ -32,6 +32,7 @@ class Transaction extends Model
         return [
             'transacted_at' => 'datetime',
             'cancelled_at' => 'datetime',
+            'archived_at' => 'datetime',
             'status' => TransactionStatus::class,
             'payment_status' => PaymentStatus::class,
             'channel' => Channel::class,
@@ -66,6 +67,19 @@ class Transaction extends Model
     public function remainingAmount(): int
     {
         return max(0, $this->total - $this->paid_amount);
+    }
+
+    /**
+     * Transaksi dibatalkan yang dipindah ke arsip (tugas 35).
+     */
+    public function isArchived(): bool
+    {
+        return $this->archived_at !== null;
+    }
+
+    public function scopeNotArchived(Builder $query): void
+    {
+        $query->whereNull('archived_at');
     }
 
     public function scopeConfirmed(Builder $query): void
