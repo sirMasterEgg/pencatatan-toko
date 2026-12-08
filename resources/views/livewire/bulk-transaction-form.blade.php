@@ -2,16 +2,8 @@
     <form wire:submit="save">
         <div class="card mb-3">
             <div class="card-body">
-                <p class="small text-muted mb-2">Satu baris untuk satu barang. Baris dengan nomor nota yang sama menjadi satu transaksi. Tanggal, pelanggan, saluran, dan status bayar diisi di baris pertama nota.</p>
+                <p class="small text-muted mb-2">Satu baris untuk satu barang. Baris dengan nomor nota yang sama menjadi satu transaksi. Tanggal, pelanggan, dan status bayar diisi di baris pertama nota.</p>
                 <div class="row g-2">
-                    <div class="col-6 col-lg-3">
-                        <label for="defaultChannel" class="form-label small mb-0">Saluran bawaan</label>
-                        <select id="defaultChannel" class="form-select form-select-sm" wire:model.live="defaultChannel">
-                            @foreach ($channels as $option)
-                                <option value="{{ $option->value }}">{{ $option->label() }}</option>
-                            @endforeach
-                        </select>
-                    </div>
                     <div class="col-6 col-lg-3">
                         <label for="defaultPaymentStatus" class="form-label small mb-0">Status bayar bawaan</label>
                         <select id="defaultPaymentStatus" class="form-select form-select-sm" wire:model.live="defaultPaymentStatus">
@@ -81,14 +73,7 @@
                                 @endif
                             @endif
                             <div class="row g-1 mt-1">
-                                <div class="col-6">
-                                    <select class="form-select form-select-sm @error("rows.$i.channel") is-invalid @enderror" aria-label="Saluran baris {{ $n }}" wire:model="rows.{{ $i }}.channel">
-                                        @foreach ($channels as $option)
-                                            <option value="{{ $option->value }}">{{ $option->label() }}</option>
-                                        @endforeach
-                                    </select>
-                                </div>
-                                <div class="col-6">
+                                <div class="col-12">
                                     <select class="form-select form-select-sm @error("rows.$i.payment_status") is-invalid @enderror" aria-label="Status bayar baris {{ $n }}" wire:model="rows.{{ $i }}.payment_status">
                                         @foreach ($paymentStatuses as $option)
                                             <option value="{{ $option->value }}">{{ $option->label() }}</option>

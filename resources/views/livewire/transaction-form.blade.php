@@ -16,15 +16,7 @@
                     @endif
                 </div>
                 <div class="row g-2">
-                    <div class="col-6">
-                        <label for="channel" class="form-label">Saluran</label>
-                        <select id="channel" class="form-select" wire:model="channel">
-                            @foreach ($channels as $option)
-                                <option value="{{ $option->value }}">{{ $option->label() }}</option>
-                            @endforeach
-                        </select>
-                    </div>
-                    <div class="col-6">
+                    <div class="col-12">
                         <label for="paymentStatus" class="form-label">Status bayar</label>
                         <select id="paymentStatus" class="form-select" wire:model.live="paymentStatus">
                             @foreach ($paymentStatuses as $option)

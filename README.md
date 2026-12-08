@@ -2,7 +2,7 @@
 
 Aplikasi pencatatan penjualan untuk satu toko kecil, dipakai pemilik lewat HP. Prinsipnya transaction-first: pemilik langsung mencatat transaksi, dan barang serta harga yang belum ada dibuat di layar transaksi yang sama.
 
-Status: **tahap 1 selesai** (Tugas 01 sampai 31 di `docs/instruksi/`).
+Status: **tahap 1 selesai** (Tugas 01 sampai 32 di `docs/instruksi/`).
 
 ## Tech stack
 
@@ -85,7 +85,8 @@ Tes e2e berjalan dengan satu worker dan emulasi layar HP, karena semua tes berba
 - **Input transaksi terlewat**: banyak transaksi yang terlewat dicatat sekaligus dalam satu tabel (satu baris satu barang, dikelompokkan per nomor nota), lalu disimpan sekali tekan. Harga otomatis memakai harga pada tanggal transaksi. Nota yang salah tetap di layar untuk diperbaiki, nota lain langsung tersimpan
 - **Transaksi baru**: form Livewire untuk mencari barang, membuat barang baru beserta harganya, memilih atau membuat pelanggan, lalu menyimpan semuanya sekaligus dalam satu transaksi database. Barang dari form berstatus "Perlu dirapikan"
 - **Daftar dan detail transaksi**: filter tanggal, status, status bayar, dan pencarian. Transaksi bisa dibatalkan dan status bayarnya bisa diubah. Isi transaksi yang sudah disimpan tidak bisa diubah
-- **Beranda dan laporan harian**: omzet, jumlah transaksi, rata-rata nota, piutang, rekap per saluran, dan barang terlaris. Hanya transaksi yang dikonfirmasi yang dihitung
+- **Satu pintu pemesanan**: semua transaksi tercatat lewat satu saluran (Toko). Pilihan saluran WhatsApp dan Telepon sudah dihapus, dan transaksi lama ikut dipindah ke Toko
+- **Beranda dan laporan harian**: omzet, jumlah transaksi, rata-rata nota, piutang, dan barang terlaris. Hanya transaksi yang dikonfirmasi yang dihitung
 
 ## Belum ada
 

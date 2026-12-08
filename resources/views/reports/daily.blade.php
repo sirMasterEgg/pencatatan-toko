@@ -28,20 +28,6 @@
 
     <div class="card mb-3">
         <div class="card-body">
-            <h2 class="h6">Per saluran</h2>
-            <ul class="list-group list-group-flush">
-                @foreach ($report['by_channel'] as $row)
-                    <li class="list-group-item d-flex justify-content-between px-0">
-                        <span>{{ $row['channel']->label() }} <small class="text-muted">({{ $row['count'] }} transaksi)</small></span>
-                        <span>{{ \App\Support\Format::rupiah($row['revenue']) }}</span>
-                    </li>
-                @endforeach
-            </ul>
-        </div>
-    </div>
-
-    <div class="card mb-3">
-        <div class="card-body">
             <h2 class="h6">Barang terlaris</h2>
             @if (empty($report['top_products']))
                 <p class="text-muted mb-0">Belum ada penjualan.</p>

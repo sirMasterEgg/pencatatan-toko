@@ -65,7 +65,6 @@ class BulkTransactionTest extends TestCase
             ->assertCount('rows', 1)
             ->assertSet('rows.0.nota', '1')
             ->assertSet('rows.0.date', '2026-12-04')
-            ->assertSet('rows.0.channel', 'store')
             ->assertSet('rows.0.payment_status', 'paid');
     }
 
@@ -357,12 +356,8 @@ class BulkTransactionTest extends TestCase
             ->set('rows.1.payment_status', 'unpaid')
             ->set('defaultPaymentStatus', 'unpaid')
             ->assertSet('rows.0.payment_status', 'unpaid')
-            ->set('defaultChannel', 'whatsapp')
-            ->assertSet('rows.0.channel', 'whatsapp')
-            ->assertSet('rows.1.channel', 'whatsapp')
             ->call('addNota')
-            ->assertSet('rows.2.payment_status', 'unpaid')
-            ->assertSet('rows.2.channel', 'whatsapp');
+            ->assertSet('rows.2.payment_status', 'unpaid');
     }
 
     public function test_row_limit(): void

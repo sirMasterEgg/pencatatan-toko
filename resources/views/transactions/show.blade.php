@@ -29,7 +29,6 @@
         <div class="card-body">
             <dl class="row mb-0">
                 <dt class="col-5">Tanggal</dt><dd class="col-7">{{ $transaction->transacted_at->format('d/m/Y H:i') }}</dd>
-                <dt class="col-5">Saluran</dt><dd class="col-7">{{ $transaction->channel->label() }}</dd>
                 <dt class="col-5">Status</dt><dd class="col-7">{{ $transaction->status->label() }}</dd>
                 <dt class="col-5">Status bayar</dt><dd class="col-7">@include('transactions._payment_badge', ['status' => $transaction->payment_status])</dd>
                 @if ($transaction->payment_status === \App\Enums\PaymentStatus::Partial)

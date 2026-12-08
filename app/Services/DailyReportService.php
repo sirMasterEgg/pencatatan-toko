@@ -2,7 +2,6 @@
 
 namespace App\Services;
 
-use App\Enums\Channel;
 use App\Enums\PaymentStatus;
 use App\Enums\ProductStatus;
 use App\Enums\TransactionStatus;
@@ -34,16 +33,6 @@ class DailyReportService
             ->where('status', TransactionStatus::Cancelled)
             ->whereBetween('transacted_at', [$start, $end])
             ->count();
-
-        $byChannel = collect(Channel::cases())->map(function (Channel $channel) use ($confirmed) {
-            $query = $confirmed()->where('channel', $channel);
-
-            return [
-                'channel' => $channel,
-                'count' => (clone $query)->count(),
-                'revenue' => (int) (clone $query)->sum('total'),
-            ];
-        })->all();
 
         $topProducts = TransactionItem::query()
             ->join('transactions', 'transactions.id', '=', 'transaction_items.transaction_id')
@@ -82,7 +71,6 @@ class DailyReportService
             'unpaid_total' => $unpaidTotal,
             'unpaid_count' => $unpaidCount,
             'cancelled_count' => $cancelledCount,
-            'by_channel' => $byChannel,
             'top_products' => $topProducts,
             'new_products_count' => $newProductsCount,
             'transactions' => $confirmed()->with('customer')->orderByDesc('transacted_at')->orderByDesc('id')->get(),

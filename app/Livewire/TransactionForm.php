@@ -2,7 +2,6 @@
 
 namespace App\Livewire;
 
-use App\Enums\Channel;
 use App\Enums\PaymentStatus;
 use App\Enums\TransactionStatus;
 use App\Models\Customer;
@@ -34,8 +33,6 @@ class TransactionForm extends Component
      * false: tanggal diisi manual, atau tanggal asli transaksi yang sedang diubah.
      */
     public bool $autoTime = true;
-
-    public string $channel = 'store';
 
     public string $paymentStatus = 'paid';
 
@@ -105,7 +102,6 @@ class TransactionForm extends Component
         $this->originalStatus = $transaction->status->value;
         $this->autoTime = false;
         $this->transactedAt = $transaction->transacted_at->format('Y-m-d\TH:i');
-        $this->channel = $transaction->channel->value;
         $this->paymentStatus = $transaction->payment_status->value;
         $this->paidAmount = $transaction->payment_status === PaymentStatus::Partial ? Format::thousands($transaction->paid_amount) : '';
         $this->note = $transaction->note ?? '';
@@ -466,7 +462,6 @@ class TransactionForm extends Component
 
         $data = [
             'transacted_at' => $this->autoTime ? now()->format('Y-m-d H:i:s') : str_replace('T', ' ', $this->transactedAt),
-            'channel' => $this->channel,
             'payment_status' => $this->paymentStatus,
             'paid_amount' => $this->paymentStatus === PaymentStatus::Partial->value ? Parse::rupiah($this->paidAmount) : null,
             'note' => $this->note !== '' ? $this->note : null,
@@ -502,7 +497,6 @@ class TransactionForm extends Component
         return view('livewire.transaction-form', [
             'units' => config('shop.units'),
             'decimalUnits' => config('shop.decimal_units'),
-            'channels' => Channel::cases(),
             'paymentStatuses' => PaymentStatus::cases(),
         ]);
     }

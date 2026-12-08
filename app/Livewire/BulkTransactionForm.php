@@ -2,7 +2,6 @@
 
 namespace App\Livewire;
 
-use App\Enums\Channel;
 use App\Enums\PaymentStatus;
 use App\Enums\TransactionStatus;
 use App\Models\Customer;
@@ -22,14 +21,12 @@ use Livewire\Component;
 /**
  * Input transaksi terlewat: banyak baris barang, dikelompokkan per nomor nota, disimpan sekali tekan.
  *
- * Baris pertama dari setiap nomor nota adalah "baris kepala": tanggal, pelanggan, saluran, dan
- * status bayar nota diambil dari baris itu. Baris lain dengan nomor nota yang sama ikut nota tersebut.
+ * Baris pertama dari setiap nomor nota adalah "baris kepala": tanggal, pelanggan, dan status bayar
+ * nota diambil dari baris itu. Baris lain dengan nomor nota yang sama ikut nota tersebut.
  */
 class BulkTransactionForm extends Component
 {
     public const MAX_ROWS = 100;
-
-    public string $defaultChannel = 'store';
 
     public string $defaultPaymentStatus = 'paid';
 
@@ -57,7 +54,6 @@ class BulkTransactionForm extends Component
             'customer_label' => '',
             'customer_search' => '',
             'customer_results' => [],
-            'channel' => $this->defaultChannel,
             'payment_status' => $this->defaultPaymentStatus,
             'product_search' => '',
             'product_results' => [],
@@ -71,7 +67,7 @@ class BulkTransactionForm extends Component
     }
 
     /**
-     * Data kepala nota (tanggal, pelanggan, saluran, status bayar) dari satu baris.
+     * Data kepala nota (tanggal, pelanggan, status bayar) dari satu baris.
      */
     private function headerValues(array $row): array
     {
@@ -79,7 +75,6 @@ class BulkTransactionForm extends Component
             'date' => $row['date'],
             'customer_id' => $row['customer_id'],
             'customer_label' => $row['customer_label'],
-            'channel' => $row['channel'],
             'payment_status' => $row['payment_status'],
         ];
     }
@@ -185,17 +180,8 @@ class BulkTransactionForm extends Component
     }
 
     /**
-     * Bawaan saluran dan status bayar ikut mengubah nota yang masih memakai bawaan lama.
+     * Bawaan status bayar ikut mengubah nota yang masih memakai bawaan lama.
      */
-    public function updatingDefaultChannel($value): void
-    {
-        foreach ($this->rows as $i => $row) {
-            if ($row['channel'] === $this->defaultChannel) {
-                $this->rows[$i]['channel'] = $value;
-            }
-        }
-    }
-
     public function updatingDefaultPaymentStatus($value): void
     {
         foreach ($this->rows as $i => $row) {
@@ -513,7 +499,6 @@ class BulkTransactionForm extends Component
 
         $data = [
             'transacted_at' => $transactedAt->format('Y-m-d H:i:s'),
-            'channel' => $header['channel'],
             'payment_status' => $header['payment_status'],
             'paid_amount' => null,
             'note' => null,
@@ -562,7 +547,6 @@ class BulkTransactionForm extends Component
         return match (true) {
             $field === 'transacted_at' => [$headerKey, 'date'],
             str_starts_with($field, 'customer') => [$headerKey, 'customer_search'],
-            $field === 'channel' => [$headerKey, 'channel'],
             $field === 'payment_status' => [$headerKey, 'payment_status'],
             default => [$headerKey, 'nota'],
         };
@@ -573,7 +557,6 @@ class BulkTransactionForm extends Component
         return view('livewire.bulk-transaction-form', [
             'headers' => array_flip($this->headerIndexes()),
             'decimalUnits' => config('shop.decimal_units'),
-            'channels' => Channel::cases(),
             'paymentStatuses' => [PaymentStatus::Paid, PaymentStatus::Unpaid],
         ]);
     }

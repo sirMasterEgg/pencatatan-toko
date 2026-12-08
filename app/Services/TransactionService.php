@@ -45,7 +45,7 @@ class TransactionService
                 'number' => $this->generateNumber($transactedAt),
                 'transacted_at' => $transactedAt,
                 'customer_id' => $this->resolveCustomerId($data['customer'] ?? null),
-                'channel' => $data['channel'],
+                'channel' => Channel::Store,
                 'input_source' => $inputSource,
                 'status' => $status,
                 'payment_status' => $data['payment_status'],
@@ -87,7 +87,6 @@ class TransactionService
             $transaction->update([
                 'transacted_at' => Carbon::parse($data['transacted_at']),
                 'customer_id' => $this->resolveCustomerId($data['customer'] ?? null),
-                'channel' => $data['channel'],
                 'status' => $status,
                 'payment_status' => $data['payment_status'],
                 'note' => $data['note'] ?? null,
@@ -337,7 +336,6 @@ class TransactionService
     {
         $rules = [
             'transacted_at' => ['required', 'date', 'before_or_equal:now'],
-            'channel' => ['required', Rule::enum(Channel::class)],
             'payment_status' => ['required', Rule::enum(PaymentStatus::class)],
             'paid_amount' => ['nullable', 'integer', 'min:0'],
             'note' => ['nullable', 'string', 'max:1000'],
