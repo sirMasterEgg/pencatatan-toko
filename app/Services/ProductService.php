@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Enums\ProductStatus;
+use App\Models\Category;
 use App\Models\Product;
 use App\Models\ProductPrice;
 use Carbon\CarbonInterface;
@@ -13,6 +14,43 @@ class ProductService
     public static function normalizeName(string $name): string
     {
         return mb_strtoupper(trim($name));
+    }
+
+    /**
+     * Rapikan daftar nama kategori: spasi dirapikan, isian kosong dibuang, nama ganda
+     * (tanpa beda huruf besar/kecil) hanya diambil sekali. Urutan isian dipertahankan.
+     *
+     * @return list<string>
+     */
+    public static function normalizeCategories(array $names): array
+    {
+        $result = [];
+
+        foreach ($names as $name) {
+            $name = trim(preg_replace('/\s+/u', ' ', (string) $name));
+
+            if ($name !== '') {
+                $result[mb_strtolower($name)] ??= $name;
+            }
+        }
+
+        return array_values($result);
+    }
+
+    /**
+     * Ganti semua kategori barang dengan daftar nama ini. Kategori yang sudah ada dipakai lagi
+     * (dicocokkan tanpa beda huruf besar/kecil, ejaan lama dipertahankan); yang belum ada dibuat.
+     */
+    public function syncCategories(Product $product, array $names): void
+    {
+        $ids = [];
+
+        foreach (self::normalizeCategories($names) as $name) {
+            $existing = Category::query()->whereRaw('LOWER(name) = ?', [mb_strtolower($name)])->first();
+            $ids[] = ($existing ?? Category::create(['name' => $name]))->id;
+        }
+
+        $product->categories()->sync($ids);
     }
 
     public function findByNameAndUnit(string $name, string $unit): ?Product
@@ -32,20 +70,20 @@ class ProductService
         ?int $costPrice = null,
         ProductStatus $status = ProductStatus::Active,
         ?int $sourceTransactionId = null,
-        ?string $category = null,
+        array $categories = [],
         ?string $code = null,
     ): Product {
-        return DB::transaction(function () use ($name, $unit, $sellPrice, $costPrice, $status, $sourceTransactionId, $category, $code) {
+        return DB::transaction(function () use ($name, $unit, $sellPrice, $costPrice, $status, $sourceTransactionId, $categories, $code) {
             $product = Product::create([
                 'name' => self::normalizeName($name),
                 'unit' => $unit,
-                'category' => $category,
                 'code' => $code,
                 'status' => $status,
                 'created_from_transaction_id' => $sourceTransactionId,
             ]);
 
             $this->addPrice($product, $sellPrice, $costPrice, null, $sourceTransactionId);
+            $this->syncCategories($product, $categories);
 
             return $product;
         });

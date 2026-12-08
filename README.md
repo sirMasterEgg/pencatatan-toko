@@ -2,7 +2,7 @@
 
 Aplikasi pencatatan penjualan untuk satu toko kecil, dipakai pemilik lewat HP. Prinsipnya transaction-first: pemilik langsung mencatat transaksi, dan barang serta harga yang belum ada dibuat di layar transaksi yang sama.
 
-Status: **tahap 1 selesai** (Tugas 01 sampai 32 di `docs/instruksi/`).
+Status: **tahap 1 selesai** (Tugas 01 sampai 33 di `docs/instruksi/`).
 
 ## Tech stack
 
@@ -76,6 +76,7 @@ Tes e2e berjalan dengan satu worker dan emulasi layar HP, karena semua tes berba
 - **Simpan & transaksi baru**: menyimpan transaksi lalu langsung membuka form kosong untuk pembeli berikutnya, dengan tautan ke transaksi yang baru disimpan
 - **Jumlah dan diskon cepat diisi**: di form transaksi, kolom Jumlah (1) dan Diskon (0) langsung kosong saat pertama kali disentuh, dan kembali ke nilai bawaan jika ditinggal kosong
 - **Filter dan urutan barang**: daftar barang bisa disaring per satuan, kategori, dan rentang harga, dan diurutkan menurut nama, harga, tanggal ditambahkan, atau paling laku
+- **Kategori chip**: satu barang bisa punya beberapa kategori. Di form barang, ketik kategori lalu tekan Enter atau koma untuk menjadikannya chip. Filter daftar barang memakai chip yang bisa dipilih lebih dari satu (barang tampil jika punya salah satunya)
 - **Cari barang per satuan**: di form transaksi, hasil cari barang dikelompokkan per satuan lalu urut nama. Pencarian barang dan pelanggan jalan sejak huruf pertama, setelah berhenti mengetik sebentar
 - **Cari barang tahan salah ketik**: di form transaksi dan daftar barang, salah ketik kecil (`gual` untuk GULA) tetap menemukan barangnya. Barang yang hanya mirip tampil jika tidak ada yang cocok persis
 - **Pelanggan huruf besar**: nama dan alamat pelanggan disimpan huruf besar dan ditampilkan sebagai "NAMA - ALAMAT"

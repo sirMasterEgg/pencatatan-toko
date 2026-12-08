@@ -5,3 +5,22 @@
     bottom: 0;
     z-index: 1020;
 }
+
+/* Kolom chip kategori (tugas 33). */
+.chip-box {
+    min-height: calc(1.5em + 0.75rem + 2px);
+    cursor: text;
+}
+
+.chip-text {
+    flex: 1 1 8rem;
+    min-width: 8rem;
+    border: 0;
+    outline: 0;
+    padding: 0;
+    background: transparent;
+}
+
+.chip-close {
+    font-size: 0.5rem;
+}

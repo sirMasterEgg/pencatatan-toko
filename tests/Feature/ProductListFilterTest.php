@@ -6,6 +6,7 @@ use App\Enums\TransactionStatus;
 use App\Models\Product;
 use App\Models\ProductPrice;
 use App\Models\User;
+use App\Services\ProductService;
 use App\Services\TransactionService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -55,18 +56,26 @@ class ProductListFilterTest extends TestCase
         $this->get('/products?unit=ton')->assertSessionHasErrors('unit');
     }
 
-    public function test_filter_by_category_and_category_options(): void
+    public function test_filter_by_category_chips_matches_any_selected_category(): void
     {
-        $this->product('GULA', 'kg', 18000, ['category' => 'Sembako']);
-        $this->product('SABUN', 'pcs', 4000, ['category' => 'Kebersihan']);
-        $this->product('TANPA KATEGORI', 'pcs', 1000, ['category' => null]);
+        $service = app(ProductService::class);
+        $service->syncCategories($this->product('GULA', 'kg', 18000), ['Sembako']);
+        $service->syncCategories($this->product('SABUN', 'pcs', 4000), ['Kebersihan']);
+        $service->syncCategories($this->product('TEH BOTOL', 'botol', 5000), ['Minuman', 'Sembako']);
+        $this->product('TANPA KATEGORI', 'pcs', 1000);
 
+        // Sejak tugas 33, filter kategori berupa chip (kotak centang) yang bisa dipilih lebih dari satu.
         $this->get('/products')
             ->assertOk()
-            ->assertSee('<option value="Kebersihan"', false)
-            ->assertSee('<option value="Sembako"', false);
+            ->assertSee('name="categories[]" value="Kebersihan"', false)
+            ->assertSee('name="categories[]" value="Minuman"', false)
+            ->assertSee('name="categories[]" value="Sembako"', false);
 
-        $this->get('/products?category=Sembako')->assertOk()->assertSee('GULA')->assertDontSee('SABUN')->assertDontSee('TANPA KATEGORI');
+        $this->get('/products?categories[]=Sembako')->assertOk()
+            ->assertSee('GULA')->assertSee('TEH BOTOL')->assertDontSee('SABUN')->assertDontSee('TANPA KATEGORI');
+
+        $this->get('/products?categories[]=Sembako&categories[]=Kebersihan')->assertOk()
+            ->assertSee('GULA')->assertSee('SABUN')->assertSee('TEH BOTOL')->assertDontSee('TANPA KATEGORI');
     }
 
     public function test_filter_by_price_range_with_thousand_dots(): void

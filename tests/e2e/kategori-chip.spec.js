@@ -1,0 +1,67 @@
+import { test, expect } from '@playwright/test';
+
+test('kategori chip: banyak kategori di form barang dan filter daftar barang', async ({ page }) => {
+    const suffix = Date.now();
+    const name = `Chip Satu ${suffix}`;
+    const other = `Chip Dua ${suffix}`;
+    const sembako = `Sembako ${suffix}`;
+    const minuman = `Minuman ${suffix}`;
+    const dapur = `Dapur ${suffix}`;
+
+    await page.goto('/products/create');
+    await page.getByLabel('Nama').fill(name);
+    await page.getByLabel('Satuan').selectOption('pcs');
+    await page.getByLabel('Harga jual').fill('1000');
+
+    const chipText = page.getByRole('combobox', { name: 'Kategori' });
+    await chipText.fill(sembako);
+    await chipText.press('Enter');
+    await chipText.pressSequentially(`${minuman},`);
+    await chipText.fill(`${dapur}`);
+    await chipText.press('Enter');
+
+    // Nama ganda tidak menambah chip.
+    await chipText.fill(sembako.toUpperCase());
+    await chipText.press('Enter');
+    await expect(page.locator('[data-chip]')).toHaveCount(3);
+
+    // Hapus satu chip dengan tombol x, lalu Backspace di kolom kosong menghapus chip terakhir.
+    await page.getByRole('button', { name: `Hapus kategori ${minuman}` }).click();
+    await chipText.press('Backspace');
+    await expect(page.locator('[data-chip]')).toHaveCount(1);
+
+    // Teks yang belum menjadi chip ikut tersimpan saat form dikirim.
+    await chipText.fill(minuman);
+
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+    expect(overflow).toBe(false);
+
+    await page.getByRole('button', { name: 'Simpan dan tambah lagi' }).click();
+    await page.waitForURL(/\/products\/create$/);
+
+    await page.getByLabel('Nama').fill(other);
+    await page.getByLabel('Satuan').selectOption('pcs');
+    await page.getByLabel('Harga jual').fill('2000');
+    await chipText.fill(dapur);
+    await chipText.press('Enter');
+    await page.getByRole('button', { name: 'Simpan', exact: true }).click();
+    await page.waitForURL(/\/products$/);
+
+    // Filter: Sembako saja, lalu Sembako ATAU Dapur.
+    await page.getByRole('button', { name: 'Filter lainnya' }).click();
+    await page.locator('label', { hasText: sembako }).click();
+    await page.getByRole('button', { name: 'Cari' }).click();
+    await expect(page.getByText(name.toUpperCase())).toBeVisible();
+    await expect(page.getByText(other.toUpperCase())).toHaveCount(0);
+
+    await page.locator('label', { hasText: dapur }).click();
+    await page.getByRole('button', { name: 'Cari' }).click();
+    await expect(page.getByText(name.toUpperCase())).toBeVisible();
+    await expect(page.getByText(other.toUpperCase())).toBeVisible();
+
+    // Detail barang menampilkan chipnya.
+    await page.getByText(name.toUpperCase()).click();
+    await expect(page.getByText(sembako, { exact: true })).toBeVisible();
+    await expect(page.getByText(minuman, { exact: true })).toBeVisible();
+    await expect(page.getByText(dapur, { exact: true })).toHaveCount(0);
+});
