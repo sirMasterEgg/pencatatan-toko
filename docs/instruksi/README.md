@@ -40,12 +40,20 @@ File ini untuk Anda (pemilik proyek), bukan untuk model AI. Isinya cara memakai 
 | `29-alamat-pelanggan-baru.md` | Kolom alamat opsional saat membuat pelanggan baru di form transaksi | Model AI |
 | `30-input-transaksi-terlewat.md` | Halaman input transaksi terlewat: banyak nota dalam satu tabel, disimpan sekali tekan | Model AI |
 | `31-centang-harga-massal.md` | Ubah harga massal: pencarian menyaring di browser, centang tidak hilang dan bisa bertambah | Model AI |
+| `32-satu-saluran.md` | Hapus saluran WhatsApp dan Telepon, semua pemesanan lewat satu pintu (Toko) | Model AI |
+| `33-kategori-chip.md` | Kategori barang berbentuk chip, satu barang banyak kategori, filter kategori multi chip | Model AI |
+| `34-eceran-dan-grosir.md` | Jenis penjualan Eceran/Grosir per nota, dengan bawaan per pelanggan | Model AI |
+| `35-arsip-transaksi-batal.md` | Transaksi dibatalkan bisa diarsipkan, disembunyikan, dan dikeluarkan lagi | Model AI |
+| `36-peringatan-belum-lunas.md` | Peringatan transaksi belum lunas dan lunas sebagian di beranda dan laporan harian | Model AI |
+| `37-terlaris-eceran-grosir.md` | Barang terlaris dipisah eceran dan grosir di laporan harian | Model AI |
+| `38-baris-barang-otomatis.md` | Tombol "+ Tambah barang" dihapus, baris kosong baru muncul sendiri saat mengetik | Model AI |
+| `39-draf-input-terlewat.md` | Simpan isian input transaksi terlewat sebagai draf | Model AI |
 
 ## Cara pakai
 
 1. Salin folder ini ke dalam proyek, misalnya ke `docs/instruksi/`.
 2. Pindahkan `CLAUDE.md` ke akar proyek jika Anda memakai Claude Code. File itu ringkasan `00-aturan-umum.md` dan mengandaikan file tugas berada di `docs/instruksi/`. Untuk alat lain yang membaca file aturan otomatis, salin isinya ke file yang sesuai, misalnya `AGENTS.md`.
-3. Kerjakan tugas berurutan dari 01 sampai 31. Satu tugas satu sesi percakapan baru. Tugas 01 sampai 10 membangun tahap 1. Tugas 11 dan seterusnya adalah perbaikan setelah tahap 1 selesai.
+3. Kerjakan tugas berurutan dari 01 sampai 39. Satu tugas satu sesi percakapan baru. Tugas 01 sampai 10 membangun tahap 1. Tugas 11 dan seterusnya adalah perbaikan setelah tahap 1 selesai.
 4. Di awal setiap sesi, berikan perintah seperti ini:
 
    ```
@@ -71,6 +79,11 @@ File ini untuk Anda (pemilik proyek), bukan untuk model AI. Isinya cara memakai 
 - Tugas 27, 28, dan 29 sudah diuji sebelum ditulis: semua tes PHPUnit dan e2e lulus dengan kode di file tugas. Jika model melaporkan tes gagal, kemungkinan besar ada langkah yang disalin tidak persis.
 - Tugas 30 menambah komponen Livewire kedua (`BulkTransactionForm`) dan parameter ketiga `$inputSource` di `TransactionService::create`. Kode dan tesnya sudah ditulis lengkap dan sudah diuji sebelum ditulis: semua tes PHPUnit dan e2e lulus. Periksa laporannya dengan teliti, terutama bahwa `TransactionService::update` tidak ikut diubah dan semua nota TIDAK dibungkus dalam satu `DB::transaction`. File tugasnya panjang karena memuat kode lengkap; jika model kehabisan konteks atau mulai menyingkat kode, pakai model yang lebih kuat untuk tugas ini.
 - Tugas 31 kecil dan sudah diuji sebelum ditulis (PHPUnit dan e2e lulus). Satu tes PHPUnit dan satu baris tes e2e lama memang diminta diubah karena tombol "Cari" dihapus. Jika model mengusulkan Livewire, `ProductSearchService`, atau rute pencarian untuk halaman ini, tolak: keputusannya penyaringan di browser.
+- Tugas 32 sampai 39 sudah diuji sebelum ditulis: dengan kode di file tugas, semua tes lulus (367 PHPUnit dan 48 e2e setelah tugas 39). Jika model melaporkan tes gagal, kemungkinan besar ada langkah yang disalin tidak persis.
+- Tugas 32, 33, dan 38 meminta beberapa tes lama diubah (disebut satu per satu di file tugasnya), karena perilakunya memang berubah. Itu bukan pelanggaran aturan "jangan melemahkan tes". Tes lama di luar daftar itu tetap tidak boleh diubah.
+- Tugas 33 menghapus kolom `products.category` setelah datanya dipindah ke tabel `categories`. Buat cadangan database sebelum menjalankan migrasinya pada data sungguhan.
+- Tugas 34 dan 38 paling berisiko di rangkaian ini, karena mengubah form transaksi, input transaksi terlewat, dan (tugas 34) `TransactionService`. Periksa laporannya dengan teliti.
+- Tugas 37 butuh tugas 34, dan tugas 39 butuh tugas 38. Jangan menukar urutannya.
 - Tugas 17 dan 18 juga berpasangan. Setelah tugas 17, harga pelanggan sudah bisa diatur, tetapi form transaksi baru memakainya setelah tugas 18. Tugas 18 paling berisiko di rangkaian ini, karena mengubah form transaksi dan `TransactionService`.
 
 ## Keputusan yang sudah diambil
@@ -95,20 +108,28 @@ File ini untuk Anda (pemilik proyek), bukan untuk model AI. Isinya cara memakai 
 | Harga pelanggan | Angka tetap per pelanggan per barang, disimpan sebagai riwayat. Diatur di halaman pelanggan atau lewat "Jadikan harga pelanggan" di form transaksi. Urutan: harga khusus nota, harga pelanggan, harga umum (tugas 17 dan 18) |
 | Simpan & transaksi baru | Tombol ketiga di form transaksi baru dan saat mengubah draf. Menyimpan sebagai transaksi, lalu membuka form kosong (tanggal sekarang) dengan tautan ke transaksi tadi. Tidak tampil saat mengubah transaksi yang sudah dikonfirmasi (tugas 20) |
 | Jumlah dan Diskon di form transaksi | Berisi 1 dan 0. Saat pertama kali disentuh langsung kosong, dan kembali ke 1 atau 0 jika ditinggal kosong (tugas 21) |
-| Daftar barang | Filter satuan, kategori, rentang harga. Urutan nama, harga, tanggal ditambahkan, dan paling laku (tugas 22) |
+| Daftar barang | Filter satuan, kategori, rentang harga. Urutan nama, harga, tanggal ditambahkan, dan paling laku (tugas 22). Filter kategori berupa chip multi pilihan sejak tugas 33 |
 | Hasil cari barang | Dikelompokkan per satuan mengikuti urutan config, nama A-Z di dalam kelompok, maksimal 20 (tugas 23). 20 barang diambil menurut urutan `ProductSearchService` (tugas 28) |
 | Kapan pencarian jalan | Di form transaksi, cari barang dan pelanggan jalan sejak huruf pertama setelah berhenti mengetik 300 ms (debounce). Tidak ada minimal 2 huruf lagi. Daftar barang tetap memakai tombol "Cari" (tugas 27) |
 | Cari barang tahan salah ketik | Dikerjakan di PHP oleh `ProductSearchService`, tanpa Algolia, Scout, atau paket lain (katalog di bawah 2.000 barang). Dipakai di form transaksi dan daftar barang. Barang mirip hanya tampil jika tidak ada yang cocok persis. Cari pelanggan tetap `LIKE` (tugas 28) |
 | Alamat pelanggan baru | Kolom opsional di form transaksi saat "+ Pelanggan baru" (tugas 29) |
-| Input transaksi terlewat | Halaman `/transactions/bulk`. Tabel per item (satu baris satu barang), dikelompokkan per nomor nota; tanggal dan pelanggan di baris pertama nota. Tanggal saja (jam 12:00). Hanya barang dan pelanggan yang sudah ada. Harga bawaan = harga pada tanggal nota, boleh diubah hanya untuk nota itu, riwayat harga tidak bertambah. Saluran dan status bayar (Lunas/Belum bayar) punya bawaan di atas tabel dan bisa diganti per nota. Disimpan sekali tekan: nota yang benar tersimpan, nota yang salah tetap di layar. Rapi di HP dan desktop. Komponen Livewire kedua `BulkTransactionForm` (tugas 30) |
+| Input transaksi terlewat | Halaman `/transactions/bulk`. Tabel per item (satu baris satu barang), dikelompokkan per nomor nota; tanggal dan pelanggan di baris pertama nota. Tanggal saja (jam 12:00). Hanya barang dan pelanggan yang sudah ada. Harga bawaan = harga pada tanggal nota, boleh diubah hanya untuk nota itu, riwayat harga tidak bertambah. Status bayar (Lunas/Belum bayar) punya bawaan di atas tabel dan bisa diganti per nota. Disimpan sekali tekan: nota yang benar tersimpan, nota yang salah tetap di layar. Rapi di HP dan desktop. Komponen Livewire kedua `BulkTransactionForm` (tugas 30) |
 | Pelanggan | Nama dan alamat huruf besar. Tampil "NAMA - ALAMAT" di semua tempat, atau "NAMA" jika alamat kosong (tugas 24) |
 | Tanggal transaksi | Form baru mengikuti waktu sekarang dan disimpan dengan waktu saat simpan. Diubah manual menghentikannya. Mengubah draf atau transaksi tetap memakai tanggal asli (tugas 25) |
 | Bayar sebagian | Satu angka "sudah dibayar" (bukan riwayat cicilan). Piutang = sisa yang belum dibayar (tugas 26) |
 | Ubah harga massal | Naik atau turun dalam rupiah, harga modal opsional, bisa dijadwalkan, ada pratinjau. Harga pelanggan ikut berubah jika dicentang (bawaan tercentang) (tugas 19). Pencarian menyaring di browser tanpa muat ulang (cocok sebagian, tidak tahan salah ketik), centang tidak hilang dan bisa bertambah, "Pilih semua" hanya untuk yang tampil, ada penanda "N barang dipilih" dan saklar "Tampilkan hanya yang dipilih" (tugas 31) |
+| Saluran pemesanan | Satu pintu: semua transaksi `store` (Toko). Pilihan saluran dan rekap per saluran dihapus. Data lama WhatsApp/Telepon diubah menjadi Toko lewat migrasi (tugas 32, menggantikan saluran di tugas 06, 07, 09, dan 30) |
+| Kategori barang | Chip, satu barang boleh banyak kategori (maks 10, tiap kategori maks 50 huruf), disimpan di tabel `categories` dan `category_product`. Diisi di form tambah/ubah barang (Enter atau koma, ada saran dari kategori yang sudah ada). Filter daftar barang memakai chip dan logika ATAU (tugas 33, menggantikan kolom teks kategori di tugas 04 dan 22) |
+| Eceran dan grosir | Dipilih per nota (form transaksi dan input transaksi terlewat). Tiap pelanggan punya jenis penjualan bawaan yang diatur manual di halaman pelanggan dan otomatis mengisi pilihan nota, tetap bisa diganti. Pembeli umum dan transaksi lama: Eceran. Pelanggan baru dari form transaksi mengikuti jenis penjualan nota. Tidak mengubah harga (tugas 34) |
+| Arsip transaksi | Tombol "Arsipkan" hanya untuk transaksi dibatalkan. Arsip disembunyikan dari daftar transaksi dan halaman pelanggan, dilihat lewat status "Arsip", dan bisa dikeluarkan lagi. Arsip tidak dihitung di "dibatalkan" laporan harian (tugas 35) |
+| Peringatan belum lunas | Transaksi dikonfirmasi berstatus "Belum bayar" atau "Sebagian" dari semua tanggal, terlama di atas, maksimal 10 ditampilkan dengan tautan ke daftar lengkap. Tampil di beranda dan laporan harian (tugas 36) |
+| Barang terlaris | Dua daftar di laporan harian: eceran dan grosir, menurut jenis penjualan nota (tugas 37) |
+| Tambah baris barang | Tanpa tombol. Baris kosong baru muncul sendiri saat barang diketik, di form transaksi dan input transaksi terlewat. "+ Nota baru" tetap ada (tugas 38) |
+| Draf input transaksi terlewat | Satu draf, disimpan lewat tombol "Simpan draf", dimuat otomatis saat halaman dibuka. Terhapus setelah semua nota tersimpan atau lewat "Buang draf". Bukan transaksi draf dari tugas 15 (tugas 39) |
 
 ## Yang sengaja belum dibuat
 
-Input dari foto nota dan chat WhatsApp, antrean review, gabung barang, analisis margin, stok, mode kasir, ekspor CSV, dan mode offline. Skema database sudah menyiapkan kolom untuk sebagian fitur itu, tetapi layarnya belum ada.
+Input dari foto nota dan chat WhatsApp, saluran pemesanan selain Toko, harga terpisah eceran/grosir, antrean review, gabung barang, analisis margin, stok, mode kasir, ekspor CSV, dan mode offline. Skema database sudah menyiapkan kolom untuk sebagian fitur itu, tetapi layarnya belum ada.
 
 ## Perbedaan dari dokumentasi desain
 

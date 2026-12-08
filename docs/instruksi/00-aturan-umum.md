@@ -10,7 +10,7 @@ Jika instruksi tidak bisa dijalankan (perintah gagal, file tidak ada, atau dua i
 
 ## 2. Tentang aplikasi
 
-Aplikasi pencatatan penjualan untuk satu toko kecil. Pemilik toko memindahkan catatan dari nota kertas dan chat WhatsApp ke aplikasi ini lewat HP.
+Aplikasi pencatatan penjualan untuk satu toko kecil. Pemilik toko memindahkan catatan dari nota kertas ke aplikasi ini lewat HP. Sejak tugas 32 semua pemesanan lewat satu pintu (Toko), tanpa saluran WhatsApp atau telepon.
 
 Prinsip utamanya disebut transaction-first: pengguna langsung mencatat transaksi. Barang dan harga yang belum ada dibuat pada saat transaksi dicatat, di layar yang sama.
 
@@ -27,7 +27,13 @@ Yang dibuat:
 - Harga pelanggan, yaitu harga tetap per pelanggan per barang (sejak tugas 17 dan 18).
 - Ubah harga massal dalam rupiah untuk banyak barang sekaligus (sejak tugas 19). Pencarian di halaman itu menyaring daftar di browser, jadi centang tidak hilang (sejak tugas 31).
 - Cari barang tahan salah ketik, dikerjakan di PHP tanpa layanan luar (sejak tugas 28).
-- Input transaksi terlewat: banyak nota dicatat dalam satu tabel lalu disimpan sekali tekan (sejak tugas 30).
+- Input transaksi terlewat: banyak nota dicatat dalam satu tabel lalu disimpan sekali tekan (sejak tugas 30). Isian tabel bisa disimpan sebagai satu draf (sejak tugas 39).
+- Kategori barang berupa chip, satu barang boleh punya banyak kategori (sejak tugas 33).
+- Jenis penjualan Eceran atau Grosir per nota, dengan bawaan per pelanggan (sejak tugas 34).
+- Arsip untuk transaksi yang dibatalkan (sejak tugas 35).
+- Peringatan transaksi belum lunas di beranda dan laporan harian (sejak tugas 36).
+- Barang terlaris dipisah eceran dan grosir di laporan harian (sejak tugas 37).
+- Baris barang kosong muncul sendiri di form transaksi dan input transaksi terlewat, tanpa tombol "+ Tambah barang" (sejak tugas 38).
 
 Yang TIDAK dibuat. Jangan membuatnya walaupun terlihat berguna:
 
@@ -41,6 +47,9 @@ Yang TIDAK dibuat. Jangan membuatnya walaupun terlihat berguna:
 - Menghapus transaksi yang sudah dikonfirmasi atau dibatalkan. Yang boleh dihapus hanya draf.
 - Mesin atau layanan pencarian luar (Algolia, Meilisearch, Typesense, Laravel Scout) dan full text search khusus database.
 - Harga pelanggan dalam bentuk potongan atau persen, dan perubahan harga massal dalam persen.
+- Saluran pemesanan selain Toko (WhatsApp, telepon, dan lainnya). Dihapus di tugas 32, jangan dikembalikan.
+- Harga terpisah untuk eceran dan grosir. Jenis penjualan hanya label nota untuk laporan (tugas 34).
+- Menghapus transaksi yang diarsipkan. Arsip hanya menyembunyikan (tugas 35).
 
 ## 4. Tech stack
 
@@ -99,6 +108,9 @@ Livewire 4:
 - Pencarian barang (form transaksi dan daftar barang) wajib lewat `App\Services\ProductSearchService::matchingIds()`. Jangan menulis `LIKE` baru untuk nama barang (sejak tugas 28). Pengecualian: halaman ubah harga massal menyaring di browser dengan `bulk-price-filter.js` (cocok sebagian, tanpa permintaan ke server), agar centang tidak hilang (sejak tugas 31).
 - Kolom cari di form transaksi memakai `wire:model.live.debounce.300ms` dan jalan sejak huruf pertama. Jangan menambah syarat minimal huruf (sejak tugas 27).
 - Semua penulisan data transaksi wajib lewat `App\Services\TransactionService`. Controller dan komponen Livewire tidak boleh membuat `Transaction` atau `TransactionItem` sendiri. Ini juga berlaku untuk `BulkTransactionForm`, yang menyimpan setiap nota lewat `TransactionService::create($data, TransactionStatus::Confirmed, 'bulk')` (sejak tugas 30).
+- Kategori barang ditulis lewat `ProductService::syncCategories()`, yang merapikan nama (`normalizeCategories`) dan memakai ulang kategori yang sama tanpa beda huruf besar/kecil. Jangan menulis ke tabel `categories` atau `category_product` langsung dari controller (sejak tugas 33).
+- Kolom chip di form memakai atribut `data-chip-input="nama[]"` dan `resources/js/chip-input.js`. Jangan membuat elemen chip dengan `innerHTML` (sejak tugas 33).
+- Daftar transaksi dan halaman pelanggan menyembunyikan transaksi arsip lewat scope `Transaction::notArchived()`. Arsip hanya tampil dengan filter status `archived` (sejak tugas 35).
 - Semua view memakai `@extends('layouts.app')` dan `@section('content')`.
 - Semua form `POST`, `PUT`, `DELETE` memakai `@csrf`.
 - Tampilan dirancang untuk layar HP lebih dulu. Pakai komponen Bootstrap: `card`, `list-group`, `table-responsive`, `btn`, `form-control`, `form-select`, `badge`, `alert`.
@@ -116,12 +128,14 @@ Dokumen desain memakai bahasa Indonesia. Kode memakai bahasa Inggris.
 | Transaksi | `Transaction` | `transactions` |
 | Item transaksi | `TransactionItem` | `transaction_items` |
 | Harga pelanggan | `CustomerPrice` | `customer_prices` |
+| Kategori (sejak tugas 33) | `Category` | `categories`, dengan tabel penghubung `category_product` |
+| Draf input transaksi terlewat (sejak tugas 39) | `BulkTransactionDraft` | `bulk_transaction_drafts` |
 
 | Istilah Indonesia | Kolom |
 |---|---|
 | Nama | `name` |
 | Satuan | `unit` |
-| Kategori | `category` |
+| Kategori | `categories` (relasi `Product::categories()`, sejak tugas 33. Kolom lama `products.category` sudah dihapus) |
 | Kode | `code` |
 | Harga jual | `sell_price` |
 | Harga modal | `cost_price` |
@@ -131,7 +145,9 @@ Dokumen desain memakai bahasa Indonesia. Kode memakai bahasa Inggris.
 | Catatan | `note` |
 | Nomor transaksi | `number` |
 | Tanggal transaksi | `transacted_at` |
-| Saluran | `channel` |
+| Saluran | `channel` (selalu `store` sejak tugas 32) |
+| Jenis penjualan | `sale_type` (di `transactions` dan `customers`, sejak tugas 34) |
+| Diarsipkan pada | `archived_at` (sejak tugas 35) |
 | Status bayar | `payment_status` |
 | Jumlah | `quantity` |
 | Harga satuan (harga saat itu) | `unit_price` |
@@ -153,8 +169,9 @@ Dokumen desain memakai bahasa Indonesia. Kode memakai bahasa Inggris.
 | `partial` | Sebagian |
 | `unpaid` | Belum bayar |
 | `store` | Toko |
-| `whatsapp` | WhatsApp |
-| `phone` | Telepon |
+| `retail` | Eceran |
+| `wholesale` | Grosir |
+| `archived` (hanya nilai filter, bukan status) | Arsip |
 
 ## 8. Aturan bisnis inti
 
@@ -176,6 +193,14 @@ Dokumen desain memakai bahasa Indonesia. Kode memakai bahasa Inggris.
 16. Setiap transaksi menyimpan `paid_amount`: Lunas sama dengan total, Belum bayar 0, Sebagian diisi pemilik (lebih dari Rp0 dan kurang dari total). Piutang adalah total dikurangi `paid_amount`. Tidak ada tabel cicilan (sejak tugas 26).
 17. Transaksi baru yang tanggalnya tidak diubah manual disimpan dengan waktu saat simpan di server. Mengubah draf atau transaksi tidak mengubah tanggalnya kecuali pemilik memintanya (sejak tugas 25).
 18. Transaksi dari halaman input transaksi terlewat disimpan dengan `input_source` `bulk` dan status `confirmed`. Harga bawaan, `list_price`, dan `customer_price`-nya diambil pada tanggal transaksi (`ProductService::priceAt`, `CustomerPriceService::priceAt`). Halaman itu tidak membuat barang atau pelanggan baru dan tidak pernah menambah riwayat harga. Setiap nota disimpan sendiri-sendiri: nota yang salah ditolak utuh, nota lain tetap tersimpan (sejak tugas 30).
+19. Semua transaksi memakai saluran `store`. Enum `Channel` hanya punya `Store`. Tidak ada pilihan saluran di form, filter, maupun laporan (sejak tugas 32).
+20. Satu barang boleh punya 0 sampai 10 kategori, masing-masing paling panjang 50 huruf. Filter kategori di daftar barang memakai logika ATAU: barang tampil jika punya salah satu kategori yang dipilih (sejak tugas 33).
+21. Setiap transaksi punya jenis penjualan `retail` (Eceran) atau `wholesale` (Grosir), dipilih per nota. Pelanggan punya jenis penjualan bawaan yang otomatis mengisi pilihan nota saat pelanggan dipilih, dan tetap bisa diganti. Bawaan untuk pembeli umum adalah Eceran, dan transaksi lama diisi Eceran. Jenis penjualan tidak mengubah harga (sejak tugas 34).
+22. Hanya transaksi `cancelled` yang bisa diarsipkan (`archived_at` diisi). Arsip disembunyikan dari daftar transaksi dan halaman pelanggan, dan bisa dikeluarkan lagi. Arsip tidak dihapus dan tidak masuk hitungan apa pun di laporan (sejak tugas 35).
+23. Peringatan belum lunas menampilkan transaksi `confirmed` dengan status bayar `unpaid` atau `partial` dari semua tanggal, terlama di atas, di beranda dan laporan harian (sejak tugas 36).
+24. Barang terlaris di laporan harian dipisah menurut jenis penjualan nota: eceran dan grosir (sejak tugas 37).
+25. Di form transaksi dan input transaksi terlewat selalu ada tepat satu baris barang kosong di paling bawah. Baris kosong tidak pernah disimpan (sejak tugas 38).
+26. Input transaksi terlewat punya paling banyak satu draf, disimpan di `bulk_transaction_drafts` lewat tombol "Simpan draf". Draf ini bukan transaksi dan tidak masuk laporan. Draf dihapus setelah semua nota tersimpan atau lewat "Buang draf" (sejak tugas 39).
 
 ## 9. Daftar rute
 
@@ -214,6 +239,8 @@ Semua rute selain login wajib memakai middleware `auth`.
 | GET | `/transactions/{transaction}/edit` | `transactions.edit` | 15 |
 | DELETE | `/transactions/{transaction}` | `transactions.destroy` | 15 |
 | POST | `/transactions/{transaction}/cancel` | `transactions.cancel` | 08 |
+| POST | `/transactions/{transaction}/archive` | `transactions.archive` | 35 |
+| POST | `/transactions/{transaction}/unarchive` | `transactions.unarchive` | 35 |
 | POST | `/transactions/{transaction}/payment-status` | `transactions.payment-status` | 08 |
 | GET | `/reports/daily` | `reports.daily` | 09 |
 
@@ -223,10 +250,11 @@ Rute `/transactions/create` dan `/transactions/bulk` harus didaftarkan sebelum `
 
 ```
 app/
-  Enums/            ProductStatus, TransactionStatus, PaymentStatus, Channel
+  Enums/            ProductStatus, TransactionStatus, PaymentStatus, Channel (hanya Store sejak tugas 32), SaleType (sejak tugas 34)
   Http/Controllers/ satu controller per bagian
   Livewire/         TransactionForm, BulkTransactionForm (sejak tugas 30)
-  Models/           Product, ProductPrice, Customer, CustomerPrice, Transaction, TransactionItem, User
+  Models/           Product, ProductPrice, Customer, CustomerPrice, Transaction, TransactionItem, User,
+                    Category (sejak tugas 33), BulkTransactionDraft (sejak tugas 39)
   Services/         ProductService, ProductSearchService, CustomerService, CustomerPriceService, TransactionService, BulkPriceService, DailyReportService
   Support/          Format, Parse, Phone
 config/shop.php     daftar satuan, satuan desimal, dan data akun pemilik
@@ -236,7 +264,8 @@ resources/views/
 resources/js/       app.js, rupiah.js (titik ribuan, sejak tugas 13), check-all.js ("Pilih semua" untuk kotak yang tampil, sejak tugas 19 dan 31),
                     clear-default.js (Jumlah dan Diskon kosong saat difokus pertama kali, sejak tugas 21),
                     live-clock.js (tanggal transaksi berjalan, sejak tugas 25),
-                    bulk-price-filter.js (saring daftar ubah harga massal tanpa muat ulang, sejak tugas 31)
+                    bulk-price-filter.js (saring daftar ubah harga massal tanpa muat ulang, sejak tugas 31),
+                    chip-input.js (kolom kategori berbentuk chip, sejak tugas 33)
 tests/Feature/      satu file tes per bagian
 tests/Unit/         tes untuk Format dan Phone
 tests/e2e/          tes Playwright
@@ -271,7 +300,8 @@ Hal yang tidak bisa dikerjakan atau menyimpang dari instruksi: <daftar, atau "ti
 - Jangan memasang paket selain yang disebut di bagian 4.
 - Jangan memakai starter kit Laravel (React, Vue, Livewire starter kit, Breeze, Jetstream).
 - Jangan memakai kelas Tailwind, jQuery, atau CDN.
-- Jangan membuat komponen Livewire selain yang diminta. Sampai tugas 30 hanya ada `TransactionForm` dan `BulkTransactionForm`.
+- Jangan membuat komponen Livewire selain yang diminta. Sampai tugas 39 hanya ada `TransactionForm` dan `BulkTransactionForm`.
+- Jangan mengembalikan pilihan saluran, tombol "+ Tambah barang", atau kolom `products.category`.
 - Jangan menaruh logika simpan transaksi di controller atau komponen Livewire.
 - Jangan menulis teks antarmuka dalam bahasa Inggris.
 - Jangan menghapus tes yang sudah ada.
