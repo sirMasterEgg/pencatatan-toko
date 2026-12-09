@@ -35,8 +35,15 @@ class TransactionController extends Controller
             $query->where('transacted_at', '<=', $to->endOfDay());
         }
 
-        if ($status = TransactionStatus::tryFrom((string) $request->query('status', ''))) {
-            $query->where('status', $status);
+        // Transaksi di arsip hanya tampil jika memilih status "Arsip" (tugas 35).
+        if ($request->query('status') === 'archived') {
+            $query->whereNotNull('archived_at');
+        } else {
+            $query->notArchived();
+
+            if ($status = TransactionStatus::tryFrom((string) $request->query('status', ''))) {
+                $query->where('status', $status);
+            }
         }
 
         if ($paymentStatus = PaymentStatus::tryFrom((string) $request->query('payment_status', ''))) {
@@ -94,6 +101,20 @@ class TransactionController extends Controller
         $service->cancel($transaction, $request->input('reason'));
 
         return redirect()->route('transactions.show', $transaction)->with('success', 'Transaksi dibatalkan.');
+    }
+
+    public function archive(Transaction $transaction, TransactionService $service): RedirectResponse
+    {
+        $service->archive($transaction);
+
+        return redirect()->route('transactions.index')->with('success', 'Transaksi '.$transaction->number.' dipindah ke arsip.');
+    }
+
+    public function unarchive(Transaction $transaction, TransactionService $service): RedirectResponse
+    {
+        $service->unarchive($transaction);
+
+        return redirect()->route('transactions.show', $transaction)->with('success', 'Transaksi dikeluarkan dari arsip.');
     }
 
     public function updatePaymentStatus(Request $request, Transaction $transaction, TransactionService $service): RedirectResponse

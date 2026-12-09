@@ -63,10 +63,7 @@ class DailyReportTest extends TestCase
         $this->assertSame(1, $r['unpaid_count']);
         $this->assertSame(1, $r['cancelled_count']);
 
-        $channels = collect($r['by_channel'])->keyBy(fn ($row) => $row['channel']->value);
-        $this->assertSame([1, 230000], [$channels['store']['count'], $channels['store']['revenue']]);
-        $this->assertSame([1, 136000], [$channels['whatsapp']['count'], $channels['whatsapp']['revenue']]);
-        $this->assertSame([0, 0], [$channels['phone']['count'], $channels['phone']['revenue']]);
+        $this->assertArrayNotHasKey('by_channel', $r);
 
         $this->assertSame('Mi Instan', $r['top_products'][0]['name']);
         $this->assertSame(3.0, $r['top_products'][0]['quantity']);

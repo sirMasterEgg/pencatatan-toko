@@ -20,6 +20,7 @@
             <dl class="row mb-0">
                 <dt class="col-5">Nomor HP</dt><dd class="col-7">{{ $customer->phone ?: '-' }}</dd>
                 <dt class="col-5">Alamat</dt><dd class="col-7">{{ $customer->address ?: '-' }}</dd>
+                <dt class="col-5">Jenis penjualan bawaan</dt><dd class="col-7">{{ $customer->sale_type->label() }}</dd>
                 <dt class="col-5">Catatan</dt><dd class="col-7">{{ $customer->note ?: '-' }}</dd>
                 <dt class="col-5">Jumlah transaksi</dt><dd class="col-7">{{ $transactionCount }}</dd>
                 <dt class="col-5">Total belanja</dt><dd class="col-7">{{ \App\Support\Format::rupiah($totalSpent) }}</dd>

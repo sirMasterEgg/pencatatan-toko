@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Enums\SaleType;
 use App\Models\Customer;
 use App\Support\Phone;
 
@@ -17,7 +18,11 @@ class CustomerService
         return $value === '' ? null : mb_strtoupper($value);
     }
 
-    public function findOrCreate(string $name, ?string $phone = null, ?string $address = null): Customer
+    /**
+     * Pelanggan baru diberi jenis penjualan bawaan $saleType (sejak tugas 34: jenis nota tempat ia dibuat).
+     * Pelanggan lama yang ditemukan lewat nomor HP tidak diubah.
+     */
+    public function findOrCreate(string $name, ?string $phone = null, ?string $address = null, SaleType $saleType = SaleType::Retail): Customer
     {
         $normalized = Phone::normalize($phone);
 
@@ -33,6 +38,7 @@ class CustomerService
             'name' => self::normalizeText($name),
             'phone' => $normalized,
             'address' => self::normalizeText($address),
+            'sale_type' => $saleType,
         ]);
     }
 }

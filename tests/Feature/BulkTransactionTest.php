@@ -65,7 +65,6 @@ class BulkTransactionTest extends TestCase
             ->assertCount('rows', 1)
             ->assertSet('rows.0.nota', '1')
             ->assertSet('rows.0.date', '2026-12-04')
-            ->assertSet('rows.0.channel', 'store')
             ->assertSet('rows.0.payment_status', 'paid');
     }
 
@@ -161,6 +160,7 @@ class BulkTransactionTest extends TestCase
             ->call('addRow')
             ->assertSet('rows.1.nota', '1')
             ->assertSet('rows.1.customer_id', $sari->id)
+            ->call('selectProduct', 1, $this->gula->id)
             ->call('addNota')
             ->assertSet('rows.2.nota', '2')
             ->assertSet('rows.2.date', '2026-11-25')
@@ -264,8 +264,9 @@ class BulkTransactionTest extends TestCase
             ->call('save')
             ->assertHasErrors(['rows.0.quantity', 'rows'])
             ->assertNoRedirect()
-            ->assertCount('rows', 1)
+            ->assertCount('rows', 2)
             ->assertSet('rows.0.product_id', $this->beras->id)
+            ->assertSet('rows.1.product_id', null)
             ->assertCount('saved', 1)
             ->assertSee('1 transaksi tersimpan');
 
@@ -288,7 +289,7 @@ class BulkTransactionTest extends TestCase
             ->set('rows.1.product_search', 'barang tidak ada')
             ->call('save')
             ->assertHasErrors(['rows.1.product_search'])
-            ->assertCount('rows', 2);
+            ->assertCount('rows', 3);
 
         $this->assertSame(0, Transaction::count());
     }
@@ -357,12 +358,8 @@ class BulkTransactionTest extends TestCase
             ->set('rows.1.payment_status', 'unpaid')
             ->set('defaultPaymentStatus', 'unpaid')
             ->assertSet('rows.0.payment_status', 'unpaid')
-            ->set('defaultChannel', 'whatsapp')
-            ->assertSet('rows.0.channel', 'whatsapp')
-            ->assertSet('rows.1.channel', 'whatsapp')
             ->call('addNota')
-            ->assertSet('rows.2.payment_status', 'unpaid')
-            ->assertSet('rows.2.channel', 'whatsapp');
+            ->assertSet('rows.2.payment_status', 'unpaid');
     }
 
     public function test_row_limit(): void

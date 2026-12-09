@@ -1,0 +1,32 @@
+import { test, expect } from '@playwright/test';
+
+async function sell(page, product, saleType, price) {
+    await page.goto('/transactions/create');
+    await page.getByLabel('Jenis penjualan').selectOption(saleType);
+    await page.getByPlaceholder('Ketik nama barang').fill(product);
+    await page.getByRole('button', { name: `+ Tambah "${product}" sebagai barang baru` }).click();
+    await page.getByLabel('Harga jual').fill(price);
+    await page.getByRole('button', { name: 'Simpan transaksi' }).click();
+    await page.waitForURL(/\/transactions\/\d+$/);
+}
+
+test('laporan: barang terlaris dipisah eceran dan grosir', async ({ page }) => {
+    const suffix = Date.now();
+    const eceran = `Eceran Laku ${suffix}`;
+    const grosir = `Grosir Laku ${suffix}`;
+
+    await sell(page, eceran, 'retail', '9999000');
+    await sell(page, grosir, 'wholesale', '9999000');
+
+    await page.goto('/reports/daily');
+    const retailCard = page.locator('.card', { has: page.getByRole('heading', { name: 'Barang terlaris eceran' }) });
+    const wholesaleCard = page.locator('.card', { has: page.getByRole('heading', { name: 'Barang terlaris grosir' }) });
+
+    await expect(retailCard.getByText(eceran.toUpperCase())).toBeVisible();
+    await expect(retailCard.getByText(grosir.toUpperCase())).toHaveCount(0);
+    await expect(wholesaleCard.getByText(grosir.toUpperCase())).toBeVisible();
+    await expect(wholesaleCard.getByText(eceran.toUpperCase())).toHaveCount(0);
+
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+    expect(overflow).toBe(false);
+});

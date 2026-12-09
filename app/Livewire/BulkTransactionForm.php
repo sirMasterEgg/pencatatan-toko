@@ -2,9 +2,10 @@
 
 namespace App\Livewire;
 
-use App\Enums\Channel;
 use App\Enums\PaymentStatus;
+use App\Enums\SaleType;
 use App\Enums\TransactionStatus;
+use App\Models\BulkTransactionDraft;
 use App\Models\Customer;
 use App\Models\Product;
 use App\Services\CustomerPriceService;
@@ -22,14 +23,12 @@ use Livewire\Component;
 /**
  * Input transaksi terlewat: banyak baris barang, dikelompokkan per nomor nota, disimpan sekali tekan.
  *
- * Baris pertama dari setiap nomor nota adalah "baris kepala": tanggal, pelanggan, saluran, dan
+ * Baris pertama dari setiap nomor nota adalah "baris kepala": tanggal, pelanggan, jenis penjualan, dan
  * status bayar nota diambil dari baris itu. Baris lain dengan nomor nota yang sama ikut nota tersebut.
  */
 class BulkTransactionForm extends Component
 {
     public const MAX_ROWS = 100;
-
-    public string $defaultChannel = 'store';
 
     public string $defaultPaymentStatus = 'paid';
 
@@ -42,9 +41,113 @@ class BulkTransactionForm extends Component
      */
     public array $saved = [];
 
+    /**
+     * Waktu draf terakhir disimpan atau dimuat ("d/m/Y H:i"), atau null jika tidak ada draf (tugas 39).
+     */
+    public ?string $draftSavedAt = null;
+
+    /**
+     * Kolom baris yang disimpan di draf. Hasil cari dan key tidak disimpan.
+     */
+    private const DRAFT_FIELDS = [
+        'nota', 'date', 'customer_id', 'customer_label', 'customer_search', 'sale_type', 'payment_status',
+        'product_search', 'product_id', 'name', 'unit', 'quantity', 'unit_price', 'reference_price',
+    ];
+
     public function mount(): void
     {
+        $draft = BulkTransactionDraft::current();
+
+        if ($draft === null) {
+            $this->startFresh();
+
+            return;
+        }
+
+        $this->loadDraft($draft);
+    }
+
+    /**
+     * Tabel kosong: satu baris nota 1 bertanggal kemarin.
+     */
+    private function startFresh(): void
+    {
         $this->rows = [$this->newRow(['nota' => '1', 'date' => now()->subDay()->format('Y-m-d')])];
+    }
+
+    /**
+     * Muat isian dari draf. Barang yang sudah tidak bisa dipilih dan pelanggan yang sudah dihapus
+     * dikosongkan, agar dipilih ulang.
+     */
+    private function loadDraft(BulkTransactionDraft $draft): void
+    {
+        $this->defaultPaymentStatus = in_array($draft->default_payment_status, [PaymentStatus::Paid->value, PaymentStatus::Unpaid->value], true)
+            ? $draft->default_payment_status
+            : PaymentStatus::Paid->value;
+
+        $productIds = Product::selectable()->whereIn('id', array_filter(array_column($draft->rows, 'product_id')))->pluck('id')->all();
+        $customerIds = Customer::query()->whereIn('id', array_filter(array_column($draft->rows, 'customer_id')))->pluck('id')->all();
+
+        $this->rows = array_map(function (array $stored) use ($productIds, $customerIds) {
+            $row = $this->newRow(array_intersect_key($stored, array_flip(self::DRAFT_FIELDS)));
+
+            if ($row['product_id'] !== null && ! in_array($row['product_id'], $productIds, true)) {
+                $row = array_merge($row, ['product_search' => $row['name'], 'product_id' => null, 'name' => '', 'unit' => '', 'unit_price' => '', 'reference_price' => null]);
+            }
+
+            if ($row['customer_id'] !== null && ! in_array($row['customer_id'], $customerIds, true)) {
+                $row = array_merge($row, ['customer_id' => null, 'customer_label' => '']);
+            }
+
+            return $row;
+        }, $draft->rows);
+
+        if ($this->rows === []) {
+            $this->startFresh();
+        }
+
+        $this->ensureTrailingRow();
+        $this->draftSavedAt = $draft->updated_at->format('d/m/Y H:i');
+    }
+
+    /**
+     * Isian yang disimpan di draf: semua baris kecuali baris kosong yang hanya ikut nota lain.
+     */
+    private function draftRows(): array
+    {
+        $rows = [];
+
+        foreach ($this->rows as $i => $row) {
+            if (! self::isBlankRow($row) || $this->isHeader($i)) {
+                $rows[] = array_intersect_key($row, array_flip(self::DRAFT_FIELDS));
+            }
+        }
+
+        return $rows;
+    }
+
+    public function saveDraft(): void
+    {
+        $this->resetErrorBag();
+
+        if ($this->filledRowCount() === 0) {
+            $this->addError('rows', 'Belum ada barang untuk disimpan sebagai draf.');
+
+            return;
+        }
+
+        $draft = BulkTransactionDraft::replaceWith($this->draftRows(), $this->defaultPaymentStatus);
+        $this->draftSavedAt = $draft->updated_at->format('d/m/Y H:i');
+    }
+
+    public function discardDraft(): void
+    {
+        BulkTransactionDraft::discard();
+        $this->resetErrorBag();
+        $this->saved = [];
+        $this->draftSavedAt = null;
+        $this->defaultPaymentStatus = PaymentStatus::Paid->value;
+        $this->startFresh();
     }
 
     private function newRow(array $values = []): array
@@ -57,7 +160,7 @@ class BulkTransactionForm extends Component
             'customer_label' => '',
             'customer_search' => '',
             'customer_results' => [],
-            'channel' => $this->defaultChannel,
+            'sale_type' => SaleType::Retail->value,
             'payment_status' => $this->defaultPaymentStatus,
             'product_search' => '',
             'product_results' => [],
@@ -71,7 +174,7 @@ class BulkTransactionForm extends Component
     }
 
     /**
-     * Data kepala nota (tanggal, pelanggan, saluran, status bayar) dari satu baris.
+     * Data kepala nota (tanggal, pelanggan, jenis penjualan, status bayar) dari satu baris.
      */
     private function headerValues(array $row): array
     {
@@ -79,7 +182,7 @@ class BulkTransactionForm extends Component
             'date' => $row['date'],
             'customer_id' => $row['customer_id'],
             'customer_label' => $row['customer_label'],
-            'channel' => $row['channel'],
+            'sale_type' => $row['sale_type'],
             'payment_status' => $row['payment_status'],
         ];
     }
@@ -121,6 +224,28 @@ class BulkTransactionForm extends Component
         return $this->headerIndexFor($index) === $index;
     }
 
+    /**
+     * Baris yang barangnya belum dipilih dan belum diketik.
+     */
+    private static function isBlankRow(array $row): bool
+    {
+        return $row['product_id'] === null && trim((string) $row['product_search']) === '';
+    }
+
+    /**
+     * Pastikan baris terakhir adalah baris kosong yang ikut nota baris sebelumnya (tugas 38).
+     * Tidak menambah baris jika sudah MAX_ROWS.
+     */
+    private function ensureTrailingRow(): void
+    {
+        if (! self::isBlankRow($this->rows[array_key_last($this->rows)])) {
+            $this->addRow();
+        }
+    }
+
+    /**
+     * Tidak punya tombol lagi sejak tugas 38 (baris baru muncul sendiri). Tetap ada untuk tes lama.
+     */
     public function addRow(): void
     {
         if (count($this->rows) >= self::MAX_ROWS) {
@@ -138,6 +263,13 @@ class BulkTransactionForm extends Component
     {
         if (count($this->rows) >= self::MAX_ROWS) {
             return;
+        }
+
+        // Baris kosong di paling bawah yang hanya ikut nota sebelumnya diganti oleh baris nota baru.
+        $lastIndex = array_key_last($this->rows);
+        if (count($this->rows) > 1 && self::isBlankRow($this->rows[$lastIndex]) && ! $this->isHeader($lastIndex)) {
+            unset($this->rows[$lastIndex]);
+            $this->rows = array_values($this->rows);
         }
 
         $numbers = array_filter(array_map(fn (array $row) => self::notaKey($row['nota']), $this->rows));
@@ -158,9 +290,10 @@ class BulkTransactionForm extends Component
         $this->rows = array_values($this->rows);
 
         if ($this->rows === []) {
-            $this->mount();
+            $this->startFresh();
         }
 
+        $this->ensureTrailingRow();
         $this->refreshPrices();
     }
 
@@ -185,17 +318,8 @@ class BulkTransactionForm extends Component
     }
 
     /**
-     * Bawaan saluran dan status bayar ikut mengubah nota yang masih memakai bawaan lama.
+     * Bawaan status bayar ikut mengubah nota yang masih memakai bawaan lama.
      */
-    public function updatingDefaultChannel($value): void
-    {
-        foreach ($this->rows as $i => $row) {
-            if ($row['channel'] === $this->defaultChannel) {
-                $this->rows[$i]['channel'] = $value;
-            }
-        }
-    }
-
     public function updatingDefaultPaymentStatus($value): void
     {
         foreach ($this->rows as $i => $row) {
@@ -220,6 +344,11 @@ class BulkTransactionForm extends Component
 
         $index = (int) $m[1];
         $term = trim((string) $value);
+
+        if ($m[2] === 'product_search' && $term !== '') {
+            // Mengetik barang memunculkan baris kosong baru di bawah (tugas 38).
+            $this->ensureTrailingRow();
+        }
 
         match ($m[2]) {
             'product_search' => $this->rows[$index]['product_results'] = $term === '' ? [] : $this->searchProducts($term),
@@ -292,6 +421,7 @@ class BulkTransactionForm extends Component
             'product_results' => [],
         ]);
 
+        $this->ensureTrailingRow();
         $this->refreshPrices();
     }
 
@@ -323,6 +453,7 @@ class BulkTransactionForm extends Component
             'customer_label' => $customer->displayName(),
             'customer_search' => '',
             'customer_results' => [],
+            'sale_type' => $customer->sale_type->value,
         ]);
 
         $this->refreshPrices();
@@ -339,6 +470,7 @@ class BulkTransactionForm extends Component
             'customer_label' => '',
             'customer_search' => '',
             'customer_results' => [],
+            'sale_type' => SaleType::Retail->value,
         ]);
 
         $this->refreshPrices();
@@ -423,9 +555,28 @@ class BulkTransactionForm extends Component
         return array_sum(array_map(fn (array $row) => $this->rowSubtotal($row), $this->rows));
     }
 
+    /**
+     * Jumlah nota yang punya minimal satu barang. Baris kosong di bawah tidak dihitung.
+     */
     public function notaCount(): int
     {
-        return count($this->headerIndexes());
+        $keys = [];
+
+        foreach ($this->rows as $row) {
+            if (! self::isBlankRow($row)) {
+                $keys[self::notaKey($row['nota']) ?? 'baris-'.$row['key']] = true;
+            }
+        }
+
+        return count($keys);
+    }
+
+    /**
+     * Jumlah baris yang sudah berisi barang (tugas 38).
+     */
+    public function filledRowCount(): int
+    {
+        return count(array_filter($this->rows, fn (array $row) => ! self::isBlankRow($row)));
     }
 
     public function save(TransactionService $service)
@@ -433,13 +584,10 @@ class BulkTransactionForm extends Component
         $this->resetErrorBag();
         $this->saved = [];
 
-        $this->rows = array_values(array_filter(
-            $this->rows,
-            fn (array $row) => $row['product_id'] !== null || trim($row['product_search']) !== '',
-        ));
+        $this->rows = array_values(array_filter($this->rows, fn (array $row) => ! self::isBlankRow($row)));
 
         if ($this->rows === []) {
-            $this->mount();
+            $this->startFresh();
             $this->addError('rows', 'Isi minimal satu barang.');
 
             return;
@@ -466,6 +614,7 @@ class BulkTransactionForm extends Component
         }
 
         if ($failedKeys === []) {
+            BulkTransactionDraft::discard();
             session()->flash('success', count($this->saved).' transaksi terlewat berhasil disimpan.');
 
             return $this->redirect(route('transactions.index'));
@@ -477,6 +626,13 @@ class BulkTransactionForm extends Component
             foreach ($errors[$row['key']] ?? [] as $field => $message) {
                 $this->addError("rows.$i.$field", $message);
             }
+        }
+
+        $this->ensureTrailingRow();
+
+        // Draf diperbarui berisi nota yang belum tersimpan saja, agar nota yang sudah tersimpan tidak tersimpan dua kali.
+        if ($this->draftSavedAt !== null && $this->saved !== []) {
+            $this->draftSavedAt = BulkTransactionDraft::replaceWith($this->draftRows(), $this->defaultPaymentStatus)->updated_at->format('d/m/Y H:i');
         }
 
         $this->addError('rows', 'Nota yang ditandai merah belum tersimpan. Perbaiki lalu tekan "Simpan semua" lagi.');
@@ -513,7 +669,7 @@ class BulkTransactionForm extends Component
 
         $data = [
             'transacted_at' => $transactedAt->format('Y-m-d H:i:s'),
-            'channel' => $header['channel'],
+            'sale_type' => $header['sale_type'],
             'payment_status' => $header['payment_status'],
             'paid_amount' => null,
             'note' => null,
@@ -562,8 +718,8 @@ class BulkTransactionForm extends Component
         return match (true) {
             $field === 'transacted_at' => [$headerKey, 'date'],
             str_starts_with($field, 'customer') => [$headerKey, 'customer_search'],
-            $field === 'channel' => [$headerKey, 'channel'],
             $field === 'payment_status' => [$headerKey, 'payment_status'],
+            $field === 'sale_type' => [$headerKey, 'sale_type'],
             default => [$headerKey, 'nota'],
         };
     }
@@ -573,8 +729,8 @@ class BulkTransactionForm extends Component
         return view('livewire.bulk-transaction-form', [
             'headers' => array_flip($this->headerIndexes()),
             'decimalUnits' => config('shop.decimal_units'),
-            'channels' => Channel::cases(),
             'paymentStatuses' => [PaymentStatus::Paid, PaymentStatus::Unpaid],
+            'saleTypes' => SaleType::cases(),
         ]);
     }
 }

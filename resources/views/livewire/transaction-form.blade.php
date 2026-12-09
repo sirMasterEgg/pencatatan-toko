@@ -17,12 +17,13 @@
                 </div>
                 <div class="row g-2">
                     <div class="col-6">
-                        <label for="channel" class="form-label">Saluran</label>
-                        <select id="channel" class="form-select" wire:model="channel">
-                            @foreach ($channels as $option)
+                        <label for="saleType" class="form-label">Jenis penjualan</label>
+                        <select id="saleType" class="form-select @error('sale_type') is-invalid @enderror" wire:model="saleType">
+                            @foreach ($saleTypes as $option)
                                 <option value="{{ $option->value }}">{{ $option->label() }}</option>
                             @endforeach
                         </select>
+                        @error('sale_type') <div class="invalid-feedback">{{ $message }}</div> @enderror
                     </div>
                     <div class="col-6">
                         <label for="paymentStatus" class="form-label">Status bayar</label>
@@ -199,7 +200,7 @@
             </div>
         @endforeach
 
-        <button type="button" class="btn btn-outline-primary mb-2" wire:click="addRow">+ Tambah barang</button>
+        <p class="small text-muted mb-2">Baris barang baru muncul sendiri di bawah setelah Anda mengetik.</p>
         @error('items') <div class="text-danger small mb-2">{{ $message }}</div> @enderror
 
         <div class="card mb-3 mt-2">

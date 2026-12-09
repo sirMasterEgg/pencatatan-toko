@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\SaleType;
 use App\Enums\TransactionStatus;
 use App\Models\Customer;
 use App\Models\Product;
@@ -61,7 +62,7 @@ class CustomerController extends Controller
             'customer' => $customer,
             'transactionCount' => (clone $confirmed)->count(),
             'totalSpent' => (int) (clone $confirmed)->sum('total'),
-            'transactions' => $customer->transactions()->latest('transacted_at')->latest('id')->limit(20)->get(),
+            'transactions' => $customer->transactions()->notArchived()->latest('transacted_at')->latest('id')->limit(20)->get(),
             'specialPrices' => $specialPrices,
             'specialProducts' => Product::with('currentPrice')->whereKey(array_keys($specialPrices))->orderBy('name')->get(),
             'selectableProducts' => Product::selectable()->with('currentPrice')->orderBy('name')->get(),
@@ -101,12 +102,14 @@ class CustomerController extends Controller
             'phone' => ['nullable', 'string', 'max:20', Rule::unique('customers', 'phone')->ignore($customer?->id)],
             'address' => ['nullable', 'string', 'max:255'],
             'note' => ['nullable', 'string', 'max:255'],
+            'sale_type' => ['nullable', Rule::enum(SaleType::class)],
         ], [
             'phone.unique' => 'Nomor HP ini sudah dipakai pelanggan lain.',
         ]);
 
         $data['name'] = CustomerService::normalizeText($data['name']);
         $data['address'] = CustomerService::normalizeText($data['address'] ?? null);
+        $data['sale_type'] = $data['sale_type'] ?? SaleType::Retail->value;
 
         return $data;
     }
