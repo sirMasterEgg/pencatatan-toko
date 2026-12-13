@@ -15,6 +15,16 @@
     @error('address')<div class="invalid-feedback">{{ $message }}</div>@enderror
 </div>
 <div class="mb-3">
+    <label for="sale_type" class="form-label">Jenis penjualan bawaan</label>
+    <select id="sale_type" name="sale_type" class="form-select @error('sale_type') is-invalid @enderror">
+        @foreach (\App\Enums\SaleType::cases() as $type)
+            <option value="{{ $type->value }}" @selected(old('sale_type', isset($customer) ? $customer->sale_type->value : 'retail') === $type->value)>{{ $type->label() }}</option>
+        @endforeach
+    </select>
+    @error('sale_type')<div class="invalid-feedback">{{ $message }}</div>@enderror
+    <div class="form-text">Otomatis dipilih di form transaksi saat pelanggan ini dipilih. Tetap bisa diganti per nota.</div>
+</div>
+<div class="mb-3">
     <label for="note" class="form-label">Catatan</label>
     <input type="text" id="note" name="note" value="{{ old('note', $customer->note ?? '') }}" class="form-control @error('note') is-invalid @enderror">
     @error('note')<div class="invalid-feedback">{{ $message }}</div>@enderror

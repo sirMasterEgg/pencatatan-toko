@@ -17,6 +17,10 @@
         </div>
     @endif
 
+    @if ($transaction->isArchived())
+        <div class="alert alert-secondary">Diarsipkan pada {{ $transaction->archived_at->format('d/m/Y H:i') }}. Transaksi ini tidak tampil di daftar transaksi.</div>
+    @endif
+
     @if ($errors->any())
         <div class="alert alert-danger">
             @foreach ($errors->all() as $message)
@@ -29,7 +33,7 @@
         <div class="card-body">
             <dl class="row mb-0">
                 <dt class="col-5">Tanggal</dt><dd class="col-7">{{ $transaction->transacted_at->format('d/m/Y H:i') }}</dd>
-                <dt class="col-5">Saluran</dt><dd class="col-7">{{ $transaction->channel->label() }}</dd>
+                <dt class="col-5">Jenis penjualan</dt><dd class="col-7">{{ $transaction->sale_type->label() }}</dd>
                 <dt class="col-5">Status</dt><dd class="col-7">{{ $transaction->status->label() }}</dd>
                 <dt class="col-5">Status bayar</dt><dd class="col-7">@include('transactions._payment_badge', ['status' => $transaction->payment_status])</dd>
                 @if ($transaction->payment_status === \App\Enums\PaymentStatus::Partial)
@@ -84,6 +88,21 @@
 
     @if ($transaction->isEditable())
         <a href="{{ route('transactions.edit', $transaction) }}" class="btn btn-primary w-100 mb-3">Ubah transaksi</a>
+    @endif
+
+    @if ($cancelled)
+        @if ($transaction->isArchived())
+            <form method="POST" action="{{ route('transactions.unarchive', $transaction) }}">
+                @csrf
+                <button type="submit" class="btn btn-outline-secondary w-100">Keluarkan dari arsip</button>
+            </form>
+        @else
+            <form method="POST" action="{{ route('transactions.archive', $transaction) }}">
+                @csrf
+                <button type="submit" class="btn btn-outline-secondary w-100">Arsipkan</button>
+            </form>
+            <p class="small text-muted mt-2">Transaksi yang diarsipkan tidak tampil di daftar transaksi. Lihat lagi lewat status "Arsip".</p>
+        @endif
     @endif
 
     @if ($draft)

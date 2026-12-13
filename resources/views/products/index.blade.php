@@ -44,14 +44,16 @@
                         @endforeach
                     </select>
                 </div>
-                <div class="col-6">
-                    <label for="filter-category" class="form-label small mb-0">Kategori</label>
-                    <select id="filter-category" name="category" class="form-select">
-                        <option value="">Semua kategori</option>
-                        @foreach ($categories as $category)
-                            <option value="{{ $category }}" @selected(request('category') === $category)>{{ $category }}</option>
-                        @endforeach
-                    </select>
+                <div class="col-12">
+                    <div class="form-label small mb-1">Kategori <span class="text-muted">(pilih satu atau lebih)</span></div>
+                    <div class="d-flex flex-wrap gap-1">
+                        @forelse ($categories as $category)
+                            <input type="checkbox" class="btn-check" name="categories[]" value="{{ $category }}" id="filter-category-{{ $loop->index }}" autocomplete="off" @checked(in_array($category, $selectedCategories, true))>
+                            <label class="btn btn-sm btn-outline-secondary rounded-pill" for="filter-category-{{ $loop->index }}">{{ $category }}</label>
+                        @empty
+                            <span class="small text-muted">Belum ada kategori.</span>
+                        @endforelse
+                    </div>
                 </div>
                 <div class="col-6">
                     <label for="filter-min-price" class="form-label small mb-0">Harga minimal</label>
@@ -85,6 +87,9 @@
                             <small class="text-muted">{{ $product->unit }}</small>
                             @if ($sort === 'best_selling')
                                 <small class="text-muted">· Terjual {{ \App\Support\Format::quantity($product->sold_quantity) }}</small>
+                            @endif
+                            @if ($product->categories->isNotEmpty())
+                                <div>@include('products._categories', ['categories' => $product->categories])</div>
                             @endif
                         </div>
                         <div class="text-end">

@@ -43,7 +43,7 @@ test('input transaksi terlewat: beberapa nota sekali simpan', async ({ page }) =
     await expect(page.getByLabel('Harga baris 1')).toHaveValue('3.000');
     await page.getByLabel('Jumlah baris 1').fill('2');
     await page.getByLabel('Jumlah baris 1').blur();
-    await page.getByRole('button', { name: '+ Tambah barang' }).click();
+    // Tugas 38: baris kedua muncul sendiri setelah barang baris pertama diketik.
     await expect(page.getByText('Ikut nota 1')).toBeVisible();
     await pickProduct(page, 2, `teh terlewat ${suffix}`, teh);
 
@@ -83,6 +83,8 @@ test('input transaksi terlewat: nota yang salah tetap di layar, nota lain tersim
 
     await pickProduct(page, 1, `roti terlewat ${suffix}`, roti);
     await page.getByRole('button', { name: '+ Nota baru' }).click();
+    // Tugas 38: baris 2 sudah ada sebelum "+ Nota baru", jadi tunggu sampai baris itu menjadi nota 2.
+    await expect(page.getByLabel('Nota baris 2')).toHaveValue('2');
     await page.getByLabel('Barang baris 2').fill('tidak dipilih');
 
     await page.getByRole('button', { name: 'Simpan semua' }).click();

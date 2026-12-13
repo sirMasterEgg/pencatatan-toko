@@ -2,9 +2,9 @@
 
 namespace App\Services;
 
-use App\Enums\Channel;
 use App\Enums\PaymentStatus;
 use App\Enums\ProductStatus;
+use App\Enums\SaleType;
 use App\Enums\TransactionStatus;
 use App\Models\Product;
 use App\Models\Transaction;
@@ -14,42 +14,38 @@ use Illuminate\Support\Facades\DB;
 
 class DailyReportService
 {
-    public function forDate(CarbonInterface $date): array
+    /**
+     * Semua transaksi dikonfirmasi yang belum lunas (Belum bayar atau Sebagian) dari tanggal berapa pun,
+     * untuk peringatan di laporan harian dan beranda (tugas 36).
+     * 'transactions' berisi paling banyak $limit transaksi, yang terlama lebih dulu.
+     *
+     * @return array{count: int, total: int, transactions: \Illuminate\Support\Collection<int, Transaction>}
+     */
+    public function outstanding(int $limit = 10): array
     {
-        $start = $date->copy()->startOfDay();
-        $end = $date->copy()->endOfDay();
-
-        $confirmed = fn () => Transaction::query()
+        $query = fn () => Transaction::query()
             ->where('status', TransactionStatus::Confirmed)
-            ->whereBetween('transacted_at', [$start, $end]);
+            ->whereIn('payment_status', [PaymentStatus::Unpaid, PaymentStatus::Partial]);
 
-        $revenue = (int) $confirmed()->sum('total');
-        $count = $confirmed()->count();
+        return [
+            'count' => $query()->count(),
+            'total' => (int) $query()->sum('total') - (int) $query()->sum('paid_amount'),
+            'transactions' => $query()->with('customer')->orderBy('transacted_at')->orderBy('id')->limit($limit)->get(),
+        ];
+    }
 
-        $unpaid = $confirmed()->whereIn('payment_status', [PaymentStatus::Unpaid, PaymentStatus::Partial]);
-        $unpaidTotal = (int) (clone $unpaid)->sum('total') - (int) (clone $unpaid)->sum('paid_amount');
-        $unpaidCount = (clone $unpaid)->count();
-
-        $cancelledCount = Transaction::query()
-            ->where('status', TransactionStatus::Cancelled)
-            ->whereBetween('transacted_at', [$start, $end])
-            ->count();
-
-        $byChannel = collect(Channel::cases())->map(function (Channel $channel) use ($confirmed) {
-            $query = $confirmed()->where('channel', $channel);
-
-            return [
-                'channel' => $channel,
-                'count' => (clone $query)->count(),
-                'revenue' => (int) (clone $query)->sum('total'),
-            ];
-        })->all();
-
-        $topProducts = TransactionItem::query()
+    /**
+     * Paling banyak 10 barang dengan omzet terbesar dari transaksi dikonfirmasi pada rentang waktu itu.
+     * $saleType null: semua nota. Eceran atau Grosir: hanya nota dengan jenis penjualan itu (tugas 37).
+     */
+    private function topProducts(CarbonInterface $start, CarbonInterface $end, ?SaleType $saleType = null): array
+    {
+        return TransactionItem::query()
             ->join('transactions', 'transactions.id', '=', 'transaction_items.transaction_id')
             ->join('products', 'products.id', '=', 'transaction_items.product_id')
             ->where('transactions.status', TransactionStatus::Confirmed->value)
             ->whereBetween('transactions.transacted_at', [$start, $end])
+            ->when($saleType, fn ($query) => $query->where('transactions.sale_type', $saleType->value))
             ->groupBy('transaction_items.product_id', 'products.name', 'products.unit')
             ->orderByDesc('revenue')
             ->limit(10)
@@ -68,6 +64,29 @@ class DailyReportService
                 'revenue' => (int) $row->revenue,
             ])
             ->all();
+    }
+
+    public function forDate(CarbonInterface $date): array
+    {
+        $start = $date->copy()->startOfDay();
+        $end = $date->copy()->endOfDay();
+
+        $confirmed = fn () => Transaction::query()
+            ->where('status', TransactionStatus::Confirmed)
+            ->whereBetween('transacted_at', [$start, $end]);
+
+        $revenue = (int) $confirmed()->sum('total');
+        $count = $confirmed()->count();
+
+        $unpaid = $confirmed()->whereIn('payment_status', [PaymentStatus::Unpaid, PaymentStatus::Partial]);
+        $unpaidTotal = (int) (clone $unpaid)->sum('total') - (int) (clone $unpaid)->sum('paid_amount');
+        $unpaidCount = (clone $unpaid)->count();
+
+        $cancelledCount = Transaction::query()
+            ->where('status', TransactionStatus::Cancelled)
+            ->whereNull('archived_at')
+            ->whereBetween('transacted_at', [$start, $end])
+            ->count();
 
         $newProductsCount = Product::query()
             ->where('status', ProductStatus::NeedsReview)
@@ -82,8 +101,9 @@ class DailyReportService
             'unpaid_total' => $unpaidTotal,
             'unpaid_count' => $unpaidCount,
             'cancelled_count' => $cancelledCount,
-            'by_channel' => $byChannel,
-            'top_products' => $topProducts,
+            'top_products' => $this->topProducts($start, $end),
+            'top_products_retail' => $this->topProducts($start, $end, SaleType::Retail),
+            'top_products_wholesale' => $this->topProducts($start, $end, SaleType::Wholesale),
             'new_products_count' => $newProductsCount,
             'transactions' => $confirmed()->with('customer')->orderByDesc('transacted_at')->orderByDesc('id')->get(),
         ];

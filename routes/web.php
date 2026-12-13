@@ -31,6 +31,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/transactions/{transaction}/edit', [TransactionController::class, 'edit'])->name('transactions.edit');
     Route::delete('/transactions/{transaction}', [TransactionController::class, 'destroy'])->name('transactions.destroy');
     Route::post('/transactions/{transaction}/cancel', [TransactionController::class, 'cancel'])->name('transactions.cancel');
+    Route::post('/transactions/{transaction}/archive', [TransactionController::class, 'archive'])->name('transactions.archive');
+    Route::post('/transactions/{transaction}/unarchive', [TransactionController::class, 'unarchive'])->name('transactions.unarchive');
     Route::post('/transactions/{transaction}/payment-status', [TransactionController::class, 'updatePaymentStatus'])->name('transactions.payment-status');
 
     Route::resource('customers', CustomerController::class);

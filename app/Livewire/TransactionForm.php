@@ -2,8 +2,8 @@
 
 namespace App\Livewire;
 
-use App\Enums\Channel;
 use App\Enums\PaymentStatus;
+use App\Enums\SaleType;
 use App\Enums\TransactionStatus;
 use App\Models\Customer;
 use App\Models\Product;
@@ -35,7 +35,10 @@ class TransactionForm extends Component
      */
     public bool $autoTime = true;
 
-    public string $channel = 'store';
+    /**
+     * Eceran atau Grosir. Mengikuti jenis bawaan pelanggan saat pelanggan dipilih (tugas 34).
+     */
+    public string $saleType = 'retail';
 
     public string $paymentStatus = 'paid';
 
@@ -105,7 +108,6 @@ class TransactionForm extends Component
         $this->originalStatus = $transaction->status->value;
         $this->autoTime = false;
         $this->transactedAt = $transaction->transacted_at->format('Y-m-d\TH:i');
-        $this->channel = $transaction->channel->value;
         $this->paymentStatus = $transaction->payment_status->value;
         $this->paidAmount = $transaction->payment_status === PaymentStatus::Partial ? Format::thousands($transaction->paid_amount) : '';
         $this->note = $transaction->note ?? '';
@@ -113,6 +115,9 @@ class TransactionForm extends Component
         if ($transaction->customer) {
             $this->selectCustomer($transaction->customer->id);
         }
+
+        // Setelah selectCustomer, agar jenis penjualan asli nota tidak tertimpa jenis bawaan pelanggan.
+        $this->saleType = $transaction->sale_type->value;
 
         $this->items = $transaction->items
             ->map(fn (TransactionItem $item) => array_merge($this->emptyRow(), [
@@ -128,9 +133,7 @@ class TransactionForm extends Component
             ]))
             ->all();
 
-        if (count($this->items) === 0) {
-            $this->items = [$this->emptyRow()];
-        }
+        $this->ensureTrailingRow();
     }
 
     private function emptyRow(): array
@@ -153,9 +156,32 @@ class TransactionForm extends Component
         ];
     }
 
+    /**
+     * Tidak punya tombol lagi sejak tugas 38 (baris baru muncul sendiri). Tetap ada untuk tes lama.
+     */
     public function addRow(): void
     {
         $this->items[] = $this->emptyRow();
+    }
+
+    /**
+     * Baris kosong (mode cari, belum diketik) yang selalu ada di paling bawah (tugas 38).
+     */
+    private static function isBlankRow(array $row): bool
+    {
+        return $row['mode'] === 'search' && trim((string) $row['search']) === '';
+    }
+
+    /**
+     * Pastikan baris terakhir adalah baris kosong. Jika tidak, tambahkan satu di bawahnya.
+     */
+    private function ensureTrailingRow(): void
+    {
+        $last = end($this->items);
+
+        if ($last === false || ! self::isBlankRow($last)) {
+            $this->items[] = $this->emptyRow();
+        }
     }
 
     public function removeRow(int $index): void
@@ -163,9 +189,7 @@ class TransactionForm extends Component
         unset($this->items[$index]);
         $this->items = array_values($this->items);
 
-        if (count($this->items) === 0) {
-            $this->items = [$this->emptyRow()];
-        }
+        $this->ensureTrailingRow();
     }
 
     public function updated($property, $value): void
@@ -175,6 +199,11 @@ class TransactionForm extends Component
             $value = trim((string) $value);
 
             $this->items[$index]['results'] = $value === '' ? [] : $this->searchProducts($value);
+
+            // Mengetik di baris mana pun (termasuk baris paling bawah) memunculkan baris kosong baru di bawah.
+            if ($value !== '') {
+                $this->ensureTrailingRow();
+            }
 
             return;
         }
@@ -254,6 +283,8 @@ class TransactionForm extends Component
             'search' => '',
             'results' => [],
         ]);
+
+        $this->ensureTrailingRow();
     }
 
     public function startNewProduct(int $index): void
@@ -271,6 +302,8 @@ class TransactionForm extends Component
             'unit_price' => null,
             'cost_price' => null,
         ]);
+
+        $this->ensureTrailingRow();
     }
 
     public function resetRow(int $index): void
@@ -293,6 +326,7 @@ class TransactionForm extends Component
         $this->customerLabel = $customer->phone ? $customer->displayName().' ('.$customer->phone.')' : $customer->displayName();
         $this->customerSearch = '';
         $this->customerResults = [];
+        $this->saleType = $customer->sale_type->value;
         $this->refreshCustomerPrices();
     }
 
@@ -321,6 +355,7 @@ class TransactionForm extends Component
         $this->customerName = '';
         $this->customerPhone = '';
         $this->customerAddress = '';
+        $this->saleType = SaleType::Retail->value;
         $this->refreshCustomerPrices();
     }
 
@@ -411,10 +446,7 @@ class TransactionForm extends Component
     {
         $this->resetErrorBag();
 
-        $this->items = array_values(array_filter(
-            $this->items,
-            fn (array $row) => ! ($row['mode'] === 'search' && trim($row['search']) === ''),
-        ));
+        $this->items = array_values(array_filter($this->items, fn (array $row) => ! self::isBlankRow($row)));
 
         $pending = false;
         foreach ($this->items as $i => $row) {
@@ -424,6 +456,8 @@ class TransactionForm extends Component
             }
         }
         if ($pending) {
+            $this->ensureTrailingRow();
+
             return;
         }
 
@@ -466,13 +500,17 @@ class TransactionForm extends Component
 
         $data = [
             'transacted_at' => $this->autoTime ? now()->format('Y-m-d H:i:s') : str_replace('T', ' ', $this->transactedAt),
-            'channel' => $this->channel,
+            'sale_type' => $this->saleType,
             'payment_status' => $this->paymentStatus,
             'paid_amount' => $this->paymentStatus === PaymentStatus::Partial->value ? Parse::rupiah($this->paidAmount) : null,
             'note' => $this->note !== '' ? $this->note : null,
             'customer' => $customer,
             'items' => $items,
         ];
+
+        // Jika simpan ditolak (galat validasi), form tetap punya baris kosong di bawah.
+        // Baris kosong ditaruh paling akhir, jadi nomor baris pada pesan galat tidak bergeser.
+        $this->ensureTrailingRow();
 
         if ($this->transactionId !== null) {
             $transaction = $service->update(Transaction::findOrFail($this->transactionId), $data, $status);
@@ -502,8 +540,8 @@ class TransactionForm extends Component
         return view('livewire.transaction-form', [
             'units' => config('shop.units'),
             'decimalUnits' => config('shop.decimal_units'),
-            'channels' => Channel::cases(),
             'paymentStatuses' => PaymentStatus::cases(),
+            'saleTypes' => SaleType::cases(),
         ]);
     }
 }

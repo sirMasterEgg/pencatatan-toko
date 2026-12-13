@@ -8,10 +8,11 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
-#[Fillable(['name', 'unit', 'category', 'code', 'status', 'merged_into_id', 'created_from_transaction_id'])]
+#[Fillable(['name', 'unit', 'code', 'status', 'merged_into_id', 'created_from_transaction_id'])]
 class Product extends Model
 {
     /** @use HasFactory<ProductFactory> */
@@ -32,6 +33,14 @@ class Product extends Model
     public function prices(): HasMany
     {
         return $this->hasMany(ProductPrice::class);
+    }
+
+    /**
+     * Kategori barang (chip), urut nama. Sejak tugas 33.
+     */
+    public function categories(): BelongsToMany
+    {
+        return $this->belongsToMany(Category::class)->orderBy('categories.name');
     }
 
     public function items(): HasMany

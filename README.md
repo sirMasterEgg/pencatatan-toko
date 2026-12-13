@@ -2,7 +2,7 @@
 
 Aplikasi pencatatan penjualan untuk satu toko kecil, dipakai pemilik lewat HP. Prinsipnya transaction-first: pemilik langsung mencatat transaksi, dan barang serta harga yang belum ada dibuat di layar transaksi yang sama.
 
-Status: **tahap 1 selesai** (Tugas 01 sampai 31 di `docs/instruksi/`).
+Status: **tahap 1 selesai** (Tugas 01 sampai 39 di `docs/instruksi/`).
 
 ## Tech stack
 
@@ -76,6 +76,7 @@ Tes e2e berjalan dengan satu worker dan emulasi layar HP, karena semua tes berba
 - **Simpan & transaksi baru**: menyimpan transaksi lalu langsung membuka form kosong untuk pembeli berikutnya, dengan tautan ke transaksi yang baru disimpan
 - **Jumlah dan diskon cepat diisi**: di form transaksi, kolom Jumlah (1) dan Diskon (0) langsung kosong saat pertama kali disentuh, dan kembali ke nilai bawaan jika ditinggal kosong
 - **Filter dan urutan barang**: daftar barang bisa disaring per satuan, kategori, dan rentang harga, dan diurutkan menurut nama, harga, tanggal ditambahkan, atau paling laku
+- **Kategori chip**: satu barang bisa punya beberapa kategori. Di form barang, ketik kategori lalu tekan Enter atau koma untuk menjadikannya chip. Filter daftar barang memakai chip yang bisa dipilih lebih dari satu (barang tampil jika punya salah satunya)
 - **Cari barang per satuan**: di form transaksi, hasil cari barang dikelompokkan per satuan lalu urut nama. Pencarian barang dan pelanggan jalan sejak huruf pertama, setelah berhenti mengetik sebentar
 - **Cari barang tahan salah ketik**: di form transaksi dan daftar barang, salah ketik kecil (`gual` untuk GULA) tetap menemukan barangnya. Barang yang hanya mirip tampil jika tidak ada yang cocok persis
 - **Pelanggan huruf besar**: nama dan alamat pelanggan disimpan huruf besar dan ditampilkan sebagai "NAMA - ALAMAT"
@@ -83,9 +84,15 @@ Tes e2e berjalan dengan satu worker dan emulasi layar HP, karena semua tes berba
 - **Bayar sebagian**: status "Sebagian" mencatat nominal yang sudah dibayar, dan piutang dihitung dari sisanya
 - **Alamat pelanggan baru**: pelanggan baru dari form transaksi bisa langsung diberi alamat (opsional)
 - **Input transaksi terlewat**: banyak transaksi yang terlewat dicatat sekaligus dalam satu tabel (satu baris satu barang, dikelompokkan per nomor nota), lalu disimpan sekali tekan. Harga otomatis memakai harga pada tanggal transaksi. Nota yang salah tetap di layar untuk diperbaiki, nota lain langsung tersimpan
+- **Draf input transaksi terlewat**: isian tabel input transaksi terlewat bisa disimpan sebagai draf ("Simpan draf") dan otomatis dimuat lagi saat halaman dibuka. Hanya ada satu draf. Draf terhapus setelah semua nota tersimpan, atau lewat "Buang draf"
+- **Baris barang otomatis**: di form transaksi dan input transaksi terlewat tidak ada tombol "+ Tambah barang". Begitu barang diketik, baris kosong baru muncul sendiri di bawahnya. Baris kosong paling bawah diabaikan saat simpan
 - **Transaksi baru**: form Livewire untuk mencari barang, membuat barang baru beserta harganya, memilih atau membuat pelanggan, lalu menyimpan semuanya sekaligus dalam satu transaksi database. Barang dari form berstatus "Perlu dirapikan"
 - **Daftar dan detail transaksi**: filter tanggal, status, status bayar, dan pencarian. Transaksi bisa dibatalkan dan status bayarnya bisa diubah. Isi transaksi yang sudah disimpan tidak bisa diubah
-- **Beranda dan laporan harian**: omzet, jumlah transaksi, rata-rata nota, piutang, rekap per saluran, dan barang terlaris. Hanya transaksi yang dikonfirmasi yang dihitung
+- **Arsip transaksi dibatalkan**: transaksi yang dibatalkan bisa dipindah ke arsip agar tidak tampil di daftar transaksi. Arsip dilihat lewat status "Arsip" dan transaksinya bisa dikeluarkan lagi
+- **Eceran dan grosir**: setiap nota punya jenis penjualan Eceran atau Grosir. Pelanggan punya jenis bawaan yang otomatis terpilih saat pelanggan dipilih di form transaksi atau input transaksi terlewat, dan tetap bisa diganti per nota. Pembeli umum bawaannya Eceran
+- **Satu pintu pemesanan**: semua transaksi tercatat lewat satu saluran (Toko). Pilihan saluran WhatsApp dan Telepon sudah dihapus, dan transaksi lama ikut dipindah ke Toko
+- **Beranda dan laporan harian**: omzet, jumlah transaksi, rata-rata nota, piutang, dan barang terlaris (dipisah eceran dan grosir). Hanya transaksi yang dikonfirmasi yang dihitung
+- **Peringatan belum lunas**: laporan harian dan beranda menampilkan peringatan berisi semua transaksi yang belum bayar atau baru dibayar sebagian, dari tanggal berapa pun, beserta total piutangnya. Yang terlama tampil paling atas
 
 ## Belum ada
 
@@ -127,7 +134,7 @@ Semua rute selain `/login` wajib login.
 | Beranda | `GET /` |
 | Barang | `/products` (daftar, tambah, detail, ubah), `POST /products/{id}/prices`, `POST /products/{id}/mark-reviewed`, `GET /products/bulk-price`, `POST /products/bulk-price/preview`, `POST /products/bulk-price` |
 | Pelanggan | `/customers` (resource lengkap), `POST /customers/{id}/prices`, `POST /customers/{id}/prices/{product}/stop` |
-| Transaksi | `GET /transactions`, `GET /transactions/create`, `GET /transactions/bulk`, `GET /transactions/{id}`, `GET /transactions/{id}/edit`, `DELETE /transactions/{id}` (hanya draf), `POST /transactions/{id}/cancel`, `POST /transactions/{id}/payment-status` |
+| Transaksi | `GET /transactions`, `GET /transactions/create`, `GET /transactions/bulk`, `GET /transactions/{id}`, `GET /transactions/{id}/edit`, `DELETE /transactions/{id}` (hanya draf), `POST /transactions/{id}/cancel`, `POST /transactions/{id}/archive`, `POST /transactions/{id}/unarchive`, `POST /transactions/{id}/payment-status` |
 | Laporan | `GET /reports/daily` |
 
 Daftar lengkap ada di `php artisan route:list`.

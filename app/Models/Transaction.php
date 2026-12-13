@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\Channel;
 use App\Enums\PaymentStatus;
+use App\Enums\SaleType;
 use App\Enums\TransactionStatus;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
@@ -11,9 +12,16 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['number', 'transacted_at', 'customer_id', 'channel', 'input_source', 'status', 'payment_status', 'total', 'paid_amount', 'note', 'cancelled_at', 'cancel_reason'])]
+#[Fillable(['number', 'transacted_at', 'customer_id', 'channel', 'input_source', 'status', 'payment_status', 'total', 'paid_amount', 'note', 'cancelled_at', 'cancel_reason', 'sale_type', 'archived_at'])]
 class Transaction extends Model
 {
+    /**
+     * Transaksi bawaannya Eceran (tugas 34).
+     */
+    protected $attributes = [
+        'sale_type' => 'retail',
+    ];
+
     /**
      * Get the attributes that should be cast.
      *
@@ -24,9 +32,11 @@ class Transaction extends Model
         return [
             'transacted_at' => 'datetime',
             'cancelled_at' => 'datetime',
+            'archived_at' => 'datetime',
             'status' => TransactionStatus::class,
             'payment_status' => PaymentStatus::class,
             'channel' => Channel::class,
+            'sale_type' => SaleType::class,
             'total' => 'integer',
             'paid_amount' => 'integer',
         ];
@@ -57,6 +67,19 @@ class Transaction extends Model
     public function remainingAmount(): int
     {
         return max(0, $this->total - $this->paid_amount);
+    }
+
+    /**
+     * Transaksi dibatalkan yang dipindah ke arsip (tugas 35).
+     */
+    public function isArchived(): bool
+    {
+        return $this->archived_at !== null;
+    }
+
+    public function scopeNotArchived(Builder $query): void
+    {
+        $query->whereNull('archived_at');
     }
 
     public function scopeConfirmed(Builder $query): void

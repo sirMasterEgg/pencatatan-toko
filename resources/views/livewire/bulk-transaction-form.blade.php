@@ -2,16 +2,8 @@
     <form wire:submit="save">
         <div class="card mb-3">
             <div class="card-body">
-                <p class="small text-muted mb-2">Satu baris untuk satu barang. Baris dengan nomor nota yang sama menjadi satu transaksi. Tanggal, pelanggan, saluran, dan status bayar diisi di baris pertama nota.</p>
+                <p class="small text-muted mb-2">Satu baris untuk satu barang. Baris dengan nomor nota yang sama menjadi satu transaksi. Tanggal, pelanggan, jenis penjualan, dan status bayar diisi di baris pertama nota.</p>
                 <div class="row g-2">
-                    <div class="col-6 col-lg-3">
-                        <label for="defaultChannel" class="form-label small mb-0">Saluran bawaan</label>
-                        <select id="defaultChannel" class="form-select form-select-sm" wire:model.live="defaultChannel">
-                            @foreach ($channels as $option)
-                                <option value="{{ $option->value }}">{{ $option->label() }}</option>
-                            @endforeach
-                        </select>
-                    </div>
                     <div class="col-6 col-lg-3">
                         <label for="defaultPaymentStatus" class="form-label small mb-0">Status bayar bawaan</label>
                         <select id="defaultPaymentStatus" class="form-select form-select-sm" wire:model.live="defaultPaymentStatus">
@@ -23,6 +15,13 @@
                 </div>
             </div>
         </div>
+
+        @if ($draftSavedAt !== null)
+            <div class="alert alert-info d-flex flex-wrap justify-content-between align-items-center gap-2" data-draft-info>
+                <span>Draf tersimpan {{ $draftSavedAt }}. Buka halaman ini lagi kapan saja untuk melanjutkan.</span>
+                <button type="button" class="btn btn-outline-danger btn-sm" wire:click="discardDraft" wire:confirm="Buang draf? Semua isian tabel akan dikosongkan.">Buang draf</button>
+            </div>
+        @endif
 
         @if (count($saved) > 0)
             <div class="alert alert-success">
@@ -82,8 +81,8 @@
                             @endif
                             <div class="row g-1 mt-1">
                                 <div class="col-6">
-                                    <select class="form-select form-select-sm @error("rows.$i.channel") is-invalid @enderror" aria-label="Saluran baris {{ $n }}" wire:model="rows.{{ $i }}.channel">
-                                        @foreach ($channels as $option)
+                                    <select class="form-select form-select-sm @error("rows.$i.sale_type") is-invalid @enderror" aria-label="Jenis penjualan baris {{ $n }}" wire:model="rows.{{ $i }}.sale_type">
+                                        @foreach ($saleTypes as $option)
                                             <option value="{{ $option->value }}">{{ $option->label() }}</option>
                                         @endforeach
                                     </select>
@@ -137,7 +136,6 @@
         @endforeach
 
         <div class="d-flex flex-wrap gap-2 mb-3">
-            <button type="button" class="btn btn-outline-primary" wire:click="addRow" @disabled(count($rows) >= \App\Livewire\BulkTransactionForm::MAX_ROWS)>+ Tambah barang</button>
             <button type="button" class="btn btn-outline-primary" wire:click="addNota" @disabled(count($rows) >= \App\Livewire\BulkTransactionForm::MAX_ROWS)>+ Nota baru</button>
         </div>
         @if (count($rows) >= \App\Livewire\BulkTransactionForm::MAX_ROWS)
@@ -146,10 +144,13 @@
 
         <div class="sticky-actions bg-white border-top p-3">
             <div class="d-flex justify-content-between align-items-center mb-2">
-                <span>{{ $this->notaCount() }} nota, {{ count($rows) }} baris</span>
+                <span>{{ $this->notaCount() }} nota, {{ $this->filledRowCount() }} baris</span>
                 <strong>{{ \App\Support\Format::rupiah($this->total()) }}</strong>
             </div>
-            <button type="submit" class="btn btn-primary w-100" wire:loading.attr="disabled">Simpan semua</button>
+            <div class="d-flex gap-2">
+                <button type="button" class="btn btn-outline-secondary flex-fill" wire:click="saveDraft" wire:loading.attr="disabled">Simpan draf</button>
+                <button type="submit" class="btn btn-primary flex-fill" wire:loading.attr="disabled">Simpan semua</button>
+            </div>
         </div>
     </form>
 </div>

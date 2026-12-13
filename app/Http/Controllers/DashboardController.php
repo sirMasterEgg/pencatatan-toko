@@ -13,6 +13,7 @@ class DashboardController extends Controller
     {
         return view('dashboard', [
             'report' => $service->forDate(today()),
+            'outstanding' => $service->outstanding(),
             'needsReviewCount' => Product::where('status', ProductStatus::NeedsReview)->count(),
         ]);
     }

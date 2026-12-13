@@ -15,7 +15,14 @@
         <div class="card-body">
             <dl class="row mb-0">
                 <dt class="col-5">Satuan</dt><dd class="col-7">{{ $product->unit }}</dd>
-                <dt class="col-5">Kategori</dt><dd class="col-7">{{ $product->category ?: '-' }}</dd>
+                <dt class="col-5">Kategori</dt>
+                <dd class="col-7">
+                    @if ($product->categories->isEmpty())
+                        -
+                    @else
+                        @include('products._categories', ['categories' => $product->categories])
+                    @endif
+                </dd>
                 <dt class="col-5">Kode</dt><dd class="col-7">{{ $product->code ?: '-' }}</dd>
                 <dt class="col-5">Harga jual saat ini</dt>
                 <dd class="col-7">{{ $product->currentPrice ? \App\Support\Format::rupiah($product->currentPrice->sell_price) : '-' }}</dd>

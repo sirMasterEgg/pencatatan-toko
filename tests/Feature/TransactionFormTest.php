@@ -245,7 +245,6 @@ class TransactionFormTest extends TestCase
         Livewire::test(TransactionForm::class, ['transaction' => $transaction])
             ->assertSet('transactionId', $transaction->id)
             ->assertSet('originalStatus', 'confirmed')
-            ->assertSet('channel', 'whatsapp')
             ->assertSet('paymentStatus', 'unpaid')
             ->assertSet('note', 'Antar sore')
             ->assertSet('customerMode', 'existing')

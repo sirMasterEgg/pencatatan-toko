@@ -11,6 +11,8 @@
 
     @include('reports._summary')
 
+    @include('reports._outstanding')
+
     @if ($needsReviewCount > 0)
         <div class="alert alert-warning">
             {{ $needsReviewCount }} barang perlu dirapikan.
