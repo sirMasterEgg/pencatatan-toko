@@ -48,12 +48,15 @@ File ini untuk Anda (pemilik proyek), bukan untuk model AI. Isinya cara memakai 
 | `37-terlaris-eceran-grosir.md` | Barang terlaris dipisah eceran dan grosir di laporan harian | Model AI |
 | `38-baris-barang-otomatis.md` | Tombol "+ Tambah barang" dihapus, baris kosong baru muncul sendiri saat mengetik | Model AI |
 | `39-draf-input-terlewat.md` | Simpan isian input transaksi terlewat sebagai draf | Model AI |
+| `40-judul-catatan-toko.md` | Navbar dan judul tab selalu "Catatan Toko", tidak tergantung `APP_NAME` | Model AI |
+| `41-kategori-jadi-tag.md` | Kategori diganti nama menjadi tag, di layar, kode, dan database | Model AI |
+| `42-aksi-massal-barang.md` | Aksi massal di daftar barang: tambah/hapus tag, ubah status, tandai sudah diperiksa, ubah satuan | Model AI |
 
 ## Cara pakai
 
 1. Salin folder ini ke dalam proyek, misalnya ke `docs/instruksi/`.
 2. Pindahkan `CLAUDE.md` ke akar proyek jika Anda memakai Claude Code. File itu ringkasan `00-aturan-umum.md` dan mengandaikan file tugas berada di `docs/instruksi/`. Untuk alat lain yang membaca file aturan otomatis, salin isinya ke file yang sesuai, misalnya `AGENTS.md`.
-3. Kerjakan tugas berurutan dari 01 sampai 39. Satu tugas satu sesi percakapan baru. Tugas 01 sampai 10 membangun tahap 1. Tugas 11 dan seterusnya adalah perbaikan setelah tahap 1 selesai.
+3. Kerjakan tugas berurutan dari 01 sampai 42. Satu tugas satu sesi percakapan baru. Tugas 01 sampai 10 membangun tahap 1. Tugas 11 dan seterusnya adalah perbaikan setelah tahap 1 selesai.
 4. Di awal setiap sesi, berikan perintah seperti ini:
 
    ```
@@ -84,6 +87,9 @@ File ini untuk Anda (pemilik proyek), bukan untuk model AI. Isinya cara memakai 
 - Tugas 33 menghapus kolom `products.category` setelah datanya dipindah ke tabel `categories`. Buat cadangan database sebelum menjalankan migrasinya pada data sungguhan.
 - Tugas 34 dan 38 paling berisiko di rangkaian ini, karena mengubah form transaksi, input transaksi terlewat, dan (tugas 34) `TransactionService`. Periksa laporannya dengan teliti.
 - Tugas 37 butuh tugas 34, dan tugas 39 butuh tugas 38. Jangan menukar urutannya.
+- Tugas 40 sampai 42 juga sudah diuji sebelum ditulis: semua tes lulus (386 PHPUnit dan 52 e2e setelah tugas 42).
+- Tugas 41 hanya mengganti nama "kategori" menjadi "tag", tetapi menyentuh banyak file dan membuat tabel baru lalu menghapus tabel lama. Buat cadangan database sebelum menjalankan migrasinya pada data sungguhan. Tes `ProductCategoryTest` dan `kategori-chip.spec.js` memang diminta dihapus dan diganti.
+- Tugas 42 memakai nama dari tugas 41 (`tags`, `syncTags`). Jangan menukar urutannya. Satu tes e2e lama (`filter-barang.spec.js`) memang diminta diubah. Jika model mengusulkan Livewire untuk aksi massal, tolak: keputusannya form biasa dan JavaScript kecil.
 - Tugas 17 dan 18 juga berpasangan. Setelah tugas 17, harga pelanggan sudah bisa diatur, tetapi form transaksi baru memakainya setelah tugas 18. Tugas 18 paling berisiko di rangkaian ini, karena mengubah form transaksi dan `TransactionService`.
 
 ## Keputusan yang sudah diambil
@@ -108,7 +114,7 @@ File ini untuk Anda (pemilik proyek), bukan untuk model AI. Isinya cara memakai 
 | Harga pelanggan | Angka tetap per pelanggan per barang, disimpan sebagai riwayat. Diatur di halaman pelanggan atau lewat "Jadikan harga pelanggan" di form transaksi. Urutan: harga khusus nota, harga pelanggan, harga umum (tugas 17 dan 18) |
 | Simpan & transaksi baru | Tombol ketiga di form transaksi baru dan saat mengubah draf. Menyimpan sebagai transaksi, lalu membuka form kosong (tanggal sekarang) dengan tautan ke transaksi tadi. Tidak tampil saat mengubah transaksi yang sudah dikonfirmasi (tugas 20) |
 | Jumlah dan Diskon di form transaksi | Berisi 1 dan 0. Saat pertama kali disentuh langsung kosong, dan kembali ke 1 atau 0 jika ditinggal kosong (tugas 21) |
-| Daftar barang | Filter satuan, kategori, rentang harga. Urutan nama, harga, tanggal ditambahkan, dan paling laku (tugas 22). Filter kategori berupa chip multi pilihan sejak tugas 33 |
+| Daftar barang | Filter satuan, tag, rentang harga. Urutan nama, harga, tanggal ditambahkan, dan paling laku (tugas 22). Filter tag berupa chip multi pilihan sejak tugas 33 |
 | Hasil cari barang | Dikelompokkan per satuan mengikuti urutan config, nama A-Z di dalam kelompok, maksimal 20 (tugas 23). 20 barang diambil menurut urutan `ProductSearchService` (tugas 28) |
 | Kapan pencarian jalan | Di form transaksi, cari barang dan pelanggan jalan sejak huruf pertama setelah berhenti mengetik 300 ms (debounce). Tidak ada minimal 2 huruf lagi. Daftar barang tetap memakai tombol "Cari" (tugas 27) |
 | Cari barang tahan salah ketik | Dikerjakan di PHP oleh `ProductSearchService`, tanpa Algolia, Scout, atau paket lain (katalog di bawah 2.000 barang). Dipakai di form transaksi dan daftar barang. Barang mirip hanya tampil jika tidak ada yang cocok persis. Cari pelanggan tetap `LIKE` (tugas 28) |
@@ -119,7 +125,10 @@ File ini untuk Anda (pemilik proyek), bukan untuk model AI. Isinya cara memakai 
 | Bayar sebagian | Satu angka "sudah dibayar" (bukan riwayat cicilan). Piutang = sisa yang belum dibayar (tugas 26) |
 | Ubah harga massal | Naik atau turun dalam rupiah, harga modal opsional, bisa dijadwalkan, ada pratinjau. Harga pelanggan ikut berubah jika dicentang (bawaan tercentang) (tugas 19). Pencarian menyaring di browser tanpa muat ulang (cocok sebagian, tidak tahan salah ketik), centang tidak hilang dan bisa bertambah, "Pilih semua" hanya untuk yang tampil, ada penanda "N barang dipilih" dan saklar "Tampilkan hanya yang dipilih" (tugas 31) |
 | Saluran pemesanan | Satu pintu: semua transaksi `store` (Toko). Pilihan saluran dan rekap per saluran dihapus. Data lama WhatsApp/Telepon diubah menjadi Toko lewat migrasi (tugas 32, menggantikan saluran di tugas 06, 07, 09, dan 30) |
-| Kategori barang | Chip, satu barang boleh banyak kategori (maks 10, tiap kategori maks 50 huruf), disimpan di tabel `categories` dan `category_product`. Diisi di form tambah/ubah barang (Enter atau koma, ada saran dari kategori yang sudah ada). Filter daftar barang memakai chip dan logika ATAU (tugas 33, menggantikan kolom teks kategori di tugas 04 dan 22) |
+| Kategori barang (sejak tugas 41 bernama tag) | Chip, satu barang boleh banyak kategori (maks 10, tiap kategori maks 50 huruf), disimpan di tabel `categories` dan `category_product`. Diisi di form tambah/ubah barang (Enter atau koma, ada saran dari kategori yang sudah ada). Filter daftar barang memakai chip dan logika ATAU (tugas 33, menggantikan kolom teks kategori di tugas 04 dan 22) |
+| Tag barang | Nama "kategori" diganti "tag" di layar, kode, dan database (tabel `tags` dan `product_tag`, model `Tag`, isian `tags[]`). Data lama tetap ada dengan id yang sama. Aturannya sama seperti kategori di tugas 33 (tugas 41) |
+| Judul aplikasi | Navbar dan judul tab selalu "Catatan Toko" dari `config('shop.name')`, apa pun isi `APP_NAME` di `.env`. Judul tab tetap "Nama halaman - Catatan Toko" (tugas 40) |
+| Aksi massal barang | Kotak centang selalu tampil di setiap baris daftar barang, "Pilih semua di halaman ini", dan "Pilih semua N barang hasil filter" (semua halaman). Aksi: tambah tag, hapus tag, ubah status (Aktif/Nonaktif), tandai sudah diperiksa, ubah satuan. Dialog konfirmasi singkat, lalu pesan jumlah yang diubah dan yang dilewati beserta alasannya. Satuan barang yang sudah dipakai di transaksi tidak diubah (tugas 42) |
 | Eceran dan grosir | Dipilih per nota (form transaksi dan input transaksi terlewat). Tiap pelanggan punya jenis penjualan bawaan yang diatur manual di halaman pelanggan dan otomatis mengisi pilihan nota, tetap bisa diganti. Pembeli umum dan transaksi lama: Eceran. Pelanggan baru dari form transaksi mengikuti jenis penjualan nota. Tidak mengubah harga (tugas 34) |
 | Arsip transaksi | Tombol "Arsipkan" hanya untuk transaksi dibatalkan. Arsip disembunyikan dari daftar transaksi dan halaman pelanggan, dilihat lewat status "Arsip", dan bisa dikeluarkan lagi. Arsip tidak dihitung di "dibatalkan" laporan harian (tugas 35) |
 | Peringatan belum lunas | Transaksi dikonfirmasi berstatus "Belum bayar" atau "Sebagian" dari semua tanggal, terlama di atas, maksimal 10 ditampilkan dengan tautan ke daftar lengkap. Tampil di beranda dan laporan harian (tugas 36) |

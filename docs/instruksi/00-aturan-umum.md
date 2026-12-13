@@ -28,12 +28,14 @@ Yang dibuat:
 - Ubah harga massal dalam rupiah untuk banyak barang sekaligus (sejak tugas 19). Pencarian di halaman itu menyaring daftar di browser, jadi centang tidak hilang (sejak tugas 31).
 - Cari barang tahan salah ketik, dikerjakan di PHP tanpa layanan luar (sejak tugas 28).
 - Input transaksi terlewat: banyak nota dicatat dalam satu tabel lalu disimpan sekali tekan (sejak tugas 30). Isian tabel bisa disimpan sebagai satu draf (sejak tugas 39).
-- Kategori barang berupa chip, satu barang boleh punya banyak kategori (sejak tugas 33).
+- Tag barang berupa chip, satu barang boleh punya banyak tag (sejak tugas 33, bernama "kategori" sampai tugas 40, "tag" sejak tugas 41).
 - Jenis penjualan Eceran atau Grosir per nota, dengan bawaan per pelanggan (sejak tugas 34).
 - Arsip untuk transaksi yang dibatalkan (sejak tugas 35).
 - Peringatan transaksi belum lunas di beranda dan laporan harian (sejak tugas 36).
 - Barang terlaris dipisah eceran dan grosir di laporan harian (sejak tugas 37).
 - Baris barang kosong muncul sendiri di form transaksi dan input transaksi terlewat, tanpa tombol "+ Tambah barang" (sejak tugas 38).
+- Nama aplikasi di navbar dan judul tab selalu "Catatan Toko" dari `config('shop.name')` (sejak tugas 40).
+- Aksi massal di daftar barang: tambah/hapus tag, ubah status, tandai sudah diperiksa, ubah satuan untuk barang yang dicentang atau semua hasil filter (sejak tugas 42).
 
 Yang TIDAK dibuat. Jangan membuatnya walaupun terlihat berguna:
 
@@ -108,7 +110,9 @@ Livewire 4:
 - Pencarian barang (form transaksi dan daftar barang) wajib lewat `App\Services\ProductSearchService::matchingIds()`. Jangan menulis `LIKE` baru untuk nama barang (sejak tugas 28). Pengecualian: halaman ubah harga massal menyaring di browser dengan `bulk-price-filter.js` (cocok sebagian, tanpa permintaan ke server), agar centang tidak hilang (sejak tugas 31).
 - Kolom cari di form transaksi memakai `wire:model.live.debounce.300ms` dan jalan sejak huruf pertama. Jangan menambah syarat minimal huruf (sejak tugas 27).
 - Semua penulisan data transaksi wajib lewat `App\Services\TransactionService`. Controller dan komponen Livewire tidak boleh membuat `Transaction` atau `TransactionItem` sendiri. Ini juga berlaku untuk `BulkTransactionForm`, yang menyimpan setiap nota lewat `TransactionService::create($data, TransactionStatus::Confirmed, 'bulk')` (sejak tugas 30).
-- Kategori barang ditulis lewat `ProductService::syncCategories()`, yang merapikan nama (`normalizeCategories`) dan memakai ulang kategori yang sama tanpa beda huruf besar/kecil. Jangan menulis ke tabel `categories` atau `category_product` langsung dari controller (sejak tugas 33).
+- Tag barang ditulis lewat `ProductService::syncTags()`, yang merapikan nama (`normalizeTags`) dan memakai ulang tag yang sama tanpa beda huruf besar/kecil. Jangan menulis ke tabel `tags` atau `product_tag` langsung dari controller (sejak tugas 33, nama "tag" sejak tugas 41). Kata "kategori" tidak dipakai lagi, baik di layar maupun di kode.
+- Nama aplikasi di view memakai `config('shop.name')`, bukan `config('app.name')` (sejak tugas 40).
+- Perubahan massal pada barang (tag, status, satuan) wajib lewat `App\Services\ProductBulkService::apply()`. Filter daftar barang dibentuk hanya di `ProductController::filteredQuery()`, dipakai daftar barang dan aksi massal (sejak tugas 42).
 - Kolom chip di form memakai atribut `data-chip-input="nama[]"` dan `resources/js/chip-input.js`. Jangan membuat elemen chip dengan `innerHTML` (sejak tugas 33).
 - Daftar transaksi dan halaman pelanggan menyembunyikan transaksi arsip lewat scope `Transaction::notArchived()`. Arsip hanya tampil dengan filter status `archived` (sejak tugas 35).
 - Semua view memakai `@extends('layouts.app')` dan `@section('content')`.
@@ -128,14 +132,14 @@ Dokumen desain memakai bahasa Indonesia. Kode memakai bahasa Inggris.
 | Transaksi | `Transaction` | `transactions` |
 | Item transaksi | `TransactionItem` | `transaction_items` |
 | Harga pelanggan | `CustomerPrice` | `customer_prices` |
-| Kategori (sejak tugas 33) | `Category` | `categories`, dengan tabel penghubung `category_product` |
+| Tag (sejak tugas 33, bernama kategori sampai tugas 40) | `Tag` | `tags`, dengan tabel penghubung `product_tag` (sejak tugas 41) |
 | Draf input transaksi terlewat (sejak tugas 39) | `BulkTransactionDraft` | `bulk_transaction_drafts` |
 
 | Istilah Indonesia | Kolom |
 |---|---|
 | Nama | `name` |
 | Satuan | `unit` |
-| Kategori | `categories` (relasi `Product::categories()`, sejak tugas 33. Kolom lama `products.category` sudah dihapus) |
+| Tag | `tags` (relasi `Product::tags()`, sejak tugas 41. Sebelumnya `categories` dan kolom lama `products.category`, keduanya sudah dihapus) |
 | Kode | `code` |
 | Harga jual | `sell_price` |
 | Harga modal | `cost_price` |
@@ -194,13 +198,14 @@ Dokumen desain memakai bahasa Indonesia. Kode memakai bahasa Inggris.
 17. Transaksi baru yang tanggalnya tidak diubah manual disimpan dengan waktu saat simpan di server. Mengubah draf atau transaksi tidak mengubah tanggalnya kecuali pemilik memintanya (sejak tugas 25).
 18. Transaksi dari halaman input transaksi terlewat disimpan dengan `input_source` `bulk` dan status `confirmed`. Harga bawaan, `list_price`, dan `customer_price`-nya diambil pada tanggal transaksi (`ProductService::priceAt`, `CustomerPriceService::priceAt`). Halaman itu tidak membuat barang atau pelanggan baru dan tidak pernah menambah riwayat harga. Setiap nota disimpan sendiri-sendiri: nota yang salah ditolak utuh, nota lain tetap tersimpan (sejak tugas 30).
 19. Semua transaksi memakai saluran `store`. Enum `Channel` hanya punya `Store`. Tidak ada pilihan saluran di form, filter, maupun laporan (sejak tugas 32).
-20. Satu barang boleh punya 0 sampai 10 kategori, masing-masing paling panjang 50 huruf. Filter kategori di daftar barang memakai logika ATAU: barang tampil jika punya salah satu kategori yang dipilih (sejak tugas 33).
+20. Satu barang boleh punya 0 sampai 10 tag, masing-masing paling panjang 50 huruf. Filter tag di daftar barang memakai logika ATAU: barang tampil jika punya salah satu tag yang dipilih (sejak tugas 33, nama "tag" sejak tugas 41).
 21. Setiap transaksi punya jenis penjualan `retail` (Eceran) atau `wholesale` (Grosir), dipilih per nota. Pelanggan punya jenis penjualan bawaan yang otomatis mengisi pilihan nota saat pelanggan dipilih, dan tetap bisa diganti. Bawaan untuk pembeli umum adalah Eceran, dan transaksi lama diisi Eceran. Jenis penjualan tidak mengubah harga (sejak tugas 34).
 22. Hanya transaksi `cancelled` yang bisa diarsipkan (`archived_at` diisi). Arsip disembunyikan dari daftar transaksi dan halaman pelanggan, dan bisa dikeluarkan lagi. Arsip tidak dihapus dan tidak masuk hitungan apa pun di laporan (sejak tugas 35).
 23. Peringatan belum lunas menampilkan transaksi `confirmed` dengan status bayar `unpaid` atau `partial` dari semua tanggal, terlama di atas, di beranda dan laporan harian (sejak tugas 36).
 24. Barang terlaris di laporan harian dipisah menurut jenis penjualan nota: eceran dan grosir (sejak tugas 37).
 25. Di form transaksi dan input transaksi terlewat selalu ada tepat satu baris barang kosong di paling bawah. Baris kosong tidak pernah disimpan (sejak tugas 38).
 26. Input transaksi terlewat punya paling banyak satu draf, disimpan di `bulk_transaction_drafts` lewat tombol "Simpan draf". Draf ini bukan transaksi dan tidak masuk laporan. Draf dihapus setelah semua nota tersimpan atau lewat "Buang draf" (sejak tugas 39).
+27. Aksi massal barang berlaku untuk barang yang dicentang atau semua barang hasil filter, tidak pernah untuk barang `merged`, dan disimpan dalam satu `DB::transaction`. Barang yang tidak bisa diubah dilewati dengan alasan: satuan barang yang sudah dipakai di transaksi (aturan 10), satuan yang membuat nama dan satuan kembar, atau tag yang akan lebih dari 10. Aksi massal tidak mengubah nama atau harga (sejak tugas 42).
 
 ## 9. Daftar rute
 
@@ -223,6 +228,7 @@ Semua rute selain login wajib memakai middleware `auth`.
 | PUT | `/products/{product}` | `products.update` | 04 |
 | POST | `/products/{product}/prices` | `products.prices.store` | 04 |
 | POST | `/products/{product}/mark-reviewed` | `products.mark-reviewed` | 04 |
+| POST | `/products/bulk-action` | `products.bulk-action` | 42 |
 | GET | `/customers` | `customers.index` | 05 |
 | GET | `/customers/create` | `customers.create` | 05 |
 | POST | `/customers` | `customers.store` | 05 |
@@ -244,7 +250,7 @@ Semua rute selain login wajib memakai middleware `auth`.
 | POST | `/transactions/{transaction}/payment-status` | `transactions.payment-status` | 08 |
 | GET | `/reports/daily` | `reports.daily` | 09 |
 
-Rute `/transactions/create` dan `/transactions/bulk` harus didaftarkan sebelum `/transactions/{transaction}`. Rute `/products/bulk-price` harus didaftarkan sebelum `Route::resource('products', ...)`.
+Rute `/transactions/create` dan `/transactions/bulk` harus didaftarkan sebelum `/transactions/{transaction}`. Rute `/products/bulk-price` dan `/products/bulk-action` harus didaftarkan sebelum `Route::resource('products', ...)`.
 
 ## 10. Struktur folder
 
@@ -254,10 +260,10 @@ app/
   Http/Controllers/ satu controller per bagian
   Livewire/         TransactionForm, BulkTransactionForm (sejak tugas 30)
   Models/           Product, ProductPrice, Customer, CustomerPrice, Transaction, TransactionItem, User,
-                    Category (sejak tugas 33), BulkTransactionDraft (sejak tugas 39)
-  Services/         ProductService, ProductSearchService, CustomerService, CustomerPriceService, TransactionService, BulkPriceService, DailyReportService
+                    Tag (sejak tugas 41, menggantikan Category dari tugas 33), BulkTransactionDraft (sejak tugas 39)
+  Services/         ProductService, ProductSearchService, ProductBulkService (sejak tugas 42), CustomerService, CustomerPriceService, TransactionService, BulkPriceService, DailyReportService
   Support/          Format, Parse, Phone
-config/shop.php     daftar satuan, satuan desimal, dan data akun pemilik
+config/shop.php     nama aplikasi (sejak tugas 40), daftar satuan, satuan desimal, dan data akun pemilik
 resources/views/
   layouts/app.blade.php
   auth/ products/ customers/ transactions/ reports/ livewire/
@@ -265,7 +271,8 @@ resources/js/       app.js, rupiah.js (titik ribuan, sejak tugas 13), check-all.
                     clear-default.js (Jumlah dan Diskon kosong saat difokus pertama kali, sejak tugas 21),
                     live-clock.js (tanggal transaksi berjalan, sejak tugas 25),
                     bulk-price-filter.js (saring daftar ubah harga massal tanpa muat ulang, sejak tugas 31),
-                    chip-input.js (kolom kategori berbentuk chip, sejak tugas 33)
+                    chip-input.js (kolom tag berbentuk chip, sejak tugas 33),
+                    product-bulk.js (aksi massal di daftar barang, sejak tugas 42)
 tests/Feature/      satu file tes per bagian
 tests/Unit/         tes untuk Format dan Phone
 tests/e2e/          tes Playwright
@@ -300,8 +307,8 @@ Hal yang tidak bisa dikerjakan atau menyimpang dari instruksi: <daftar, atau "ti
 - Jangan memasang paket selain yang disebut di bagian 4.
 - Jangan memakai starter kit Laravel (React, Vue, Livewire starter kit, Breeze, Jetstream).
 - Jangan memakai kelas Tailwind, jQuery, atau CDN.
-- Jangan membuat komponen Livewire selain yang diminta. Sampai tugas 39 hanya ada `TransactionForm` dan `BulkTransactionForm`.
-- Jangan mengembalikan pilihan saluran, tombol "+ Tambah barang", atau kolom `products.category`.
+- Jangan membuat komponen Livewire selain yang diminta. Sampai tugas 42 hanya ada `TransactionForm` dan `BulkTransactionForm`.
+- Jangan mengembalikan pilihan saluran, tombol "+ Tambah barang", kolom `products.category`, atau nama "kategori" (tabel `categories`, model `Category`, isian `categories[]`).
 - Jangan menaruh logika simpan transaksi di controller atau komponen Livewire.
 - Jangan menulis teks antarmuka dalam bahasa Inggris.
 - Jangan menghapus tes yang sudah ada.

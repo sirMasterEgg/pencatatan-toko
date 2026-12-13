@@ -4,7 +4,7 @@ Aplikasi pencatatan penjualan untuk satu toko kecil, dipakai pemilik lewat HP. P
 
 ## Cara kerja di proyek ini
 
-- Pekerjaan dibagi menjadi file tugas di `docs/instruksi/`, bernomor `01` sampai `39`. Kerjakan satu file tugas dalam satu waktu, sesuai urutan.
+- Pekerjaan dibagi menjadi file tugas di `docs/instruksi/`, bernomor `01` sampai `42`. Kerjakan satu file tugas dalam satu waktu, sesuai urutan.
 - Sebelum mengerjakan tugas, baca `docs/instruksi/00-aturan-umum.md`. File itu memuat kamus istilah lengkap dan daftar semua rute.
 - Kerjakan persis yang tertulis di file tugas. Jangan menambah fitur, paket, tabel, atau kolom.
 - Jika instruksi tidak bisa dijalankan atau saling bertentangan, berhenti dan laporkan. Jangan mengarang jalan keluar.
@@ -60,7 +60,9 @@ Livewire 4:
 - Normalkan nomor HP dengan `App\Support\Phone::normalize()` sebelum disimpan atau dicari.
 - Rapikan isian form dengan `App\Support\Parse::quantity()` (jumlah, koma = desimal) dan `Parse::rupiah()` (uang, titik ribuan dibuang).
 - Kolom uang: `type="text"`, `inputmode="numeric"`, `data-rupiah`, nilai awal `Format::thousands()`. Jangan `type="number"` untuk uang atau jumlah.
-- Kategori barang lewat `ProductService::syncCategories()` (tabel `categories` dan `category_product`). Kolom chip memakai `data-chip-input` dan `chip-input.js`, tanpa `innerHTML`.
+- Tag barang lewat `ProductService::syncTags()` (tabel `tags` dan `product_tag`). Kata "kategori" tidak dipakai lagi di layar maupun kode (sejak tugas 41). Kolom chip memakai `data-chip-input` dan `chip-input.js`, tanpa `innerHTML`.
+- Nama aplikasi di view: `config('shop.name')` ("Catatan Toko"), bukan `config('app.name')`.
+- Filter daftar barang hanya dibentuk di `ProductController::filteredQuery()`, dipakai daftar barang dan aksi massal.
 - Nama barang huruf besar lewat `ProductService::normalizeName()`. Nama dan alamat pelanggan huruf besar lewat `CustomerService::normalizeText()`.
 - Tampilkan pelanggan dengan `$customer->displayName()` ("NAMA - ALAMAT").
 - Zona waktu `Asia/Jakarta`. Format tanggal di layar `d/m/Y H:i`.
@@ -91,24 +93,26 @@ Livewire 4:
 17. Form transaksi baru memakai waktu otomatis (`$autoTime`): disimpan dengan `now()` saat simpan, kecuali tanggal diubah manual.
 18. Input transaksi terlewat (`/transactions/bulk`): `input_source` `bulk`, status `confirmed`, harga acuan pada tanggal transaksi, tanpa barang/pelanggan baru, tanpa menambah riwayat harga. Tiap nota disimpan sendiri: nota salah ditolak utuh, nota lain tetap tersimpan.
 19. Saluran selalu `store` (enum `Channel` hanya `Store`). Tidak ada pilihan saluran di form, filter, atau laporan.
-20. Barang punya 0 sampai 10 kategori (maks 50 huruf). Filter kategori daftar barang memakai logika ATAU.
+20. Barang punya 0 sampai 10 tag (maks 50 huruf). Filter tag daftar barang memakai logika ATAU.
 21. `sale_type` per nota: `retail` (Eceran) atau `wholesale` (Grosir). Pelanggan punya `sale_type` bawaan yang mengisi pilihan nota saat dipilih, tetap bisa diganti. Bawaan pembeli umum dan transaksi lama: Eceran. Tidak mengubah harga.
 22. Hanya transaksi `cancelled` yang bisa diarsipkan (`archived_at`). Arsip disembunyikan (`Transaction::notArchived()`) dan bisa dikeluarkan lagi, tidak dihapus.
 23. Peringatan belum lunas (`confirmed`, `unpaid` atau `partial`) dari semua tanggal, terlama di atas, di beranda dan laporan harian.
 24. Barang terlaris di laporan harian dipisah eceran dan grosir.
 25. Form transaksi dan input transaksi terlewat selalu punya tepat satu baris barang kosong di paling bawah (tanpa tombol "+ Tambah barang"). Baris kosong tidak disimpan.
 26. Input transaksi terlewat punya paling banyak satu draf (`bulk_transaction_drafts`). Draf ini bukan transaksi dan tidak masuk laporan.
+27. Aksi massal barang (tambah/hapus tag, ubah status, tandai sudah diperiksa, ubah satuan) berlaku untuk barang dicentang atau semua hasil filter, tidak untuk barang `merged`, dalam satu `DB::transaction`. Barang yang tidak bisa diubah dilewati dengan alasan. Tidak mengubah nama atau harga.
 
 ## Batas tanggung jawab kelas
 
 | Kelas | Satu-satunya tempat untuk |
 |---|---|
 | `App\Services\TransactionService` | membuat (`confirmed` atau `draft`, `input_source` `form` atau `bulk`), mengubah, dan menghapus draf `Transaction` dan `TransactionItem`, membatalkan, mengarsipkan dan mengeluarkan dari arsip, mengubah status bayar, rumus subtotal |
-| `App\Services\ProductService` | membuat `Product` dan `ProductPrice`, merapikan nama barang (`normalizeName`), membaca harga umum pada waktu tertentu (`priceAt`), merapikan dan menyimpan kategori (`normalizeCategories`, `syncCategories`) |
+| `App\Services\ProductService` | membuat `Product` dan `ProductPrice`, merapikan nama barang (`normalizeName`), membaca harga umum pada waktu tertentu (`priceAt`), merapikan dan menyimpan tag (`normalizeTags`, `syncTags`) |
 | `App\Services\ProductSearchService` | mencari barang tahan salah ketik (`matchingIds`) untuk form transaksi dan daftar barang |
 | `App\Services\CustomerService` | mencari atau membuat `Customer` dari form transaksi, merapikan nama dan alamat (`normalizeText`) |
 | `App\Services\CustomerPriceService` | membaca dan membuat `CustomerPrice` (harga pelanggan) |
 | `App\Services\DailyReportService` | angka laporan harian, barang terlaris (semua, eceran, grosir), dan daftar peringatan belum lunas (`outstanding`) |
+| `App\Services\ProductBulkService` | aksi massal di daftar barang (`apply`, `summary`) |
 | `App\Services\BulkPriceService` | menghitung dan menyimpan ubah harga massal, lewat `ProductService` dan `CustomerPriceService` |
 | `App\Support\Format` | `number_format` |
 | `App\Support\Parse` | mengubah isian form (jumlah, uang) menjadi angka |
@@ -122,12 +126,12 @@ Livewire 4:
 app/Enums/            ProductStatus, TransactionStatus, PaymentStatus, Channel (hanya Store), SaleType
 app/Http/Controllers/ satu controller per bagian
 app/Livewire/         TransactionForm, BulkTransactionForm
-app/Models/           Product, ProductPrice, Category, Customer, CustomerPrice, Transaction, TransactionItem, BulkTransactionDraft, User
-app/Services/         ProductService, ProductSearchService, CustomerService, CustomerPriceService, TransactionService, BulkPriceService, DailyReportService
+app/Models/           Product, ProductPrice, Tag, Customer, CustomerPrice, Transaction, TransactionItem, BulkTransactionDraft, User
+app/Services/         ProductService, ProductSearchService, ProductBulkService, CustomerService, CustomerPriceService, TransactionService, BulkPriceService, DailyReportService
 app/Support/          Format, Parse, Phone
-config/shop.php       daftar satuan, satuan desimal, dan data akun pemilik
+config/shop.php       nama aplikasi, daftar satuan, satuan desimal, dan data akun pemilik
 resources/views/      layouts, auth, products, customers, transactions, reports, livewire
-resources/js/         app.js, rupiah.js, check-all.js, clear-default.js, live-clock.js, bulk-price-filter.js, chip-input.js
+resources/js/         app.js, rupiah.js, check-all.js, clear-default.js, live-clock.js, bulk-price-filter.js, chip-input.js, product-bulk.js
 tests/Feature/        satu file tes per bagian
 tests/e2e/            tes Playwright
 docs/instruksi/       file tugas
@@ -149,7 +153,7 @@ docs/instruksi/       file tugas
 | Draf | `draft` |
 | Sudah dibayar | `paid_amount` |
 | Input transaksi terlewat | `input_source` `bulk` |
-| Kategori | `Category` / `categories`, penghubung `category_product` |
+| Tag | `Tag` / `tags`, penghubung `product_tag` |
 | Jenis penjualan: Eceran / Grosir | `sale_type`: `retail` / `wholesale` |
 | Arsip | `archived_at` |
 | Draf input transaksi terlewat | `BulkTransactionDraft` / `bulk_transaction_drafts` |
