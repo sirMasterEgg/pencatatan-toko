@@ -1247,7 +1247,7 @@ test('pelanggan React: tambah, cari, harga khusus, dan hentikan', async ({ page 
     await expect(page).toHaveURL(new RegExp(`q=${suffix}`));
     await page.getByRole('link', { name: `${name.toUpperCase()} - JL. REACT` }).click();
     await expect(page.getByRole('heading', { name: `${name.toUpperCase()} - JL. REACT`, level: 1 })).toBeVisible();
-    await expect(page.getByText('Grosir')).toBeVisible();
+    await expect(page.getByText('Grosir', { exact: true })).toBeVisible();
     await expect(page.getByText('Belum ada harga khusus.')).toBeVisible();
 
     // Harga khusus untuk barang tadi, lalu dihentikan.
