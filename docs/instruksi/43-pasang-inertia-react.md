@@ -1133,22 +1133,22 @@ class InertiaSetupTest extends TestCase
     {
         $user = User::factory()->create();
 
-        // Halaman pelanggan masih Blade: kunjungan Inertia dijawab halaman React "full-reload"
-        // yang memuat ulang alamat itu secara penuh.
+        // Halaman input transaksi terlewat masih Blade (sampai tugas 56): kunjungan Inertia dijawab
+        // halaman React "full-reload" yang memuat ulang alamat itu secara penuh.
         $version = app(\App\Http\Middleware\HandleInertiaRequests::class)->version(request());
 
         $this->actingAs($user)
-            ->get('/customers?q=sari', ['X-Inertia' => 'true', 'X-Inertia-Version' => $version, 'X-Requested-With' => 'XMLHttpRequest'])
+            ->get('/transactions/bulk?x=1', ['X-Inertia' => 'true', 'X-Inertia-Version' => $version, 'X-Requested-With' => 'XMLHttpRequest'])
             ->assertOk()
             ->assertHeader('X-Inertia', 'true')
             ->assertJsonPath('component', 'full-reload')
-            ->assertJsonPath('props.url', url('/customers?q=sari'));
+            ->assertJsonPath('props.url', url('/transactions/bulk?x=1'));
     }
 
     public function test_normal_visit_to_blade_page_is_unchanged(): void
     {
         $this->actingAs(User::factory()->create())
-            ->get('/customers')
+            ->get('/transactions/bulk')
             ->assertOk()
             ->assertSee('<html lang="id">', false);
     }
