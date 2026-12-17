@@ -47,6 +47,8 @@ Selain stack di `00-aturan-umum.md` bagian 4:
 | Komponen | `radix-ui`, `class-variance-authority`, `clsx`, `tailwind-merge`, `lucide-react` | 43 |
 
 | PWA dan service worker | `vite-plugin-pwa` | 52 |
+| Database lokal | `dexie` | 53 |
+| Tes unit TypeScript | `vitest`, `fake-indexeddb` | 53 |
 
 Paket berikutnya untuk tahap offline-first tercantum di tabel ini sesuai tugasnya. Selain paket di tabel ini dan di `00-aturan-umum.md` bagian 4, jangan memasang paket lain.
 
@@ -54,6 +56,7 @@ Perintah tambahan:
 
 ```bash
 npm run typecheck    # pemeriksaan TypeScript (tsc --noEmit), wajib lulus
+npm run test:unit    # tes unit TypeScript di tests/js (Vitest, sejak tugas 53)
 ```
 
 ## 4. Masa campuran (tugas 43 sampai 58)
