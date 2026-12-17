@@ -9,8 +9,8 @@ Aplikasi dipindah dari Blade + Livewire + Bootstrap ke Inertia + React + TypeScr
 | Tahap | Tugas | Isi |
 |---|---|---|
 | Migrasi halaman | 43 sampai 50 | Halaman dipindah satu per satu. Selama itu halaman Blade dan React hidup berdampingan |
-| Offline-first | 51 sampai 58 | Sinkronisasi server, PWA, database lokal (Dexie), form transaksi dan input transaksi terlewat versi React yang bekerja offline, barang dan pelanggan offline, daftar konflik |
-| Penutup | 59 dan 60 | Hapus Livewire, Bootstrap, dan Blade lama. Pemeriksaan akhir |
+| Offline-first | 51 sampai 58 | Sinkronisasi server (51), PWA (52), database lokal Dexie dan mesin sinkron (53), cari dan harga di perangkat (54), form transaksi offline (55), input transaksi terlewat offline (56), mode offline untuk barang dan pelanggan (57), daftar "Perlu ditinjau" (58) |
+| Penutup | 59 dan 60 | Copot Livewire, Bootstrap, dan Blade lama (59). Pemeriksaan akhir (60) |
 
 Urutan tugas wajib diikuti. Setiap tugas meninggalkan aplikasi dalam keadaan bisa dipakai dan semua tes lulus.
 
@@ -25,17 +25,21 @@ Urutan tugas wajib diikuti. Setiap tugas meninggalkan aplikasi dalam keadaan bis
 | Konfirmasi | Tetap `window.confirm()` dengan teks yang sama seperti versi Blade |
 | SSR | Tidak dipakai |
 | Pemakai | Satu akun pemilik, bisa memakai beberapa perangkat (HP, laptop) |
-| Cakupan offline | Catat transaksi (baru, draf, ubah), input transaksi terlewat, tambah/ubah barang, pelanggan, dan harga. Halaman lain (laporan, ubah harga massal, aksi massal barang, arsip) menampilkan pesan "butuh internet" saat offline |
-| Database lokal | Dexie (IndexedDB) |
-| Data yang disimpan di perangkat | Semua barang, harga, tag, dan pelanggan. Transaksi 90 hari terakhir ditambah semua yang belum lunas |
-| Nomor transaksi offline | Nomor sementara di perangkat. Nomor final tetap dibuat server saat sinkron |
-| Konflik | Data punya nomor versi. Yang pertama sinkron menang. Perubahan yang ditolak masuk daftar "Perlu ditinjau" di perangkat itu, tidak dibuang diam-diam |
+| Cakupan offline | Catat transaksi (baru, draf, ubah), input transaksi terlewat, tambah/ubah barang, pelanggan, harga, dan harga khusus, lewat "mode offline" di `/offline` (tugas 57). Ubah status bayar, batal, arsip, laporan, ubah harga massal, aksi massal barang, dan hapus pelanggan butuh internet |
+| Database lokal | Dexie (IndexedDB), nama database `catatan-toko` |
+| Data yang disimpan di perangkat | Semua barang, harga, tag, pelanggan, dan harga khusus. Transaksi 90 hari terakhir ditambah semua yang belum lunas dan semua draf |
+| Simpan | Form transaksi, input transaksi terlewat, dan semua form mode offline **selalu** menulis ke database lokal dulu, lalu mengirim operasi lewat `/sync/push`. Form barang dan pelanggan di halaman online (tugas 46, 48) tetap mengirim langsung ke server |
+| Nomor transaksi offline | "Nomor menyusul" di perangkat. Nomor final tetap dibuat server saat sinkron |
+| Konflik | Data punya nomor versi. Yang pertama sinkron menang. Perubahan yang kalah atau ditolak masuk daftar "Perlu ditinjau" di perangkat itu, tidak dibuang diam-diam |
+| Barang atau pelanggan kembar dari dua perangkat | Server memakai data lama (nama + satuan sama, atau nomor HP sama) dan mencatat pasangan uuid (`sync_aliases`) |
 | Harga yang diubah offline | Berlaku sejak waktu dicatat di perangkat (`effective_from` dari perangkat) |
+| Waktu transaksi | Waktu perangkat saat simpan. Jika jam perangkat maju paling banyak 10 menit, server memakai waktunya sendiri |
+| Draf input transaksi terlewat | Disimpan per perangkat di database lokal (tugas 56). Tabel server `bulk_transaction_drafts` hanya dibaca untuk draf lama |
 | Hosting | Server/VPS dengan HTTPS (wajib untuk service worker). Di komputer sendiri cukup `http://localhost` atau `http://127.0.0.1` |
 
 ## 3. Tech stack tambahan
 
-Selain stack di `00-aturan-umum.md` bagian 4:
+Selain stack di `00-aturan-umum.md` bagian 4 (Bootstrap dan Livewire dicopot di tugas 59):
 
 | Bagian | Pilihan | Sejak tugas |
 |---|---|---|
@@ -45,12 +49,11 @@ Selain stack di `00-aturan-umum.md` bagian 4:
 | Build | `@vitejs/plugin-react` | 43 |
 | CSS | `tailwindcss` v4, `@tailwindcss/vite`, `tw-animate-css` | 43 |
 | Komponen | `radix-ui`, `class-variance-authority`, `clsx`, `tailwind-merge`, `lucide-react` | 43 |
-
 | PWA dan service worker | `vite-plugin-pwa` | 52 |
 | Database lokal | `dexie` | 53 |
 | Tes unit TypeScript | `vitest`, `fake-indexeddb` | 53 |
 
-Paket berikutnya untuk tahap offline-first tercantum di tabel ini sesuai tugasnya. Selain paket di tabel ini dan di `00-aturan-umum.md` bagian 4, jangan memasang paket lain.
+Selain paket di tabel ini dan di `00-aturan-umum.md` bagian 4, jangan memasang paket lain.
 
 Perintah tambahan:
 
@@ -59,43 +62,69 @@ npm run typecheck    # pemeriksaan TypeScript (tsc --noEmit), wajib lulus
 npm run test:unit    # tes unit TypeScript di tests/js (Vitest, sejak tugas 53)
 ```
 
-## 4. Masa campuran (tugas 43 sampai 58)
+## 4. Masa campuran (tugas 43 sampai 58, berakhir di tugas 59)
 
 - Halaman React dilayani `resources/views/inertia.blade.php` dan memuat `resources/css/tailwind.css` + `resources/js/app.tsx`. Bootstrap tidak dimuat di sana.
 - Halaman Blade tetap memakai `layouts/app.blade.php`, `resources/css/app.css`, dan `resources/js/app.js`. Tailwind tidak dimuat di sana.
-- Link di halaman React memakai `<Link>` dari `@inertiajs/react`, juga ke halaman yang masih Blade. Middleware `FullReloadForBladePages` membuat browser memuat ulang penuh saat tujuannya Blade.
+- Link di halaman React memakai `<Link>` dari `@inertiajs/react`, juga ke halaman yang masih Blade. Middleware `FullReloadForBladePages` (dengan halaman kecil `full-reload`) membuat browser memuat ulang penuh saat tujuannya Blade.
 - Link di halaman Blade tetap `<a href>` biasa.
-- Livewire (`TransactionForm`, `BulkTransactionForm`) tetap dipakai sampai diganti di tugas 55 dan 56.
+- Livewire `TransactionForm` dipakai sampai tugas 55, `BulkTransactionForm` sampai tugas 56.
+
+Sejak tugas 59: semua halaman React, tidak ada Blade lain selain `inertia.blade.php`, tidak ada Livewire dan Bootstrap.
 
 ## 5. Konvensi halaman React
 
 - Halaman ada di `resources/js/pages/<bagian>/<nama>.tsx`, nama file huruf kecil dengan tanda hubung. Contoh: `pages/products/index.tsx`, dipanggil dengan `Inertia::render('products/index', [...])`.
-- Setiap halaman memakai `<Head title="..." />` dengan judul yang sama seperti versi Blade, dan membungkus isinya dengan `AppLayout` (setelah masuk) atau `GuestLayout` (login).
+- Setiap halaman memakai `<Head title="..." />` dengan judul yang sama seperti versi Blade, dan membungkus isinya dengan `AppLayout` (setelah masuk) atau `GuestLayout` (login). Halaman `offline` sengaja tanpa `AppLayout`.
 - Data dari controller ke React dibentuk di `App\Support\Props`. Jangan mengirim model Eloquent langsung. Tanggal sudah diformat di PHP (`d/m/Y`, `H:i`, atau `d/m/Y H:i`, zona `Asia/Jakarta`). Uang dikirim sebagai bilangan bulat.
 - Uang dan jumlah ditampilkan dengan `rupiah()` dan `quantity()` dari `resources/js/lib/format.ts`. Hasilnya sama persis dengan `Format::rupiah()` dan `Format::quantity()`.
-- Kolom uang memakai `RupiahInput` (titik ribuan saat diketik). Kolom jumlah memakai `Input` dengan `type="text"` dan `inputMode="decimal"`. Jangan `type="number"`.
-- Setiap kolom form punya `id` dan `<Label htmlFor>` (lewat komponen `Field`), agar `getByLabel()` di tes e2e menemukannya.
-- Form dikirim dengan `useForm` dari Inertia. Server tetap memvalidasi dan merapikan isian dengan `Parse` seperti sebelumnya. Galat validasi tampil dari `form.errors`.
+- Kolom uang memakai `RupiahInput` (titik ribuan saat diketik). Kolom jumlah memakai `Input` dengan `type="text"`. Jangan `type="number"`.
+- Setiap kolom form punya `id` dan `<Label htmlFor>` (lewat komponen `Field`), atau `aria-label`, agar `getByLabel()` di tes e2e menemukannya.
+- Form online dikirim dengan `useForm` dari Inertia. Server tetap memvalidasi dan merapikan isian dengan `Parse`. Galat validasi tampil dari `form.errors`.
 - Teks di layar tetap bahasa Indonesia dan sama dengan versi Blade, kecuali file tugas menyebut perubahan.
-- Daftar di React memakai `key` yang unik (biasanya `id`).
+- Daftar di React memakai `key` yang unik (biasanya `id` atau `uuid`).
 - Jangan memakai `dangerouslySetInnerHTML`.
 
-## 6. Tes
+## 6. Konvensi offline-first
+
+- Semua data yang disinkronkan dirujuk dengan `uuid`, bukan `id`. Data baru dari perangkat mendapat uuid dari `crypto.randomUUID()`.
+- Tulis ke database lokal lalu catat operasinya dengan `enqueue()` dari `lib/sync.ts`, di dalam satu `db.transaction`. Jangan pernah menulis ke tabel lokal tanpa mencatat operasinya, dan jangan memanggil `/sync/push` sendiri.
+- Kirim sekarang dengan `syncEngine.syncNow()` (`lib/sync-engine.ts`). Mesin sinkron juga berjalan sendiri: saat halaman dibuka, saat koneksi kembali, dan setiap 60 detik.
+- Harga lokal yang belum tersinkron memakai kunci `l:...` (lihat tugas 53, 55, 57). Baris dari server memakai `s:<id>`.
+- Aturan yang dipakai di perangkat dan di server harus sama persis: pencarian barang (`lib/search.ts` = `ProductSearchService`), harga berlaku (`lib/local-queries.ts`), nomor HP (`lib/phone.ts`), validasi form (`lib/transaction-form.ts`, `lib/bulk-form.ts`, `lib/catalog-save.ts` = validasi server). Jika salah satu diubah, yang lain wajib ikut diubah di tugas yang sama.
+- Server tetap sumber kebenaran: semua operasi divalidasi ulang dan ditulis lewat service yang sudah ada (`SyncService` hanya menerjemahkan uuid).
+- Skema database lokal: jangan mengubah `db.version(1)`. Perubahan skema memakai `db.version(2)` dan seterusnya.
+
+## 7. Aturan bisnis tambahan
+
+Melanjutkan `00-aturan-umum.md` bagian 8.
+
+28. `products`, `customers`, dan `transactions` punya `uuid` (unik) dan `version` (naik setiap perubahan, termasuk perubahan tag barang lewat `markSyncChanged`). Baris yang dihapus dicatat di `sync_deletions` (tugas 51).
+29. Operasi dari perangkat diproses sekali saja (`sync_operations`), berurutan, dan masing-masing dalam `DB::transaction` sendiri (tugas 51).
+30. Ubah transaksi, hapus draf, ubah barang, dan ubah pelanggan dari perangkat membawa `base_version`. Jika berbeda dengan versi server, atau transaksi sudah tidak bisa diubah, hasilnya konflik dan data server tidak berubah (tugas 51).
+31. Perubahan yang ditolak atau kalah konflik disimpan di tabel lokal `problems` dan ditampilkan di "Perlu ditinjau" sampai pemilik menutupnya (tugas 58).
+
+## 8. Tes
 
 - Halaman React diuji di PHPUnit dengan `assertInertia()` (memeriksa nama komponen dan props), bukan `assertSee()`. Import: `use Inertia\Testing\AssertableInertia as Assert;`.
-- Saat sebuah halaman dipindah ke React, tes lama yang memakai `assertSee()` pada halaman itu boleh diubah menjadi `assertInertia()`. File tugas menyebut setiap tes yang diubah dan isi barunya. Tes lain tetap tidak boleh diubah.
+- Saat sebuah halaman dipindah ke React, tes lama yang memakai `assertSee()` pada halaman itu boleh diubah menjadi `assertInertia()`. File tugas menyebut setiap tes yang diubah, dipindah, atau dihapus. Tes lain tetap tidak boleh diubah.
+- Logika TypeScript (database lokal, sinkron, form) diuji dengan Vitest di `tests/js/`.
 - Tes e2e Playwright tetap menjadi pengaman utama: perilaku di layar harus sama. Penanda yang dipakai tes e2e lama (`.navbar-brand`, `#mainNav`, `data-outstanding`, `data-chip`, dan lain-lain) dipertahankan kecuali file tugas menyebut perubahan.
-- Kriteria selesai setiap tugas: `npm run typecheck`, `npm run build`, `php artisan test`, dan `npm run test:e2e` lulus semua.
+- Pindah halaman lewat Inertia tidak memuat ulang browser. Tes e2e baru harus menunggu sesuatu yang hanya ada di halaman tujuan (`toHaveURL`, judul `h1`, atau `toHaveText`) sebelum membaca isi halaman.
+- Tes PHP baru yang membuat transaksi "hari ini" memakai waktu tetap (`$this->travelTo(today()->setTime(14, 0))`), agar tidak gagal saat dijalankan dini hari.
+- Kriteria selesai setiap tugas: `npm run typecheck`, `npm run test:unit` (sejak tugas 53), `npm run build`, `php artisan test`, dan `npm run test:e2e` lulus semua.
 
-## 7. Larangan tambahan
+## 9. Larangan tambahan
 
 - Jangan memakai starter kit Laravel React, `npx shadcn`, atau generator kode lain. Semua file ditulis sesuai file tugas.
-- Jangan memasang pustaka state (Redux, Zustand, React Query), router lain, pustaka form, atau pustaka tanggal. Inertia dan React sudah cukup.
+- Jangan memasang pustaka state (Redux, Zustand, React Query), router lain, pustaka form, pustaka tanggal, atau pustaka pencarian. Inertia, React, dan Dexie sudah cukup.
 - Jangan memakai kelas Bootstrap di file `.tsx`, dan jangan memakai kelas Tailwind di file Blade.
-- Jangan menulis ulang logika bisnis PHP di TypeScript, kecuali file tugas memintanya (tahap offline-first). Server tetap sumber kebenaran.
+- Jangan menulis ulang logika bisnis PHP di TypeScript, kecuali file tugas memintanya (bagian 6). Server tetap sumber kebenaran.
+- Jangan menyimpan halaman HTML dari server di cache service worker.
+- Jangan membuat rute JSON selain dua rute sinkronisasi.
 - Jangan menghapus halaman Blade atau komponen Livewire sebelum tugas yang memintanya.
 
-## 8. Rute tambahan
+## 10. Rute tambahan
 
 Tabel ini melengkapi daftar rute di `00-aturan-umum.md` bagian 9.
 
@@ -103,14 +132,41 @@ Tabel ini melengkapi daftar rute di `00-aturan-umum.md` bagian 9.
 |---|---|---|---|
 | GET | `/sync/pull` | `sync.pull` | 51 |
 | POST | `/sync/push` | `sync.push` | 51 |
+| GET | `/offline` | `offline` | 52 |
 
-`/sync/pull` dan `/sync/push` adalah satu-satunya rute JSON di aplikasi. Keduanya wajib `auth`.
+`/sync/pull` dan `/sync/push` adalah satu-satunya rute JSON di aplikasi. Semua rute ini wajib `auth`.
 
-## 9. Format laporan selesai
+## 11. Struktur folder (setelah tugas 59)
 
-Sama seperti `00-aturan-umum.md` bagian 12, ditambah dua baris di bawah `Hasil npm run build`:
+```
+app/Http/Middleware/   HandleInertiaRequests (prop bersama: appName, auth, flash, shop)
+app/Models/Concerns/   Syncable (uuid, version, sync_deletions)
+app/Models/            ... ditambah SyncDeletion, SyncOperation, SyncAlias
+app/Services/          ... ditambah SyncService
+app/Support/           Format, Parse, Phone, Props
+resources/views/       inertia.blade.php
+resources/css/         tailwind.css
+resources/offline.html cangkang halaman offline
+resources/js/app.tsx   titik masuk React, daftar service worker
+resources/js/pages/    halaman (auth, dashboard, reports, products, customers, transactions, offline)
+resources/js/layouts/  app-layout, guest-layout
+resources/js/components/  ui/ (shadcn), offline/ (mode offline), form dan komponen bersama
+resources/js/lib/      format, db, sync, sync-engine, search, phone, local-queries,
+                       transaction-form, transaction-save, transaction-load, bulk-form, bulk-save,
+                       catalog-save, problems, local-flash, utils
+resources/js/hooks/    use-online, use-live-query, use-sync-status
+resources/js/types/    index (data dari server), local (database lokal)
+public/manifest.webmanifest, public/icons/
+scripts/make-icons.mjs
+tests/js/              tes Vitest
+```
+
+## 12. Format laporan selesai
+
+Sama seperti `00-aturan-umum.md` bagian 12, ditambah baris berikut di bawah `Hasil npm run build`:
 
 ```
 Hasil npm run typecheck: <berhasil atau gagal>
+Hasil npm run test:unit: <jumlah lulus dan gagal, sejak tugas 53>
 Hasil npm run test:e2e: <jumlah lulus dan gagal, atau "tidak dijalankan" beserta alasannya>
 ```

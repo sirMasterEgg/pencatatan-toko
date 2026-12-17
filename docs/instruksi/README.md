@@ -1,4 +1,4 @@
-# Paket Instruksi: Aplikasi Pencatatan Barang dan Transaksi (Tahap 1)
+# Paket Instruksi: Aplikasi Pencatatan Barang dan Transaksi (Tahap 1, Migrasi React, dan Offline-First)
 
 File ini untuk Anda (pemilik proyek), bukan untuk model AI. Isinya cara memakai file instruksi lain di folder ini.
 
@@ -51,12 +51,31 @@ File ini untuk Anda (pemilik proyek), bukan untuk model AI. Isinya cara memakai 
 | `40-judul-catatan-toko.md` | Navbar dan judul tab selalu "Catatan Toko", tidak tergantung `APP_NAME` | Model AI |
 | `41-kategori-jadi-tag.md` | Kategori diganti nama menjadi tag, di layar, kode, dan database | Model AI |
 | `42-aksi-massal-barang.md` | Aksi massal di daftar barang: tambah/hapus tag, ubah status, tandai sudah diperiksa, ubah satuan | Model AI |
+| `00b-aturan-react-offline.md` | Aturan tambahan untuk tugas 43 sampai 60: Inertia + React + TypeScript + Tailwind/shadcn, PWA, offline-first | Model AI, dibaca di setiap tugas 43 ke atas |
+| `43-pasang-inertia-react.md` | Pasang Inertia, React, TypeScript, Tailwind, komponen shadcn, halaman login React | Model AI |
+| `44-tata-letak-beranda-laporan.md` | Tata letak React, beranda, laporan harian | Model AI |
+| `45-daftar-barang-react.md` | Daftar barang dan aksi massal di React | Model AI |
+| `46-form-dan-detail-barang-react.md` | Form tambah/ubah dan detail barang di React | Model AI |
+| `47-harga-massal-react.md` | Ubah harga massal di React | Model AI |
+| `48-pelanggan-react.md` | Halaman pelanggan dan harga pelanggan di React | Model AI |
+| `49-transaksi-daftar-detail-react.md` | Daftar dan detail transaksi di React | Model AI |
+| `50-pemeriksaan-migrasi-halaman.md` | Pemeriksaan setelah migrasi halaman | Model AI |
+| `51-sinkronisasi-server.md` | uuid, versi, dan rute `/sync/pull` dan `/sync/push` | Model AI |
+| `52-pwa-dan-halaman-offline.md` | Service worker, manifest, ikon, halaman `/offline` | Model AI |
+| `53-database-lokal-dan-sinkron.md` | Database lokal Dexie, antrean operasi, mesin sinkron | Model AI |
+| `54-cari-dan-harga-lokal.md` | Cari barang, cari pelanggan, dan harga berlaku di perangkat | Model AI |
+| `55-form-transaksi-offline.md` | Form transaksi React yang menyimpan ke perangkat dulu | Model AI |
+| `56-input-terlewat-offline.md` | Input transaksi terlewat React yang menyimpan ke perangkat dulu | Model AI |
+| `57-mode-offline.md` | Mode offline: transaksi, barang, pelanggan, harga tanpa internet | Model AI |
+| `58-perlu-ditinjau.md` | Daftar "Perlu ditinjau" untuk konflik dan penolakan | Model AI |
+| `59-bersih-bersih.md` | Copot Livewire, Bootstrap, dan Blade lama | Model AI |
+| `60-pemeriksaan-akhir-offline.md` | Pemeriksaan akhir migrasi dan offline-first | Model AI |
 
 ## Cara pakai
 
 1. Salin folder ini ke dalam proyek, misalnya ke `docs/instruksi/`.
 2. Pindahkan `CLAUDE.md` ke akar proyek jika Anda memakai Claude Code. File itu ringkasan `00-aturan-umum.md` dan mengandaikan file tugas berada di `docs/instruksi/`. Untuk alat lain yang membaca file aturan otomatis, salin isinya ke file yang sesuai, misalnya `AGENTS.md`.
-3. Kerjakan tugas berurutan dari 01 sampai 42. Satu tugas satu sesi percakapan baru. Tugas 01 sampai 10 membangun tahap 1. Tugas 11 dan seterusnya adalah perbaikan setelah tahap 1 selesai.
+3. Kerjakan tugas berurutan dari 01 sampai 60. Satu tugas satu sesi percakapan baru. Tugas 01 sampai 10 membangun tahap 1. Tugas 11 sampai 42 adalah perbaikan setelah tahap 1 selesai. Tugas 43 sampai 60 adalah migrasi ke React dan offline-first (lihat `00b-aturan-react-offline.md`).
 4. Di awal setiap sesi, berikan perintah seperti ini:
 
    ```
@@ -91,6 +110,13 @@ File ini untuk Anda (pemilik proyek), bukan untuk model AI. Isinya cara memakai 
 - Tugas 41 hanya mengganti nama "kategori" menjadi "tag", tetapi menyentuh banyak file dan membuat tabel baru lalu menghapus tabel lama. Buat cadangan database sebelum menjalankan migrasinya pada data sungguhan. Tes `ProductCategoryTest` dan `kategori-chip.spec.js` memang diminta dihapus dan diganti.
 - Tugas 42 memakai nama dari tugas 41 (`tags`, `syncTags`). Jangan menukar urutannya. Satu tes e2e lama (`filter-barang.spec.js`) memang diminta diubah. Jika model mengusulkan Livewire untuk aksi massal, tolak: keputusannya form biasa dan JavaScript kecil.
 - Tugas 17 dan 18 juga berpasangan. Setelah tugas 17, harga pelanggan sudah bisa diatur, tetapi form transaksi baru memakainya setelah tugas 18. Tugas 18 paling berisiko di rangkaian ini, karena mengubah form transaksi dan `TransactionService`.
+- Tugas 43 sampai 60 memindah aplikasi ke Inertia + React dan membuatnya bisa dipakai tanpa internet. Mulai tugas 43, perintah awal sesi menjadi: "Baca docs/instruksi/00-aturan-umum.md dan docs/instruksi/00b-aturan-react-offline.md, lalu kerjakan docs/instruksi/NN-....md."
+- Tugas 43 sampai 60 sudah diuji sebelum ditulis: setelah tugas 60, 350 tes PHPUnit, 73 tes Vitest, dan 71 tes e2e lulus, `npm run typecheck` bersih. Semua kode di file tugas diambil dari hasil uji itu.
+- Tugas 51, 53, 55, 56, dan 57 paling berisiko (sinkronisasi, database lokal, dan form yang menyimpan ke perangkat). File tugasnya panjang; pertimbangkan model yang lebih kuat untuk tugas ini, dan tolak jika model mulai menyingkat kode.
+- Selama tugas 43 sampai 58 sebagian halaman masih Blade. Itu disengaja; jangan minta model memindah halaman di luar urutan.
+- Tugas 51 menambah kolom `uuid` dan `version` ke data lama. Buat cadangan database sebelum menjalankannya pada data sungguhan.
+- Service worker hanya jalan di HTTPS (atau `localhost`). Pasang di server dengan HTTPS sebelum mencoba mode offline di HP.
+- Beberapa tes PHPUnit lama (sebelum tugas 43) bergantung pada jam dan bisa gagal jika dijalankan antara pukul 00:00 dan 01:00 WIB. Itu bukan kesalahan tugas baru; jalankan ulang di jam lain. Tes baru sudah memakai waktu tetap.
 
 ## Keputusan yang sudah diambil
 
@@ -100,7 +126,7 @@ File ini untuk Anda (pemilik proyek), bukan untuk model AI. Isinya cara memakai 
 | Framework | Laravel 13, PHP 8.3 atau lebih baru |
 | Tampilan | Blade dan Bootstrap 5.3 lewat Vite, tanpa Sass |
 | Interaksi form | Livewire 4, gaya class-based, hanya untuk form transaksi dan input transaksi terlewat (sejak tugas 30) |
-| Koneksi | Online saja. Fitur offline ditunda |
+| Koneksi | Online saja sampai tugas 50. Offline-first sejak tugas 51 sampai 58 |
 | Penamaan kode | Bahasa Inggris. Teks di layar bahasa Indonesia |
 | Database | SQLite (bawaan Laravel). Bisa diganti MySQL lewat `.env` tanpa mengubah kode |
 | Pengguna | Satu akun pemilik, tanpa pendaftaran |
@@ -135,10 +161,17 @@ File ini untuk Anda (pemilik proyek), bukan untuk model AI. Isinya cara memakai 
 | Barang terlaris | Dua daftar di laporan harian: eceran dan grosir, menurut jenis penjualan nota (tugas 37) |
 | Tambah baris barang | Tanpa tombol. Baris kosong baru muncul sendiri saat barang diketik, di form transaksi dan input transaksi terlewat. "+ Nota baru" tetap ada (tugas 38) |
 | Draf input transaksi terlewat | Satu draf, disimpan lewat tombol "Simpan draf", dimuat otomatis saat halaman dibuka. Terhapus setelah semua nota tersimpan atau lewat "Buang draf". Bukan transaksi draf dari tugas 15 (tugas 39) |
+| Migrasi tampilan | Inertia + React + TypeScript + Tailwind v4 dan shadcn/ui yang ditulis lengkap, bertahap per halaman (tugas 43 sampai 50). Livewire, Bootstrap, dan Blade dicopot di tugas 59 |
+| Offline-first | PWA dan database lokal Dexie. Transaksi, input transaksi terlewat, barang, pelanggan, dan harga bisa dicatat tanpa internet, di beberapa perangkat. Halaman lain menampilkan "butuh internet" (tugas 51 sampai 58) |
+| Nomor transaksi offline | "Nomor menyusul" di perangkat, nomor final dari server saat sinkron |
+| Konflik antar perangkat | Yang pertama sinkron menang. Perubahan yang kalah atau ditolak masuk "Perlu ditinjau" (tugas 58) |
+| Harga yang diubah offline | Berlaku sejak waktu di perangkat |
+| Data di perangkat | Semua barang, harga, tag, pelanggan, harga khusus. Transaksi 90 hari terakhir ditambah semua yang belum lunas dan semua draf |
+| Hosting | Server/VPS dengan HTTPS |
 
 ## Yang sengaja belum dibuat
 
-Input dari foto nota dan chat WhatsApp, saluran pemesanan selain Toko, harga terpisah eceran/grosir, antrean review, gabung barang, analisis margin, stok, mode kasir, ekspor CSV, dan mode offline. Skema database sudah menyiapkan kolom untuk sebagian fitur itu, tetapi layarnya belum ada.
+Input dari foto nota dan chat WhatsApp, saluran pemesanan selain Toko, harga terpisah eceran/grosir, antrean review, gabung barang, analisis margin, stok, mode kasir, dan ekspor CSV. Mode offline dibuat di tugas 51 sampai 58, tetapi ubah status bayar, batal, arsip, laporan, ubah harga massal, aksi massal barang, dan hapus pelanggan tetap butuh internet. Skema database sudah menyiapkan kolom untuk sebagian fitur itu, tetapi layarnya belum ada.
 
 ## Perbedaan dari dokumentasi desain
 

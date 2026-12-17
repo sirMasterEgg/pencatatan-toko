@@ -46,8 +46,8 @@ Yang TIDAK dibuat. Jangan membuatnya walaupun terlihat berguna:
 - Gabung barang.
 - Ekspor CSV, cetak struk.
 - Pendaftaran pengguna, lupa kata sandi, peran dan hak akses.
-- Mode offline, PWA.
-- API JSON.
+- Mode offline, PWA (sampai tugas 50; dibuat di tugas 51 sampai 58, lihat `00b-aturan-react-offline.md`).
+- API JSON (kecuali `/sync/pull` dan `/sync/push` sejak tugas 51).
 - Menghapus transaksi yang sudah dikonfirmasi atau dibatalkan. Yang boleh dihapus hanya draf.
 - Mesin atau layanan pencarian luar (Algolia, Meilisearch, Typesense, Laravel Scout) dan full text search khusus database.
 - Harga pelanggan dalam bentuk potongan atau persen, dan perubahan harga massal dalam persen.
