@@ -46,7 +46,9 @@ Selain stack di `00-aturan-umum.md` bagian 4:
 | CSS | `tailwindcss` v4, `@tailwindcss/vite`, `tw-animate-css` | 43 |
 | Komponen | `radix-ui`, `class-variance-authority`, `clsx`, `tailwind-merge`, `lucide-react` | 43 |
 
-Paket untuk tahap offline-first ditambahkan oleh file tugas 51 sampai 53 dan dicatat di tabel ini oleh tugas itu. Selain paket di tabel ini dan di `00-aturan-umum.md` bagian 4, jangan memasang paket lain.
+| PWA dan service worker | `vite-plugin-pwa` | 52 |
+
+Paket berikutnya untuk tahap offline-first tercantum di tabel ini sesuai tugasnya. Selain paket di tabel ini dan di `00-aturan-umum.md` bagian 4, jangan memasang paket lain.
 
 Perintah tambahan:
 
