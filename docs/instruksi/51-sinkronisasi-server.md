@@ -1215,13 +1215,6 @@ Di `routes/web.php`, tambahkan `use App\Http\Controllers\SyncController;` di bag
 
 Kedua rute memakai middleware `web` biasa (sesi dan CSRF). Perangkat mengirim token CSRF lewat header `X-XSRF-TOKEN` (tugas 53).
 
-Tambahkan juga dua baris ini ke tabel daftar rute di `00-aturan-umum.md` bagian 9:
-
-```
-| GET | `/sync/pull` | `sync.pull` | 51 |
-| POST | `/sync/push` | `sync.push` | 51 |
-```
-
 ### 6. README proyek
 
 Perbarui `README.md` di akar proyek: pada baris `Status`, ganti `Tugas 01 sampai 50` menjadi `Tugas 01 sampai 51`.
@@ -1778,7 +1771,7 @@ class SyncPushTest extends TestCase
 - [ ] `php artisan test` lulus semua: 443 tes (bertambah 22).
 - [ ] `npm run test:e2e` lulus semua: 60 tes (tidak bertambah).
 - [ ] `php artisan route:list --path=sync` menampilkan dua rute.
-- [ ] `README.md` proyek dan tabel rute di `00-aturan-umum.md` sudah diperbarui.
+- [ ] `README.md` proyek sudah diperbarui.
 
 ## Jangan lakukan
 

@@ -90,7 +90,18 @@ npm run typecheck    # pemeriksaan TypeScript (tsc --noEmit), wajib lulus
 - Jangan menulis ulang logika bisnis PHP di TypeScript, kecuali file tugas memintanya (tahap offline-first). Server tetap sumber kebenaran.
 - Jangan menghapus halaman Blade atau komponen Livewire sebelum tugas yang memintanya.
 
-## 8. Format laporan selesai
+## 8. Rute tambahan
+
+Tabel ini melengkapi daftar rute di `00-aturan-umum.md` bagian 9.
+
+| Method | URL | Nama rute | Dibuat di tugas |
+|---|---|---|---|
+| GET | `/sync/pull` | `sync.pull` | 51 |
+| POST | `/sync/push` | `sync.push` | 51 |
+
+`/sync/pull` dan `/sync/push` adalah satu-satunya rute JSON di aplikasi. Keduanya wajib `auth`.
+
+## 9. Format laporan selesai
 
 Sama seperti `00-aturan-umum.md` bagian 12, ditambah dua baris di bawah `Hasil npm run build`:
 
