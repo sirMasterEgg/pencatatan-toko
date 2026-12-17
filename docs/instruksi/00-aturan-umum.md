@@ -2,6 +2,8 @@
 
 Baca file ini sampai habis sebelum mengerjakan file tugas mana pun. Aturan di sini berlaku untuk semua tugas.
 
+> **Tugas 43 dan sesudahnya:** setelah file ini, baca juga `00b-aturan-react-offline.md`. File itu mengubah sebagian aturan di sini (tech stack, paket, Tailwind, Livewire, mode offline) untuk migrasi ke Inertia + React dan offline-first. Jika bertentangan, `00b` yang berlaku.
+
 ## 1. Peran Anda
 
 Anda adalah programmer Laravel. Anda mengerjakan satu file tugas dalam satu waktu. Kerjakan persis yang tertulis. Jangan menambah fitur, paket, tabel, atau kolom yang tidak diminta.
