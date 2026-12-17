@@ -3,7 +3,7 @@
 namespace App\Services;
 
 use App\Enums\ProductStatus;
-use App\Models\Category;
+use App\Models\Tag;
 use App\Models\Product;
 use App\Models\ProductPrice;
 use Carbon\CarbonInterface;
@@ -17,12 +17,12 @@ class ProductService
     }
 
     /**
-     * Rapikan daftar nama kategori: spasi dirapikan, isian kosong dibuang, nama ganda
+     * Rapikan daftar nama tag: spasi dirapikan, isian kosong dibuang, nama ganda
      * (tanpa beda huruf besar/kecil) hanya diambil sekali. Urutan isian dipertahankan.
      *
      * @return list<string>
      */
-    public static function normalizeCategories(array $names): array
+    public static function normalizeTags(array $names): array
     {
         $result = [];
 
@@ -38,19 +38,19 @@ class ProductService
     }
 
     /**
-     * Ganti semua kategori barang dengan daftar nama ini. Kategori yang sudah ada dipakai lagi
+     * Ganti semua tag barang dengan daftar nama ini. Tag yang sudah ada dipakai lagi
      * (dicocokkan tanpa beda huruf besar/kecil, ejaan lama dipertahankan); yang belum ada dibuat.
      */
-    public function syncCategories(Product $product, array $names): void
+    public function syncTags(Product $product, array $names): void
     {
         $ids = [];
 
-        foreach (self::normalizeCategories($names) as $name) {
-            $existing = Category::query()->whereRaw('LOWER(name) = ?', [mb_strtolower($name)])->first();
-            $ids[] = ($existing ?? Category::create(['name' => $name]))->id;
+        foreach (self::normalizeTags($names) as $name) {
+            $existing = Tag::query()->whereRaw('LOWER(name) = ?', [mb_strtolower($name)])->first();
+            $ids[] = ($existing ?? Tag::create(['name' => $name]))->id;
         }
 
-        $product->categories()->sync($ids);
+        $product->tags()->sync($ids);
     }
 
     public function findByNameAndUnit(string $name, string $unit): ?Product
@@ -70,10 +70,10 @@ class ProductService
         ?int $costPrice = null,
         ProductStatus $status = ProductStatus::Active,
         ?int $sourceTransactionId = null,
-        array $categories = [],
+        array $tags = [],
         ?string $code = null,
     ): Product {
-        return DB::transaction(function () use ($name, $unit, $sellPrice, $costPrice, $status, $sourceTransactionId, $categories, $code) {
+        return DB::transaction(function () use ($name, $unit, $sellPrice, $costPrice, $status, $sourceTransactionId, $tags, $code) {
             $product = Product::create([
                 'name' => self::normalizeName($name),
                 'unit' => $unit,
@@ -83,7 +83,7 @@ class ProductService
             ]);
 
             $this->addPrice($product, $sellPrice, $costPrice, null, $sourceTransactionId);
-            $this->syncCategories($product, $categories);
+            $this->syncTags($product, $tags);
 
             return $product;
         });

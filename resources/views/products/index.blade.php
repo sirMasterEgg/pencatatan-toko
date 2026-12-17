@@ -45,13 +45,13 @@
                     </select>
                 </div>
                 <div class="col-12">
-                    <div class="form-label small mb-1">Kategori <span class="text-muted">(pilih satu atau lebih)</span></div>
+                    <div class="form-label small mb-1">Tag <span class="text-muted">(pilih satu atau lebih)</span></div>
                     <div class="d-flex flex-wrap gap-1">
-                        @forelse ($categories as $category)
-                            <input type="checkbox" class="btn-check" name="categories[]" value="{{ $category }}" id="filter-category-{{ $loop->index }}" autocomplete="off" @checked(in_array($category, $selectedCategories, true))>
-                            <label class="btn btn-sm btn-outline-secondary rounded-pill" for="filter-category-{{ $loop->index }}">{{ $category }}</label>
+                        @forelse ($tags as $tag)
+                            <input type="checkbox" class="btn-check" name="tags[]" value="{{ $tag }}" id="filter-tag-{{ $loop->index }}" autocomplete="off" @checked(in_array($tag, $selectedTags, true))>
+                            <label class="btn btn-sm btn-outline-secondary rounded-pill" for="filter-tag-{{ $loop->index }}">{{ $tag }}</label>
                         @empty
-                            <span class="small text-muted">Belum ada kategori.</span>
+                            <span class="small text-muted">Belum ada tag.</span>
                         @endforelse
                     </div>
                 </div>
@@ -88,8 +88,8 @@
                             @if ($sort === 'best_selling')
                                 <small class="text-muted">· Terjual {{ \App\Support\Format::quantity($product->sold_quantity) }}</small>
                             @endif
-                            @if ($product->categories->isNotEmpty())
-                                <div>@include('products._categories', ['categories' => $product->categories])</div>
+                            @if ($product->tags->isNotEmpty())
+                                <div>@include('products._tags', ['tags' => $product->tags])</div>
                             @endif
                         </div>
                         <div class="text-end">

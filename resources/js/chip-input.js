@@ -1,4 +1,4 @@
-// Kolom chip kategori (tugas 33). Elemen bertanda data-chip-input="<nama input>" berisi chip
+// Kolom chip tag (tugas 33, bernama "tag" sejak tugas 41). Elemen bertanda data-chip-input="<nama input>" berisi chip
 // (data-chip, masing-masing punya <input type="hidden">) dan satu kolom ketik (data-chip-text).
 // - Enter atau koma: teks di kolom ketik menjadi chip baru (nama ganda tanpa beda huruf besar/kecil diabaikan).
 // - Memilih saran dari datalist juga langsung menjadi chip.
@@ -32,7 +32,7 @@ function addChip(box, text) {
     const remove = document.createElement('button');
     remove.type = 'button';
     remove.className = 'btn-close btn-close-white chip-close';
-    remove.setAttribute('aria-label', `Hapus kategori ${name}`);
+    remove.setAttribute('aria-label', `Hapus tag ${name}`);
     remove.dataset.chipRemove = '';
 
     chip.append(label, hidden, remove);

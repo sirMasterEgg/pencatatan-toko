@@ -14,29 +14,29 @@
     </select>
     @error('unit')<div class="invalid-feedback">{{ $message }}</div>@enderror
 </div>
-@php($selectedCategories = old('categories', $editing ? $product->categories->pluck('name')->all() : []))
+@php($selectedTags = old('tags', $editing ? $product->tags->pluck('name')->all() : []))
 <div class="mb-3">
-    <label for="category-input" class="form-label">Kategori</label>
-    {{-- Chip kategori (tugas 33). chip-input.js menambah dan menghapus chip beserta input tersembunyinya. --}}
-    <div class="form-control d-flex flex-wrap gap-1 align-items-center chip-box @if ($errors->has('categories') || $errors->has('categories.*')) is-invalid @endif" data-chip-input="categories[]">
-        @foreach ($selectedCategories as $name)
+    <label for="tag-input" class="form-label">Tag</label>
+    {{-- Chip tag (tugas 33). chip-input.js menambah dan menghapus chip beserta input tersembunyinya. --}}
+    <div class="form-control d-flex flex-wrap gap-1 align-items-center chip-box @if ($errors->has('tags') || $errors->has('tags.*')) is-invalid @endif" data-chip-input="tags[]">
+        @foreach ($selectedTags as $name)
             <span class="badge rounded-pill text-bg-secondary d-inline-flex align-items-center gap-1" data-chip>
                 <span>{{ $name }}</span>
-                <input type="hidden" name="categories[]" value="{{ $name }}">
-                <button type="button" class="btn-close btn-close-white chip-close" aria-label="Hapus kategori {{ $name }}" data-chip-remove></button>
+                <input type="hidden" name="tags[]" value="{{ $name }}">
+                <button type="button" class="btn-close btn-close-white chip-close" aria-label="Hapus tag {{ $name }}" data-chip-remove></button>
             </span>
         @endforeach
-        <input type="text" id="category-input" class="chip-text" list="category-options" autocomplete="off" enterkeyhint="enter" placeholder="Ketik lalu Enter" data-chip-text>
+        <input type="text" id="tag-input" class="chip-text" list="tag-options" autocomplete="off" enterkeyhint="enter" placeholder="Ketik lalu Enter" data-chip-text>
     </div>
-    <datalist id="category-options">
-        @foreach ($categoryOptions as $option)
+    <datalist id="tag-options">
+        @foreach ($tagOptions as $option)
             <option value="{{ $option }}"></option>
         @endforeach
     </datalist>
-    @if ($errors->has('categories') || $errors->has('categories.*'))
-        <div class="invalid-feedback">{{ $errors->first('categories') ?: $errors->first('categories.*') }}</div>
+    @if ($errors->has('tags') || $errors->has('tags.*'))
+        <div class="invalid-feedback">{{ $errors->first('tags') ?: $errors->first('tags.*') }}</div>
     @else
-        <div class="form-text">Bisa lebih dari satu. Tekan Enter atau koma setelah mengetik satu kategori.</div>
+        <div class="form-text">Bisa lebih dari satu. Tekan Enter atau koma setelah mengetik satu tag.</div>
     @endif
 </div>
 <div class="mb-3">
