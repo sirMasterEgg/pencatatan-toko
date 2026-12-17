@@ -15,7 +15,7 @@ Di tugas ini Anda memasang semua alat untuk halaman React, lalu memindahkan **sa
 | Halaman Blade | Semua halaman lain, tidak diubah |
 | Gaya halaman React | Tailwind CSS v4 dengan komponen shadcn/ui yang ditulis tangan (tanpa CLI shadcn) |
 | Gaya halaman Blade | Tetap Bootstrap. Tailwind tidak dimuat di halaman Blade, Bootstrap tidak dimuat di halaman React |
-| Pindah dari React ke Blade | Otomatis muat ulang penuh lewat middleware `FullReloadForBladePages` |
+| Pindah dari React ke Blade | Otomatis muat ulang penuh lewat middleware `FullReloadForBladePages` dan halaman kecil `full-reload` |
 | SSR (server-side rendering) | Tidak dipakai. Jangan menjalankan `inertia:start-ssr` |
 
 ## Hubungan dengan tugas lama
@@ -59,6 +59,7 @@ Tidak ada tes e2e lama yang diubah. Tes e2e dijalankan seperti di tugas 11. Liha
 - `resources/js/components/flash-messages.tsx`
 - `resources/js/layouts/guest-layout.tsx`
 - `resources/js/pages/auth/login.tsx`
+- `resources/js/pages/full-reload.tsx`
 - `tests/Feature/InertiaSetupTest.php`
 - `tests/e2e/inertia-react.spec.js`
 
@@ -166,8 +167,9 @@ use Symfony\Component\HttpFoundation\Response;
  * Sementara, selama halaman Blade dan React masih bercampur (tugas 43 sampai 59).
  *
  * Jika <Link> atau router Inertia membuka halaman yang masih Blade, server membalas HTML biasa,
- * bukan data Inertia. Middleware ini mengubah balasan itu menjadi perintah "muat ulang penuh"
- * (409 + X-Inertia-Location), sehingga browser membuka halaman Blade seperti biasa.
+ * bukan data Inertia. Middleware ini mengganti balasan itu dengan halaman React kecil "full-reload"
+ * yang langsung memuat ulang alamat itu secara penuh, sehingga browser membuka halaman Blade seperti biasa.
+ * (Sengaja tidak memakai Inertia::location() / status 409, karena browser mencatatnya sebagai galat konsol.)
  */
 class FullReloadForBladePages
 {
@@ -179,11 +181,27 @@ class FullReloadForBladePages
             && ! $response->headers->has('X-Inertia')
             && $response->getStatusCode() === 200
             && str_contains((string) $response->headers->get('Content-Type'), 'text/html')) {
-            return Inertia::location($request->fullUrl());
+            return Inertia::render('full-reload', ['url' => $request->fullUrl()])->toResponse($request);
         }
 
         return $response;
     }
+}
+```
+
+Buat juga halaman pasangannya, `resources/js/pages/full-reload.tsx`, dengan isi persis ini:
+
+```tsx
+import { useEffect } from 'react';
+
+// Halaman sementara (tugas 43 sampai 59): tujuan link masih halaman Blade, jadi muat ulang penuh ke sana.
+// Dipakai oleh middleware FullReloadForBladePages. Jangan dipakai dari controller.
+export default function FullReload({ url }: { url: string }) {
+    useEffect(() => {
+        window.location.replace(url);
+    }, [url]);
+
+    return null;
 }
 ```
 
@@ -1115,11 +1133,16 @@ class InertiaSetupTest extends TestCase
     {
         $user = User::factory()->create();
 
-        // Beranda masih Blade di tugas 43: kunjungan Inertia dijawab 409 agar browser memuat ulang penuh.
+        // Halaman pelanggan masih Blade: kunjungan Inertia dijawab halaman React "full-reload"
+        // yang memuat ulang alamat itu secara penuh.
+        $version = app(\App\Http\Middleware\HandleInertiaRequests::class)->version(request());
+
         $this->actingAs($user)
-            ->get('/customers', ['X-Inertia' => 'true', 'X-Requested-With' => 'XMLHttpRequest'])
-            ->assertStatus(409)
-            ->assertHeader('X-Inertia-Location', url('/customers'));
+            ->get('/customers?q=sari', ['X-Inertia' => 'true', 'X-Inertia-Version' => $version, 'X-Requested-With' => 'XMLHttpRequest'])
+            ->assertOk()
+            ->assertHeader('X-Inertia', 'true')
+            ->assertJsonPath('component', 'full-reload')
+            ->assertJsonPath('props.url', url('/customers?q=sari'));
     }
 
     public function test_normal_visit_to_blade_page_is_unchanged(): void
