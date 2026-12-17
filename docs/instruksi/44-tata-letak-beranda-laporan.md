@@ -1128,6 +1128,8 @@ class PropsTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        // Waktu tetap siang hari, agar transaksi "pagi ini" tidak berada di masa depan saat tes dijalankan dini hari.
+        $this->travelTo(today()->setTime(14, 0));
         $this->actingAs(User::factory()->create());
     }
 
