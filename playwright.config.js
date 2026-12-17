@@ -10,6 +10,8 @@ const e2eEnv = {
     SESSION_DRIVER: 'file',
     CACHE_STORE: 'array',
     APP_ENV: 'local',
+    // Meniru server yang APP_NAME-nya bukan "Catatan Toko": judul tetap "Catatan Toko" (tugas 40).
+    APP_NAME: 'pencatatan-toko',
 };
 
 export default defineConfig({
