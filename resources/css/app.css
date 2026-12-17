@@ -6,7 +6,7 @@
     z-index: 1020;
 }
 
-/* Kolom chip kategori (tugas 33). */
+/* Kolom chip tag (tugas 33, bernama "tag" sejak tugas 41). */
 .chip-box {
     min-height: calc(1.5em + 0.75rem + 2px);
     cursor: text;

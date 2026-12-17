@@ -36,11 +36,11 @@ class Product extends Model
     }
 
     /**
-     * Kategori barang (chip), urut nama. Sejak tugas 33.
+     * Tag barang (chip), urut nama. Sejak tugas 33, bernama "tag" sejak tugas 41.
      */
-    public function categories(): BelongsToMany
+    public function tags(): BelongsToMany
     {
-        return $this->belongsToMany(Category::class)->orderBy('categories.name');
+        return $this->belongsToMany(Tag::class)->orderBy('tags.name');
     }
 
     public function items(): HasMany

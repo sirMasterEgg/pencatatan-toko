@@ -43,6 +43,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/products/bulk-price/preview', [BulkPriceController::class, 'preview'])->name('products.bulk-price.preview');
     Route::post('/products/bulk-price', [BulkPriceController::class, 'store'])->name('products.bulk-price.store');
 
+    Route::post('/products/bulk-action', [ProductController::class, 'bulkAction'])->name('products.bulk-action');
     Route::resource('products', ProductController::class)->except(['destroy']);
     Route::post('/products/{product}/prices', [ProductPriceController::class, 'store'])->name('products.prices.store');
     Route::post('/products/{product}/mark-reviewed', [ProductController::class, 'markReviewed'])->name('products.mark-reviewed');

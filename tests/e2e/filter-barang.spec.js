@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test';
 async function newProduct(page, name, unit, price) {
     await page.goto('/products/create');
     await page.getByLabel('Nama').fill(name);
-    await page.getByLabel('Satuan').selectOption(unit);
+    await page.getByLabel('Satuan', { exact: true }).selectOption(unit);
     await page.getByLabel('Harga jual').fill(price);
     await page.getByRole('button', { name: 'Simpan', exact: true }).click();
     await page.waitForURL(/\/products$/);
@@ -19,7 +19,7 @@ test('daftar barang: filter satuan dan rentang harga, lalu urutkan', async ({ pa
     await page.getByPlaceholder('Cari nama atau kode').fill(String(suffix));
 
     await page.getByRole('button', { name: 'Filter lainnya' }).click();
-    await page.getByLabel('Satuan').selectOption('kg');
+    await page.getByLabel('Satuan', { exact: true }).selectOption('kg');
     await page.getByLabel('Harga minimal').pressSequentially('15000');
     await expect(page.getByLabel('Harga minimal')).toHaveValue('15.000');
     await page.getByRole('button', { name: 'Cari' }).click();
@@ -28,7 +28,7 @@ test('daftar barang: filter satuan dan rentang harga, lalu urutkan', async ({ pa
     await expect(page.getByText(`FILTER BERAS ${suffix}`)).toHaveCount(0);
     await expect(page.getByText(`FILTER SABUN ${suffix}`)).toHaveCount(0);
     // Panel filter tetap terbuka karena ada filter yang dipakai.
-    await expect(page.getByLabel('Satuan')).toHaveValue('kg');
+    await expect(page.getByLabel('Satuan', { exact: true })).toHaveValue('kg');
 
     await page.getByRole('link', { name: 'Reset' }).click();
     await page.getByPlaceholder('Cari nama atau kode').fill(String(suffix));

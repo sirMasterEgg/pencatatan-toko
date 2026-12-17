@@ -15,12 +15,12 @@
         <div class="card-body">
             <dl class="row mb-0">
                 <dt class="col-5">Satuan</dt><dd class="col-7">{{ $product->unit }}</dd>
-                <dt class="col-5">Kategori</dt>
+                <dt class="col-5">Tag</dt>
                 <dd class="col-7">
-                    @if ($product->categories->isEmpty())
+                    @if ($product->tags->isEmpty())
                         -
                     @else
-                        @include('products._categories', ['categories' => $product->categories])
+                        @include('products._tags', ['tags' => $product->tags])
                     @endif
                 </dd>
                 <dt class="col-5">Kode</dt><dd class="col-7">{{ $product->code ?: '-' }}</dd>

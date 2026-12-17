@@ -4,15 +4,18 @@ namespace App\Http\Controllers;
 
 use App\Enums\ProductStatus;
 use App\Enums\TransactionStatus;
-use App\Models\Category;
+use App\Models\Tag;
 use App\Models\Product;
 use App\Models\ProductPrice;
 use App\Models\TransactionItem;
+use App\Services\ProductBulkService;
 use App\Services\ProductSearchService;
 use App\Services\ProductService;
 use App\Support\Parse;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
@@ -35,11 +38,11 @@ class ProductController extends Controller
     ];
 
     /**
-     * Pesan galat kolom kategori di form tambah dan ubah barang.
+     * Pesan galat kolom tag di form tambah dan ubah barang.
      */
-    private const CATEGORY_MESSAGES = [
-        'categories.max' => 'Kategori paling banyak 10.',
-        'categories.*.max' => 'Nama kategori paling banyak 50 huruf.',
+    private const TAG_MESSAGES = [
+        'tags.max' => 'Tag paling banyak 10.',
+        'tags.*.max' => 'Nama tag paling banyak 50 huruf.',
     ];
 
     public function index(Request $request, ProductSearchService $productSearch): View
@@ -49,46 +52,12 @@ class ProductController extends Controller
             'max_price' => Parse::rupiah($request->query('max_price')),
         ]);
 
-        $validated = $request->validate([
-            'q' => ['nullable', 'string', 'max:255'],
-            'status' => ['nullable', Rule::enum(ProductStatus::class)],
-            'unit' => ['nullable', Rule::in(config('shop.units'))],
-            'categories' => ['nullable', 'array'],
-            'categories.*' => ['string', 'max:50'],
-            'min_price' => ['nullable', 'integer', 'min:0'],
-            'max_price' => ['nullable', 'integer', 'min:0'],
+        $validated = $request->validate(array_merge(self::filterRules(), [
             'sort' => ['nullable', Rule::in(array_keys(self::SORTS))],
-        ]);
+        ]));
 
-        $query = Product::query()->select('products.*')->with('currentPrice', 'categories');
-
-        if (! empty($validated['status'])) {
-            $query->where('status', $validated['status']);
-        } else {
-            $query->where('status', '!=', ProductStatus::Merged);
-        }
-
-        if (! empty($validated['unit'])) {
-            $query->where('unit', $validated['unit']);
-        }
-
-        // Beberapa chip kategori: barang tampil jika punya salah satunya (ATAU).
-        $selectedCategories = array_values(array_filter($validated['categories'] ?? [], fn ($name) => $name !== ''));
-        if ($selectedCategories !== []) {
-            $query->whereHas('categories', fn ($q) => $q->whereIn('categories.name', $selectedCategories));
-        }
-
-        if (isset($validated['min_price'])) {
-            $query->whereHas('currentPrice', fn ($q) => $q->where('sell_price', '>=', $validated['min_price']));
-        }
-
-        if (isset($validated['max_price'])) {
-            $query->whereHas('currentPrice', fn ($q) => $q->where('sell_price', '<=', $validated['max_price']));
-        }
-
-        if (! empty($validated['q'])) {
-            $query->whereIn('products.id', $productSearch->matchingIds($query, $validated['q'], includeCode: true));
-        }
+        $selectedTags = self::selectedTags($validated);
+        $query = $this->filteredQuery($validated, $productSearch)->with('currentPrice', 'tags');
 
         $sort = $validated['sort'] ?? 'name_asc';
         $currentSellPrice = ProductPrice::query()
@@ -117,23 +86,139 @@ class ProductController extends Controller
             $query->orderBy('name');
         }
 
-        $filtersOpen = ! empty($validated['unit']) || $selectedCategories !== []
+        $filtersOpen = ! empty($validated['unit']) || $selectedTags !== []
             || isset($validated['min_price']) || isset($validated['max_price']);
 
         return view('products.index', [
             'products' => $query->paginate(20)->withQueryString(),
             'statuses' => [ProductStatus::Active, ProductStatus::NeedsReview, ProductStatus::Inactive],
-            'categories' => Category::query()->has('products')->orderBy('name')->pluck('name'),
-            'selectedCategories' => $selectedCategories,
+            'tags' => Tag::query()->has('products')->orderBy('name')->pluck('name'),
+            'selectedTags' => $selectedTags,
             'sorts' => self::SORTS,
             'sort' => $sort,
             'filtersOpen' => $filtersOpen,
         ]);
     }
 
+    /**
+     * Aturan validasi filter daftar barang. Dipakai daftar barang dan aksi massal (tugas 42).
+     */
+    private static function filterRules(): array
+    {
+        return [
+            'q' => ['nullable', 'string', 'max:255'],
+            'status' => ['nullable', Rule::enum(ProductStatus::class)],
+            'unit' => ['nullable', Rule::in(config('shop.units'))],
+            'tags' => ['nullable', 'array'],
+            'tags.*' => ['string', 'max:50'],
+            'min_price' => ['nullable', 'integer', 'min:0'],
+            'max_price' => ['nullable', 'integer', 'min:0'],
+        ];
+    }
+
+    private static function selectedTags(array $validated): array
+    {
+        return array_values(array_filter($validated['tags'] ?? [], fn ($name) => $name !== ''));
+    }
+
+    /**
+     * Barang yang lolos filter daftar barang, tanpa urutan. Dipakai daftar barang dan aksi massal (tugas 42).
+     */
+    private function filteredQuery(array $validated, ProductSearchService $productSearch): Builder
+    {
+        $query = Product::query()->select('products.*');
+
+        if (! empty($validated['status'])) {
+            $query->where('status', $validated['status']);
+        } else {
+            $query->where('status', '!=', ProductStatus::Merged);
+        }
+
+        if (! empty($validated['unit'])) {
+            $query->where('unit', $validated['unit']);
+        }
+
+        // Beberapa chip tag: barang tampil jika punya salah satunya (ATAU).
+        $selectedTags = self::selectedTags($validated);
+        if ($selectedTags !== []) {
+            $query->whereHas('tags', fn ($q) => $q->whereIn('tags.name', $selectedTags));
+        }
+
+        if (isset($validated['min_price'])) {
+            $query->whereHas('currentPrice', fn ($q) => $q->where('sell_price', '>=', $validated['min_price']));
+        }
+
+        if (isset($validated['max_price'])) {
+            $query->whereHas('currentPrice', fn ($q) => $q->where('sell_price', '<=', $validated['max_price']));
+        }
+
+        if (! empty($validated['q'])) {
+            $query->whereIn('products.id', $productSearch->matchingIds($query, $validated['q'], includeCode: true));
+        }
+
+        return $query;
+    }
+
+    /**
+     * Aksi massal dari daftar barang (tugas 42): barang yang dicentang, atau semua barang hasil filter.
+     */
+    public function bulkAction(Request $request, ProductSearchService $productSearch, ProductBulkService $bulk): RedirectResponse
+    {
+        $data = $request->validate([
+            'action' => ['required', Rule::in(array_keys(ProductBulkService::ACTIONS))],
+            'scope' => ['required', Rule::in(['selected', 'filtered'])],
+            'product_ids' => ['required_if:scope,selected', 'array'],
+            'product_ids.*' => ['integer'],
+            'filter_query' => ['nullable', 'string', 'max:2000'],
+            'tags' => ['required_if:action,add_tags,remove_tags', 'array', 'max:10'],
+            'tags.*' => ['nullable', 'string', 'max:50'],
+            'new_status' => ['required_if:action,set_status', 'nullable', Rule::in([ProductStatus::Active->value, ProductStatus::Inactive->value])],
+            'new_unit' => ['required_if:action,set_unit', 'nullable', Rule::in(config('shop.units'))],
+        ], array_merge(self::TAG_MESSAGES, [
+            'action.required' => 'Pilih aksi.',
+            'product_ids.required_if' => 'Pilih minimal satu barang.',
+            'tags.required_if' => 'Isi minimal satu tag.',
+            'new_status.required_if' => 'Pilih status.',
+            'new_unit.required_if' => 'Pilih satuan.',
+        ]));
+
+        // Filter daftar barang saat tombol ditekan, agar kembali ke daftar yang sama.
+        parse_str($data['filter_query'] ?? '', $filters);
+        $filters = array_intersect_key($filters, array_flip(['q', 'status', 'unit', 'tags', 'min_price', 'max_price', 'sort']));
+        $back = route('products.index').($filters === [] ? '' : '?'.http_build_query($filters));
+
+        if ($data['scope'] === 'filtered') {
+            $filters['min_price'] = Parse::rupiah($filters['min_price'] ?? null);
+            $filters['max_price'] = Parse::rupiah($filters['max_price'] ?? null);
+            $query = $this->filteredQuery(Validator::make($filters, self::filterRules())->validate(), $productSearch)
+                ->where('status', '!=', ProductStatus::Merged);
+        } else {
+            $query = Product::query()->whereIn('id', $data['product_ids'])->where('status', '!=', ProductStatus::Merged);
+        }
+
+        $products = $query->with('tags')->orderBy('name')->get();
+
+        if ($products->isEmpty()) {
+            throw ValidationException::withMessages(['product_ids' => 'Pilih minimal satu barang.'])->redirectTo($back);
+        }
+
+        $tags = ProductService::normalizeTags($data['tags'] ?? []);
+        if (in_array($data['action'], ['add_tags', 'remove_tags'], true) && $tags === []) {
+            throw ValidationException::withMessages(['tags' => 'Isi minimal satu tag.'])->redirectTo($back);
+        }
+
+        $result = $bulk->apply($products, $data['action'], [
+            'tags' => $tags,
+            'status' => $data['new_status'] ?? null,
+            'unit' => $data['new_unit'] ?? null,
+        ]);
+
+        return redirect()->to($back)->with('success', ProductBulkService::summary($result));
+    }
+
     public function create(): View
     {
-        return view('products.create', ['categoryOptions' => $this->categoryOptions()]);
+        return view('products.create', ['tagOptions' => $this->tagOptions()]);
     }
 
     public function store(Request $request): RedirectResponse
@@ -148,10 +233,10 @@ class ProductController extends Controller
             'unit' => ['required', Rule::in(config('shop.units'))],
             'sell_price' => ['required', 'integer', 'min:0'],
             'cost_price' => ['nullable', 'integer', 'min:0'],
-            'categories' => ['nullable', 'array', 'max:10'],
-            'categories.*' => ['nullable', 'string', 'max:50'],
+            'tags' => ['nullable', 'array', 'max:10'],
+            'tags.*' => ['nullable', 'string', 'max:50'],
             'code' => ['nullable', 'string', 'max:255', 'unique:products,code'],
-        ], self::CATEGORY_MESSAGES);
+        ], self::TAG_MESSAGES);
 
         if ($this->products->findByNameAndUnit($data['name'], $data['unit'])) {
             throw ValidationException::withMessages(['name' => 'Barang dengan nama dan satuan ini sudah ada.']);
@@ -163,7 +248,7 @@ class ProductController extends Controller
             sellPrice: (int) $data['sell_price'],
             costPrice: isset($data['cost_price']) ? (int) $data['cost_price'] : null,
             status: ProductStatus::Active,
-            categories: $data['categories'] ?? [],
+            tags: $data['tags'] ?? [],
             code: $data['code'] ?? null,
         );
 
@@ -174,7 +259,7 @@ class ProductController extends Controller
 
     public function show(Product $product): View
     {
-        $product->load('currentPrice', 'categories');
+        $product->load('currentPrice', 'tags');
 
         $recentItems = TransactionItem::query()
             ->where('product_id', $product->id)
@@ -193,7 +278,7 @@ class ProductController extends Controller
 
     public function edit(Product $product): View
     {
-        return view('products.edit', ['product' => $product, 'categoryOptions' => $this->categoryOptions()]);
+        return view('products.edit', ['product' => $product, 'tagOptions' => $this->tagOptions()]);
     }
 
     public function update(Request $request, Product $product): RedirectResponse
@@ -201,11 +286,11 @@ class ProductController extends Controller
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'unit' => ['required', Rule::in(config('shop.units'))],
-            'categories' => ['nullable', 'array', 'max:10'],
-            'categories.*' => ['nullable', 'string', 'max:50'],
+            'tags' => ['nullable', 'array', 'max:10'],
+            'tags.*' => ['nullable', 'string', 'max:50'],
             'code' => ['nullable', 'string', 'max:255', Rule::unique('products', 'code')->ignore($product->id)],
             'status' => ['nullable', Rule::in([ProductStatus::Active->value, ProductStatus::Inactive->value])],
-        ], self::CATEGORY_MESSAGES);
+        ], self::TAG_MESSAGES);
 
         $unitChanged = $data['unit'] !== $product->unit;
         $nameChanged = mb_strtolower(trim($data['name'])) !== mb_strtolower($product->name);
@@ -232,17 +317,17 @@ class ProductController extends Controller
         }
 
         $product->save();
-        $this->products->syncCategories($product, $data['categories'] ?? []);
+        $this->products->syncTags($product, $data['tags'] ?? []);
 
         return redirect()->route('products.show', $product)->with('success', 'Barang berhasil diperbarui.');
     }
 
     /**
-     * Saran kategori di form barang: semua kategori yang sedang dipakai, urut nama.
+     * Saran tag di form barang: semua tag yang sedang dipakai, urut nama.
      */
-    private function categoryOptions(): array
+    private function tagOptions(): array
     {
-        return Category::query()->has('products')->orderBy('name')->pluck('name')->all();
+        return Tag::query()->has('products')->orderBy('name')->pluck('name')->all();
     }
 
     public function markReviewed(Product $product): RedirectResponse
