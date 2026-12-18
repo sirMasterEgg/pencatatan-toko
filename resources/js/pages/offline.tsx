@@ -129,7 +129,7 @@ export default function Offline({ appName }: { appName: string }) {
                             </Button>
                         </CardContent>
                     </Card>
-                    <div className="grid gap-2">
+                    <div className="grid gap-2 md:grid-cols-2 xl:grid-cols-3">
                         <MenuButton onClick={() => nav.go({ name: 'transaction-new' })}>Transaksi baru</MenuButton>
                         <MenuButton onClick={() => nav.go({ name: 'bulk' })}>Input transaksi terlewat</MenuButton>
                         <MenuButton onClick={() => nav.go({ name: 'transactions' })} note={`${counts.transactions}`}>
@@ -152,13 +152,14 @@ export default function Offline({ appName }: { appName: string }) {
     return (
         <>
             <Head title="Offline" />
-            <nav className="bg-primary text-primary-foreground">
-                <div className="mx-auto flex w-full max-w-5xl items-center justify-between gap-2 px-3 py-2">
+            {/* Di tablet dan laptop navbar berlatar terang, sama seperti AppLayout (tugas 64). */}
+            <nav className="bg-primary pt-[env(safe-area-inset-top)] text-primary-foreground md:border-b md:bg-background md:text-foreground">
+                <div className="mx-auto flex w-full max-w-7xl items-center justify-between gap-2 px-3 py-2 md:px-6 xl:px-8">
                     <span className="text-lg font-semibold">{appName}</span>
                     <SyncStatus />
                 </div>
             </nav>
-            <main className="mx-auto w-full max-w-5xl px-3 py-3">
+            <main className="mx-auto w-full max-w-7xl px-3 py-3 md:px-6 md:py-5 xl:px-8">
                 {view.name !== 'home' && (
                     <div className="mb-3 flex gap-2">
                         <Button type="button" variant="ghost" size="sm" onClick={nav.back}>

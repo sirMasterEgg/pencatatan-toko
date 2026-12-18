@@ -41,7 +41,8 @@ export default function ProductCreate({ units, tagOptions }: { units: string[]; 
         <AppLayout>
             <Head title="Tambah Barang" />
             <h1 className="mb-3 text-2xl font-semibold">Tambah barang</h1>
-            <Card>
+            {/* Tablet dan laptop (tugas 64): form tidak melebar melebihi 42rem. */}
+            <Card className="md:max-w-2xl">
                 <CardContent>
                     <form onSubmit={submit} className="grid gap-4">
                         <ProductFormFields

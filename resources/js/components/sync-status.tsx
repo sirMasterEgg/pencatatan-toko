@@ -10,7 +10,7 @@ function time(iso: string): string {
 }
 
 // Tombol kecil di navbar (tugas 53): keadaan sinkron dan jumlah perubahan yang belum terkirim.
-// Diketuk untuk sinkron sekarang.
+// Diketuk untuk sinkron sekarang. Di tablet dan laptop navbar berlatar terang, jadi warnanya ikut berubah (tugas 61).
 export function SyncStatus() {
     const status = useSyncStatus();
     const pending = useLiveQuery(() => db.outbox.count(), [], 0);
@@ -29,7 +29,7 @@ export function SyncStatus() {
     return (
         <button
             type="button"
-            className="flex items-center gap-1 rounded-md px-2 py-1 text-xs text-primary-foreground/80 hover:text-primary-foreground"
+            className="flex items-center gap-1 rounded-md px-2 py-1 text-xs text-primary-foreground/80 hover:text-primary-foreground md:text-muted-foreground md:hover:text-foreground"
             title={status.error ?? undefined}
             onClick={() => void syncEngine.syncNow()}
             data-sync-status={status.state}

@@ -51,9 +51,9 @@ export default function ProductShow({ product, prices, recentItems }: { product:
     return (
         <AppLayout>
             <Head title={product.name} />
-            <div className="mb-3 flex items-start justify-between gap-2">
+            <div className="mb-3 flex flex-wrap items-start justify-between gap-2">
                 <div>
-                    <h1 className="mb-1 text-2xl font-semibold">{product.name}</h1>
+                    <h1 className="mb-1 text-2xl font-semibold break-words">{product.name}</h1>
                     <ProductStatusBadge status={product.status} label={product.status_label} />
                 </div>
                 <Button asChild variant="outline" size="sm">
@@ -61,102 +61,108 @@ export default function ProductShow({ product, prices, recentItems }: { product:
                 </Button>
             </div>
 
-            <Card className="mb-3">
-                <CardContent>
-                    <dl className="grid grid-cols-[2fr_3fr] gap-y-2">
-                        <dt className="font-medium">Satuan</dt>
-                        <dd>{product.unit}</dd>
-                        <dt className="font-medium">Tag</dt>
-                        <dd>{product.tags.length === 0 ? '-' : <TagList tags={product.tags} />}</dd>
-                        <dt className="font-medium">Kode</dt>
-                        <dd>{product.code || '-'}</dd>
-                        <dt className="font-medium">Harga jual saat ini</dt>
-                        <dd>{product.sell_price === null ? '-' : rupiah(product.sell_price)}</dd>
-                    </dl>
-                    {product.status === 'needs_review' && (
-                        <Button
-                            type="button"
-                            className="mt-3 w-full bg-warning text-black hover:bg-warning/90"
-                            onClick={() => router.post(`/products/${product.id}/mark-reviewed`, {}, { preserveScroll: true })}
-                        >
-                            Tandai sudah diperiksa
-                        </Button>
-                    )}
-                </CardContent>
-            </Card>
+            {/* Laptop (tugas 64): data barang dan tambah harga di kiri; riwayat harga dan transaksi di kanan. */}
+            <div className="xl:grid xl:grid-cols-2 xl:items-start xl:gap-x-6">
+                <div>
+                    <Card className="mb-3">
+                        <CardContent>
+                            <dl className="grid grid-cols-[2fr_3fr] gap-y-2">
+                                <dt className="font-medium">Satuan</dt>
+                                <dd>{product.unit}</dd>
+                                <dt className="font-medium">Tag</dt>
+                                <dd>{product.tags.length === 0 ? '-' : <TagList tags={product.tags} />}</dd>
+                                <dt className="font-medium">Kode</dt>
+                                <dd>{product.code || '-'}</dd>
+                                <dt className="font-medium">Harga jual saat ini</dt>
+                                <dd>{product.sell_price === null ? '-' : rupiah(product.sell_price)}</dd>
+                            </dl>
+                            {product.status === 'needs_review' && (
+                                <Button
+                                    type="button"
+                                    className="mt-3 w-full bg-warning text-black hover:bg-warning/90"
+                                    onClick={() => router.post(`/products/${product.id}/mark-reviewed`, {}, { preserveScroll: true })}
+                                >
+                                    Tandai sudah diperiksa
+                                </Button>
+                            )}
+                        </CardContent>
+                    </Card>
 
-            <Card className="mb-3">
-                <CardContent>
-                    <h2 className="mb-2 font-semibold">Tambah harga baru</h2>
-                    {/* key: form kembali kosong setelah harga baru tersimpan. */}
-                    <NewPriceForm key={prices.length} product={product} />
-                </CardContent>
-            </Card>
-
-            <h2 className="mb-2 font-semibold">Riwayat harga</h2>
-            <div className="mb-3 overflow-x-auto rounded-xl border bg-card">
-                <table className="w-full text-sm">
-                    <thead>
-                        <tr className="border-b text-left">
-                            <th className="p-2">Berlaku sejak</th>
-                            <th className="p-2">Harga jual</th>
-                            <th className="p-2">Harga modal</th>
-                            <th className="p-2">Catatan</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {prices.length === 0 && (
-                            <tr>
-                                <td colSpan={4} className="p-2 text-muted-foreground">
-                                    Belum ada harga.
-                                </td>
-                            </tr>
-                        )}
-                        {prices.map((price) => (
-                            <tr key={price.id} className="border-b last:border-0">
-                                <td className="p-2">{price.effective_from}</td>
-                                <td className="p-2">{rupiah(price.sell_price)}</td>
-                                <td className="p-2">{price.cost_price === null ? '-' : rupiah(price.cost_price)}</td>
-                                <td className="p-2">{price.note || '-'}</td>
-                            </tr>
-                        ))}
-                    </tbody>
-                </table>
-            </div>
-
-            <h2 className="mb-2 font-semibold">Transaksi terakhir</h2>
-            {recentItems.length === 0 ? (
-                <p className="text-muted-foreground">Belum ada transaksi.</p>
-            ) : (
-                <div className="overflow-x-auto rounded-xl border bg-card">
-                    <table className="w-full text-sm">
-                        <thead>
-                            <tr className="border-b text-left">
-                                <th className="p-2">Tanggal</th>
-                                <th className="p-2">Nomor</th>
-                                <th className="p-2">Jumlah</th>
-                                <th className="p-2">Harga satuan</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {recentItems.map((item) => (
-                                <tr key={item.id} className="border-b last:border-0">
-                                    <td className="p-2">{item.date}</td>
-                                    <td className="p-2">
-                                        <Link href={`/transactions/${item.transaction_id}`} className="underline">
-                                            {item.number}
-                                        </Link>
-                                    </td>
-                                    <td className="p-2">
-                                        {quantity(item.quantity)} {item.unit}
-                                    </td>
-                                    <td className="p-2">{rupiah(item.unit_price)}</td>
-                                </tr>
-                            ))}
-                        </tbody>
-                    </table>
+                    <Card className="mb-3">
+                        <CardContent>
+                            <h2 className="mb-2 font-semibold">Tambah harga baru</h2>
+                            {/* key: form kembali kosong setelah harga baru tersimpan. */}
+                            <NewPriceForm key={prices.length} product={product} />
+                        </CardContent>
+                    </Card>
                 </div>
-            )}
+                <div>
+                    <h2 className="mb-2 font-semibold">Riwayat harga</h2>
+                    <div className="mb-3 overflow-x-auto rounded-xl border bg-card">
+                        <table className="w-full text-sm">
+                            <thead>
+                                <tr className="border-b text-left">
+                                    <th className="p-2">Berlaku sejak</th>
+                                    <th className="p-2">Harga jual</th>
+                                    <th className="p-2">Harga modal</th>
+                                    <th className="p-2">Catatan</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {prices.length === 0 && (
+                                    <tr>
+                                        <td colSpan={4} className="p-2 text-muted-foreground">
+                                            Belum ada harga.
+                                        </td>
+                                    </tr>
+                                )}
+                                {prices.map((price) => (
+                                    <tr key={price.id} className="border-b last:border-0">
+                                        <td className="p-2">{price.effective_from}</td>
+                                        <td className="p-2">{rupiah(price.sell_price)}</td>
+                                        <td className="p-2">{price.cost_price === null ? '-' : rupiah(price.cost_price)}</td>
+                                        <td className="p-2">{price.note || '-'}</td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <h2 className="mb-2 font-semibold">Transaksi terakhir</h2>
+                    {recentItems.length === 0 ? (
+                        <p className="text-muted-foreground">Belum ada transaksi.</p>
+                    ) : (
+                        <div className="overflow-x-auto rounded-xl border bg-card">
+                            <table className="w-full text-sm">
+                                <thead>
+                                    <tr className="border-b text-left">
+                                        <th className="p-2">Tanggal</th>
+                                        <th className="p-2">Nomor</th>
+                                        <th className="p-2">Jumlah</th>
+                                        <th className="p-2">Harga satuan</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {recentItems.map((item) => (
+                                        <tr key={item.id} className="border-b last:border-0">
+                                            <td className="p-2">{item.date}</td>
+                                            <td className="p-2">
+                                                <Link href={`/transactions/${item.transaction_id}`} className="underline">
+                                                    {item.number}
+                                                </Link>
+                                            </td>
+                                            <td className="p-2">
+                                                {quantity(item.quantity)} {item.unit}
+                                            </td>
+                                            <td className="p-2">{rupiah(item.unit_price)}</td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
+                    )}
+                </div>
+            </div>
         </AppLayout>
     );
 }
