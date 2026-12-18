@@ -34,6 +34,7 @@ export type PullResponse = {
     customer_prices: ServerCustomerPrice[];
     transactions: LocalTransaction[];
     deleted: { entity: string; uuid: string }[];
+    settings?: { units: string[]; decimal_units: string[] };
 };
 
 export type PushResult = {
@@ -217,6 +218,11 @@ export async function applyPull(db: LocalDatabase, data: PullResponse, now = new
 
         await db.transactions.filter((row) => !pending.has(row.uuid) && oldAndSettled(row, now)).delete();
     });
+
+    // Daftar satuan dari config/shop.php, dipakai form offline (tugas 54).
+    if (data.settings) {
+        await db.meta.put({ key: 'settings', value: JSON.stringify(data.settings) });
+    }
 }
 
 // ----------------------------------------------------------------- push

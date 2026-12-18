@@ -102,6 +102,11 @@ class SyncService
                 ->map(fn (CustomerPrice $price) => self::customerPriceRecord($price))->all(),
             'transactions' => $transactions->orderBy('id')->get()
                 ->map(fn (Transaction $transaction) => self::transactionRecord($transaction))->all(),
+            // Pengaturan toko untuk form offline (tugas 54).
+            'settings' => [
+                'units' => config('shop.units'),
+                'decimal_units' => config('shop.decimal_units'),
+            ],
             'deleted' => $since === null ? [] : SyncDeletion::query()->where('deleted_at', '>=', $since)->orderBy('id')->get()
                 ->map(fn (SyncDeletion $row) => ['entity' => $row->entity, 'uuid' => $row->uuid])->all(),
         ];
