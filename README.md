@@ -64,7 +64,7 @@ npx playwright install chromium    # sekali saja
 npm run test:e2e
 ```
 
-Tes e2e berjalan dengan satu worker dan emulasi layar HP, karena semua tes berbagi satu sesi login. Jika Chromium sudah terpasang di tempat lain, atur `PLAYWRIGHT_CHROMIUM_PATH` ke berkas peramban itu.
+Tes e2e berjalan dengan satu worker dan emulasi layar HP, karena semua tes berbagi satu sesi login. Tes `tampilan-tiga-layar.spec.js` mengubah ukuran layar ke HP (375px), tablet (1024px), dan laptop (1440px). Jika Chromium sudah terpasang di tempat lain, atur `PLAYWRIGHT_CHROMIUM_PATH` ke berkas peramban itu.
 
 ## Fitur tahap 1
 
@@ -101,6 +101,7 @@ Tes e2e berjalan dengan satu worker dan emulasi layar HP, karena semua tes berba
 - **Peringatan belum lunas**: laporan harian dan beranda menampilkan peringatan berisi semua transaksi yang belum bayar atau baru dibayar sebagian, dari tanggal berapa pun, beserta total piutangnya. Yang terlama tampil paling atas
 - **PWA dan mode offline**: aplikasi bisa dipasang di layar utama HP. Tanpa internet, "mode offline" tetap bisa mencatat transaksi, input transaksi terlewat, barang, pelanggan, dan harga. Semua tersimpan di HP dan dikirim otomatis saat online. Status sinkron tampil di navbar
 - **Beberapa perangkat**: data disinkronkan antara HP dan laptop. Jika data yang sama diubah di dua perangkat saat offline, yang pertama sinkron yang dipakai, dan perubahan lainnya masuk daftar "Perlu ditinjau"
+- **Tiga tampilan**: HP memakai menu bawah dengan tombol "Catat" di tengah. Tablet memakai rail ikon di kiri, dengan form transaksi dua kolom yang total dan tombol simpannya selalu terlihat (untuk kasir). Laptop memakai sidebar dengan submenu, daftar berbentuk tabel, dan filter barang di kolom kiri (untuk merapikan barang, harga, dan laporan)
 
 ## Belum ada
 
@@ -157,9 +158,9 @@ Daftar lengkap ada di `php artisan route:list`.
 - Kode berbahasa Inggris, semua teks di layar berbahasa Indonesia
 - Uang disimpan sebagai bilangan bulat rupiah dan ditampilkan lewat `App\Support\Format::rupiah()`
 - Zona waktu `Asia/Jakarta`, format tanggal di layar `d/m/Y H:i`
-- Tampilan dirancang untuk layar HP lebih dulu (lebar 375px)
+- Tampilan dirancang untuk layar HP lebih dulu (lebar 375px), lalu disusun ulang untuk tablet (768px ke atas) dan laptop (1280px ke atas)
 
-Aturan lengkap dan kamus istilah ada di `docs/instruksi/00-aturan-umum.md`, `docs/instruksi/00b-aturan-react-offline.md`, dan `docs/instruksi/CLAUDE.md`.
+Aturan lengkap dan kamus istilah ada di `docs/instruksi/00-aturan-umum.md`, `docs/instruksi/00b-aturan-react-offline.md`, `docs/instruksi/00c-aturan-tampilan-tiga-layar.md`, dan `docs/instruksi/CLAUDE.md`.
 
 ## Catatan
 
