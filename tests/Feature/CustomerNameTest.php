@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Livewire\TransactionForm;
 use App\Models\Customer;
 use App\Models\Product;
 use App\Models\ProductPrice;
@@ -11,7 +10,6 @@ use App\Services\CustomerService;
 use App\Services\TransactionService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
-use Livewire\Livewire;
 use Tests\TestCase;
 
 class CustomerNameTest extends TestCase
@@ -106,18 +104,6 @@ class CustomerNameTest extends TestCase
             $this->get($url)->assertOk()->assertInertia(fn (Assert $page) => $page
                 ->where('report.transactions.0.customer_name', 'BU SARI - JL. MAWAR 1'));
         }
-    }
-
-    public function test_transaction_form_uses_display_name(): void
-    {
-        $customer = Customer::factory()->create(['name' => 'BU SARI', 'address' => 'JL. MAWAR 1', 'phone' => '6281200001234']);
-
-        Livewire::test(TransactionForm::class)
-            ->set('customerSearch', 'sari')
-            ->assertSet('customerResults.0.label', 'BU SARI - JL. MAWAR 1')
-            ->assertSee('BU SARI - JL. MAWAR 1')
-            ->call('selectCustomer', $customer->id)
-            ->assertSet('customerLabel', 'BU SARI - JL. MAWAR 1 (6281200001234)');
     }
 
     public function test_name_and_address_inputs_are_shown_in_uppercase(): void

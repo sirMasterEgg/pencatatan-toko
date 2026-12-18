@@ -18,9 +18,10 @@ test('form transaksi: hasil cari barang dikelompokkan per satuan lalu urut nama'
     await page.goto('/transactions/create');
     await page.getByPlaceholder('Ketik nama barang').fill(String(suffix));
 
-    const list = page.locator('.list-group').first();
+    // Form React (sejak tugas 55): hasil cari ditandai data-product-results, tiap baris data-result-line.
+    const list = page.locator('[data-product-results]').first();
     await expect(list.getByRole('button', { name: new RegExp(`GRUP SACHET ${suffix}`) })).toBeVisible();
-    const lines = (await list.locator('.list-group-item').allInnerTexts()).map((t) => t.split('\n')[0].trim());
+    const lines = (await list.locator('[data-result-line]').allInnerTexts()).map((t) => t.split('\n')[0].trim());
     expect(lines).toEqual(['pcs', `GRUP SACHET ${suffix}`, 'kg', `GRUP MERAH ${suffix}`, `GRUP PASIR ${suffix}`]);
 
     await list.getByRole('button', { name: new RegExp(`GRUP MERAH ${suffix}`) }).click();

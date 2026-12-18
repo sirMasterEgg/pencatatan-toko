@@ -4,7 +4,6 @@ namespace Tests\Feature;
 
 use App\Enums\SaleType;
 use App\Livewire\BulkTransactionForm;
-use App\Livewire\TransactionForm;
 use App\Models\Customer;
 use App\Models\Product;
 use App\Models\ProductPrice;
@@ -98,35 +97,6 @@ class SaleTypeTest extends TestCase
         $this->assertSame(SaleType::Retail, $customer->fresh()->sale_type);
 
         $this->post('/customers', ['name' => 'Salah', 'sale_type' => 'grosir'])->assertSessionHasErrors('sale_type');
-    }
-
-    public function test_transaction_form_follows_customer_and_can_be_changed(): void
-    {
-        $grosir = Customer::factory()->create(['name' => 'TOKO MAJU', 'sale_type' => 'wholesale']);
-
-        Livewire::test(TransactionForm::class)
-            ->assertSet('saleType', 'retail')
-            ->assertSee('Jenis penjualan')
-            ->call('selectCustomer', $grosir->id)
-            ->assertSet('saleType', 'wholesale')
-            ->call('clearCustomer')
-            ->assertSet('saleType', 'retail')
-            ->call('selectCustomer', $grosir->id)
-            ->set('saleType', 'retail')
-            ->call('selectProduct', 0, $this->gula->id)
-            ->call('save')
-            ->assertHasNoErrors();
-
-        $this->assertSame(SaleType::Retail, Transaction::sole()->sale_type);
-    }
-
-    public function test_edit_form_keeps_transaction_sale_type(): void
-    {
-        $grosir = Customer::factory()->create(['sale_type' => 'wholesale']);
-        $transaction = app(TransactionService::class)->create($this->data(['sale_type' => 'retail', 'customer' => ['id' => $grosir->id]]));
-
-        Livewire::test(TransactionForm::class, ['transaction' => $transaction])
-            ->assertSet('saleType', 'retail');
     }
 
     public function test_bulk_form_follows_customer_per_nota(): void

@@ -2,6 +2,7 @@
 
 export type SharedProps = {
     appName: string;
+    shop?: { units: string[]; decimal_units: string[] }; // tidak ada di cangkang halaman offline
     auth: { user: { id: number; name: string } | null };
     flash: { success: string | null; error: string | null };
     errors: Record<string, string>;

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Enums\PaymentStatus;
 use App\Enums\TransactionStatus;
 use App\Models\Transaction;
+use App\Services\SyncService;
 use App\Services\TransactionService;
 use App\Support\Parse;
 use App\Support\Props;
@@ -74,9 +75,10 @@ class TransactionController extends Controller
         ]);
     }
 
-    public function create(): View
+    public function create(): Response
     {
-        return view('transactions.create');
+        // Form transaksi React yang menyimpan ke database lokal lalu sinkron (tugas 55).
+        return Inertia::render('transactions/create');
     }
 
     public function bulk(): View
@@ -94,14 +96,17 @@ class TransactionController extends Controller
         ]);
     }
 
-    public function edit(Transaction $transaction): View|RedirectResponse
+    public function edit(Transaction $transaction): Response|RedirectResponse
     {
         if (! $transaction->isEditable()) {
             return redirect()->route('transactions.show', $transaction)
                 ->with('error', 'Transaksi ini tidak bisa diubah karena sudah dibayar atau dibatalkan.');
         }
 
-        return view('transactions.edit', ['transaction' => $transaction]);
+        // Bentuknya sama dengan /sync/pull: form membaca dan menyimpan lewat database lokal (tugas 55).
+        return Inertia::render('transactions/edit', [
+            'transaction' => SyncService::transactionRecord($transaction->load('items.product', 'customer')),
+        ]);
     }
 
     public function destroy(Transaction $transaction, TransactionService $service): RedirectResponse

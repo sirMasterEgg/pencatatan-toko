@@ -205,3 +205,36 @@ describe('SyncEngine', () => {
         expect(await db.outbox.count()).toBe(1);
     });
 });
+
+describe('SyncEngine putaran tambahan', () => {
+    it('operasi yang dicatat saat sinkron berjalan ikut terkirim', async () => {
+        const db2 = new LocalDatabase(`tes-putaran-${Date.now()}`);
+        const pushed: number[] = [];
+        let release: () => void = () => undefined;
+        const firstPull = new Promise<void>((resolve) => (release = resolve));
+        let pulls = 0;
+        const http: Http = {
+            async get<T>() {
+                pulls++;
+                if (pulls === 1) await firstPull;
+                return pull({ cursor: `c${pulls}` }) as T;
+            },
+            async post<T>(_url: string, body: unknown) {
+                const ops = (body as { operations: { id: string }[] }).operations;
+                pushed.push(ops.length);
+                return { results: ops.map((op) => ({ id: op.id, status: 'applied', record: null })) } as T;
+            },
+        };
+        const engine = new SyncEngine(db2, http);
+
+        const first = engine.syncNow(); // berjalan, tertahan di pull
+        await new Promise((resolve) => setTimeout(resolve, 10));
+        await enqueue(db2, 'customer.create', 'c1', { uuid: 'c1' });
+        const second = engine.syncNow(); // harus menunggu putaran berikutnya
+        release();
+        await Promise.all([first, second]);
+
+        expect(pushed).toEqual([1]);
+        expect(await db2.outbox.count()).toBe(0);
+    });
+});

@@ -45,6 +45,7 @@ export type PushResult = {
     aliases?: Record<string, string>;
     deleted?: string;
     message?: string;
+    errors?: Record<string, string[]>;
 };
 
 export class SyncHttpError extends Error {
@@ -271,6 +272,9 @@ async function applyRecord(db: LocalDatabase, op: OutboxOperation, result: PushR
     switch (result.entity) {
         case 'transactions':
             await db.transactions.put(record as LocalTransaction);
+            // Harga yang dicatat lokal oleh form transaksi ini (tugas 55) sudah ada di server: buang salinan lokalnya.
+            await db.productPrices.where('key').startsWith(`l:tx:${op.entity_uuid}:`).delete();
+            await db.customerPrices.where('key').startsWith(`l:tx:${op.entity_uuid}:`).delete();
             break;
         case 'products':
             await db.products.put(record as LocalProduct);
@@ -317,6 +321,7 @@ export async function applyPushResults(db: LocalDatabase, operations: OutboxOper
                     type: op.type,
                     status: result.status,
                     message: result.message ?? '',
+                    errors: result.errors ?? {},
                     payload: op.payload,
                     created_at: new Date().toISOString(),
                 });
@@ -337,6 +342,7 @@ type Listener = (status: SyncStatus) => void;
 
 export class SyncEngine {
     private running: Promise<void> | null = null;
+    private next: Promise<void> | null = null;
     private listeners = new Set<Listener>();
     private timer: ReturnType<typeof setInterval> | null = null;
     status: SyncStatus = { state: 'idle', lastSyncAt: null, error: null };
@@ -357,9 +363,22 @@ export class SyncEngine {
         this.listeners.forEach((listener) => listener(this.status));
     }
 
-    /** Kirim semua outbox lalu ambil perubahan. Panggilan bersamaan memakai proses yang sama. */
+    /**
+     * Kirim semua outbox lalu ambil perubahan. Jika sinkron sedang berjalan, satu putaran lagi dijadwalkan
+     * setelahnya (operasi yang baru dicatat mungkin belum ikut terkirim). Panggilan bersamaan memakai putaran yang sama.
+     */
     syncNow(): Promise<void> {
-        this.running ??= this.run().finally(() => {
+        if (this.running) {
+            this.next ??= this.running.then(() => {
+                this.next = null;
+
+                return this.syncNow();
+            });
+
+            return this.next;
+        }
+
+        this.running = this.run().finally(() => {
             this.running = null;
         });
 

@@ -318,6 +318,17 @@ class SyncService
         }
     }
 
+    /**
+     * Waktu transaksi dari perangkat (tugas 55). Jam perangkat bisa sedikit lebih cepat dari jam server:
+     * jika lebih maju paling banyak 10 menit, dipakai waktu server. Lebih dari itu tetap ditolak validasi.
+     */
+    private static function transactionTime(string $value): Carbon
+    {
+        $time = self::deviceTime($value);
+
+        return $time->isFuture() && $time->lte(now()->addMinutes(10)) ? now() : $time;
+    }
+
     private static function requireUuid(array $payload, string $key = 'uuid'): string
     {
         $uuid = $payload[$key] ?? null;
@@ -404,7 +415,7 @@ class SyncService
         }
 
         return [
-            'transacted_at' => isset($data['transacted_at']) ? self::deviceTime($data['transacted_at'])->format('Y-m-d H:i:s') : null,
+            'transacted_at' => isset($data['transacted_at']) ? self::transactionTime($data['transacted_at'])->format('Y-m-d H:i:s') : null,
             'sale_type' => $data['sale_type'] ?? SaleType::Retail->value,
             'payment_status' => $data['payment_status'] ?? null,
             'paid_amount' => $data['paid_amount'] ?? null,

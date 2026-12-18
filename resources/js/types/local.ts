@@ -102,6 +102,7 @@ export type SyncProblem = {
     type: OperationType;
     status: 'conflict' | 'rejected';
     message: string;
+    errors?: Record<string, string[]>; // galat per kolom dari server (sejak tugas 55)
     payload: Record<string, unknown>;
     created_at: string;
 };

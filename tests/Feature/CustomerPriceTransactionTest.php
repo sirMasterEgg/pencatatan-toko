@@ -3,7 +3,6 @@
 namespace Tests\Feature;
 
 use App\Enums\TransactionStatus;
-use App\Livewire\TransactionForm;
 use App\Models\Customer;
 use App\Models\CustomerPrice;
 use App\Models\Product;
@@ -15,7 +14,6 @@ use App\Services\TransactionService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
 use Illuminate\Validation\ValidationException;
-use Livewire\Livewire;
 use Tests\TestCase;
 
 class CustomerPriceTransactionTest extends TestCase
@@ -135,91 +133,4 @@ class CustomerPriceTransactionTest extends TestCase
     }
 
     // --- Form
-
-    public function test_selecting_product_after_customer_uses_customer_price(): void
-    {
-        Livewire::test(TransactionForm::class)
-            ->call('selectCustomer', $this->sari->id)
-            ->call('selectProduct', 0, $this->gula->id)
-            ->assertSet('items.0.customer_price', 17000)
-            ->assertSet('items.0.list_price', 18000)
-            ->assertSet('items.0.unit_price', '17.000')
-            ->assertSee('Harga pelanggan: Rp17.000');
-    }
-
-    public function test_selecting_customer_after_product_updates_untouched_price(): void
-    {
-        Livewire::test(TransactionForm::class)
-            ->call('selectProduct', 0, $this->gula->id)
-            ->assertSet('items.0.unit_price', '18.000')
-            ->call('selectCustomer', $this->sari->id)
-            ->assertSet('items.0.unit_price', '17.000')
-            ->call('clearCustomer')
-            ->assertSet('items.0.unit_price', '18.000')
-            ->assertSet('items.0.customer_price', null);
-    }
-
-    public function test_selecting_customer_keeps_price_typed_for_this_note(): void
-    {
-        Livewire::test(TransactionForm::class)
-            ->call('selectProduct', 0, $this->gula->id)
-            ->set('items.0.unit_price', '15.000')
-            ->call('selectCustomer', $this->sari->id)
-            ->assertSet('items.0.unit_price', '15.000')
-            ->assertSet('items.0.customer_price', 17000);
-    }
-
-    public function test_customer_price_option_only_shown_with_customer(): void
-    {
-        Livewire::test(TransactionForm::class)
-            ->call('selectProduct', 0, $this->gula->id)
-            ->set('items.0.unit_price', '16.000')
-            ->assertSee('Jadikan harga baru')
-            ->assertDontSee('Jadikan harga pelanggan')
-            ->call('selectCustomer', $this->sari->id)
-            ->assertSee('Jadikan harga pelanggan');
-    }
-
-    public function test_price_options_hidden_when_price_equals_customer_price(): void
-    {
-        Livewire::test(TransactionForm::class)
-            ->call('selectCustomer', $this->sari->id)
-            ->call('selectProduct', 0, $this->gula->id)
-            ->assertDontSee('Hanya nota ini');
-    }
-
-    public function test_clearing_customer_resets_customer_price_mode(): void
-    {
-        Livewire::test(TransactionForm::class)
-            ->call('selectCustomer', $this->sari->id)
-            ->call('selectProduct', 0, $this->gula->id)
-            ->set('items.0.unit_price', '16.000')
-            ->set('items.0.price_mode', 'customer_price')
-            ->call('clearCustomer')
-            ->assertSet('items.0.price_mode', 'this_only');
-    }
-
-    public function test_form_saves_customer_price_mode(): void
-    {
-        Livewire::test(TransactionForm::class)
-            ->call('selectCustomer', $this->sari->id)
-            ->call('selectProduct', 0, $this->gula->id)
-            ->set('items.0.unit_price', '16.500')
-            ->set('items.0.price_mode', 'customer_price')
-            ->call('save')
-            ->assertHasNoErrors();
-
-        $this->assertSame(16500, $this->prices->priceAt($this->sari->id, $this->gula->id));
-    }
-
-    public function test_edit_mode_loads_customer_price_for_rows(): void
-    {
-        $transaction = $this->service->create($this->data(17000));
-
-        Livewire::test(TransactionForm::class, ['transaction' => $transaction])
-            ->assertSet('items.0.customer_price', 17000)
-            ->assertSet('items.0.unit_price', '17.000');
-
-        $this->assertSame(TransactionStatus::Confirmed, $transaction->status);
-    }
 }

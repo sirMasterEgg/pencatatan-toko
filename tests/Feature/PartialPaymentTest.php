@@ -4,7 +4,6 @@ namespace Tests\Feature;
 
 use App\Enums\PaymentStatus;
 use App\Enums\TransactionStatus;
-use App\Livewire\TransactionForm;
 use App\Models\Product;
 use App\Models\ProductPrice;
 use App\Models\Transaction;
@@ -14,7 +13,6 @@ use App\Services\TransactionService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
 use Illuminate\Validation\ValidationException;
-use Livewire\Livewire;
 use Tests\TestCase;
 
 class PartialPaymentTest extends TestCase
@@ -186,49 +184,4 @@ class PartialPaymentTest extends TestCase
     }
 
     // --- Form
-
-    public function test_form_shows_amount_field_only_for_partial_and_computes_remaining(): void
-    {
-        Livewire::test(TransactionForm::class)
-            ->call('selectProduct', 0, $this->gula->id)
-            ->set('items.0.quantity', '5')
-            ->assertDontSee('Nominal dibayar')
-            ->set('paymentStatus', 'partial')
-            ->assertSee('Nominal dibayar')
-            ->set('paidAmount', '40.000')
-            ->assertSee('Kurang: <strong>Rp60.000</strong>', false);
-    }
-
-    public function test_form_saves_partial_amount(): void
-    {
-        Livewire::test(TransactionForm::class)
-            ->call('selectProduct', 0, $this->gula->id)
-            ->set('items.0.quantity', '5')
-            ->set('paymentStatus', 'partial')
-            ->set('paidAmount', '40.000')
-            ->call('save')
-            ->assertHasNoErrors();
-
-        $this->assertSame(40000, Transaction::firstOrFail()->paid_amount);
-    }
-
-    public function test_form_shows_error_when_partial_amount_missing(): void
-    {
-        Livewire::test(TransactionForm::class)
-            ->call('selectProduct', 0, $this->gula->id)
-            ->set('paymentStatus', 'partial')
-            ->call('save')
-            ->assertHasErrors('paid_amount');
-
-        $this->assertSame(0, Transaction::count());
-    }
-
-    public function test_edit_mode_loads_partial_amount_of_draft(): void
-    {
-        $draft = $this->service->create($this->data('partial', 40000), TransactionStatus::Draft);
-
-        Livewire::test(TransactionForm::class, ['transaction' => $draft])
-            ->assertSet('paymentStatus', 'partial')
-            ->assertSet('paidAmount', '40.000');
-    }
 }

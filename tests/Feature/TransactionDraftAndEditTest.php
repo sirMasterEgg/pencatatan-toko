@@ -292,10 +292,14 @@ class TransactionDraftAndEditTest extends TestCase
         $gula = $this->productWithPrice('GULA', 'kg', 18000);
         $transaction = $this->service->create($this->data([$this->item($gula, 1, 18000)]));
 
+        // Form React (sejak tugas 55) menerima transaksi dalam bentuk yang sama dengan /sync/pull.
         $this->get("/transactions/{$transaction->id}/edit")
             ->assertOk()
-            ->assertSee('Ubah transaksi '.$transaction->number)
-            ->assertSeeLivewire('transaction-form');
+            ->assertInertia(fn ($page) => $page
+                ->component('transactions/edit')
+                ->where('transaction.uuid', $transaction->uuid)
+                ->where('transaction.number', $transaction->number)
+                ->where('transaction.version', $transaction->fresh()->version));
     }
 
     public function test_edit_page_redirects_when_paid(): void

@@ -4,14 +4,13 @@ namespace Tests\Feature;
 
 use App\Enums\ProductStatus;
 use App\Enums\TransactionStatus;
-use App\Livewire\TransactionForm;
 use App\Models\Customer;
 use App\Models\Product;
 use App\Models\Transaction;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
-use Livewire\Livewire;
+use Illuminate\Support\Str;
 use Tests\TestCase;
 
 class FullFlowTest extends TestCase
@@ -27,26 +26,33 @@ class FullFlowTest extends TestCase
             ->assertRedirect();
         $mi = Product::where('name', 'MI INSTAN')->firstOrFail();
 
-        // 3. Form transaksi
-        $component = Livewire::test(TransactionForm::class)
-            ->call('selectProduct', 0, $mi->id)
-            ->set('items.0.quantity', '2')
-            ->set('items.0.unit_price', '115000')
-            ->set('items.0.price_mode', 'this_only')
-            ->call('addRow')
-            ->set('items.1.search', 'Gula')
-            ->call('startNewProduct', 1)
-            ->set('items.1.unit', 'kg')
-            ->set('items.1.quantity', '1')
-            ->set('items.1.unit_price', '18000')
-            ->set('customerSearch', 'Bu Sari')
-            ->call('startNewCustomer')
-            ->set('customerPhone', '0812-0000-1234')
-            ->call('save');
+        // 3. Form transaksi (sejak tugas 55: form menyimpan lokal lalu mengirim lewat /sync/push)
+        $result = $this->postJson('/sync/push', ['operations' => [[
+            'id' => (string) Str::uuid(),
+            'type' => 'transaction.create',
+            'payload' => [
+                'uuid' => (string) Str::uuid(),
+                'status' => 'confirmed',
+                'input_source' => 'form',
+                'data' => [
+                    'transacted_at' => now()->toIso8601String(),
+                    'sale_type' => 'retail',
+                    'payment_status' => 'paid',
+                    'paid_amount' => null,
+                    'note' => null,
+                    'customer' => ['uuid' => (string) Str::uuid(), 'name' => 'Bu Sari', 'phone' => '0812-0000-1234', 'address' => ''],
+                    'items' => [
+                        ['product_uuid' => $mi->uuid, 'quantity' => '2', 'unit_price' => 115000, 'discount' => 0, 'price_mode' => 'this_only'],
+                        ['new_product' => ['uuid' => (string) Str::uuid(), 'name' => 'Gula', 'unit' => 'kg', 'cost_price' => null], 'quantity' => '1', 'unit_price' => 18000, 'discount' => 0],
+                    ],
+                ],
+            ],
+        ]]])->assertOk()->json('results.0');
 
         // 4. Database
         $transaction = Transaction::firstOrFail();
-        $component->assertRedirect(route('transactions.show', $transaction));
+        $this->assertSame('applied', $result['status']);
+        $this->assertSame($transaction->number, $result['record']['number']);
         $this->assertSame(248000, $transaction->total);
         $this->assertSame(TransactionStatus::Confirmed, $transaction->status);
         $this->assertNotNull(Customer::where('phone', '6281200001234')->first());

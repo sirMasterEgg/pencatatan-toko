@@ -152,6 +152,7 @@ class TransactionPageTest extends TestCase
 
     public function test_create_route_is_not_treated_as_id(): void
     {
-        $this->get('/transactions/create')->assertOk()->assertSeeLivewire(\App\Livewire\TransactionForm::class);
+        // Form transaksi React (sejak tugas 55).
+        $this->get('/transactions/create')->assertOk()->assertInertia(fn ($page) => $page->component('transactions/create'));
     }
 }

@@ -4,7 +4,6 @@ namespace Tests\Feature;
 
 use App\Enums\Channel;
 use App\Livewire\BulkTransactionForm;
-use App\Livewire\TransactionForm;
 use App\Models\Product;
 use App\Models\ProductPrice;
 use App\Models\Transaction;
@@ -82,7 +81,7 @@ class SingleChannelTest extends TestCase
     {
         $transaction = $this->make();
 
-        Livewire::test(TransactionForm::class)->assertDontSee('Saluran');
+        // Form transaksi React (sejak tugas 55) tidak punya pilihan saluran (diperiksa di tes e2e satu-saluran.spec.js).
         Livewire::test(BulkTransactionForm::class)->assertDontSee('Saluran');
         $this->get('/transactions/'.$transaction->id)->assertOk()->assertDontSee('Saluran');
         $this->get('/reports/daily')->assertOk()->assertInertia(fn (Assert $page) => $page->missing('report.by_channel'));
