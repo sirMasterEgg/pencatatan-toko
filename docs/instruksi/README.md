@@ -1,4 +1,4 @@
-# Paket Instruksi: Aplikasi Pencatatan Barang dan Transaksi (Tahap 1, Migrasi React, dan Offline-First)
+# Paket Instruksi: Aplikasi Pencatatan Barang dan Transaksi (Tahap 1, Migrasi React, Offline-First, dan Tiga Tampilan)
 
 File ini untuk Anda (pemilik proyek), bukan untuk model AI. Isinya cara memakai file instruksi lain di folder ini.
 
@@ -70,12 +70,18 @@ File ini untuk Anda (pemilik proyek), bukan untuk model AI. Isinya cara memakai 
 | `58-perlu-ditinjau.md` | Daftar "Perlu ditinjau" untuk konflik dan penolakan | Model AI |
 | `59-bersih-bersih.md` | Copot Livewire, Bootstrap, dan Blade lama | Model AI |
 | `60-pemeriksaan-akhir-offline.md` | Pemeriksaan akhir migrasi dan offline-first | Model AI |
+| `00c-aturan-tampilan-tiga-layar.md` | Aturan tambahan tiga tampilan (HP, tablet, laptop), dibaca di tugas 61 sampai 65 | Model AI |
+| `61-tata-letak-tiga-layar.md` | Navigasi per perangkat: menu bawah HP, rail tablet, sidebar laptop | Model AI |
+| `62-beranda-laporan-tiga-layar.md` | Beranda dan laporan harian dua kolom di tablet dan laptop | Model AI |
+| `63-form-transaksi-tiga-layar.md` | Form transaksi dengan kolom kanan menempel, total menempel di HP | Model AI |
+| `64-daftar-dan-detail-tiga-layar.md` | Daftar (kartu, dua kolom, tabel) dan halaman detail | Model AI |
+| `65-pemeriksaan-tiga-layar.md` | Tes e2e tiga ukuran layar dan pemeriksaan akhir | Model AI |
 
 ## Cara pakai
 
 1. Salin folder ini ke dalam proyek, misalnya ke `docs/instruksi/`.
 2. Pindahkan `CLAUDE.md` ke akar proyek jika Anda memakai Claude Code. File itu ringkasan `00-aturan-umum.md` dan mengandaikan file tugas berada di `docs/instruksi/`. Untuk alat lain yang membaca file aturan otomatis, salin isinya ke file yang sesuai, misalnya `AGENTS.md`.
-3. Kerjakan tugas berurutan dari 01 sampai 60. Satu tugas satu sesi percakapan baru. Tugas 01 sampai 10 membangun tahap 1. Tugas 11 sampai 42 adalah perbaikan setelah tahap 1 selesai. Tugas 43 sampai 60 adalah migrasi ke React dan offline-first (lihat `00b-aturan-react-offline.md`).
+3. Kerjakan tugas berurutan dari 01 sampai 65. Satu tugas satu sesi percakapan baru. Tugas 01 sampai 10 membangun tahap 1. Tugas 11 sampai 42 adalah perbaikan setelah tahap 1 selesai. Tugas 43 sampai 60 adalah migrasi ke React dan offline-first (lihat `00b-aturan-react-offline.md`). Tugas 61 sampai 65 membuat tiga tampilan untuk HP, tablet, dan laptop (lihat `00c-aturan-tampilan-tiga-layar.md`).
 4. Di awal setiap sesi, berikan perintah seperti ini:
 
    ```
@@ -116,6 +122,12 @@ File ini untuk Anda (pemilik proyek), bukan untuk model AI. Isinya cara memakai 
 - Selama tugas 43 sampai 58 sebagian halaman masih Blade. Itu disengaja; jangan minta model memindah halaman di luar urutan.
 - Tugas 51 menambah kolom `uuid` dan `version` ke data lama. Buat cadangan database sebelum menjalankannya pada data sungguhan.
 - Service worker hanya jalan di HTTPS (atau `localhost`). Pasang di server dengan HTTPS sebelum mencoba mode offline di HP.
+- Mulai tugas 61, perintah awal sesi menjadi: "Baca docs/instruksi/00-aturan-umum.md, docs/instruksi/00b-aturan-react-offline.md, dan docs/instruksi/00c-aturan-tampilan-tiga-layar.md, lalu kerjakan docs/instruksi/NN-....md."
+- Tugas 61 sampai 65 sudah diuji sebelum ditulis, dengan urutan yang sama: setiap file tugas diterapkan lalu semua tes dijalankan. Setelah tugas 65: 350 tes PHPUnit, 73 tes Vitest, dan 74 tes e2e lulus, `npm run typecheck` bersih. Semua kode di file tugas diambil dari hasil uji itu.
+- Tugas 61 sampai 65 hanya mengubah tampilan (file `.tsx`) dan menambah satu tes e2e. Tidak ada migrasi database, jadi tidak perlu cadangan database.
+- Tugas 63 dan 64 paling panjang karena memuat kode halaman lengkap. Tugas 63 meminta mengganti bagian akhir `transaction-form.tsx` mulai baris `return (`; periksa bahwa bagian di atasnya tidak ikut berubah (`git diff` hanya menunjukkan bagian akhir file). Jika model mulai menyingkat kode, pakai model yang lebih kuat untuk dua tugas ini.
+- Jika model mengusulkan `matchMedia`, hook ukuran layar, pustaka UI, atau dua salinan halaman untuk HP dan laptop, tolak. Keputusannya: satu halaman, disusun ulang hanya dengan kelas Tailwind `md:` dan `xl:`.
+- Tes e2e berjalan di emulasi HP. Tampilan tablet dan laptop diperiksa oleh `tampilan-tiga-layar.spec.js` (tugas 65) dan oleh pemeriksaan manual Anda.
 - Beberapa tes PHPUnit lama (sebelum tugas 43) bergantung pada jam dan bisa gagal jika dijalankan antara pukul 00:00 dan 01:00 WIB. Itu bukan kesalahan tugas baru; jalankan ulang di jam lain. Tes baru sudah memakai waktu tetap.
 
 ## Keputusan yang sudah diambil
@@ -168,6 +180,7 @@ File ini untuk Anda (pemilik proyek), bukan untuk model AI. Isinya cara memakai 
 | Harga yang diubah offline | Berlaku sejak waktu di perangkat |
 | Data di perangkat | Semua barang, harga, tag, pelanggan, harga khusus. Transaksi 90 hari terakhir ditambah semua yang belum lunas dan semua draf |
 | Hosting | Server/VPS dengan HTTPS |
+| Tiga tampilan | HP di bawah 768px: menu bawah dengan tombol "Catat". Tablet 768px sampai 1279px: rail ikon di kiri, form transaksi dua kolom untuk kasir. Laptop 1280px ke atas: sidebar dengan submenu, daftar berbentuk tabel, untuk merapikan data. Tema, teks, dan data tidak berubah (tugas 61 sampai 65) |
 
 ## Yang sengaja belum dibuat
 

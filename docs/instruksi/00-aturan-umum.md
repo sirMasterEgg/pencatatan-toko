@@ -3,6 +3,8 @@
 Baca file ini sampai habis sebelum mengerjakan file tugas mana pun. Aturan di sini berlaku untuk semua tugas.
 
 > **Tugas 43 dan sesudahnya:** setelah file ini, baca juga `00b-aturan-react-offline.md`. File itu mengubah sebagian aturan di sini (tech stack, paket, Tailwind, Livewire, mode offline) untuk migrasi ke Inertia + React dan offline-first. Jika bertentangan, `00b` yang berlaku.
+>
+> **Tugas 61 dan sesudahnya:** setelah `00b`, baca juga `00c-aturan-tampilan-tiga-layar.md` (tiga tampilan untuk HP, tablet, dan laptop). Jika bertentangan, `00c` yang berlaku.
 
 ## 1. Peran Anda
 
@@ -119,7 +121,7 @@ Livewire 4:
 - Daftar transaksi dan halaman pelanggan menyembunyikan transaksi arsip lewat scope `Transaction::notArchived()`. Arsip hanya tampil dengan filter status `archived` (sejak tugas 35).
 - Semua view memakai `@extends('layouts.app')` dan `@section('content')`.
 - Semua form `POST`, `PUT`, `DELETE` memakai `@csrf`.
-- Tampilan dirancang untuk layar HP lebih dulu. Pakai komponen Bootstrap: `card`, `list-group`, `table-responsive`, `btn`, `form-control`, `form-select`, `badge`, `alert`.
+- Tampilan dirancang untuk layar HP lebih dulu (sejak tugas 61 juga disusun ulang untuk tablet dan laptop, lihat `00c`). Pakai komponen Bootstrap: `card`, `list-group`, `table-responsive`, `btn`, `form-control`, `form-select`, `badge`, `alert`.
 - Jangan menulis SQL khusus satu database. Pakai query builder dan Eloquent.
 
 ## 7. Kamus istilah

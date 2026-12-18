@@ -4,9 +4,10 @@ Aplikasi pencatatan penjualan untuk satu toko kecil, dipakai pemilik lewat HP. P
 
 ## Cara kerja di proyek ini
 
-- Pekerjaan dibagi menjadi file tugas di `docs/instruksi/`, bernomor `01` sampai `60`. Kerjakan satu file tugas dalam satu waktu, sesuai urutan.
+- Pekerjaan dibagi menjadi file tugas di `docs/instruksi/`, bernomor `01` sampai `65`. Kerjakan satu file tugas dalam satu waktu, sesuai urutan.
 - Sebelum mengerjakan tugas, baca `docs/instruksi/00-aturan-umum.md`. File itu memuat kamus istilah lengkap dan daftar semua rute.
 - Untuk tugas 43 sampai 60 (migrasi ke Inertia + React + TypeScript + Tailwind/shadcn, PWA, dan offline-first), baca juga `docs/instruksi/00b-aturan-react-offline.md`. Jika bertentangan dengan file ini atau `00-aturan-umum.md`, `00b` yang berlaku.
+- Untuk tugas 61 sampai 65 (tiga tampilan: HP, tablet, laptop), baca juga `docs/instruksi/00c-aturan-tampilan-tiga-layar.md` setelah `00b`. Jika bertentangan, `00c` yang berlaku.
 - Kerjakan persis yang tertulis di file tugas. Jangan menambah fitur, paket, tabel, atau kolom.
 - Jika instruksi tidak bisa dijalankan atau saling bertentangan, berhenti dan laporkan. Jangan mengarang jalan keluar.
 - Setelah selesai, jalankan semua perintah di bagian "Kriteria selesai" pada file tugas, lalu tulis laporan sesuai format di bawah.
@@ -74,7 +75,7 @@ Livewire 4:
 - Nilai status memakai enum di `app/Enums`, masing-masing punya `label()`.
 - Controller tipis: validasi, panggil service atau model, kembalikan view atau redirect.
 - Semua view memakai `@extends('layouts.app')` dan `@section('content')`.
-- Tampilan dirancang untuk layar HP lebih dulu (lebar 375px).
+- Tampilan dirancang untuk layar HP lebih dulu (lebar 375px). Sejak tugas 61 ada tiga tampilan: HP (tanpa awalan), tablet (`md:`, 768px), laptop (`xl:`, 1280px). Lihat `00c`.
 - Jangan menulis SQL khusus satu database. Jangan memakai `whereDate` atau `DATE()`.
 
 ## Aturan bisnis yang tidak boleh dilanggar
@@ -118,6 +119,14 @@ Livewire 4:
 - Form transaksi, input transaksi terlewat, dan mode offline (`/offline`) menulis ke database lokal Dexie dulu, mencatat operasi dengan `enqueue()` di `db.transaction` yang sama, lalu `syncEngine.syncNow()`. Jangan memanggil `/sync/push` sendiri.
 - Aturan yang ada di perangkat dan server harus sama persis (pencarian, harga berlaku, nomor HP, validasi form). Ubah keduanya bersamaan.
 - `App\Services\SyncService` adalah satu-satunya tempat menerjemahkan operasi sinkron ke service yang sudah ada. Rute JSON hanya `/sync/pull` dan `/sync/push`.
+
+## Sejak tugas 61 (ringkas, lengkapnya di `00c`)
+
+- Tiga tampilan hanya dengan kelas Tailwind: tanpa awalan untuk HP, `md:` untuk tablet, `xl:` untuk laptop. Jangan `sm:`, `lg:`, `2xl:`, `matchMedia`, atau `innerWidth`.
+- Navigasi di `AppLayout`: menu bawah di HP (tombol "Lainnya" tetap bernama "Buka menu" dan membuka `#mainNav`), rail di tablet, sidebar di laptop. `nav.navbar`, `.navbar-brand`, dan `SyncStatus` masing-masing hanya satu.
+- Urutan blok di HP tidak berubah. Dua kolom di tablet/laptop memakai `md:col-start-*`/`md:row-start-*`, `contents`, dan `order-*`.
+- Daftar memakai `ResponsiveList` dan `listRowClass()` dengan konstanta `COLUMNS`. Bagian yang menempel di bawah layar memakai `bottom-[var(--bottom-nav-h,0px)]`.
+- Isi, teks, props, rute, dan logika tidak berubah di tugas 61 sampai 65.
 
 ## Batas tanggung jawab kelas
 
