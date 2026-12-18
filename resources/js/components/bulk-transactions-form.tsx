@@ -519,7 +519,8 @@ export function BulkTransactionsForm({ legacyDraft }: { legacyDraft: StoredDraft
             </div>
             {state.rows.length >= MAX_ROWS && <p className="text-sm text-muted-foreground">Maksimal {MAX_ROWS} baris sekali simpan.</p>}
 
-            <div className="sticky bottom-0 z-10 -mx-3 border-t bg-background p-3">
+            {/* Menempel di atas menu bawah HP (tugas 63). Di tablet dan laptop berbentuk kartu. */}
+            <div className="sticky bottom-[var(--bottom-nav-h,0px)] z-10 -mx-3 border-t bg-background p-3 md:mx-0 md:rounded-xl md:border md:shadow-sm">
                 <div className="mb-2 flex items-center justify-between">
                     <span>
                         {notaCount(state.rows)} nota, {filledRowCount(state.rows)} baris
