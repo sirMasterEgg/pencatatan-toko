@@ -4,11 +4,11 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Route;
+
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
-// Tugas 43: Inertia + React terpasang berdampingan dengan halaman Blade.
+// Tugas 43: Inertia + React. Sejak tugas 59 semua halaman React; tes halaman Blade campuran dihapus.
 class InertiaSetupTest extends TestCase
 {
     use RefreshDatabase;
@@ -39,33 +39,6 @@ class InertiaSetupTest extends TestCase
         $this->actingAs($user)
             ->get('/login')
             ->assertRedirect('/');
-    }
-
-    public function test_inertia_visit_to_blade_page_becomes_full_reload(): void
-    {
-        $user = User::factory()->create();
-
-        // Sejak tugas 56 tidak ada lagi halaman Blade, jadi tes ini memakai rute HTML biasa buatan tes.
-        // Kunjungan Inertia ke halaman HTML dijawab halaman React "full-reload" yang memuat ulang alamat itu.
-        Route::middleware('web')->get('/tes-html', fn () => response('<!DOCTYPE html><html lang="id"></html>'));
-        $version = app(\App\Http\Middleware\HandleInertiaRequests::class)->version(request());
-
-        $this->actingAs($user)
-            ->get('/tes-html?x=1', ['X-Inertia' => 'true', 'X-Inertia-Version' => $version, 'X-Requested-With' => 'XMLHttpRequest'])
-            ->assertOk()
-            ->assertHeader('X-Inertia', 'true')
-            ->assertJsonPath('component', 'full-reload')
-            ->assertJsonPath('props.url', url('/tes-html?x=1'));
-    }
-
-    public function test_normal_visit_to_blade_page_is_unchanged(): void
-    {
-        Route::middleware('web')->get('/tes-html', fn () => response('<!DOCTYPE html><html lang="id"></html>'));
-
-        $this->actingAs(User::factory()->create())
-            ->get('/tes-html')
-            ->assertOk()
-            ->assertSee('<html lang="id">', false);
     }
 
     public function test_login_validation_error_is_shared_with_react(): void

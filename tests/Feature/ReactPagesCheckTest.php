@@ -47,12 +47,13 @@ class ReactPagesCheckTest extends TestCase
 
     public function test_unused_blade_scripts_are_removed(): void
     {
-        foreach (['check-all.js', 'bulk-price-filter.js', 'chip-input.js', 'product-bulk.js'] as $file) {
+        // Sejak tugas 59 semua skrip Blade dihapus.
+        foreach (['check-all.js', 'bulk-price-filter.js', 'chip-input.js', 'product-bulk.js', 'app.js', 'rupiah.js', 'clear-default.js', 'live-clock.js'] as $file) {
             $this->assertFileDoesNotExist(resource_path("js/{$file}"));
         }
 
-        // Sejak tugas 56 view Livewire dan transaksi Blade sudah dihapus. layouts/app.blade.php dihapus di tugas 59.
-        $this->assertSame(['inertia.blade.php', 'layouts'], collect(scandir(resource_path('views')))
+        // Sejak tugas 59 hanya tersisa view pembungkus halaman React.
+        $this->assertSame(['inertia.blade.php'], collect(scandir(resource_path('views')))
             ->reject(fn ($name) => str_starts_with($name, '.'))->values()->all());
     }
 }

@@ -11,9 +11,8 @@ const OFFLINE_PAGE = '/build/resources/offline.html';
 export default defineConfig({
     plugins: [
         laravel({
-            // app.css + app.js: halaman Blade lama (Bootstrap). tailwind.css + app.tsx: halaman React (sejak tugas 43).
-            // offline.html: cangkang halaman offline (sejak tugas 52).
-            input: ['resources/css/app.css', 'resources/js/app.js', 'resources/css/tailwind.css', 'resources/js/app.tsx', 'resources/offline.html'],
+            // tailwind.css + app.tsx: semua halaman React. offline.html: cangkang halaman offline (tugas 52).
+            input: ['resources/css/tailwind.css', 'resources/js/app.tsx', 'resources/offline.html'],
             refresh: true,
         }),
         react(),
