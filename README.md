@@ -2,7 +2,7 @@
 
 Aplikasi pencatatan penjualan untuk satu toko kecil, dipakai pemilik lewat HP. Prinsipnya transaction-first: pemilik langsung mencatat transaksi, dan barang serta harga yang belum ada dibuat di layar transaksi yang sama.
 
-Status: **tahap 1, migrasi ke React, dan offline-first selesai** (Tugas 01 sampai 59 di `docs/instruksi/`).
+Status: **tahap 1, migrasi ke React, dan offline-first selesai** (Tugas 01 sampai 60 di `docs/instruksi/`).
 
 ## Tech stack
 
