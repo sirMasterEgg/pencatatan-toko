@@ -22,7 +22,7 @@ class CustomerService
      * Pelanggan baru diberi jenis penjualan bawaan $saleType (sejak tugas 34: jenis nota tempat ia dibuat).
      * Pelanggan lama yang ditemukan lewat nomor HP tidak diubah.
      */
-    public function findOrCreate(string $name, ?string $phone = null, ?string $address = null, SaleType $saleType = SaleType::Retail): Customer
+    public function findOrCreate(string $name, ?string $phone = null, ?string $address = null, SaleType $saleType = SaleType::Retail, ?string $uuid = null): Customer
     {
         $normalized = Phone::normalize($phone);
 
@@ -35,6 +35,7 @@ class CustomerService
         }
 
         return Customer::create([
+            'uuid' => $uuid,
             'name' => self::normalizeText($name),
             'phone' => $normalized,
             'address' => self::normalizeText($address),

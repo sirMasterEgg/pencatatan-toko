@@ -66,13 +66,13 @@ class CustomerPriceService
         ]);
     }
 
-    public function stop(int $customerId, int $productId): CustomerPrice
+    public function stop(int $customerId, int $productId, ?CarbonInterface $effectiveFrom = null): CustomerPrice
     {
         return CustomerPrice::create([
             'customer_id' => $customerId,
             'product_id' => $productId,
             'sell_price' => null,
-            'effective_from' => now(),
+            'effective_from' => $effectiveFrom ?? now(),
             'note' => 'Harga khusus dihentikan',
         ]);
     }

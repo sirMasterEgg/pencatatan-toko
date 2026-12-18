@@ -45,6 +45,7 @@ class TransactionService
             $saleType = SaleType::from($data['sale_type'] ?? SaleType::Retail->value);
 
             $transaction = Transaction::create([
+                'uuid' => $data['uuid'] ?? null,
                 'number' => $this->generateNumber($transactedAt),
                 'transacted_at' => $transactedAt,
                 'customer_id' => $this->resolveCustomerId($data['customer'] ?? null, $saleType),
@@ -165,6 +166,7 @@ class TransactionService
                         costPrice: isset($new['cost_price']) && $new['cost_price'] !== '' ? (int) $new['cost_price'] : null,
                         status: ProductStatus::NeedsReview,
                         sourceTransactionId: $transaction->id,
+                        uuid: $new['uuid'] ?? null,
                     );
                     $listPrice = null;
                     $customerPrice = null;
@@ -339,6 +341,7 @@ class TransactionService
             $customer['phone'] ?? null,
             $customer['address'] ?? null,
             $saleType,
+            $customer['uuid'] ?? null,
         )->id;
     }
 
