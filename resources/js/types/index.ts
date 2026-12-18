@@ -76,3 +76,16 @@ export type ProductRow = {
     tags: string[];
     sold_quantity: number | null;
 };
+
+/** Barang dari App\Support\Props::product() (tugas 46). */
+export type Product = {
+    id: number;
+    name: string;
+    unit: string;
+    code: string | null;
+    status: 'active' | 'needs_review' | 'merged' | 'inactive';
+    status_label: string;
+    tags: string[];
+    sell_price: number | null;
+    cost_price: number | null;
+};

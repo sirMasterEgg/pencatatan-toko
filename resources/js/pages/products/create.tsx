@@ -1,0 +1,70 @@
+import { Head, useForm } from '@inertiajs/react';
+import { useState, type FormEvent } from 'react';
+import AppLayout from '@/layouts/app-layout';
+import { withDraft } from '@/components/chip-input';
+import { ProductFormFields, type ProductFormData } from '@/components/product-form-fields';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
+
+const empty: ProductFormData = { name: '', unit: '', tags: [], code: '', sell_price: '', cost_price: '', status: 'active' };
+
+// Tambah barang (tugas 04 dan 11, React sejak tugas 46).
+// "Simpan" kembali ke daftar barang, "Simpan dan tambah lagi" membuka form kosong lagi.
+export default function ProductCreate({ units, tagOptions }: { units: string[]; tagOptions: string[] }) {
+    const form = useForm(empty);
+    const [tagDraft, setTagDraft] = useState('');
+
+    function save(afterSave: 'index' | 'add_another') {
+        form.transform((data) => ({
+            name: data.name,
+            unit: data.unit,
+            tags: withDraft(data.tags, tagDraft),
+            code: data.code,
+            sell_price: data.sell_price,
+            cost_price: data.cost_price,
+            after_save: afterSave,
+        }));
+        form.post('/products', {
+            onSuccess: () => {
+                form.reset();
+                setTagDraft('');
+            },
+        });
+    }
+
+    function submit(event: FormEvent) {
+        event.preventDefault();
+        save('index');
+    }
+
+    return (
+        <AppLayout>
+            <Head title="Tambah Barang" />
+            <h1 className="mb-3 text-2xl font-semibold">Tambah barang</h1>
+            <Card>
+                <CardContent>
+                    <form onSubmit={submit} className="grid gap-4">
+                        <ProductFormFields
+                            data={form.data}
+                            setData={form.setData}
+                            errors={form.errors}
+                            units={units}
+                            tagOptions={tagOptions}
+                            tagDraft={tagDraft}
+                            setTagDraft={setTagDraft}
+                            mode="create"
+                        />
+                        <div className="grid gap-2">
+                            <Button type="submit" disabled={form.processing}>
+                                Simpan
+                            </Button>
+                            <Button type="button" variant="outline" disabled={form.processing} onClick={() => save('add_another')}>
+                                Simpan dan tambah lagi
+                            </Button>
+                        </div>
+                    </form>
+                </CardContent>
+            </Card>
+        </AppLayout>
+    );
+}

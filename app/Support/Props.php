@@ -3,6 +3,8 @@
 namespace App\Support;
 
 use App\Models\Product;
+use App\Models\ProductPrice;
+use App\Models\TransactionItem;
 use App\Models\Transaction;
 use Illuminate\Pagination\LengthAwarePaginator;
 
@@ -105,6 +107,54 @@ class Props
             'sell_price' => $product->currentPrice?->sell_price,
             'tags' => $product->tags->pluck('name')->all(),
             'sold_quantity' => isset($product->sold_quantity) ? (float) $product->sold_quantity : null,
+        ];
+    }
+
+    /**
+     * Barang untuk halaman detail dan form ubah (tugas 46). Butuh relasi currentPrice dan tags sudah dimuat.
+     */
+    public static function product(Product $product): array
+    {
+        return [
+            'id' => $product->id,
+            'name' => $product->name,
+            'unit' => $product->unit,
+            'code' => $product->code,
+            'status' => $product->status->value,
+            'status_label' => $product->status->label(),
+            'tags' => $product->tags->pluck('name')->all(),
+            'sell_price' => $product->currentPrice?->sell_price,
+            'cost_price' => $product->currentPrice?->cost_price,
+        ];
+    }
+
+    /**
+     * Satu baris riwayat harga barang (tugas 46).
+     */
+    public static function productPrice(ProductPrice $price): array
+    {
+        return [
+            'id' => $price->id,
+            'effective_from' => $price->effective_from->format('d/m/Y H:i'),
+            'sell_price' => $price->sell_price,
+            'cost_price' => $price->cost_price,
+            'note' => $price->note,
+        ];
+    }
+
+    /**
+     * Satu item transaksi untuk "Transaksi terakhir" di detail barang (tugas 46). Butuh relasi transaction.
+     */
+    public static function productSale(TransactionItem $item): array
+    {
+        return [
+            'id' => $item->id,
+            'transaction_id' => $item->transaction_id,
+            'date' => $item->transaction->transacted_at->format('d/m/Y H:i'),
+            'number' => $item->transaction->number,
+            'quantity' => (float) $item->quantity,
+            'unit' => $item->unit,
+            'unit_price' => $item->unit_price,
         ];
     }
 }

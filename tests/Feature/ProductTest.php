@@ -8,6 +8,7 @@ use App\Models\ProductPrice;
 use App\Models\User;
 use App\Services\ProductService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
 class ProductTest extends TestCase
@@ -80,9 +81,12 @@ class ProductTest extends TestCase
 
         $this->get("/products/{$product->id}")
             ->assertOk()
-            ->assertSee('Riwayat harga')
-            ->assertSee('Rp15.000')
-            ->assertSee('Belum ada transaksi.');
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('products/show')
+                ->where('product.sell_price', 15000)
+                ->has('prices', 1)
+                ->where('prices.0.sell_price', 15000)
+                ->has('recentItems', 0));
     }
 
     public function test_mark_reviewed_changes_status_to_active(): void
@@ -146,8 +150,9 @@ class ProductTest extends TestCase
     {
         $product = Product::factory()->create();
 
-        $this->get('/products/create')->assertOk()->assertSee('Simpan dan tambah lagi');
-        $this->get("/products/{$product->id}/edit")->assertOk()->assertDontSee('Simpan dan tambah lagi');
+        // Tombol ada di pages/products/create.tsx dan tidak ada di edit.tsx (diperiksa di tes e2e).
+        $this->get('/products/create')->assertOk()->assertInertia(fn (Assert $page) => $page->component('products/create'));
+        $this->get("/products/{$product->id}/edit")->assertOk()->assertInertia(fn (Assert $page) => $page->component('products/edit'));
     }
 
     public function test_store_accepts_thousand_separators(): void
@@ -182,10 +187,10 @@ class ProductTest extends TestCase
     {
         $product = app(ProductService::class)->create('Gula', 'kg', 15000, 12000);
 
+        // Harga modal dikirim sebagai angka; halaman mengisinya ke kolom sebagai "12.000" (diperiksa di tes e2e).
         $this->get("/products/{$product->id}")
             ->assertOk()
-            ->assertSee('value="12.000"', false)
-            ->assertSee('data-rupiah', false);
+            ->assertInertia(fn (Assert $page) => $page->where('product.cost_price', 12000));
     }
 
     public function test_store_saves_name_uppercase_and_trimmed(): void
@@ -217,7 +222,8 @@ class ProductTest extends TestCase
 
     public function test_create_form_has_uppercase_class(): void
     {
-        $this->get('/products/create')->assertOk()->assertSee('text-uppercase', false);
+        // Kolom nama berkelas "uppercase" di product-form-fields.tsx (diperiksa di tes e2e).
+        $this->get('/products/create')->assertOk()->assertInertia(fn (Assert $page) => $page->where('units', config('shop.units')));
     }
 
     public function test_migration_uppercases_existing_names(): void

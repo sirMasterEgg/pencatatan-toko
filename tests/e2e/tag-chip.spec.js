@@ -38,6 +38,8 @@ test('tag chip: banyak tag di form barang dan filter daftar barang', async ({ pa
 
     await page.getByRole('button', { name: 'Simpan dan tambah lagi' }).click();
     await page.waitForURL(/\/products\/create$/);
+    // Form React (sejak tugas 46) tetap di alamat yang sama: tunggu pesan sukses sebelum mengisi lagi.
+    await expect(page.getByText('Barang berhasil ditambahkan.')).toBeVisible();
 
     await page.getByLabel('Nama').fill(other);
     await page.getByLabel('Satuan').selectOption('pcs');
