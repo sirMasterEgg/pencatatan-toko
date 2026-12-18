@@ -127,6 +127,7 @@ export async function enqueue(
     type: OperationType,
     entityUuid: string,
     payload: Record<string, unknown>,
+    id: string = newId(), // id operasi; harga lokal memakai kunci "l:<id operasi>" (tugas 57)
 ): Promise<void> {
     await db.transaction('rw', db.outbox, async () => {
         const pending = await db.outbox.where('entity_uuid').equals(entityUuid).toArray();
@@ -155,7 +156,7 @@ export async function enqueue(
             return;
         }
 
-        await db.outbox.add({ id: newId(), type, entity_uuid: entityUuid, payload, created_at: new Date().toISOString() });
+        await db.outbox.add({ id, type, entity_uuid: entityUuid, payload, created_at: new Date().toISOString() });
     });
 }
 
@@ -231,6 +232,8 @@ export async function applyPull(db: LocalDatabase, data: PullResponse, now = new
 /** uuid perangkat diganti uuid server di semua data lokal dan di outbox (barang atau pelanggan kembar). */
 async function applyAliases(db: LocalDatabase, aliases: Record<string, string>): Promise<void> {
     for (const [from, to] of Object.entries(aliases)) {
+        // Harga awal barang baru dari perangkat (tugas 57) tidak dipakai: barang lama punya harganya sendiri.
+        await db.productPrices.where('key').startsWith(`l:p:${from}`).delete();
         await db.products.delete(from);
         await db.customers.delete(from);
 
@@ -278,6 +281,8 @@ async function applyRecord(db: LocalDatabase, op: OutboxOperation, result: PushR
             break;
         case 'products':
             await db.products.put(record as LocalProduct);
+            // Harga awal barang baru yang dicatat lokal (tugas 57) sudah ada di server.
+            await db.productPrices.where('key').startsWith(`l:p:${op.entity_uuid}`).delete();
             break;
         case 'customers':
             await db.customers.put(record as LocalCustomer);
