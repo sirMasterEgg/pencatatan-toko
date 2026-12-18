@@ -7,6 +7,7 @@ use App\Models\Product;
 use App\Models\User;
 use App\Services\ProductService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Inertia\Testing\AssertableInertia as Assert;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
@@ -124,7 +125,7 @@ class ProductTagTest extends TestCase
         $product = $this->storeProduct(['tags' => ['Sembako', 'Dapur']]);
 
         $this->get('/products/'.$product->id)->assertOk()->assertSeeInOrder(['Tag', 'Dapur', 'Sembako']);
-        $this->get('/products')->assertOk()->assertSee('rounded-pill text-bg-light border fw-normal">Sembako', false);
+        $this->get('/products')->assertOk()->assertInertia(fn (Assert $page) => $page->where('products.data.0.tags', ['Dapur', 'Sembako']));
     }
 
     public function test_old_category_column_ends_up_as_tags(): void

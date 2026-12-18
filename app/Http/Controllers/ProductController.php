@@ -11,7 +11,9 @@ use App\Models\TransactionItem;
 use App\Services\ProductBulkService;
 use App\Services\ProductSearchService;
 use App\Services\ProductService;
+use App\Support\Format;
 use App\Support\Parse;
+use App\Support\Props;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -19,6 +21,8 @@ use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
+use Inertia\Inertia;
+use Inertia\Response;
 
 class ProductController extends Controller
 {
@@ -45,7 +49,7 @@ class ProductController extends Controller
         'tags.*.max' => 'Nama tag paling banyak 50 huruf.',
     ];
 
-    public function index(Request $request, ProductSearchService $productSearch): View
+    public function index(Request $request, ProductSearchService $productSearch): Response
     {
         $request->merge([
             'min_price' => Parse::rupiah($request->query('min_price')),
@@ -89,13 +93,29 @@ class ProductController extends Controller
         $filtersOpen = ! empty($validated['unit']) || $selectedTags !== []
             || isset($validated['min_price']) || isset($validated['max_price']);
 
-        return view('products.index', [
-            'products' => $query->paginate(20)->withQueryString(),
-            'statuses' => [ProductStatus::Active, ProductStatus::NeedsReview, ProductStatus::Inactive],
-            'tags' => Tag::query()->has('products')->orderBy('name')->pluck('name'),
-            'selectedTags' => $selectedTags,
-            'sorts' => self::SORTS,
-            'sort' => $sort,
+        $statuses = [ProductStatus::Active, ProductStatus::NeedsReview, ProductStatus::Inactive];
+
+        return Inertia::render('products/index', [
+            'products' => Props::paginated(
+                $query->paginate(20)->withQueryString(),
+                fn (Product $product) => Props::productRow($product),
+            ),
+            'filters' => [
+                'q' => $validated['q'] ?? '',
+                'status' => $validated['status'] ?? '',
+                'unit' => $validated['unit'] ?? '',
+                'tags' => $selectedTags,
+                'min_price' => Format::thousands($validated['min_price'] ?? null),
+                'max_price' => Format::thousands($validated['max_price'] ?? null),
+                'sort' => $sort,
+            ],
+            // Filter saat ini dalam bentuk query string, dikirim balik oleh aksi massal (tugas 42).
+            'filterQuery' => http_build_query($request->except('page')),
+            'statuses' => collect($statuses)->map(fn (ProductStatus $s) => ['value' => $s->value, 'label' => $s->label()])->all(),
+            'units' => config('shop.units'),
+            'tags' => Tag::query()->has('products')->orderBy('name')->pluck('name')->all(),
+            'sorts' => Props::options(self::SORTS),
+            'bulkActions' => Props::options(ProductBulkService::ACTIONS),
             'filtersOpen' => $filtersOpen,
         ]);
     }

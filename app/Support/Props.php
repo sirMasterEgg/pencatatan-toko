@@ -2,7 +2,9 @@
 
 namespace App\Support;
 
+use App\Models\Product;
 use App\Models\Transaction;
+use Illuminate\Pagination\LengthAwarePaginator;
 
 /**
  * Mengubah model menjadi array sederhana untuk halaman React (sejak tugas 44).
@@ -61,6 +63,48 @@ class Props
             'count' => $outstanding['count'],
             'total' => $outstanding['total'],
             'transactions' => $outstanding['transactions']->map(fn (Transaction $t) => self::transactionSummary($t))->values()->all(),
+        ];
+    }
+
+    /**
+     * Hasil paginate() untuk React: data per halaman lewat $map, ditambah info halaman (tugas 45).
+     */
+    public static function paginated(LengthAwarePaginator $paginator, callable $map): array
+    {
+        return [
+            'data' => collect($paginator->items())->map($map)->values()->all(),
+            'current_page' => $paginator->currentPage(),
+            'last_page' => $paginator->lastPage(),
+            'total' => $paginator->total(),
+            'prev_page_url' => $paginator->previousPageUrl(),
+            'next_page_url' => $paginator->nextPageUrl(),
+        ];
+    }
+
+    /**
+     * Pilihan <select> dari array nilai => label (tugas 45).
+     *
+     * @param  array<string, string>  $labels
+     */
+    public static function options(array $labels): array
+    {
+        return collect($labels)->map(fn ($label, $value) => ['value' => (string) $value, 'label' => $label])->values()->all();
+    }
+
+    /**
+     * Satu baris daftar barang (tugas 45). Butuh relasi currentPrice dan tags sudah dimuat.
+     */
+    public static function productRow(Product $product): array
+    {
+        return [
+            'id' => $product->id,
+            'name' => $product->name,
+            'unit' => $product->unit,
+            'status' => $product->status->value,
+            'status_label' => $product->status->label(),
+            'sell_price' => $product->currentPrice?->sell_price,
+            'tags' => $product->tags->pluck('name')->all(),
+            'sold_quantity' => isset($product->sold_quantity) ? (float) $product->sold_quantity : null,
         ];
     }
 }

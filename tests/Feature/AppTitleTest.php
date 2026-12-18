@@ -45,7 +45,8 @@ class AppTitleTest extends TestCase
         $this->actingAs(User::factory()->create())
             ->get('/products')
             ->assertOk()
-            ->assertSee('<title>Barang - Catatan Toko</title>', false);
+            // Daftar barang React (sejak tugas 45). Judul "Barang - Catatan Toko" diperiksa di tes e2e.
+            ->assertInertia(fn (Assert $page) => $page->component('products/index')->where('appName', 'Catatan Toko'));
     }
 
     public function test_app_name_default_is_catatan_toko(): void

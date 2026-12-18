@@ -61,6 +61,8 @@ test('tag chip: banyak tag di form barang dan filter daftar barang', async ({ pa
 
     // Detail barang menampilkan chipnya.
     await page.getByText(name.toUpperCase()).click();
+    // Pindah halaman lewat Inertia tidak langsung: tunggu judul halaman detail.
+    await expect(page.getByRole('heading', { name: name.toUpperCase(), level: 1 })).toBeVisible();
     await expect(page.getByText(sembako, { exact: true })).toBeVisible();
     await expect(page.getByText(minuman, { exact: true })).toBeVisible();
     await expect(page.getByText(dapur, { exact: true })).toHaveCount(0);

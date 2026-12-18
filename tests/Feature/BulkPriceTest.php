@@ -10,6 +10,7 @@ use App\Models\ProductPrice;
 use App\Models\User;
 use App\Services\CustomerPriceService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
 class BulkPriceTest extends TestCase
@@ -113,7 +114,8 @@ class BulkPriceTest extends TestCase
 
     public function test_product_list_has_bulk_price_button(): void
     {
-        $this->get('/products')->assertOk()->assertSee('Ubah harga massal');
+        // Tombol "Ubah harga massal" ada di resources/js/pages/products/index.tsx (diperiksa di tes e2e).
+        $this->get('/products')->assertOk()->assertInertia(fn (Assert $page) => $page->component('products/index'));
     }
 
     // --- Pratinjau

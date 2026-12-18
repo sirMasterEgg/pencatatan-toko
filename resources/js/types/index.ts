@@ -64,3 +64,15 @@ export type Outstanding = {
     total: number;
     transactions: TransactionSummary[];
 };
+
+/** Satu baris daftar barang dari App\Support\Props::productRow() (tugas 45). */
+export type ProductRow = {
+    id: number;
+    name: string;
+    unit: string;
+    status: 'active' | 'needs_review' | 'merged' | 'inactive';
+    status_label: string;
+    sell_price: number | null;
+    tags: string[];
+    sold_quantity: number | null;
+};

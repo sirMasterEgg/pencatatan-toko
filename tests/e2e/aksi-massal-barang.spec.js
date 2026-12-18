@@ -49,7 +49,7 @@ test('aksi massal: centang barang lalu tambah tag dan ubah status', async ({ pag
     await submit.click();
     await expect(page.getByText('2 barang diubah.')).toBeVisible();
     await expect(page).toHaveURL(new RegExp(`tags%5B0%5D=Massal`));
-    await expect(page.locator('.list-group-item').getByText(`Promo ${suffix}`, { exact: true })).toHaveCount(2);
+    await expect(page.locator('[data-product-row]').getByText(`Promo ${suffix}`, { exact: true })).toHaveCount(2);
 
     // Batal di dialog konfirmasi: tidak ada yang berubah.
     await page.getByRole('checkbox', { name: `Pilih ${names[2]}` }).check();
@@ -57,7 +57,7 @@ test('aksi massal: centang barang lalu tambah tag dan ubah status', async ({ pag
     await page.getByLabel('Status baru').selectOption('inactive');
     page.once('dialog', (dialog) => dialog.dismiss());
     await submit.click();
-    await expect(page.locator('.list-group-item').getByText('Nonaktif')).toHaveCount(0);
+    await expect(page.locator('[data-product-row]').getByText('Nonaktif')).toHaveCount(0);
 
     // Semua hasil filter: ketiga barang menjadi Nonaktif.
     await page.getByLabel(/Pilih semua 3 barang hasil filter/).check();
@@ -69,7 +69,7 @@ test('aksi massal: centang barang lalu tambah tag dan ubah status', async ({ pag
     });
     await submit.click();
     await expect(page.getByText('3 barang diubah.')).toBeVisible();
-    await expect(page.locator('.list-group-item').getByText('Nonaktif')).toHaveCount(3);
+    await expect(page.locator('[data-product-row]').getByText('Nonaktif')).toHaveCount(3);
 });
 
 test('aksi massal: ubah satuan, klik nama barang tetap membuka detail', async ({ page }) => {
