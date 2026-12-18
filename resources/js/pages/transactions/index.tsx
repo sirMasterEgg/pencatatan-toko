@@ -38,7 +38,7 @@ export default function TransactionIndex({
     return (
         <AppLayout>
             <Head title="Transaksi" />
-            <div className="mb-3 flex items-center justify-between gap-2">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                 <h1 className="text-2xl font-semibold">Transaksi</h1>
                 <div className="flex gap-2">
                     <Button asChild variant="outline" size="sm">

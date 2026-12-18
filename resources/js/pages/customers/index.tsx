@@ -18,7 +18,7 @@ export default function CustomerIndex({ customers, q }: { customers: Paginated<C
     return (
         <AppLayout>
             <Head title="Pelanggan" />
-            <div className="mb-3 flex items-center justify-between">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                 <h1 className="text-2xl font-semibold">Pelanggan</h1>
                 <Button asChild size="sm">
                     <Link href="/customers/create">Tambah pelanggan</Link>

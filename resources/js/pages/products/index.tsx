@@ -204,7 +204,7 @@ export default function ProductIndex(props: Props) {
     return (
         <AppLayout>
             <Head title="Barang" />
-            <div className="mb-3 flex items-center justify-between gap-2">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                 <h1 className="text-2xl font-semibold">Barang</h1>
                 <div className="flex gap-2">
                     <Button asChild variant="outline" size="sm">
