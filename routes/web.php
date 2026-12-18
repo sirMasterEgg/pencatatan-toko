@@ -22,6 +22,9 @@ Route::middleware('guest')->group(function () {
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
 
+    // Halaman offline (tugas 52). Saat offline, service worker menampilkan salinan halaman ini.
+    Route::inertia('/offline', 'offline')->name('offline');
+
     // Sinkronisasi database lokal di perangkat (tugas 51).
     Route::get('/sync/pull', [SyncController::class, 'pull'])->name('sync.pull');
     Route::post('/sync/push', [SyncController::class, 'push'])->name('sync.push');

@@ -1,6 +1,6 @@
 // Titik masuk halaman React (sejak tugas 43). Halaman ada di resources/js/pages/<Nama>.tsx,
 // dipanggil dari controller dengan Inertia::render('<Nama>', [...]).
-import { createInertiaApp } from '@inertiajs/react';
+import { createInertiaApp, router } from '@inertiajs/react';
 import { createRoot } from 'react-dom/client';
 import type { ComponentType } from 'react';
 
@@ -22,4 +22,15 @@ createInertiaApp({
         createRoot(el).render(<App {...props} />);
     },
     progress: { color: '#0f172a' },
+});
+
+// Service worker untuk PWA dan halaman offline (tugas 52). Hanya di hasil build, bukan saat npm run dev.
+if ('serviceWorker' in navigator && import.meta.env.PROD) {
+    navigator.serviceWorker.register('/sw.js', { scope: '/' });
+}
+
+// Pindah halaman gagal karena tidak ada koneksi: buka /offline (service worker menampilkan halaman offline).
+router.on('networkError', (event) => {
+    event.preventDefault();
+    window.location.assign('/offline');
 });

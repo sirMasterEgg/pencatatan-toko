@@ -2,6 +2,7 @@ import { Link, router, usePage } from '@inertiajs/react';
 import { useState, type ReactNode } from 'react';
 import { Menu } from 'lucide-react';
 import { FlashMessages } from '@/components/flash-messages';
+import { OfflineBanner } from '@/components/offline-banner';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import type { SharedProps } from '@/types';
@@ -69,6 +70,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
                     </div>
                 </div>
             </nav>
+            <OfflineBanner />
             <main className="mx-auto w-full max-w-5xl px-3 py-3">
                 <FlashMessages />
                 {children}
