@@ -2,11 +2,16 @@ import { Head, Link, router } from '@inertiajs/react';
 import { useState, type FormEvent } from 'react';
 import AppLayout from '@/layouts/app-layout';
 import { Pagination } from '@/components/pagination';
+import { ResponsiveList, listRowClass } from '@/components/responsive-list';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import type { Customer, Paginated } from '@/types';
 
+// Kolom tabel di laptop (tugas 64): nama dan alamat, nomor HP.
+const COLUMNS = 'xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]';
+
 // Daftar pelanggan (tugas 05, React sejak tugas 48). Cari nama atau nomor HP, tekan Enter.
+// Tiga tampilan sejak tugas 64: kartu di HP, dua kolom di tablet, tabel di laptop.
 export default function CustomerIndex({ customers, q }: { customers: Paginated<Customer>; q: string }) {
     const [search, setSearch] = useState(q);
 
@@ -25,7 +30,7 @@ export default function CustomerIndex({ customers, q }: { customers: Paginated<C
                 </Button>
             </div>
 
-            <form onSubmit={submit} className="mb-3">
+            <form onSubmit={submit} className="mb-3 md:max-w-md">
                 <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Cari nama atau nomor HP" aria-label="Cari" />
             </form>
 
@@ -33,14 +38,22 @@ export default function CustomerIndex({ customers, q }: { customers: Paginated<C
                 <p className="text-muted-foreground">Belum ada pelanggan.</p>
             ) : (
                 <>
-                    <div className="mb-3 divide-y rounded-xl border bg-card">
+                    <ResponsiveList
+                        columns={COLUMNS}
+                        header={
+                            <>
+                                <span>Nama</span>
+                                <span>Nomor HP</span>
+                            </>
+                        }
+                    >
                         {customers.data.map((customer) => (
-                            <Link key={customer.id} href={`/customers/${customer.id}`} className="block p-3 hover:bg-accent" data-customer-row>
+                            <Link key={customer.id} href={`/customers/${customer.id}`} className={listRowClass(COLUMNS, 'hover:bg-accent')} data-customer-row>
                                 <div className="font-semibold">{customer.display_name}</div>
-                                <small className="text-muted-foreground">{customer.phone || 'Tanpa nomor HP'}</small>
+                                <small className="text-muted-foreground xl:text-sm">{customer.phone || 'Tanpa nomor HP'}</small>
                             </Link>
                         ))}
-                    </div>
+                    </ResponsiveList>
                     <Pagination
                         currentPage={customers.current_page}
                         lastPage={customers.last_page}

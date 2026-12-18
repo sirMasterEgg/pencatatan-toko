@@ -81,7 +81,7 @@ export default function BulkPrice({ products, q, now }: { products: BulkPricePro
                     {/* Di luar form: Enter di kolom cari tidak mengirim form pratinjau. */}
                     <Input
                         type="search"
-                        className="mb-3"
+                        className="mb-3 md:max-w-md"
                         placeholder="Cari nama atau kode"
                         aria-label="Cari"
                         autoComplete="off"
@@ -89,7 +89,11 @@ export default function BulkPrice({ products, q, now }: { products: BulkPricePro
                         onChange={(e) => setSearch(e.target.value)}
                     />
 
-                    <form onSubmit={submit}>
+                    {/* Tablet dan laptop (tugas 64): daftar barang di kiri, isian perubahan menempel di kanan. */}
+                    <form
+                        onSubmit={submit}
+                        className="md:grid md:grid-cols-[minmax(0,1fr)_18rem] md:items-start md:gap-x-4 xl:grid-cols-[minmax(0,1fr)_21rem] xl:gap-x-6"
+                    >
                         <Card className="mb-3">
                             <CardContent>
                                 <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
@@ -142,7 +146,7 @@ export default function BulkPrice({ products, q, now }: { products: BulkPricePro
                             </CardContent>
                         </Card>
 
-                        <Card className="mb-3">
+                        <Card className="mb-3 md:sticky md:top-16">
                             <CardContent className="grid gap-3">
                                 <Field id="direction" label="Arah perubahan" error={form.errors.direction}>
                                     <NativeSelect id="direction" value={form.data.direction} onChange={(e) => form.setData('direction', e.target.value)}>

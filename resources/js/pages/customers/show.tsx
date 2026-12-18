@@ -109,119 +109,125 @@ export default function CustomerShow({ customer, transactionCount, totalSpent, t
                 </div>
             </div>
 
-            <Card className="mb-3">
-                <CardContent>
-                    <dl className="grid grid-cols-[2fr_3fr] gap-y-2">
-                        <dt className="font-medium">Nomor HP</dt>
-                        <dd>{customer.phone || '-'}</dd>
-                        <dt className="font-medium">Alamat</dt>
-                        <dd>{customer.address || '-'}</dd>
-                        <dt className="font-medium">Jenis penjualan bawaan</dt>
-                        <dd>{customer.sale_type_label}</dd>
-                        <dt className="font-medium">Catatan</dt>
-                        <dd>{customer.note || '-'}</dd>
-                        <dt className="font-medium">Jumlah transaksi</dt>
-                        <dd>{transactionCount}</dd>
-                        <dt className="font-medium">Total belanja</dt>
-                        <dd>{rupiah(totalSpent)}</dd>
-                    </dl>
-                </CardContent>
-            </Card>
+            {/* Laptop (tugas 64): data pelanggan dan harga khusus di kiri; transaksi terakhir di kanan. */}
+            <div className="xl:grid xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] xl:items-start xl:gap-x-6">
+                <div>
+                    <Card className="mb-3">
+                        <CardContent>
+                            <dl className="grid grid-cols-[2fr_3fr] gap-y-2">
+                                <dt className="font-medium">Nomor HP</dt>
+                                <dd>{customer.phone || '-'}</dd>
+                                <dt className="font-medium">Alamat</dt>
+                                <dd>{customer.address || '-'}</dd>
+                                <dt className="font-medium">Jenis penjualan bawaan</dt>
+                                <dd>{customer.sale_type_label}</dd>
+                                <dt className="font-medium">Catatan</dt>
+                                <dd>{customer.note || '-'}</dd>
+                                <dt className="font-medium">Jumlah transaksi</dt>
+                                <dd>{transactionCount}</dd>
+                                <dt className="font-medium">Total belanja</dt>
+                                <dd>{rupiah(totalSpent)}</dd>
+                            </dl>
+                        </CardContent>
+                    </Card>
 
-            <Card className="mb-3">
-                <CardContent>
-                    <h2 className="mb-2 font-semibold">Harga khusus</h2>
-                    {specialPrices.length === 0 ? (
-                        <p className="mb-3 text-muted-foreground">Belum ada harga khusus.</p>
-                    ) : (
-                        <ul className="mb-3 divide-y rounded-md border">
-                            {specialPrices.map((price) => (
-                                <li key={price.product_id} className="flex items-center justify-between gap-2 p-2" data-special-price>
-                                    <div>
-                                        <Link href={`/products/${price.product_id}`} className="font-semibold underline">
-                                            {price.name}
-                                        </Link>{' '}
-                                        <small className="text-muted-foreground">({price.unit})</small>
-                                        <div className="text-sm text-muted-foreground">
-                                            Harga umum: {price.general_price === null ? '-' : rupiah(price.general_price)}
-                                        </div>
-                                    </div>
-                                    <div className="text-right">
-                                        <div className="font-semibold">{rupiah(price.customer_price)}</div>
-                                        <Button type="button" variant="link" size="sm" className="h-auto p-0 text-destructive" onClick={() => stop(price.product_id)}>
-                                            Hentikan
-                                        </Button>
-                                    </div>
-                                </li>
-                            ))}
-                        </ul>
+                    <Card className="mb-3">
+                        <CardContent>
+                            <h2 className="mb-2 font-semibold">Harga khusus</h2>
+                            {specialPrices.length === 0 ? (
+                                <p className="mb-3 text-muted-foreground">Belum ada harga khusus.</p>
+                            ) : (
+                                <ul className="mb-3 divide-y rounded-md border">
+                                    {specialPrices.map((price) => (
+                                        <li key={price.product_id} className="flex items-center justify-between gap-2 p-2" data-special-price>
+                                            <div>
+                                                <Link href={`/products/${price.product_id}`} className="font-semibold underline">
+                                                    {price.name}
+                                                </Link>{' '}
+                                                <small className="text-muted-foreground">({price.unit})</small>
+                                                <div className="text-sm text-muted-foreground">
+                                                    Harga umum: {price.general_price === null ? '-' : rupiah(price.general_price)}
+                                                </div>
+                                            </div>
+                                            <div className="text-right">
+                                                <div className="font-semibold">{rupiah(price.customer_price)}</div>
+                                                <Button type="button" variant="link" size="sm" className="h-auto p-0 text-destructive" onClick={() => stop(price.product_id)}>
+                                                    Hentikan
+                                                </Button>
+                                            </div>
+                                        </li>
+                                    ))}
+                                </ul>
+                            )}
+                            {/* key: form kembali kosong setelah harga tersimpan. */}
+                            <SpecialPriceForm key={priceHistory.length} customer={customer} products={selectableProducts} />
+                        </CardContent>
+                    </Card>
+
+                    {priceHistory.length > 0 && (
+                        <>
+                            <h2 className="mb-2 font-semibold">Riwayat harga khusus</h2>
+                            <div className="mb-3 overflow-x-auto rounded-xl border bg-card">
+                                <table className="w-full text-sm">
+                                    <thead>
+                                        <tr className="border-b text-left">
+                                            <th className="p-2">Berlaku sejak</th>
+                                            <th className="p-2">Barang</th>
+                                            <th className="p-2">Harga</th>
+                                            <th className="p-2">Catatan</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {priceHistory.map((row) => (
+                                            <tr key={row.id} className="border-b last:border-0">
+                                                <td className="p-2">{row.effective_from}</td>
+                                                <td className="p-2">{row.product_name}</td>
+                                                <td className="p-2">{row.sell_price === null ? 'Dihentikan' : rupiah(row.sell_price)}</td>
+                                                <td className="p-2">{row.note || '-'}</td>
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </>
                     )}
-                    {/* key: form kembali kosong setelah harga tersimpan. */}
-                    <SpecialPriceForm key={priceHistory.length} customer={customer} products={selectableProducts} />
-                </CardContent>
-            </Card>
-
-            {priceHistory.length > 0 && (
-                <>
-                    <h2 className="mb-2 font-semibold">Riwayat harga khusus</h2>
-                    <div className="mb-3 overflow-x-auto rounded-xl border bg-card">
-                        <table className="w-full text-sm">
-                            <thead>
-                                <tr className="border-b text-left">
-                                    <th className="p-2">Berlaku sejak</th>
-                                    <th className="p-2">Barang</th>
-                                    <th className="p-2">Harga</th>
-                                    <th className="p-2">Catatan</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {priceHistory.map((row) => (
-                                    <tr key={row.id} className="border-b last:border-0">
-                                        <td className="p-2">{row.effective_from}</td>
-                                        <td className="p-2">{row.product_name}</td>
-                                        <td className="p-2">{row.sell_price === null ? 'Dihentikan' : rupiah(row.sell_price)}</td>
-                                        <td className="p-2">{row.note || '-'}</td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
-                    </div>
-                </>
-            )}
-
-            <h2 className="mb-2 font-semibold">Transaksi terakhir</h2>
-            {transactions.length === 0 ? (
-                <p className="text-muted-foreground">Belum ada transaksi.</p>
-            ) : (
-                <div className="overflow-x-auto rounded-xl border bg-card">
-                    <table className="w-full text-sm">
-                        <thead>
-                            <tr className="border-b text-left">
-                                <th className="p-2">Tanggal</th>
-                                <th className="p-2">Nomor</th>
-                                <th className="p-2">Total</th>
-                                <th className="p-2">Status</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {transactions.map((transaction) => (
-                                <tr key={transaction.id} className="border-b last:border-0">
-                                    <td className="p-2">{transaction.transacted_at}</td>
-                                    <td className="p-2">
-                                        <Link href={`/transactions/${transaction.id}`} className="underline">
-                                            {transaction.number}
-                                        </Link>
-                                    </td>
-                                    <td className="p-2">{rupiah(transaction.total)}</td>
-                                    <td className="p-2">
-                                        <Badge variant={statusVariant(transaction.status)}>{transaction.status_label}</Badge>
-                                    </td>
-                                </tr>
-                            ))}
-                        </tbody>
-                    </table>
                 </div>
-            )}
+                <div>
+                    <h2 className="mb-2 font-semibold">Transaksi terakhir</h2>
+                    {transactions.length === 0 ? (
+                        <p className="text-muted-foreground">Belum ada transaksi.</p>
+                    ) : (
+                        <div className="overflow-x-auto rounded-xl border bg-card">
+                            <table className="w-full text-sm">
+                                <thead>
+                                    <tr className="border-b text-left">
+                                        <th className="p-2">Tanggal</th>
+                                        <th className="p-2">Nomor</th>
+                                        <th className="p-2">Total</th>
+                                        <th className="p-2">Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {transactions.map((transaction) => (
+                                        <tr key={transaction.id} className="border-b last:border-0">
+                                            <td className="p-2">{transaction.transacted_at}</td>
+                                            <td className="p-2">
+                                                <Link href={`/transactions/${transaction.id}`} className="underline">
+                                                    {transaction.number}
+                                                </Link>
+                                            </td>
+                                            <td className="p-2">{rupiah(transaction.total)}</td>
+                                            <td className="p-2">
+                                                <Badge variant={statusVariant(transaction.status)}>{transaction.status_label}</Badge>
+                                            </td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
+                    )}
+                </div>
+            </div>
         </AppLayout>
     );
 }

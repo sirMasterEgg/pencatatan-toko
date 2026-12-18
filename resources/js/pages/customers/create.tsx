@@ -26,7 +26,8 @@ export default function CustomerCreate({ saleTypes }: { saleTypes: Option[] }) {
         <AppLayout>
             <Head title="Tambah Pelanggan" />
             <h1 className="mb-3 text-2xl font-semibold">Tambah pelanggan</h1>
-            <Card>
+            {/* Tablet dan laptop (tugas 64): form tidak melebar melebihi 42rem. */}
+            <Card className="md:max-w-2xl">
                 <CardContent>
                     <form onSubmit={submit} className="grid gap-4">
                         <CustomerFormFields data={form.data} setData={form.setData} errors={form.errors} saleTypes={saleTypes} />
