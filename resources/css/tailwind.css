@@ -7,6 +7,9 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* Gaya khusus iPhone dan iPad (tugas 66). Atribut data-platform dipasang lib/platform.ts. */
+@custom-variant ios (&:where([data-platform="ios"] *));
+
 :root {
     --radius: 0.625rem;
     --background: oklch(1 0 0);

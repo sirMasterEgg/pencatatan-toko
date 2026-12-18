@@ -153,7 +153,7 @@ export default function Offline({ appName }: { appName: string }) {
         <>
             <Head title="Offline" />
             {/* Di tablet dan laptop navbar berlatar terang, sama seperti AppLayout (tugas 64). */}
-            <nav className="bg-primary text-primary-foreground md:border-b md:bg-background md:text-foreground">
+            <nav className="bg-primary pt-[env(safe-area-inset-top)] text-primary-foreground md:border-b md:bg-background md:text-foreground">
                 <div className="mx-auto flex w-full max-w-7xl items-center justify-between gap-2 px-3 py-2 md:px-6 xl:px-8">
                     <span className="text-lg font-semibold">{appName}</span>
                     <SyncStatus />

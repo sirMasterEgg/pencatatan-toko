@@ -97,8 +97,8 @@ export default function CustomerShow({ customer, transactionCount, totalSpent, t
     return (
         <AppLayout>
             <Head title={customer.display_name} />
-            <div className="mb-3 flex items-start justify-between gap-2">
-                <h1 className="text-2xl font-semibold">{customer.display_name}</h1>
+            <div className="mb-3 flex flex-wrap items-start justify-between gap-2">
+                <h1 className="min-w-0 text-2xl font-semibold break-words">{customer.display_name}</h1>
                 <div className="flex gap-2">
                     <Button asChild variant="outline" size="sm">
                         <Link href={`/customers/${customer.id}/edit`}>Ubah</Link>

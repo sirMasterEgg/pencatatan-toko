@@ -51,9 +51,9 @@ export default function ProductShow({ product, prices, recentItems }: { product:
     return (
         <AppLayout>
             <Head title={product.name} />
-            <div className="mb-3 flex items-start justify-between gap-2">
+            <div className="mb-3 flex flex-wrap items-start justify-between gap-2">
                 <div>
-                    <h1 className="mb-1 text-2xl font-semibold">{product.name}</h1>
+                    <h1 className="mb-1 text-2xl font-semibold break-words">{product.name}</h1>
                     <ProductStatusBadge status={product.status} label={product.status_label} />
                 </div>
                 <Button asChild variant="outline" size="sm">
