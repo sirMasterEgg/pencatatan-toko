@@ -5,7 +5,7 @@ test.describe('Tugas 01: setup proyek', () => {
 
     test.describe('terautentikasi', () => {
     test.use({ storageState: 'tests/e2e/.auth/owner.json' });
-    test('beranda menampilkan judul dan gaya Bootstrap', async ({ page }) => {
+    test('beranda menampilkan judul dan gaya Tailwind', async ({ page }) => {
         const response = await page.goto('/');
 
         expect(response.status()).toBe(200);
@@ -13,12 +13,10 @@ test.describe('Tugas 01: setup proyek', () => {
         await expect(page.getByRole('heading', { name: 'Beranda', level: 1 })).toBeVisible();
         await expect(page.getByRole('link', { name: '+ Transaksi baru' })).toBeVisible();
 
-        // Bootstrap termuat: .container mendapat lebar/padding dari Bootstrap, bg-light berwarna.
-        const bodyBg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-        expect(bodyBg).toBe('rgb(248, 249, 250)');
-
+        // Sejak tugas 44 beranda adalah halaman React dengan Tailwind (text-2xl = 24px, bukan h1 bawaan 32px).
+        await expect(page.locator('#app nav.navbar')).toBeVisible();
         const fontSize = await page.evaluate(() => getComputedStyle(document.querySelector('h1')).fontSize);
-        expect(fontSize).not.toBe('32px'); // .h4 Bootstrap = 1.5rem (24px), bukan h1 bawaan browser
+        expect(fontSize).toBe('24px');
     });
     });
 

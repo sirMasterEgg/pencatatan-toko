@@ -9,6 +9,7 @@ use App\Services\DailyReportService;
 use App\Services\TransactionService;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
 class DailyReportTest extends TestCase
@@ -84,12 +85,25 @@ class DailyReportTest extends TestCase
     {
         $this->seedData();
 
-        $this->get('/reports/daily?date='.$this->yesterday->format('Y-m-d'))->assertOk()->assertSee('Rp366.000');
+        $this->get('/reports/daily?date='.$this->yesterday->format('Y-m-d'))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('reports/daily')
+                ->where('report.revenue', 366000)
+                ->where('report.date', $this->yesterday->format('Y-m-d'))
+                ->where('report.date_label', $this->yesterday->format('d/m/Y'))
+                ->where('isToday', false)
+                ->has('report.transactions', 2));
     }
 
     public function test_page_defaults_to_today(): void
     {
-        $this->get('/reports/daily')->assertOk();
+        $this->get('/reports/daily')
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('report.date', today()->format('Y-m-d'))
+                ->where('isToday', true)
+                ->where('previousDate', today()->subDay()->format('Y-m-d')));
     }
 
     public function test_invalid_date_is_rejected(): void
@@ -99,11 +113,17 @@ class DailyReportTest extends TestCase
 
     public function test_dashboard_is_ok_and_has_new_transaction_button(): void
     {
-        $this->get('/')->assertOk()->assertSee('Transaksi baru');
+        $this->get('/')->assertOk()->assertInertia(fn (Assert $page) => $page
+            ->component('dashboard')
+            ->where('report.date', today()->format('Y-m-d'))
+            ->where('needsReviewCount', 0));
     }
 
     public function test_empty_date_shows_zero_without_error(): void
     {
-        $this->get('/reports/daily?date=2020-01-01')->assertOk()->assertSee('Rp0');
+        $this->get('/reports/daily?date=2020-01-01')->assertOk()->assertInertia(fn (Assert $page) => $page
+            ->where('report.revenue', 0)
+            ->where('report.average', 0)
+            ->has('report.transactions', 0));
     }
 }

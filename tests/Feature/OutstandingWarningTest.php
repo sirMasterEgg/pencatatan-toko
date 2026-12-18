@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Services\DailyReportService;
 use App\Services\TransactionService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
 class OutstandingWarningTest extends TestCase
@@ -74,27 +75,32 @@ class OutstandingWarningTest extends TestCase
 
         $this->get('/reports/daily')
             ->assertOk()
-            ->assertSee('1 transaksi belum lunas')
-            ->assertSee('Total piutang semua tanggal: <strong>Rp35.000</strong>', false)
-            ->assertSee($old->number)
-            ->assertSee('BU SARI')
-            ->assertSee('Kurang Rp35.000')
-            ->assertSee(route('transactions.show', $old));
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('outstanding.count', 1)
+                ->where('outstanding.total', 35000)
+                ->where('outstanding.transactions.0.id', $old->id)
+                ->where('outstanding.transactions.0.number', $old->number)
+                ->where('outstanding.transactions.0.customer_name', 'BU SARI')
+                ->where('outstanding.transactions.0.remaining', 35000)
+                ->where('outstanding.transactions.0.payment_status', 'partial')
+                ->where('outstanding.transactions.0.payment_status_label', 'Sebagian'));
     }
 
     public function test_dashboard_shows_warning_too(): void
     {
         $old = $this->make(5, 'unpaid', 12000);
 
-        $this->get('/')->assertOk()->assertSee('1 transaksi belum lunas')->assertSee($old->number);
+        $this->get('/')->assertOk()->assertInertia(fn (Assert $page) => $page
+            ->where('outstanding.count', 1)
+            ->where('outstanding.transactions.0.number', $old->number));
     }
 
     public function test_no_warning_when_everything_is_paid(): void
     {
         $this->make(1, 'paid');
 
-        $this->get('/reports/daily')->assertOk()->assertDontSee('data-outstanding', false);
-        $this->get('/')->assertOk()->assertDontSee('data-outstanding', false);
+        $this->get('/reports/daily')->assertOk()->assertInertia(fn (Assert $page) => $page->where('outstanding.count', 0));
+        $this->get('/')->assertOk()->assertInertia(fn (Assert $page) => $page->where('outstanding.count', 0));
     }
 
     public function test_links_to_full_list_when_more_than_ten(): void
@@ -103,10 +109,11 @@ class OutstandingWarningTest extends TestCase
             $this->make($day, 'unpaid');
         }
 
+        // Tautan "Belum bayar" dan "Sebagian" ke daftar lengkap diperiksa di tes e2e.
         $this->get('/reports/daily')
             ->assertOk()
-            ->assertSee('11 transaksi belum lunas')
-            ->assertSee('Menampilkan 10 terlama.')
-            ->assertSee(e(route('transactions.index', ['status' => 'confirmed', 'payment_status' => 'unpaid'])), false);
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('outstanding.count', 11)
+                ->has('outstanding.transactions', 10));
     }
 }

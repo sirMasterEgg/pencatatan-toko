@@ -10,6 +10,7 @@ use App\Models\User;
 use App\Services\ProductService;
 use App\Services\TransactionService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
 class ProductBulkActionTest extends TestCase
@@ -47,11 +48,16 @@ class ProductBulkActionTest extends TestCase
 
         $this->get('/products')
             ->assertOk()
-            ->assertSee('id="product-bulk-form"', false)
-            ->assertSee('name="product_ids[]" value="'.$gula->id.'" form="product-bulk-form"', false)
-            ->assertSee('Pilih semua di halaman ini')
-            ->assertSee('Pilih semua 1 barang hasil filter')
-            ->assertSeeInOrder(['Tambah tag', 'Hapus tag', 'Ubah status', 'Tandai sudah diperiksa', 'Ubah satuan']);
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('products.data.0.id', $gula->id)
+                ->where('products.total', 1)
+                ->where('bulkActions', [
+                    ['value' => 'add_tags', 'label' => 'Tambah tag'],
+                    ['value' => 'remove_tags', 'label' => 'Hapus tag'],
+                    ['value' => 'set_status', 'label' => 'Ubah status'],
+                    ['value' => 'mark_reviewed', 'label' => 'Tandai sudah diperiksa'],
+                    ['value' => 'set_unit', 'label' => 'Ubah satuan'],
+                ]));
     }
 
     public function test_add_tags_keeps_existing_tags_and_spelling(): void
@@ -203,7 +209,7 @@ class ProductBulkActionTest extends TestCase
 
         $this->bulk(['action' => 'set_unit', 'product_ids' => [$gula->id]]);
 
-        $this->get('/products')->assertOk()->assertSee('<div class="alert alert-danger py-2 small">Pilih satuan.</div>', false);
+        $this->get('/products')->assertOk()->assertInertia(fn (Assert $page) => $page->where('errors.new_unit', 'Pilih satuan.'));
     }
 
     public function test_merged_or_unknown_products_are_not_changed(): void

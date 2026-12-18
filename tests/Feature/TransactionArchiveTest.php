@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Services\DailyReportService;
 use App\Services\TransactionService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Inertia\Testing\AssertableInertia as Assert;
 use Illuminate\Validation\ValidationException;
 use Tests\TestCase;
 
@@ -78,29 +79,35 @@ class TransactionArchiveTest extends TestCase
             ->assertRedirect('/transactions')
             ->assertSessionHas('success', 'Transaksi '.$archived->number.' dipindah ke arsip.');
 
-        // Pesan sukses masih memuat nomor transaksi, jadi yang diperiksa tautannya.
-        $this->get('/transactions')->assertOk()
-            ->assertDontSee(route('transactions.show', $archived).'"', false)
-            ->assertSee(route('transactions.show', $visible).'"', false);
-        $this->get('/transactions?status=cancelled')->assertOk()
-            ->assertDontSee(route('transactions.show', $archived).'"', false)
-            ->assertSee(route('transactions.show', $visible).'"', false);
-        $this->get('/transactions?status=archived')->assertOk()->assertSee($archived->number)->assertDontSee($visible->number)
-            ->assertSee('<option value="archived" selected>Arsip</option>', false);
+        $ids = fn (string $url) => array_column($this->get($url)->assertOk()->inertiaProps('transactions.data'), 'id');
+
+        $this->assertSame([$visible->id], $ids('/transactions'));
+        $this->assertSame([$visible->id], $ids('/transactions?status=cancelled'));
+        $this->assertSame([$archived->id], $ids('/transactions?status=archived'));
+        $this->get('/transactions?status=archived')->assertInertia(fn (Assert $page) => $page
+            ->where('filters.status', 'archived')
+            ->where('transactions.data.0.archived', true)
+            ->where('statuses.3', ['value' => 'archived', 'label' => 'Arsip']));
     }
 
     public function test_detail_shows_archive_and_unarchive_buttons(): void
     {
         $transaction = $this->cancelled();
-        $this->get('/transactions/'.$transaction->id)->assertOk()->assertSee('Arsipkan')->assertDontSee('Keluarkan dari arsip');
+        // Tombol "Arsipkan" / "Keluarkan dari arsip" dipilih dari transaction.archived (diperiksa di tes e2e).
+        $this->get('/transactions/'.$transaction->id)->assertOk()->assertInertia(fn (Assert $page) => $page
+            ->where('transaction.status', 'cancelled')
+            ->where('transaction.archived', false)
+            ->where('transaction.archived_at', null));
 
         $this->post('/transactions/'.$transaction->id.'/archive');
-        $this->get('/transactions/'.$transaction->id)->assertOk()->assertSee('Diarsipkan pada')->assertSee('Keluarkan dari arsip');
+        $this->get('/transactions/'.$transaction->id)->assertOk()->assertInertia(fn (Assert $page) => $page
+            ->where('transaction.archived', true)
+            ->where('transaction.archived_at', $transaction->fresh()->archived_at->format('d/m/Y H:i')));
 
         $this->post('/transactions/'.$transaction->id.'/unarchive')
             ->assertRedirect('/transactions/'.$transaction->id)
             ->assertSessionHas('success', 'Transaksi dikeluarkan dari arsip.');
-        $this->get('/transactions')->assertSee($transaction->number);
+        $this->get('/transactions')->assertInertia(fn (Assert $page) => $page->where('transactions.data.0.id', $transaction->id));
     }
 
     public function test_confirmed_transaction_has_no_archive_button_and_route_rejects(): void

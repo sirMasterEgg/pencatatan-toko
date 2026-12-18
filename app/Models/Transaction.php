@@ -6,15 +6,18 @@ use App\Enums\Channel;
 use App\Enums\PaymentStatus;
 use App\Enums\SaleType;
 use App\Enums\TransactionStatus;
+use App\Models\Concerns\Syncable;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['number', 'transacted_at', 'customer_id', 'channel', 'input_source', 'status', 'payment_status', 'total', 'paid_amount', 'note', 'cancelled_at', 'cancel_reason', 'sale_type', 'archived_at'])]
+#[Fillable(['uuid', 'number', 'transacted_at', 'customer_id', 'channel', 'input_source', 'status', 'payment_status', 'total', 'paid_amount', 'note', 'cancelled_at', 'cancel_reason', 'sale_type', 'archived_at'])]
 class Transaction extends Model
 {
+    use Syncable;
+
     /**
      * Transaksi bawaannya Eceran (tugas 34).
      */

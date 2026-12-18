@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\User;
 use Database\Seeders\OwnerSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Inertia\Testing\AssertableInertia as Assert;
 use RuntimeException;
 use Tests\TestCase;
 
@@ -19,7 +20,8 @@ class LoginTest extends TestCase
 
     public function test_login_page_is_visible_to_guest(): void
     {
-        $this->get('/login')->assertOk()->assertSee('Masuk');
+        // Sejak tugas 43 halaman login adalah halaman React.
+        $this->get('/login')->assertOk()->assertInertia(fn (Assert $page) => $page->component('auth/login'));
     }
 
     public function test_login_with_correct_credentials(): void

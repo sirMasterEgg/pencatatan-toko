@@ -31,12 +31,19 @@ test('daftar barang: filter satuan dan rentang harga, lalu urutkan', async ({ pa
     await expect(page.getByLabel('Satuan', { exact: true })).toHaveValue('kg');
 
     await page.getByRole('link', { name: 'Reset' }).click();
+    // Tunggu daftar tanpa filter tampil (Inertia) sebelum mengetik lagi.
+    await expect(page).toHaveURL(/\/products$/);
     await page.getByPlaceholder('Cari nama atau kode').fill(String(suffix));
     await page.getByLabel('Urutkan').selectOption('price_desc');
     await page.getByRole('button', { name: 'Cari' }).click();
 
-    const names = await page.locator('.list-group-item .fw-semibold').allTextContents();
-    expect(names).toEqual([`FILTER GULA ${suffix}`, `FILTER BERAS ${suffix}`, `FILTER SABUN ${suffix}`]);
+    // Daftar barang React (sejak tugas 45): baris ditandai data-product-row, nama data-product-name.
+    // toHaveText menunggu sampai hasil pencarian Inertia tampil.
+    await expect(page.locator('[data-product-row] [data-product-name]')).toHaveText([
+        `FILTER GULA ${suffix}`,
+        `FILTER BERAS ${suffix}`,
+        `FILTER SABUN ${suffix}`,
+    ]);
 
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
     expect(overflow).toBe(false);

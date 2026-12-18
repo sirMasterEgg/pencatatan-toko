@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Livewire\TransactionForm;
 use App\Models\Customer;
 use App\Models\Product;
 use App\Models\ProductPrice;
@@ -10,7 +9,7 @@ use App\Models\User;
 use App\Services\CustomerService;
 use App\Services\TransactionService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Livewire\Livewire;
+use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
 class CustomerNameTest extends TestCase
@@ -75,8 +74,11 @@ class CustomerNameTest extends TestCase
     {
         $customer = Customer::factory()->create(['name' => 'BU SARI', 'address' => 'JL. MAWAR 1']);
 
-        $this->get('/customers?q=sari')->assertOk()->assertSee('BU SARI - JL. MAWAR 1');
-        $this->get("/customers/{$customer->id}")->assertOk()->assertSee('<h1 class="h4 mb-0">BU SARI - JL. MAWAR 1</h1>', false);
+        // Halaman pelanggan React (sejak tugas 48).
+        $this->get('/customers?q=sari')->assertOk()->assertInertia(fn (Assert $page) => $page
+            ->where('customers.data.0.display_name', 'BU SARI - JL. MAWAR 1'));
+        $this->get("/customers/{$customer->id}")->assertOk()->assertInertia(fn (Assert $page) => $page
+            ->where('customer.display_name', 'BU SARI - JL. MAWAR 1'));
     }
 
     public function test_transaction_pages_show_display_name(): void
@@ -93,29 +95,23 @@ class CustomerNameTest extends TestCase
             'items' => [['product_id' => $product->id, 'quantity' => 1, 'unit_price' => 1000, 'discount' => 0]],
         ]);
 
-        foreach (['/transactions', "/transactions/{$transaction->id}", '/', '/reports/daily'] as $url) {
+        foreach (['/transactions', "/transactions/{$transaction->id}"] as $url) {
             $this->get($url)->assertOk()->assertSee('BU SARI - JL. MAWAR 1');
         }
-    }
 
-    public function test_transaction_form_uses_display_name(): void
-    {
-        $customer = Customer::factory()->create(['name' => 'BU SARI', 'address' => 'JL. MAWAR 1', 'phone' => '6281200001234']);
-
-        Livewire::test(TransactionForm::class)
-            ->set('customerSearch', 'sari')
-            ->assertSet('customerResults.0.label', 'BU SARI - JL. MAWAR 1')
-            ->assertSee('BU SARI - JL. MAWAR 1')
-            ->call('selectCustomer', $customer->id)
-            ->assertSet('customerLabel', 'BU SARI - JL. MAWAR 1 (6281200001234)');
+        // Beranda dan laporan harian adalah halaman React sejak tugas 44.
+        foreach (['/', '/reports/daily'] as $url) {
+            $this->get($url)->assertOk()->assertInertia(fn (Assert $page) => $page
+                ->where('report.transactions.0.customer_name', 'BU SARI - JL. MAWAR 1'));
+        }
     }
 
     public function test_name_and_address_inputs_are_shown_in_uppercase(): void
     {
+        // Kolom nama dan alamat berkelas "uppercase" di customer-form-fields.tsx (diperiksa di tes e2e pelanggan-react.spec.js).
         $this->get('/customers/create')
             ->assertOk()
-            ->assertSee('id="name" name="name" value="" class="form-control text-uppercase', false)
-            ->assertSee('id="address" name="address" value="" class="form-control text-uppercase', false);
+            ->assertInertia(fn (Assert $page) => $page->component('customers/create'));
     }
 
     public function test_migration_uppercases_existing_names_and_addresses(): void

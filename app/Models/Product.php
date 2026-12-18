@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\ProductStatus;
+use App\Models\Concerns\Syncable;
 use Database\Factories\ProductFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
@@ -12,9 +13,11 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
-#[Fillable(['name', 'unit', 'code', 'status', 'merged_into_id', 'created_from_transaction_id'])]
+#[Fillable(['uuid', 'name', 'unit', 'code', 'status', 'merged_into_id', 'created_from_transaction_id'])]
 class Product extends Model
 {
+    use Syncable;
+
     /** @use HasFactory<ProductFactory> */
     use HasFactory;
 

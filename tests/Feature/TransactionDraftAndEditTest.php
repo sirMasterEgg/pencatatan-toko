@@ -13,6 +13,7 @@ use App\Models\User;
 use App\Services\DailyReportService;
 use App\Services\TransactionService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Inertia\Testing\AssertableInertia as Assert;
 use Illuminate\Validation\ValidationException;
 use Tests\TestCase;
 
@@ -268,8 +269,8 @@ class TransactionDraftAndEditTest extends TestCase
         $unpaid = $this->service->create($this->data([$this->item($gula, 1, 18000)]));
         $paid = $this->service->create($this->data([$this->item($gula, 1, 18000)], ['payment_status' => 'paid']));
 
-        $this->get("/transactions/{$unpaid->id}")->assertOk()->assertSee('Ubah transaksi');
-        $this->get("/transactions/{$paid->id}")->assertOk()->assertDontSee('Ubah transaksi');
+        $this->get("/transactions/{$unpaid->id}")->assertOk()->assertInertia(fn (Assert $page) => $page->where('transaction.editable', true));
+        $this->get("/transactions/{$paid->id}")->assertOk()->assertInertia(fn (Assert $page) => $page->where('transaction.editable', false));
     }
 
     public function test_draft_show_page_has_delete_button_and_no_cancel_or_payment_form(): void
@@ -277,13 +278,13 @@ class TransactionDraftAndEditTest extends TestCase
         $gula = $this->productWithPrice('GULA', 'kg', 18000);
         $draft = $this->service->create($this->data([$this->item($gula, 1, 18000)]), TransactionStatus::Draft);
 
+        // Tombol "Hapus draf" dan tidak adanya form batal/status bayar diperiksa di tes e2e.
         $this->get("/transactions/{$draft->id}")
             ->assertOk()
-            ->assertSee('Ini draf.')
-            ->assertSee('Hapus draf')
-            ->assertSee('Ubah transaksi')
-            ->assertDontSee('Batalkan transaksi')
-            ->assertDontSee('Simpan status bayar');
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('transaction.status', 'draft')
+                ->where('transaction.status_label', 'Draf')
+                ->where('transaction.editable', true));
     }
 
     public function test_edit_page_shows_form_for_editable_transaction(): void
@@ -291,10 +292,14 @@ class TransactionDraftAndEditTest extends TestCase
         $gula = $this->productWithPrice('GULA', 'kg', 18000);
         $transaction = $this->service->create($this->data([$this->item($gula, 1, 18000)]));
 
+        // Form React (sejak tugas 55) menerima transaksi dalam bentuk yang sama dengan /sync/pull.
         $this->get("/transactions/{$transaction->id}/edit")
             ->assertOk()
-            ->assertSee('Ubah transaksi '.$transaction->number)
-            ->assertSeeLivewire('transaction-form');
+            ->assertInertia(fn ($page) => $page
+                ->component('transactions/edit')
+                ->where('transaction.uuid', $transaction->uuid)
+                ->where('transaction.number', $transaction->number)
+                ->where('transaction.version', $transaction->fresh()->version));
     }
 
     public function test_edit_page_redirects_when_paid(): void
@@ -336,6 +341,8 @@ class TransactionDraftAndEditTest extends TestCase
         $gula = $this->productWithPrice('GULA', 'kg', 18000);
         $this->service->create($this->data([$this->item($gula, 1, 18000)]), TransactionStatus::Draft);
 
-        $this->get('/transactions?status=draft')->assertOk()->assertSee('badge text-bg-secondary">Draf', false);
+        $this->get('/transactions?status=draft')->assertOk()->assertInertia(fn (Assert $page) => $page
+            ->where('transactions.data.0.status', 'draft')
+            ->where('transactions.data.0.status_label', 'Draf'));
     }
 }

@@ -9,14 +9,16 @@ use App\Models\Product;
 use App\Services\CustomerService;
 use App\Services\CustomerPriceService;
 use App\Support\Phone;
+use App\Support\Props;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
-use Illuminate\View\View;
+use Inertia\Inertia;
+use Inertia\Response;
 
 class CustomerController extends Controller
 {
-    public function index(Request $request): View
+    public function index(Request $request): Response
     {
         $q = trim((string) $request->query('q', ''));
         $query = Customer::query();
@@ -34,14 +36,18 @@ class CustomerController extends Controller
             });
         }
 
-        return view('customers.index', [
-            'customers' => $query->orderBy('name')->paginate(20)->withQueryString(),
+        return Inertia::render('customers/index', [
+            'customers' => Props::paginated(
+                $query->orderBy('name')->paginate(20)->withQueryString(),
+                fn (Customer $customer) => Props::customer($customer),
+            ),
+            'q' => $q,
         ]);
     }
 
-    public function create(): View
+    public function create(): Response
     {
-        return view('customers.create');
+        return Inertia::render('customers/create', ['saleTypes' => Props::saleTypes()]);
     }
 
     public function store(Request $request): RedirectResponse
@@ -53,26 +59,44 @@ class CustomerController extends Controller
         return redirect()->route($route)->with('success', 'Pelanggan berhasil ditambahkan.');
     }
 
-    public function show(Customer $customer, CustomerPriceService $prices): View
+    public function show(Customer $customer, CustomerPriceService $prices): Response
     {
         $confirmed = $customer->transactions()->where('status', TransactionStatus::Confirmed);
         $specialPrices = $prices->activeForCustomer($customer->id);
 
-        return view('customers.show', [
-            'customer' => $customer,
+        return Inertia::render('customers/show', [
+            'customer' => Props::customer($customer),
             'transactionCount' => (clone $confirmed)->count(),
             'totalSpent' => (int) (clone $confirmed)->sum('total'),
-            'transactions' => $customer->transactions()->notArchived()->latest('transacted_at')->latest('id')->limit(20)->get(),
-            'specialPrices' => $specialPrices,
-            'specialProducts' => Product::with('currentPrice')->whereKey(array_keys($specialPrices))->orderBy('name')->get(),
-            'selectableProducts' => Product::selectable()->with('currentPrice')->orderBy('name')->get(),
-            'priceHistory' => $customer->prices()->with('product')->latest('effective_from')->latest('id')->limit(20)->get(),
+            'transactions' => $customer->transactions()->notArchived()->latest('transacted_at')->latest('id')->limit(20)->get()
+                ->map(fn ($transaction) => Props::customerTransaction($transaction))->all(),
+            // Harga khusus yang berlaku: barang, harga umum saat ini, dan harga pelanggan.
+            'specialPrices' => Product::with('currentPrice')->whereKey(array_keys($specialPrices))->orderBy('name')->get()
+                ->map(fn (Product $product) => [
+                    'product_id' => $product->id,
+                    'name' => $product->name,
+                    'unit' => $product->unit,
+                    'general_price' => $product->currentPrice?->sell_price,
+                    'customer_price' => $specialPrices[$product->id],
+                ])->all(),
+            'selectableProducts' => Product::selectable()->with('currentPrice')->orderBy('name')->get()
+                ->map(fn (Product $product) => [
+                    'id' => $product->id,
+                    'name' => $product->name,
+                    'unit' => $product->unit,
+                    'sell_price' => $product->currentPrice?->sell_price,
+                ])->all(),
+            'priceHistory' => $customer->prices()->with('product')->latest('effective_from')->latest('id')->limit(20)->get()
+                ->map(fn ($price) => Props::customerPrice($price))->all(),
         ]);
     }
 
-    public function edit(Customer $customer): View
+    public function edit(Customer $customer): Response
     {
-        return view('customers.edit', ['customer' => $customer]);
+        return Inertia::render('customers/edit', [
+            'customer' => Props::customer($customer),
+            'saleTypes' => Props::saleTypes(),
+        ]);
     }
 
     public function update(Request $request, Customer $customer): RedirectResponse

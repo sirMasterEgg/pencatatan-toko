@@ -2,15 +2,16 @@
 
 Aplikasi pencatatan penjualan untuk satu toko kecil, dipakai pemilik lewat HP. Prinsipnya transaction-first: pemilik langsung mencatat transaksi, dan barang serta harga yang belum ada dibuat di layar transaksi yang sama.
 
-Status: **tahap 1 selesai** (Tugas 01 sampai 42 di `docs/instruksi/`).
+Status: **tahap 1, migrasi ke React, dan offline-first selesai** (Tugas 01 sampai 60 di `docs/instruksi/`).
 
 ## Tech stack
 
 - PHP 8.3 atau lebih baru, Laravel 13
-- Blade dan Bootstrap 5.3 (lewat npm dan Vite, tanpa Sass dan tanpa CDN)
-- Livewire 4 gaya class-based, hanya untuk form transaksi
-- SQLite (bisa diganti MySQL lewat `.env`)
-- PHPUnit untuk tes unit dan feature, Playwright untuk tes e2e
+- Inertia 3 + React 19 + TypeScript, Tailwind CSS v4 dan komponen shadcn/ui (lewat npm dan Vite, tanpa CDN)
+- PWA (bisa dipasang di HP) dengan service worker dari `vite-plugin-pwa`
+- Database lokal di browser (IndexedDB lewat Dexie) untuk bekerja offline, disinkronkan lewat `/sync/pull` dan `/sync/push`
+- SQLite di server (bisa diganti MySQL lewat `.env`)
+- PHPUnit untuk tes unit dan feature, Vitest untuk tes TypeScript, Playwright untuk tes e2e
 
 ## Kebutuhan
 
@@ -49,7 +50,11 @@ Buka `http://127.0.0.1:8000` dan masuk dengan email dan kata sandi pemilik. Untu
 
 ```bash
 php artisan test              # PHPUnit: tes unit dan feature
+npm run test:unit             # Vitest: tes TypeScript (database lokal, sinkron, form)
+npm run typecheck             # pemeriksaan TypeScript
 ```
+
+Beberapa tes PHPUnit lama membuat transaksi "1 jam lalu" lalu memeriksa laporan "hari ini". Tes itu gagal jika dijalankan antara pukul 00.00 dan 01.00 WIB. Jalankan ulang di luar jam itu.
 
 Tes e2e Playwright menjalankan server sendiri di port 8001 dengan database terpisah (`database/e2e.sqlite`, tidak masuk git) dan akun uji sendiri, jadi tidak menyentuh data lokal Anda. Aset harus sudah dibangun:
 
@@ -87,13 +92,15 @@ Tes e2e berjalan dengan satu worker dan emulasi layar HP, karena semua tes berba
 - **Input transaksi terlewat**: banyak transaksi yang terlewat dicatat sekaligus dalam satu tabel (satu baris satu barang, dikelompokkan per nomor nota), lalu disimpan sekali tekan. Harga otomatis memakai harga pada tanggal transaksi. Nota yang salah tetap di layar untuk diperbaiki, nota lain langsung tersimpan
 - **Draf input transaksi terlewat**: isian tabel input transaksi terlewat bisa disimpan sebagai draf ("Simpan draf") dan otomatis dimuat lagi saat halaman dibuka. Hanya ada satu draf. Draf terhapus setelah semua nota tersimpan, atau lewat "Buang draf"
 - **Baris barang otomatis**: di form transaksi dan input transaksi terlewat tidak ada tombol "+ Tambah barang". Begitu barang diketik, baris kosong baru muncul sendiri di bawahnya. Baris kosong paling bawah diabaikan saat simpan
-- **Transaksi baru**: form Livewire untuk mencari barang, membuat barang baru beserta harganya, memilih atau membuat pelanggan, lalu menyimpan semuanya sekaligus dalam satu transaksi database. Barang dari form berstatus "Perlu dirapikan"
+- **Transaksi baru**: form untuk mencari barang, membuat barang baru beserta harganya, memilih atau membuat pelanggan, lalu menyimpan semuanya sekaligus. Form menyimpan ke HP dulu lalu mengirimnya ke server, jadi tetap bisa dipakai tanpa internet. Barang dari form berstatus "Perlu dirapikan"
 - **Daftar dan detail transaksi**: filter tanggal, status, status bayar, dan pencarian. Transaksi bisa dibatalkan dan status bayarnya bisa diubah. Isi transaksi yang sudah disimpan tidak bisa diubah
 - **Arsip transaksi dibatalkan**: transaksi yang dibatalkan bisa dipindah ke arsip agar tidak tampil di daftar transaksi. Arsip dilihat lewat status "Arsip" dan transaksinya bisa dikeluarkan lagi
 - **Eceran dan grosir**: setiap nota punya jenis penjualan Eceran atau Grosir. Pelanggan punya jenis bawaan yang otomatis terpilih saat pelanggan dipilih di form transaksi atau input transaksi terlewat, dan tetap bisa diganti per nota. Pembeli umum bawaannya Eceran
 - **Satu pintu pemesanan**: semua transaksi tercatat lewat satu saluran (Toko). Pilihan saluran WhatsApp dan Telepon sudah dihapus, dan transaksi lama ikut dipindah ke Toko
 - **Beranda dan laporan harian**: omzet, jumlah transaksi, rata-rata nota, piutang, dan barang terlaris (dipisah eceran dan grosir). Hanya transaksi yang dikonfirmasi yang dihitung
 - **Peringatan belum lunas**: laporan harian dan beranda menampilkan peringatan berisi semua transaksi yang belum bayar atau baru dibayar sebagian, dari tanggal berapa pun, beserta total piutangnya. Yang terlama tampil paling atas
+- **PWA dan mode offline**: aplikasi bisa dipasang di layar utama HP. Tanpa internet, "mode offline" tetap bisa mencatat transaksi, input transaksi terlewat, barang, pelanggan, dan harga. Semua tersimpan di HP dan dikirim otomatis saat online. Status sinkron tampil di navbar
+- **Beberapa perangkat**: data disinkronkan antara HP dan laptop. Jika data yang sama diubah di dua perangkat saat offline, yang pertama sinkron yang dipakai, dan perubahan lainnya masuk daftar "Perlu ditinjau"
 
 ## Belum ada
 
@@ -102,23 +109,27 @@ Tes e2e berjalan dengan satu worker dan emulasi layar HP, karena semua tes berba
 - Gabung barang
 - Ekspor CSV, cetak struk
 - Pendaftaran pengguna, lupa kata sandi, peran dan hak akses
-- Mode offline, PWA
-- API JSON
+- API JSON selain dua rute sinkronisasi
+- Ubah status bayar, batal, arsip, laporan, ubah harga massal, dan aksi massal barang saat offline
 - Hapus transaksi yang sudah dikonfirmasi, grafik
 
 ## Struktur proyek
 
 ```
-app/Enums/             ProductStatus, TransactionStatus, PaymentStatus, Channel
-app/Http/Controllers/  satu controller per bagian (Auth/LoginController, Product, Customer, Transaction, laporan, beranda)
-app/Livewire/          TransactionForm, BulkTransactionForm
-app/Models/            Product, ProductPrice, Customer, Transaction, TransactionItem, User
-app/Services/          ProductService, CustomerService, TransactionService, DailyReportService
-app/Support/           Format (uang dan jumlah), Phone (normalisasi nomor HP)
-config/shop.php        daftar satuan dan data akun pemilik
-resources/views/       layouts, auth, products, customers, transactions, reports, livewire
+app/Enums/             ProductStatus, TransactionStatus, PaymentStatus, Channel, SaleType
+app/Http/Controllers/  satu controller per bagian, ditambah SyncController (sinkronisasi)
+app/Models/            Product, ProductPrice, Tag, Customer, CustomerPrice, Transaction, TransactionItem, User, Sync*
+app/Services/          ProductService, CustomerService, TransactionService, DailyReportService, SyncService, dan lainnya
+app/Support/           Format, Parse, Phone, Props (data untuk halaman React)
+config/shop.php        nama aplikasi, daftar satuan, dan data akun pemilik
+resources/views/       inertia.blade.php (satu-satunya view Blade)
+resources/js/pages/    halaman React (Inertia)
+resources/js/lib/      database lokal, sinkron, form transaksi, pencarian
+resources/offline.html cangkang halaman offline untuk service worker
+public/manifest.webmanifest, public/icons/   PWA
 tests/Feature/         tes PHPUnit per bagian, termasuk FullFlowTest
 tests/Unit/            tes Format dan Phone
+tests/js/              tes Vitest untuk TypeScript
 tests/e2e/             tes Playwright
 docs/instruksi/        file tugas dan aturan proyek
 ```
@@ -137,6 +148,7 @@ Semua rute selain `/login` wajib login.
 | Pelanggan | `/customers` (resource lengkap), `POST /customers/{id}/prices`, `POST /customers/{id}/prices/{product}/stop` |
 | Transaksi | `GET /transactions`, `GET /transactions/create`, `GET /transactions/bulk`, `GET /transactions/{id}`, `GET /transactions/{id}/edit`, `DELETE /transactions/{id}` (hanya draf), `POST /transactions/{id}/cancel`, `POST /transactions/{id}/archive`, `POST /transactions/{id}/unarchive`, `POST /transactions/{id}/payment-status` |
 | Laporan | `GET /reports/daily` |
+| Offline dan sinkron | `GET /offline`, `GET /sync/pull`, `POST /sync/push` |
 
 Daftar lengkap ada di `php artisan route:list`.
 
@@ -147,7 +159,7 @@ Daftar lengkap ada di `php artisan route:list`.
 - Zona waktu `Asia/Jakarta`, format tanggal di layar `d/m/Y H:i`
 - Tampilan dirancang untuk layar HP lebih dulu (lebar 375px)
 
-Aturan lengkap dan kamus istilah ada di `docs/instruksi/00-aturan-umum.md` dan `docs/instruksi/CLAUDE.md`.
+Aturan lengkap dan kamus istilah ada di `docs/instruksi/00-aturan-umum.md`, `docs/instruksi/00b-aturan-react-offline.md`, dan `docs/instruksi/CLAUDE.md`.
 
 ## Catatan
 

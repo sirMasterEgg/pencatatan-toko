@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Services\ProductService;
 use App\Services\TransactionService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
 class ProductListFilterTest extends TestCase
@@ -67,9 +68,7 @@ class ProductListFilterTest extends TestCase
         // Sejak tugas 33, filter berupa chip (kotak centang) yang bisa dipilih lebih dari satu. Bernama "tag" sejak tugas 41.
         $this->get('/products')
             ->assertOk()
-            ->assertSee('name="tags[]" value="Kebersihan"', false)
-            ->assertSee('name="tags[]" value="Minuman"', false)
-            ->assertSee('name="tags[]" value="Sembako"', false);
+            ->assertInertia(fn (Assert $page) => $page->where('tags', ['Kebersihan', 'Minuman', 'Sembako']));
 
         $this->get('/products?tags[]=Sembako')->assertOk()
             ->assertSee('GULA')->assertSee('TEH BOTOL')->assertDontSee('SABUN')->assertDontSee('TANPA TAG');
@@ -91,7 +90,7 @@ class ProductListFilterTest extends TestCase
             ->assertDontSee('MURAH')
             ->assertDontSee('MAHAL')
             ->assertDontSee('TANPA HARGA')
-            ->assertSee('value="10.000"', false);
+            ->assertInertia(fn (Assert $page) => $page->where('filters.min_price', '10.000')->where('filters.max_price', '50.000'));
     }
 
     public function test_price_filter_uses_current_price_not_future_price(): void
@@ -145,7 +144,13 @@ class ProductListFilterTest extends TestCase
 
         $this->get('/products?sort=best_selling')
             ->assertOk()
-            ->assertSeeInOrder(['KOPI', 'Terjual 3', 'GULA', 'Terjual 2,5', 'TEH', 'Terjual 0']);
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('products.data.0.name', 'KOPI')
+                ->where('products.data.0.sold_quantity', 3)
+                ->where('products.data.1.name', 'GULA')
+                ->where('products.data.1.sold_quantity', 2.5)
+                ->where('products.data.2.name', 'TEH')
+                ->where('products.data.2.sold_quantity', 0));
     }
 
     public function test_invalid_sort_is_rejected(): void
@@ -155,8 +160,8 @@ class ProductListFilterTest extends TestCase
 
     public function test_extra_filters_open_only_when_used(): void
     {
-        $this->get('/products')->assertOk()->assertDontSee('collapse show', false);
-        $this->get('/products?unit=kg')->assertOk()->assertSee('collapse show', false);
+        $this->get('/products')->assertOk()->assertInertia(fn (Assert $page) => $page->where('filtersOpen', false));
+        $this->get('/products?unit=kg')->assertOk()->assertInertia(fn (Assert $page) => $page->where('filtersOpen', true));
     }
 
     public function test_pagination_keeps_filters_and_sort(): void

@@ -11,14 +11,17 @@ use App\Models\TransactionItem;
 use App\Services\ProductBulkService;
 use App\Services\ProductSearchService;
 use App\Services\ProductService;
+use App\Support\Format;
 use App\Support\Parse;
+use App\Support\Props;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
-use Illuminate\View\View;
+use Inertia\Inertia;
+use Inertia\Response;
 
 class ProductController extends Controller
 {
@@ -45,7 +48,7 @@ class ProductController extends Controller
         'tags.*.max' => 'Nama tag paling banyak 50 huruf.',
     ];
 
-    public function index(Request $request, ProductSearchService $productSearch): View
+    public function index(Request $request, ProductSearchService $productSearch): Response
     {
         $request->merge([
             'min_price' => Parse::rupiah($request->query('min_price')),
@@ -89,13 +92,29 @@ class ProductController extends Controller
         $filtersOpen = ! empty($validated['unit']) || $selectedTags !== []
             || isset($validated['min_price']) || isset($validated['max_price']);
 
-        return view('products.index', [
-            'products' => $query->paginate(20)->withQueryString(),
-            'statuses' => [ProductStatus::Active, ProductStatus::NeedsReview, ProductStatus::Inactive],
-            'tags' => Tag::query()->has('products')->orderBy('name')->pluck('name'),
-            'selectedTags' => $selectedTags,
-            'sorts' => self::SORTS,
-            'sort' => $sort,
+        $statuses = [ProductStatus::Active, ProductStatus::NeedsReview, ProductStatus::Inactive];
+
+        return Inertia::render('products/index', [
+            'products' => Props::paginated(
+                $query->paginate(20)->withQueryString(),
+                fn (Product $product) => Props::productRow($product),
+            ),
+            'filters' => [
+                'q' => $validated['q'] ?? '',
+                'status' => $validated['status'] ?? '',
+                'unit' => $validated['unit'] ?? '',
+                'tags' => $selectedTags,
+                'min_price' => Format::thousands($validated['min_price'] ?? null),
+                'max_price' => Format::thousands($validated['max_price'] ?? null),
+                'sort' => $sort,
+            ],
+            // Filter saat ini dalam bentuk query string, dikirim balik oleh aksi massal (tugas 42).
+            'filterQuery' => http_build_query($request->except('page')),
+            'statuses' => collect($statuses)->map(fn (ProductStatus $s) => ['value' => $s->value, 'label' => $s->label()])->all(),
+            'units' => config('shop.units'),
+            'tags' => Tag::query()->has('products')->orderBy('name')->pluck('name')->all(),
+            'sorts' => Props::options(self::SORTS),
+            'bulkActions' => Props::options(ProductBulkService::ACTIONS),
             'filtersOpen' => $filtersOpen,
         ]);
     }
@@ -216,9 +235,12 @@ class ProductController extends Controller
         return redirect()->to($back)->with('success', ProductBulkService::summary($result));
     }
 
-    public function create(): View
+    public function create(): Response
     {
-        return view('products.create', ['tagOptions' => $this->tagOptions()]);
+        return Inertia::render('products/create', [
+            'units' => config('shop.units'),
+            'tagOptions' => $this->tagOptions(),
+        ]);
     }
 
     public function store(Request $request): RedirectResponse
@@ -257,7 +279,7 @@ class ProductController extends Controller
         return redirect()->route($route)->with('success', 'Barang berhasil ditambahkan.');
     }
 
-    public function show(Product $product): View
+    public function show(Product $product): Response
     {
         $product->load('currentPrice', 'tags');
 
@@ -269,16 +291,23 @@ class ProductController extends Controller
             ->limit(10)
             ->get();
 
-        return view('products.show', [
-            'product' => $product,
-            'prices' => $product->prices()->orderByDesc('effective_from')->orderByDesc('id')->get(),
-            'recentItems' => $recentItems,
+        return Inertia::render('products/show', [
+            'product' => Props::product($product),
+            'prices' => $product->prices()->orderByDesc('effective_from')->orderByDesc('id')->get()
+                ->map(fn (ProductPrice $price) => Props::productPrice($price))->all(),
+            'recentItems' => $recentItems->map(fn (TransactionItem $item) => Props::productSale($item))->all(),
         ]);
     }
 
-    public function edit(Product $product): View
+    public function edit(Product $product): Response
     {
-        return view('products.edit', ['product' => $product, 'tagOptions' => $this->tagOptions()]);
+        $product->load('currentPrice', 'tags');
+
+        return Inertia::render('products/edit', [
+            'product' => Props::product($product),
+            'units' => config('shop.units'),
+            'tagOptions' => $this->tagOptions(),
+        ]);
     }
 
     public function update(Request $request, Product $product): RedirectResponse
