@@ -1,8 +1,5 @@
+// Halaman Blade yang tersisa (form transaksi dan input transaksi terlewat, Livewire) sampai tugas 59.
 import 'bootstrap';
 import './rupiah';
-import './check-all';
-import './bulk-price-filter';
 import './clear-default';
 import './live-clock';
-import './chip-input';
-import './product-bulk';

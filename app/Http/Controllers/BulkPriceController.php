@@ -18,7 +18,7 @@ class BulkPriceController extends Controller
 
     /**
      * Semua barang yang punya harga dimuat sekaligus. Pencarian menyaring daftar di browser
-     * (bulk-price-filter.js), jadi centang tidak hilang saat mencari. ?q= hanya mengisi kolom cari.
+     * (resources/js/pages/products/bulk-price.tsx), jadi centang tidak hilang saat mencari. ?q= hanya mengisi kolom cari.
      */
     public function create(Request $request): Response
     {

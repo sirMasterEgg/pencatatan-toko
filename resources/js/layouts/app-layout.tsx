@@ -47,7 +47,11 @@ export default function AppLayout({ children }: { children: ReactNode }) {
                         <ul className="flex flex-col gap-1 md:flex-row md:gap-4">
                             {menu.map((item) => (
                                 <li key={item.href}>
-                                    <Link href={item.href} className="block py-1 text-primary-foreground/80 hover:text-primary-foreground">
+                                    <Link
+                                        href={item.href}
+                                        className="block py-1 text-primary-foreground/80 hover:text-primary-foreground"
+                                        onClick={() => setOpen(false)}
+                                    >
                                         {item.label}
                                     </Link>
                                 </li>
