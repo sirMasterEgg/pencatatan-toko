@@ -11,6 +11,7 @@ use App\Models\Transaction;
 use App\Models\User;
 use App\Services\TransactionService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Inertia\Testing\AssertableInertia as Assert;
 use Illuminate\Support\Facades\DB;
 use Livewire\Livewire;
 use Tests\TestCase;
@@ -84,6 +85,6 @@ class SingleChannelTest extends TestCase
         Livewire::test(TransactionForm::class)->assertDontSee('Saluran');
         Livewire::test(BulkTransactionForm::class)->assertDontSee('Saluran');
         $this->get('/transactions/'.$transaction->id)->assertOk()->assertDontSee('Saluran');
-        $this->get('/reports/daily')->assertOk()->assertDontSee('Per saluran');
+        $this->get('/reports/daily')->assertOk()->assertInertia(fn (Assert $page) => $page->missing('report.by_channel'));
     }
 }

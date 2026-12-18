@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Services\DailyReportService;
 use App\Services\TransactionService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
 class TopProductsBySaleTypeTest extends TestCase
@@ -82,7 +83,16 @@ class TopProductsBySaleTypeTest extends TestCase
 
         $this->get('/reports/daily?date='.now()->subDay()->format('Y-m-d'))
             ->assertOk()
-            ->assertSeeInOrder(['Barang terlaris eceran', 'BERAS', '1 sak', 'GULA', '3,5 kg', 'Barang terlaris grosir', 'BERAS', '10 sak', 'Rp2.800.000', 'GULA', '50 kg']);
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('report.top_products_retail.0.name', 'BERAS')
+                ->where('report.top_products_retail.0.quantity', 1)
+                ->where('report.top_products_retail.1.name', 'GULA')
+                ->where('report.top_products_retail.1.quantity', 3.5)
+                ->where('report.top_products_wholesale.0.name', 'BERAS')
+                ->where('report.top_products_wholesale.0.quantity', 10)
+                ->where('report.top_products_wholesale.0.revenue', 2800000)
+                ->where('report.top_products_wholesale.1.name', 'GULA')
+                ->where('report.top_products_wholesale.1.quantity', 50));
     }
 
     public function test_empty_cards_say_no_sales(): void
@@ -91,6 +101,9 @@ class TopProductsBySaleTypeTest extends TestCase
 
         $this->get('/reports/daily?date='.now()->subDay()->format('Y-m-d'))
             ->assertOk()
-            ->assertSeeInOrder(['Barang terlaris eceran', 'GULA', 'Barang terlaris grosir', 'Belum ada penjualan.']);
+            ->assertInertia(fn (Assert $page) => $page
+                ->has('report.top_products_retail', 1)
+                ->where('report.top_products_retail.0.name', 'GULA')
+                ->has('report.top_products_wholesale', 0));
     }
 }

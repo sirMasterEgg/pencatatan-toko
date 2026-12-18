@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
 class AppTitleTest extends TestCase
@@ -23,7 +24,8 @@ class AppTitleTest extends TestCase
         $this->actingAs(User::factory()->create())
             ->get('/')
             ->assertOk()
-            ->assertSee('<a class="navbar-brand" href="'.url('/').'">Catatan Toko</a>', false)
+            // Beranda React (sejak tugas 44): navbar menampilkan prop bersama appName.
+            ->assertInertia(fn (Assert $page) => $page->where('appName', 'Catatan Toko'))
             ->assertDontSee('pencatatan-toko');
     }
 

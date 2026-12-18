@@ -10,6 +10,7 @@ use App\Models\Product;
 use App\Models\Transaction;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Inertia\Testing\AssertableInertia as Assert;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -68,14 +69,14 @@ class FullFlowTest extends TestCase
         $this->assertSame(ProductStatus::Active, $gula->fresh()->status);
 
         // 8. Laporan harian
-        $this->get('/reports/daily')->assertOk()->assertSee('Rp248.000');
+        $this->get('/reports/daily')->assertOk()->assertInertia(fn (Assert $page) => $page->where('report.revenue', 248000));
 
         // 9. Batalkan
         $this->post("/transactions/{$transaction->id}/cancel", ['reason' => 'Salah input'])->assertRedirect();
         $this->assertSame(TransactionStatus::Cancelled, $transaction->fresh()->status);
 
         // 10. Omzet kembali Rp0, barang tetap ada
-        $this->get('/reports/daily')->assertOk()->assertSee('Rp0');
+        $this->get('/reports/daily')->assertOk()->assertInertia(fn (Assert $page) => $page->where('report.revenue', 0));
         $this->assertNotNull(Product::where('name', 'GULA')->first());
     }
 }

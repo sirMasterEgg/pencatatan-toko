@@ -19,3 +19,48 @@ export type Paginated<T> = {
     prev_page_url: string | null;
     next_page_url: string | null;
 };
+
+/** Ringkasan transaksi dari App\Support\Props::transactionSummary() (tugas 44). */
+export type TransactionSummary = {
+    id: number;
+    number: string;
+    total: number;
+    remaining: number;
+    date: string;
+    time: string;
+    customer_name: string | null;
+    payment_status: 'paid' | 'partial' | 'unpaid';
+    payment_status_label: string;
+};
+
+/** Satu baris barang terlaris dari DailyReportService (tugas 37). */
+export type TopProduct = {
+    product_id: number;
+    name: string;
+    unit: string;
+    quantity: number;
+    revenue: number;
+};
+
+/** Hasil App\Support\Props::dailyReport() (tugas 44). */
+export type DailyReport = {
+    date: string;
+    date_label: string;
+    revenue: number;
+    transaction_count: number;
+    average: number;
+    unpaid_total: number;
+    unpaid_count: number;
+    cancelled_count: number;
+    new_products_count: number;
+    top_products_retail: TopProduct[];
+    top_products_wholesale: TopProduct[];
+    transactions: TransactionSummary[];
+};
+
+/** Hasil App\Support\Props::outstanding() (tugas 44). */
+export type Outstanding = {
+    count: number;
+    total: number;
+    transactions: TransactionSummary[];
+};

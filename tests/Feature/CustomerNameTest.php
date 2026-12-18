@@ -10,6 +10,7 @@ use App\Models\User;
 use App\Services\CustomerService;
 use App\Services\TransactionService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Inertia\Testing\AssertableInertia as Assert;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -93,8 +94,14 @@ class CustomerNameTest extends TestCase
             'items' => [['product_id' => $product->id, 'quantity' => 1, 'unit_price' => 1000, 'discount' => 0]],
         ]);
 
-        foreach (['/transactions', "/transactions/{$transaction->id}", '/', '/reports/daily'] as $url) {
+        foreach (['/transactions', "/transactions/{$transaction->id}"] as $url) {
             $this->get($url)->assertOk()->assertSee('BU SARI - JL. MAWAR 1');
+        }
+
+        // Beranda dan laporan harian adalah halaman React sejak tugas 44.
+        foreach (['/', '/reports/daily'] as $url) {
+            $this->get($url)->assertOk()->assertInertia(fn (Assert $page) => $page
+                ->where('report.transactions.0.customer_name', 'BU SARI - JL. MAWAR 1'));
         }
     }
 
