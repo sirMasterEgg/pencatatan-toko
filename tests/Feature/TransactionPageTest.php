@@ -10,6 +10,7 @@ use App\Models\Transaction;
 use App\Models\User;
 use App\Services\TransactionService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
 class TransactionPageTest extends TestCase
@@ -83,9 +84,11 @@ class TransactionPageTest extends TestCase
 
         $this->get("/transactions/{$t->id}")
             ->assertOk()
-            ->assertSee('GULA PASIR')
-            ->assertSee('Rp18.000')
-            ->assertSee('BU SARI');
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('transactions/show')
+                ->where('transaction.items.0.product_name', 'GULA PASIR')
+                ->where('transaction.total', 18000)
+                ->where('transaction.customer.display_name', 'BU SARI'));
     }
 
     public function test_show_displays_list_price_when_different(): void
@@ -95,7 +98,9 @@ class TransactionPageTest extends TestCase
 
         $t = $this->make([], ['new_product' => null, 'product_id' => $p->id, 'unit_price' => 115000, 'price_mode' => 'this_only']);
 
-        $this->get("/transactions/{$t->id}")->assertSee('Harga daftar');
+        $this->get("/transactions/{$t->id}")->assertInertia(fn (Assert $page) => $page
+            ->where('transaction.items.0.list_price', 118000)
+            ->where('transaction.items.0.unit_price', 115000));
     }
 
     public function test_cancel_sets_status_and_reason(): void

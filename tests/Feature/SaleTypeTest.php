@@ -152,7 +152,10 @@ class SaleTypeTest extends TestCase
     {
         $transaction = app(TransactionService::class)->create($this->data(['sale_type' => 'wholesale']));
 
-        $this->get('/transactions/'.$transaction->id)->assertOk()->assertSeeInOrder(['Jenis penjualan', 'Grosir']);
-        $this->get('/transactions')->assertOk()->assertSee('badge text-bg-info">Grosir', false);
+        $this->get('/transactions/'.$transaction->id)->assertOk()->assertInertia(fn (Assert $page) => $page
+            ->where('transaction.sale_type', 'wholesale')
+            ->where('transaction.sale_type_label', 'Grosir'));
+        $this->get('/transactions')->assertOk()->assertInertia(fn (Assert $page) => $page
+            ->where('transactions.data.0.sale_type', 'wholesale'));
     }
 }

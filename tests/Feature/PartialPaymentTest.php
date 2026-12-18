@@ -12,6 +12,7 @@ use App\Models\User;
 use App\Services\DailyReportService;
 use App\Services\TransactionService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Inertia\Testing\AssertableInertia as Assert;
 use Illuminate\Validation\ValidationException;
 use Livewire\Livewire;
 use Tests\TestCase;
@@ -158,11 +159,10 @@ class PartialPaymentTest extends TestCase
         $this->assertSame(30000, $transaction->fresh()->paid_amount);
         $this->get("/transactions/{$transaction->id}")
             ->assertOk()
-            ->assertSee('Dibayar')
-            ->assertSee('Rp30.000')
-            ->assertSee('Kurang')
-            ->assertSee('Rp70.000')
-            ->assertSee('value="30.000"', false);
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('transaction.payment_status', 'partial')
+                ->where('transaction.paid_amount', 30000)
+                ->where('transaction.remaining', 70000));
     }
 
     public function test_payment_status_route_rejects_partial_without_amount(): void
@@ -180,7 +180,9 @@ class PartialPaymentTest extends TestCase
     {
         $this->service->create($this->data('partial', 40000));
 
-        $this->get('/transactions')->assertOk()->assertSee('Kurang Rp60.000');
+        $this->get('/transactions')->assertOk()->assertInertia(fn (Assert $page) => $page
+            ->where('transactions.data.0.payment_status', 'partial')
+            ->where('transactions.data.0.remaining', 60000));
     }
 
     // --- Form

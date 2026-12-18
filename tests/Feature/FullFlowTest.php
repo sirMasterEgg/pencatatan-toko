@@ -57,9 +57,11 @@ class FullFlowTest extends TestCase
         // 5. Detail transaksi
         $this->get("/transactions/{$transaction->id}")
             ->assertOk()
-            ->assertSee('Rp248.000')
-            ->assertSee('BU SARI')
-            ->assertSee('Harga daftar');
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('transaction.total', 248000)
+                ->where('transaction.customer.display_name', 'BU SARI')
+                ->where('transaction.items.0.list_price', 118000)
+                ->where('transaction.items.0.unit_price', 115000));
 
         // 6. Barang perlu dirapikan
         $this->get('/products?status=needs_review')->assertOk()->assertSee('GULA');

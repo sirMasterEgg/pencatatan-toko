@@ -101,3 +101,46 @@ export type Customer = {
     sale_type: 'retail' | 'wholesale';
     sale_type_label: string;
 };
+
+/** Satu baris daftar transaksi dari App\Support\Props::transactionRow() (tugas 49). */
+export type TransactionRow = {
+    id: number;
+    number: string;
+    total: number;
+    remaining: number;
+    transacted_at: string;
+    customer_name: string | null;
+    status: 'draft' | 'confirmed' | 'cancelled';
+    status_label: string;
+    payment_status: 'paid' | 'partial' | 'unpaid';
+    payment_status_label: string;
+    sale_type: 'retail' | 'wholesale';
+    sale_type_label: string;
+    archived: boolean;
+};
+
+/** Item transaksi di halaman detail (tugas 49). */
+export type TransactionItemDetail = {
+    id: number;
+    product_id: number;
+    product_name: string;
+    quantity: number;
+    unit: string;
+    unit_price: number;
+    list_price: number | null;
+    customer_price: number | null;
+    discount: number;
+    subtotal: number;
+};
+
+/** Detail transaksi dari App\Support\Props::transactionDetail() (tugas 49). */
+export type TransactionDetail = TransactionRow & {
+    paid_amount: number;
+    note: string | null;
+    customer: { id: number; display_name: string; phone: string | null } | null;
+    cancelled_at: string | null;
+    cancel_reason: string | null;
+    archived_at: string | null;
+    editable: boolean;
+    items: TransactionItemDetail[];
+};

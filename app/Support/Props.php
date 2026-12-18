@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Enums\PaymentStatus;
 use App\Enums\SaleType;
 use App\Models\Customer;
 use App\Models\CustomerPrice;
@@ -213,5 +214,68 @@ class Props
     public static function saleTypes(): array
     {
         return collect(SaleType::cases())->map(fn (SaleType $type) => ['value' => $type->value, 'label' => $type->label()])->all();
+    }
+
+    /**
+     * Satu baris daftar transaksi (tugas 49). Butuh relasi customer.
+     */
+    public static function transactionRow(Transaction $transaction): array
+    {
+        return [
+            'id' => $transaction->id,
+            'number' => $transaction->number,
+            'total' => $transaction->total,
+            'remaining' => $transaction->remainingAmount(),
+            'transacted_at' => $transaction->transacted_at->format('d/m/Y H:i'),
+            'customer_name' => $transaction->customer?->displayName(),
+            'status' => $transaction->status->value,
+            'status_label' => $transaction->status->label(),
+            'payment_status' => $transaction->payment_status->value,
+            'payment_status_label' => $transaction->payment_status->label(),
+            'sale_type' => $transaction->sale_type->value,
+            'sale_type_label' => $transaction->sale_type->label(),
+            'archived' => $transaction->isArchived(),
+        ];
+    }
+
+    /**
+     * Detail transaksi beserta itemnya (tugas 49). Butuh relasi items.product dan customer.
+     */
+    public static function transactionDetail(Transaction $transaction): array
+    {
+        return [
+            ...self::transactionRow($transaction),
+            'paid_amount' => $transaction->paid_amount,
+            'note' => $transaction->note,
+            'customer' => $transaction->customer ? [
+                'id' => $transaction->customer->id,
+                'display_name' => $transaction->customer->displayName(),
+                'phone' => $transaction->customer->phone,
+            ] : null,
+            'cancelled_at' => $transaction->cancelled_at?->format('d/m/Y H:i'),
+            'cancel_reason' => $transaction->cancel_reason,
+            'archived_at' => $transaction->archived_at?->format('d/m/Y H:i'),
+            'editable' => $transaction->isEditable(),
+            'items' => $transaction->items->map(fn (TransactionItem $item) => [
+                'id' => $item->id,
+                'product_id' => $item->product_id,
+                'product_name' => $item->product->name,
+                'quantity' => (float) $item->quantity,
+                'unit' => $item->unit,
+                'unit_price' => $item->unit_price,
+                'list_price' => $item->list_price,
+                'customer_price' => $item->customer_price,
+                'discount' => $item->discount,
+                'subtotal' => $item->subtotal,
+            ])->values()->all(),
+        ];
+    }
+
+    /**
+     * Pilihan status bayar (Lunas, Sebagian, Belum bayar) untuk <select> (tugas 49).
+     */
+    public static function paymentStatuses(): array
+    {
+        return collect(PaymentStatus::cases())->map(fn (PaymentStatus $status) => ['value' => $status->value, 'label' => $status->label()])->all();
     }
 }

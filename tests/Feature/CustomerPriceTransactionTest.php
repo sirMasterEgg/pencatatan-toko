@@ -13,6 +13,7 @@ use App\Models\User;
 use App\Services\CustomerPriceService;
 use App\Services\TransactionService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Inertia\Testing\AssertableInertia as Assert;
 use Illuminate\Validation\ValidationException;
 use Livewire\Livewire;
 use Tests\TestCase;
@@ -128,8 +129,9 @@ class CustomerPriceTransactionTest extends TestCase
 
         $this->get("/transactions/{$transaction->id}")
             ->assertOk()
-            ->assertSee('Harga pelanggan: Rp17.000')
-            ->assertSee('Harga umum: Rp18.000');
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('transaction.items.0.customer_price', 17000)
+                ->where('transaction.items.0.list_price', 18000));
     }
 
     // --- Form

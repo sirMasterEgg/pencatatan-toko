@@ -15,6 +15,7 @@ use App\Services\CustomerPriceService;
 use App\Services\ProductService;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Inertia\Testing\AssertableInertia as Assert;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -56,7 +57,8 @@ class BulkTransactionTest extends TestCase
     public function test_page_contains_component_and_index_links_to_it(): void
     {
         $this->get('/transactions/bulk')->assertOk()->assertSee('Input transaksi terlewat')->assertSeeLivewire(BulkTransactionForm::class);
-        $this->get('/transactions')->assertOk()->assertSee(route('transactions.bulk'));
+        // Tombol "Input terlewat" ada di pages/transactions/index.tsx (React sejak tugas 49, diperiksa di tes e2e).
+        $this->get('/transactions')->assertOk()->assertInertia(fn (Assert $page) => $page->component('transactions/index'));
     }
 
     public function test_new_form_has_one_row_dated_yesterday(): void
