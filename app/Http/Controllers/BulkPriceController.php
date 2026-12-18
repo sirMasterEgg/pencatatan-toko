@@ -9,7 +9,8 @@ use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
-use Illuminate\View\View;
+use Inertia\Inertia;
+use Inertia\Response;
 
 class BulkPriceController extends Controller
 {
@@ -19,15 +20,25 @@ class BulkPriceController extends Controller
      * Semua barang yang punya harga dimuat sekaligus. Pencarian menyaring daftar di browser
      * (bulk-price-filter.js), jadi centang tidak hilang saat mencari. ?q= hanya mengisi kolom cari.
      */
-    public function create(Request $request): View
+    public function create(Request $request): Response
     {
-        return view('products.bulk-price', [
-            'products' => Product::selectable()->with('currentPrice')->has('currentPrice')->orderBy('name')->get(),
+        $products = Product::selectable()->with('currentPrice')->has('currentPrice')->orderBy('name')->get();
+
+        return Inertia::render('products/bulk-price', [
+            'products' => $products->map(fn (Product $product) => [
+                'id' => $product->id,
+                'name' => $product->name,
+                'unit' => $product->unit,
+                'sell_price' => $product->currentPrice->sell_price,
+                // Teks yang dicocokkan kolom cari di browser: nama dan kode, huruf kecil (tugas 31).
+                'filter_text' => mb_strtolower(trim($product->name.' '.$product->code)),
+            ])->all(),
             'q' => trim((string) $request->query('q', '')),
+            'now' => now()->format('Y-m-d\TH:i'),
         ]);
     }
 
-    public function preview(Request $request): View
+    public function preview(Request $request): Response
     {
         $input = $this->validated($request);
         $rows = $this->bulk->preview(...$input);
@@ -38,12 +49,31 @@ class BulkPriceController extends Controller
 
         $this->bulk->assertValid($rows);
 
-        return view('products.bulk-price-preview', [
-            'rows' => $rows,
-            'input' => $request->only(['product_ids', 'direction', 'sell_amount', 'cost_amount', 'effective_from', 'include_customer_prices']),
+        $effectiveFrom = $input['effectiveFrom']->isPast() ? now() : $input['effectiveFrom'];
+
+        return Inertia::render('products/bulk-price-preview', [
+            'rows' => collect($rows)->map(fn (array $row) => [
+                'product_id' => $row['product']->id,
+                'name' => $row['product']->name,
+                'unit' => $row['product']->unit,
+                'old_sell' => $row['old_sell'],
+                'new_sell' => $row['new_sell'],
+                'old_cost' => $row['old_cost'],
+                'new_cost' => $row['new_cost'],
+                'customer_price_count' => count($row['customer_prices']),
+            ])->values()->all(),
+            // Isian form untuk dikirim ulang saat "Simpan perubahan harga".
+            'input' => [
+                'product_ids' => $input['productIds'],
+                'direction' => $request->input('direction'),
+                'sell_amount' => (string) $request->input('sell_amount'),
+                'cost_amount' => (string) ($request->input('cost_amount') ?? ''),
+                'effective_from' => $request->input('effective_from'),
+                'include_customer_prices' => $input['includeCustomerPrices'],
+            ],
             'sellChange' => $input['sellChange'],
             'costChange' => $input['costChange'],
-            'effectiveFrom' => $input['effectiveFrom']->isPast() ? now() : $input['effectiveFrom'],
+            'effectiveFrom' => $effectiveFrom->format('d/m/Y H:i'),
         ]);
     }
 

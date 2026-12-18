@@ -51,13 +51,14 @@ class BulkPriceTest extends TestCase
         Product::factory()->create(['name' => 'TANPA HARGA']);
         $this->product('LAMA', 1000)->update(['status' => ProductStatus::Inactive]);
 
+        // Halaman React (sejak tugas 47): hanya barang aktif yang punya harga.
         $this->get('/products/bulk-price')
             ->assertOk()
-            ->assertSee('GULA')
-            ->assertSee('Rp18.000')
-            ->assertSee('data-check-all', false)
-            ->assertDontSee('TANPA HARGA')
-            ->assertDontSee('LAMA');
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('products/bulk-price')
+                ->has('products', 1)
+                ->where('products.0.name', 'GULA')
+                ->where('products.0.sell_price', 18000));
     }
 
     public function test_create_page_loads_all_products_and_prefills_search(): void
@@ -68,11 +69,11 @@ class BulkPriceTest extends TestCase
         // Sejak tugas 31, pencarian menyaring di browser. ?q= hanya mengisi kolom cari.
         $this->get('/products/bulk-price?q=gula')
             ->assertOk()
-            ->assertSee('GULA PASIR')
-            ->assertSee('KOPI')
-            ->assertSee('value="gula"', false)
-            ->assertSee('data-filter-list="#bulk-price-list"', false)
-            ->assertDontSee('>Cari</button>', false);
+            ->assertInertia(fn (Assert $page) => $page
+                ->has('products', 2)
+                ->where('products.0.name', 'GULA PASIR')
+                ->where('products.1.name', 'KOPI')
+                ->where('q', 'gula'));
     }
 
     public function test_create_page_has_filter_text_selected_count_and_only_selected_switch(): void
@@ -80,12 +81,11 @@ class BulkPriceTest extends TestCase
         $gula = $this->product('GULA PASIR', 18000);
         $gula->update(['code' => 'GP-01']);
 
+        // Penanda jumlah terpilih, saklar "Tampilkan hanya yang dipilih", dan pesan "Tidak ada barang yang cocok."
+        // ada di pages/products/bulk-price.tsx (diperiksa di tes e2e harga-massal-centang.spec.js).
         $this->get('/products/bulk-price')
             ->assertOk()
-            ->assertSee('data-filter-text="gula pasir gp-01"', false)
-            ->assertSee('data-selected-count', false)
-            ->assertSee('Tampilkan hanya yang dipilih')
-            ->assertSee('Tidak ada barang yang cocok.');
+            ->assertInertia(fn (Assert $page) => $page->where('products.0.filter_text', 'gula pasir gp-01'));
     }
 
     public function test_create_page_without_priced_products_shows_message(): void
@@ -94,8 +94,7 @@ class BulkPriceTest extends TestCase
 
         $this->get('/products/bulk-price')
             ->assertOk()
-            ->assertSee('Belum ada barang yang punya harga.')
-            ->assertDontSee('data-filter-list', false);
+            ->assertInertia(fn (Assert $page) => $page->has('products', 0));
     }
 
     public function test_checked_products_survive_validation_error(): void
@@ -103,13 +102,11 @@ class BulkPriceTest extends TestCase
         $gula = $this->product('GULA PASIR', 18000);
         $kopi = $this->product('KOPI', 2000);
 
+        // Centang disimpan di React dan tidak hilang saat galat validasi (diperiksa di tes e2e harga-massal.spec.js).
         $this->from('/products/bulk-price?q=kopi')
             ->post('/products/bulk-price/preview', $this->form([$gula->id, $kopi->id], ['sell_amount' => '']))
-            ->assertRedirect('/products/bulk-price?q=kopi');
-
-        $this->get('/products/bulk-price?q=kopi')
-            ->assertSee('value="'.$gula->id.'" checked', false)
-            ->assertSee('value="'.$kopi->id.'" checked', false);
+            ->assertRedirect('/products/bulk-price?q=kopi')
+            ->assertSessionHasErrors('sell_amount');
     }
 
     public function test_product_list_has_bulk_price_button(): void
@@ -127,12 +124,20 @@ class BulkPriceTest extends TestCase
 
         $this->post('/products/bulk-price/preview', $this->form([$gula->id, $kopi->id], ['sell_amount' => '1.500', 'cost_amount' => '1.000']))
             ->assertOk()
-            ->assertSee('Harga jual naik Rp1.500.')
-            ->assertSee('Harga modal naik Rp1.000.')
-            ->assertSee('Rp19.500')
-            ->assertSee('Rp16.000')
-            ->assertSee('Rp3.500')
-            ->assertSee('Simpan perubahan harga (2 barang)');
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('products/bulk-price-preview')
+                ->where('sellChange', 1500)
+                ->where('costChange', 1000)
+                ->has('rows', 2)
+                ->where('rows.0.name', 'GULA')
+                ->where('rows.0.new_sell', 19500)
+                ->where('rows.0.new_cost', 16000)
+                ->where('rows.1.name', 'KOPI')
+                ->where('rows.1.new_sell', 3500)
+                ->where('rows.1.old_cost', null)
+                ->where('input.product_ids', [$gula->id, $kopi->id])
+                ->where('input.sell_amount', '1500')
+                ->where('input.include_customer_prices', true));
 
         $this->assertSame(2, ProductPrice::count());
     }
