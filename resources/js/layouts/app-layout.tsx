@@ -1,8 +1,10 @@
 import { Link, router, usePage } from '@inertiajs/react';
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Menu } from 'lucide-react';
 import { FlashMessages } from '@/components/flash-messages';
 import { OfflineBanner } from '@/components/offline-banner';
+import { SyncStatus } from '@/components/sync-status';
+import { syncEngine } from '@/lib/sync-engine';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import type { SharedProps } from '@/types';
@@ -21,6 +23,9 @@ export default function AppLayout({ children }: { children: ReactNode }) {
     const { appName } = usePage<SharedProps>().props;
     const [open, setOpen] = useState(false);
 
+    // Sinkron database lokal setiap kali halaman dibuka (tugas 53). Proses yang bersamaan digabung.
+    useEffect(() => syncEngine.start(), []);
+
     return (
         <>
             <nav className="navbar bg-primary text-primary-foreground">
@@ -28,9 +33,12 @@ export default function AppLayout({ children }: { children: ReactNode }) {
                     <Link href="/" className="navbar-brand text-lg font-semibold">
                         {appName}
                     </Link>
+                    <div className="ml-auto md:order-last">
+                        <SyncStatus />
+                    </div>
                     <button
                         type="button"
-                        className="ml-auto rounded-md border border-primary-foreground/30 p-1.5 md:hidden"
+                        className="rounded-md border border-primary-foreground/30 p-1.5 md:hidden"
                         aria-controls="mainNav"
                         aria-expanded={open}
                         aria-label="Buka menu"
