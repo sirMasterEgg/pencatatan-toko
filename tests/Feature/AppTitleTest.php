@@ -31,7 +31,10 @@ class AppTitleTest extends TestCase
     {
         $this->get('/login')
             ->assertOk()
-            ->assertSee('<title>Masuk - Catatan Toko</title>', false)
+            // Halaman React (sejak tugas 43): judul awal dan nama aplikasi dari config('shop.name').
+            // "Masuk - " ditambahkan di browser lewat <Head title="Masuk" /> (diperiksa di tes e2e).
+            ->assertSee('<title inertia>Catatan Toko</title>', false)
+            ->assertSee('<meta name="application-name" content="Catatan Toko">', false)
             ->assertDontSee('pencatatan-toko');
     }
 
