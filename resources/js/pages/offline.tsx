@@ -5,6 +5,7 @@ import { BulkTransactionsForm } from '@/components/bulk-transactions-form';
 import { LocalCustomerDetail, LocalCustomerForm, LocalCustomerList, LocalProductDetail, LocalProductForm, LocalProductList } from '@/components/offline/local-catalog';
 import { LocalTransactionDetail, LocalTransactionEdit, LocalTransactionList } from '@/components/offline/local-transactions';
 import type { OfflineNav, OfflineView } from '@/components/offline/offline-nav';
+import { ProblemList } from '@/components/offline/problems';
 import { SyncStatus } from '@/components/sync-status';
 import { TransactionForm } from '@/components/transaction-form';
 import { Button } from '@/components/ui/button';
@@ -31,12 +32,20 @@ function MenuButton({ onClick, children, note }: { onClick: () => void; children
  */
 export default function Offline({ appName }: { appName: string }) {
     const online = useOnline();
-    const [stack, setStack] = useState<OfflineView[]>([{ name: 'home' }]);
+    // /offline?view=problems membuka langsung daftar "Perlu ditinjau" (tugas 58).
+    const [stack, setStack] = useState<OfflineView[]>(() =>
+        new URLSearchParams(window.location.search).get('view') === 'problems' ? [{ name: 'home' }, { name: 'problems' }] : [{ name: 'home' }],
+    );
     const [config, setConfig] = useState<Settings>({ units: [], decimal_units: [] });
     const counts = useLiveQuery(
-        async () => ({ transactions: await db.transactions.count(), products: await db.products.count(), customers: await db.customers.count() }),
+        async () => ({
+            transactions: await db.transactions.count(),
+            products: await db.products.count(),
+            customers: await db.customers.count(),
+            problems: await db.problems.count(),
+        }),
         [],
-        { transactions: 0, products: 0, customers: 0 },
+        { transactions: 0, products: 0, customers: 0, problems: 0 },
     );
     const view = stack[stack.length - 1];
 
@@ -98,6 +107,9 @@ export default function Offline({ appName }: { appName: string }) {
         case 'customer-form':
             content = <LocalCustomerForm uuid={view.uuid} nav={nav} />;
             break;
+        case 'problems':
+            content = <ProblemList nav={nav} />;
+            break;
         default:
             content = (
                 <>
@@ -128,6 +140,9 @@ export default function Offline({ appName }: { appName: string }) {
                         </MenuButton>
                         <MenuButton onClick={() => nav.go({ name: 'customers' })} note={`${counts.customers}`}>
                             Pelanggan
+                        </MenuButton>
+                        <MenuButton onClick={() => nav.go({ name: 'problems' })} note={`${counts.problems}`}>
+                            Perlu ditinjau
                         </MenuButton>
                     </div>
                 </>

@@ -35,7 +35,8 @@ export async function formFromTransaction(db: LocalDatabase, transaction: LocalT
     return {
         ...form,
         uuid: transaction.uuid,
-        editing: true,
+        // Transaksi yang belum pernah diterima server (ditolak, tugas 58) disimpan lagi sebagai transaksi baru.
+        editing: transaction.id !== null,
         originalStatus: transaction.status === 'draft' ? 'draft' : 'confirmed',
         baseVersion: transaction.version,
         transactedAt: localDateTime(new Date(transaction.transacted_at)),

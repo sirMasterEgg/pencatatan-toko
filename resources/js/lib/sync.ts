@@ -146,6 +146,16 @@ export async function enqueue(
             return;
         }
 
+        // Data yang dibuat ulang sebelum pembuatannya terkirim (misalnya transaksi ditolak lalu diperbaiki, tugas 58):
+        // isian operasi pembuatan yang lama diganti, agar server tidak menerima dua pembuatan dengan uuid yang sama.
+        const sameCreate = pending.find((op) => op.type === type && type.endsWith('.create'));
+
+        if (sameCreate) {
+            await db.outbox.update(sameCreate.seq!, { payload });
+
+            return;
+        }
+
         const sameUpdate = pending.find((op) => op.type === type && type.endsWith('.update'));
 
         if (sameUpdate) {

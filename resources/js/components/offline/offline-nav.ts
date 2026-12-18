@@ -12,7 +12,8 @@ export type OfflineView =
     | { name: 'product-form'; uuid: string | null }
     | { name: 'customers' }
     | { name: 'customer'; uuid: string }
-    | { name: 'customer-form'; uuid: string | null };
+    | { name: 'customer-form'; uuid: string | null }
+    | { name: 'problems' };
 
 export type OfflineNav = {
     go(view: OfflineView): void;
