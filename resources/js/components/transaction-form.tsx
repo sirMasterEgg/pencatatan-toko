@@ -476,8 +476,9 @@ export function TransactionForm({ initial }: { initial?: FormState }) {
                     </CardContent>
                 </Card>
 
-                <div className="sticky bottom-[var(--bottom-nav-h,0px)] z-10 order-5 -mx-3 border-t bg-background p-3 md:static md:order-none md:mx-0 md:rounded-xl md:border md:shadow-sm">
-                    <div className="mb-2 flex items-center justify-between">
+                {/* Selama keyboard HP terbuka (tugas 67) panel diringkas menjadi satu baris: total dan "Simpan transaksi". */}
+                <div className="sticky bottom-[var(--bottom-nav-h,0px)] z-10 order-5 -mx-3 border-t bg-background p-3 max-md:keyboard:flex max-md:keyboard:items-center max-md:keyboard:gap-3 max-md:keyboard:py-2 md:static md:order-none md:mx-0 md:rounded-xl md:border md:shadow-sm">
+                    <div className="mb-2 flex items-center justify-between max-md:keyboard:mb-0 max-md:keyboard:flex-1 max-md:keyboard:gap-2">
                         <span>Total</span>
                         <strong data-form-total className="md:text-2xl">
                             {rupiah(total(state))}
@@ -490,7 +491,7 @@ export function TransactionForm({ initial }: { initial?: FormState }) {
                             </Button>
                         ) : (
                             <>
-                                <Button type="button" variant="outline" className="flex-1" disabled={saving} onClick={() => void save('draft')}>
+                                <Button type="button" variant="outline" className="flex-1 max-md:keyboard:hidden" disabled={saving} onClick={() => void save('draft')}>
                                     Simpan draf
                                 </Button>
                                 <Button type="submit" className="flex-1" disabled={saving}>
@@ -500,7 +501,7 @@ export function TransactionForm({ initial }: { initial?: FormState }) {
                         )}
                     </div>
                     {!editingConfirmed && (
-                        <Button type="button" variant="outline" className="mt-2 w-full" disabled={saving} onClick={() => void save('confirmed', true)}>
+                        <Button type="button" variant="outline" className="mt-2 w-full max-md:keyboard:hidden" disabled={saving} onClick={() => void save('confirmed', true)}>
                             Simpan &amp; transaksi baru
                         </Button>
                     )}

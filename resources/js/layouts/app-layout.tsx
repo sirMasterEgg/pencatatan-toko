@@ -45,6 +45,7 @@ function logout() {
 //   hanya di halaman utama menu (showFab). Di form dan halaman detail tombol itu akan menutupi tombol simpan.
 // - iOS (Human Interface Guidelines): label 10px, ikon 24px, menu aktif hanya ditebalkan. Tombol Catat ada di navbar atas.
 // Tinggi menu bawah ditambah jarak aman garis bawah iPhone (env(safe-area-inset-bottom)).
+// Selama keyboard terbuka (varian keyboard:, tugas 67) menu bawah dan tombol melayang disembunyikan.
 function PhoneNav({ url, open, setOpen, showFab }: { url: string; open: boolean; setOpen: (open: boolean) => void; showFab: boolean }) {
     const item = (entry: MenuItem) => {
         const Icon = entry.icon;
@@ -106,14 +107,14 @@ function PhoneNav({ url, open, setOpen, showFab }: { url: string; open: boolean;
                 <Link
                     href="/transactions/create"
                     aria-label="Catat transaksi baru"
-                    className="fixed right-4 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-30 flex size-14 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-lg md:hidden ios:hidden"
+                    className="fixed right-4 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-30 flex size-14 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-lg md:hidden ios:hidden keyboard:hidden"
                 >
                     <Plus className="size-6" />
                 </Link>
             )}
             <nav
                 aria-label="Menu bawah"
-                className="fixed inset-x-0 bottom-0 z-40 grid h-[calc(4rem+env(safe-area-inset-bottom))] grid-cols-5 border-t bg-background px-[env(safe-area-inset-left)] pb-[env(safe-area-inset-bottom)] md:hidden"
+                className="fixed inset-x-0 bottom-0 z-40 grid h-[calc(4rem+env(safe-area-inset-bottom))] grid-cols-5 border-t bg-background px-[env(safe-area-inset-left)] pb-[env(safe-area-inset-bottom)] md:hidden keyboard:hidden"
             >
                 {item(menu[0])}
                 {item(menu[1])}
@@ -260,8 +261,9 @@ export default function AppLayout({ children }: { children: ReactNode }) {
             <TabletRail url={url} />
             <LaptopSidebar url={url} appName={appName} />
 
-            {/* --bottom-nav-h: tinggi menu bawah HP termasuk jarak aman iPhone, dipakai bagian yang menempel di bawah layar (tugas 63, 66). */}
-            <div className="[--bottom-nav-h:calc(4rem+env(safe-area-inset-bottom))] md:pl-[calc(5rem+env(safe-area-inset-left))] md:[--bottom-nav-h:0px] xl:pl-60">
+            {/* --bottom-nav-h: tinggi menu bawah HP termasuk jarak aman iPhone, dipakai bagian yang menempel di bawah layar (tugas 63, 66).
+                Nol selama keyboard terbuka, karena menu bawah disembunyikan (tugas 67). */}
+            <div className="[--bottom-nav-h:calc(4rem+env(safe-area-inset-bottom))] keyboard:[--bottom-nav-h:0px] md:pl-[calc(5rem+env(safe-area-inset-left))] md:[--bottom-nav-h:0px] xl:pl-60">
                 <nav className="navbar sticky top-0 z-20 bg-primary pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] text-primary-foreground max-md:pl-[env(safe-area-inset-left)] md:border-b md:bg-background md:text-foreground">
                     <div className="flex h-14 items-center gap-2 px-3 md:h-12 md:px-6 xl:px-8">
                         {back && (

@@ -519,16 +519,17 @@ export function BulkTransactionsForm({ legacyDraft }: { legacyDraft: StoredDraft
             </div>
             {state.rows.length >= MAX_ROWS && <p className="text-sm text-muted-foreground">Maksimal {MAX_ROWS} baris sekali simpan.</p>}
 
-            {/* Menempel di atas menu bawah HP (tugas 63). Di tablet dan laptop berbentuk kartu. */}
-            <div className="sticky bottom-[var(--bottom-nav-h,0px)] z-10 -mx-3 border-t bg-background p-3 md:mx-0 md:rounded-xl md:border md:shadow-sm">
-                <div className="mb-2 flex items-center justify-between">
+            {/* Menempel di atas menu bawah HP (tugas 63). Di tablet dan laptop berbentuk kartu.
+                Selama keyboard HP terbuka (tugas 67) diringkas menjadi satu baris tanpa "Simpan draf". */}
+            <div className="sticky bottom-[var(--bottom-nav-h,0px)] z-10 -mx-3 border-t bg-background p-3 max-md:keyboard:flex max-md:keyboard:items-center max-md:keyboard:gap-3 max-md:keyboard:py-2 md:mx-0 md:rounded-xl md:border md:shadow-sm">
+                <div className="mb-2 flex items-center justify-between max-md:keyboard:mb-0 max-md:keyboard:flex-1 max-md:keyboard:gap-2">
                     <span>
                         {notaCount(state.rows)} nota, {filledRowCount(state.rows)} baris
                     </span>
                     <strong>{rupiah(total(state.rows))}</strong>
                 </div>
                 <div className="flex gap-2">
-                    <Button type="button" variant="outline" className="flex-1" disabled={saving} onClick={() => void storeDraft()}>
+                    <Button type="button" variant="outline" className="flex-1 max-md:keyboard:hidden" disabled={saving} onClick={() => void storeDraft()}>
                         Simpan draf
                     </Button>
                     <Button type="submit" className="flex-1" disabled={saving}>
