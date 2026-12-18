@@ -50,7 +50,7 @@ import type { LocalCustomer } from '@/types/local';
 
 // Kolom Jumlah dan Diskon (tugas 21): saat pertama kali disentuh dan isinya masih bawaan, langsung kosong.
 // Jika ditinggal kosong, nilai bawaan kembali.
-function ClearDefaultInput({
+export function ClearDefaultInput({
     value,
     defaultValue,
     onValueChange,
@@ -86,7 +86,7 @@ function ClearDefaultInput({
     );
 }
 
-function ProductResults({ results, onPick }: { results: ProductOption[]; onPick: (product: ProductOption) => void }) {
+export function ProductResults({ results, onPick }: { results: ProductOption[]; onPick: (product: ProductOption) => void }) {
     let unit: string | null = null;
 
     return (

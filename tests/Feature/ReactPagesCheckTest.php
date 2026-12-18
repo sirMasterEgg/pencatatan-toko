@@ -10,8 +10,7 @@ use App\Services\TransactionService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-// Tugas 50: pemeriksaan akhir tahap migrasi halaman. Semua halaman GET sudah React,
-// kecuali input transaksi terlewat (Livewire) yang dipindah di tugas 56. Form transaksi React sejak tugas 55.
+// Tugas 50: pemeriksaan akhir tahap migrasi halaman. Sejak tugas 56 semua halaman GET adalah React.
 class ReactPagesCheckTest extends TestCase
 {
     use RefreshDatabase;
@@ -33,16 +32,14 @@ class ReactPagesCheckTest extends TestCase
             '/', '/reports/daily', '/products', '/products/create', "/products/{$product->id}", "/products/{$product->id}/edit",
             '/products/bulk-price', '/customers', '/customers/create', "/customers/{$customer->id}", "/customers/{$customer->id}/edit",
             '/transactions', "/transactions/{$transaction->id}",
-            '/transactions/create', "/transactions/{$transaction->id}/edit",
+            '/transactions/create', "/transactions/{$transaction->id}/edit", '/transactions/bulk',
         ];
 
         foreach ($react as $url) {
             $this->get($url)->assertOk()->assertSee('data-page="app"', false);
         }
 
-        foreach (['/transactions/bulk'] as $url) {
-            $this->get($url)->assertOk()->assertDontSee('data-page="app"', false)->assertSee('wire:', false);
-        }
+
 
         auth()->logout();
         $this->get('/login')->assertOk()->assertSee('data-page="app"', false);
@@ -54,7 +51,8 @@ class ReactPagesCheckTest extends TestCase
             $this->assertFileDoesNotExist(resource_path("js/{$file}"));
         }
 
-        $this->assertSame(['inertia.blade.php', 'layouts', 'livewire', 'transactions'], collect(scandir(resource_path('views')))
+        // Sejak tugas 56 view Livewire dan transaksi Blade sudah dihapus. layouts/app.blade.php dihapus di tugas 59.
+        $this->assertSame(['inertia.blade.php', 'layouts'], collect(scandir(resource_path('views')))
             ->reject(fn ($name) => str_starts_with($name, '.'))->values()->all());
     }
 }

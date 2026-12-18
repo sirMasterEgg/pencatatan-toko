@@ -3,7 +3,7 @@
 namespace Tests\Feature;
 
 use App\Enums\SaleType;
-use App\Livewire\BulkTransactionForm;
+
 use App\Models\Customer;
 use App\Models\Product;
 use App\Models\ProductPrice;
@@ -12,7 +12,7 @@ use App\Models\User;
 use App\Services\TransactionService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
-use Livewire\Livewire;
+
 use Tests\TestCase;
 
 class SaleTypeTest extends TestCase
@@ -97,25 +97,6 @@ class SaleTypeTest extends TestCase
         $this->assertSame(SaleType::Retail, $customer->fresh()->sale_type);
 
         $this->post('/customers', ['name' => 'Salah', 'sale_type' => 'grosir'])->assertSessionHasErrors('sale_type');
-    }
-
-    public function test_bulk_form_follows_customer_per_nota(): void
-    {
-        $grosir = Customer::factory()->create(['sale_type' => 'wholesale']);
-
-        Livewire::test(BulkTransactionForm::class)
-            ->assertSet('rows.0.sale_type', 'retail')
-            ->call('selectCustomer', 0, $grosir->id)
-            ->assertSet('rows.0.sale_type', 'wholesale')
-            ->call('selectProduct', 0, $this->gula->id)
-            ->call('addNota')
-            ->assertSet('rows.1.sale_type', 'retail')
-            ->set('rows.1.sale_type', 'wholesale')
-            ->call('selectProduct', 1, $this->gula->id)
-            ->call('save')
-            ->assertHasNoErrors();
-
-        $this->assertSame(['wholesale', 'wholesale'], Transaction::orderBy('id')->get()->map(fn ($t) => $t->sale_type->value)->all());
     }
 
     public function test_detail_and_list_show_sale_type(): void

@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Route;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
@@ -44,22 +45,25 @@ class InertiaSetupTest extends TestCase
     {
         $user = User::factory()->create();
 
-        // Halaman input transaksi terlewat masih Blade (sampai tugas 56): kunjungan Inertia dijawab
-        // halaman React "full-reload" yang memuat ulang alamat itu secara penuh.
+        // Sejak tugas 56 tidak ada lagi halaman Blade, jadi tes ini memakai rute HTML biasa buatan tes.
+        // Kunjungan Inertia ke halaman HTML dijawab halaman React "full-reload" yang memuat ulang alamat itu.
+        Route::middleware('web')->get('/tes-html', fn () => response('<!DOCTYPE html><html lang="id"></html>'));
         $version = app(\App\Http\Middleware\HandleInertiaRequests::class)->version(request());
 
         $this->actingAs($user)
-            ->get('/transactions/bulk?x=1', ['X-Inertia' => 'true', 'X-Inertia-Version' => $version, 'X-Requested-With' => 'XMLHttpRequest'])
+            ->get('/tes-html?x=1', ['X-Inertia' => 'true', 'X-Inertia-Version' => $version, 'X-Requested-With' => 'XMLHttpRequest'])
             ->assertOk()
             ->assertHeader('X-Inertia', 'true')
             ->assertJsonPath('component', 'full-reload')
-            ->assertJsonPath('props.url', url('/transactions/bulk?x=1'));
+            ->assertJsonPath('props.url', url('/tes-html?x=1'));
     }
 
     public function test_normal_visit_to_blade_page_is_unchanged(): void
     {
+        Route::middleware('web')->get('/tes-html', fn () => response('<!DOCTYPE html><html lang="id"></html>'));
+
         $this->actingAs(User::factory()->create())
-            ->get('/transactions/bulk')
+            ->get('/tes-html')
             ->assertOk()
             ->assertSee('<html lang="id">', false);
     }
