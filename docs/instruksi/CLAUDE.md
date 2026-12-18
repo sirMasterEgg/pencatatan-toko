@@ -4,8 +4,9 @@ Aplikasi pencatatan penjualan untuk satu toko kecil, dipakai pemilik lewat HP. P
 
 ## Cara kerja di proyek ini
 
-- Pekerjaan dibagi menjadi file tugas di `docs/instruksi/`, bernomor `01` sampai `42`. Kerjakan satu file tugas dalam satu waktu, sesuai urutan.
+- Pekerjaan dibagi menjadi file tugas di `docs/instruksi/`, bernomor `01` sampai `60`. Kerjakan satu file tugas dalam satu waktu, sesuai urutan.
 - Sebelum mengerjakan tugas, baca `docs/instruksi/00-aturan-umum.md`. File itu memuat kamus istilah lengkap dan daftar semua rute.
+- Untuk tugas 43 sampai 60 (migrasi ke Inertia + React + TypeScript + Tailwind/shadcn, PWA, dan offline-first), baca juga `docs/instruksi/00b-aturan-react-offline.md`. Jika bertentangan dengan file ini atau `00-aturan-umum.md`, `00b` yang berlaku.
 - Kerjakan persis yang tertulis di file tugas. Jangan menambah fitur, paket, tabel, atau kolom.
 - Jika instruksi tidak bisa dijalankan atau saling bertentangan, berhenti dan laporkan. Jangan mengarang jalan keluar.
 - Setelah selesai, jalankan semua perintah di bagian "Kriteria selesai" pada file tugas, lalu tulis laporan sesuai format di bawah.
@@ -18,14 +19,18 @@ php artisan test                      # jalankan semua tes
 php artisan test --filter=NamaTes     # jalankan satu tes
 npm run build                         # bangun aset (wajib sebelum php artisan test)
 npm run test:e2e                      # tes e2e Playwright, perlu npm run build lebih dulu
+npm run typecheck                     # pemeriksaan TypeScript (sejak tugas 43)
+npm run test:unit                     # tes Vitest di tests/js (sejak tugas 53)
 npm run dev                           # mode pengembangan aset
 php artisan serve                     # jalankan aplikasi
 php artisan migrate:fresh --seed      # ulang database (OWNER_PASSWORD di .env harus terisi)
 php artisan route:list                # daftar rute
-php artisan make:livewire Nama --class  # SELALU pakai --class
+php artisan make:livewire Nama --class  # SELALU pakai --class (hanya sampai tugas 42)
 ```
 
 ## Tech stack
+
+> Bagian ini menggambarkan keadaan sampai tugas 42. Sejak tugas 43 halaman dipindah bertahap ke Inertia + React 19 + TypeScript + Tailwind v4 (shadcn/ui ditulis tangan), lalu ditambah `vite-plugin-pwa` (52), `dexie` (53), dan Vitest. Livewire dan Bootstrap dicopot di tugas 59. Rinciannya di `00b-aturan-react-offline.md`.
 
 - PHP 8.3 atau lebih baru, Laravel 13.
 - Blade dan Bootstrap 5.3 lewat npm dan Vite. Tanpa Sass, tanpa CDN.
@@ -101,6 +106,18 @@ Livewire 4:
 25. Form transaksi dan input transaksi terlewat selalu punya tepat satu baris barang kosong di paling bawah (tanpa tombol "+ Tambah barang"). Baris kosong tidak disimpan.
 26. Input transaksi terlewat punya paling banyak satu draf (`bulk_transaction_drafts`). Draf ini bukan transaksi dan tidak masuk laporan.
 27. Aksi massal barang (tambah/hapus tag, ubah status, tandai sudah diperiksa, ubah satuan) berlaku untuk barang dicentang atau semua hasil filter, tidak untuk barang `merged`, dalam satu `DB::transaction`. Barang yang tidak bisa diubah dilewati dengan alasan. Tidak mengubah nama atau harga.
+28. `products`, `customers`, dan `transactions` punya `uuid` dan `version`. Baris yang dihapus dicatat di `sync_deletions` (sejak tugas 51).
+29. Operasi dari perangkat diproses sekali saja (`sync_operations`), berurutan, masing-masing dalam `DB::transaction` sendiri (sejak tugas 51).
+30. Perubahan dari perangkat membawa `base_version`. Versi berbeda, atau transaksi yang sudah tidak bisa diubah, menjadi konflik: yang pertama sinkron menang, data server tidak berubah (sejak tugas 51).
+31. Perubahan yang ditolak atau kalah konflik disimpan di tabel lokal `problems` dan tampil di "Perlu ditinjau" sampai ditutup (sejak tugas 58).
+
+## Sejak tugas 43 (ringkas, lengkapnya di `00b`)
+
+- Halaman React di `resources/js/pages/`, dipanggil `Inertia::render('bagian/nama', ...)`. Props dibentuk di `App\Support\Props`, bukan model Eloquent. Uang dan jumlah ditampilkan dengan `rupiah()` dan `quantity()` dari `resources/js/lib/format.ts`.
+- Halaman React diuji dengan `assertInertia()`. Tes e2e menunggu halaman tujuan (`toHaveURL`, judul, `toHaveText`) karena Inertia tidak memuat ulang browser.
+- Form transaksi, input transaksi terlewat, dan mode offline (`/offline`) menulis ke database lokal Dexie dulu, mencatat operasi dengan `enqueue()` di `db.transaction` yang sama, lalu `syncEngine.syncNow()`. Jangan memanggil `/sync/push` sendiri.
+- Aturan yang ada di perangkat dan server harus sama persis (pencarian, harga berlaku, nomor HP, validasi form). Ubah keduanya bersamaan.
+- `App\Services\SyncService` adalah satu-satunya tempat menerjemahkan operasi sinkron ke service yang sudah ada. Rute JSON hanya `/sync/pull` dan `/sync/push`.
 
 ## Batas tanggung jawab kelas
 
@@ -117,10 +134,14 @@ Livewire 4:
 | `App\Support\Format` | `number_format` |
 | `App\Support\Parse` | mengubah isian form (jumlah, uang) menjadi angka |
 | `App\Models\Transaction::isEditable()` | aturan kapan transaksi boleh diubah |
-| `App\Livewire\TransactionForm` | keadaan dan tampilan form transaksi. Tidak menyimpan data sendiri |
-| `App\Livewire\BulkTransactionForm` | keadaan dan tampilan input transaksi terlewat. Setiap nota disimpan lewat `TransactionService::create(..., 'bulk')`. Draf isian lewat `BulkTransactionDraft` |
+| `App\Services\SyncService` | `/sync/pull` dan `/sync/push`: menerjemahkan uuid, memeriksa `base_version`, mencatat `sync_operations` dan `sync_aliases`, lalu memanggil service lain (sejak tugas 51) |
+| `App\Support\Props` | bentuk data untuk halaman React (sejak tugas 43) |
+| `App\Livewire\TransactionForm` | keadaan dan tampilan form transaksi. Tidak menyimpan data sendiri. Diganti form React di tugas 55 |
+| `App\Livewire\BulkTransactionForm` | keadaan dan tampilan input transaksi terlewat. Setiap nota disimpan lewat `TransactionService::create(..., 'bulk')`. Draf isian lewat `BulkTransactionDraft`. Diganti form React di tugas 56 |
 
 ## Struktur folder
+
+Keadaan sampai tugas 42. Struktur setelah tugas 59 ada di `00b-aturan-react-offline.md` bagian 11.
 
 ```
 app/Enums/            ProductStatus, TransactionStatus, PaymentStatus, Channel (hanya Store), SaleType
@@ -162,7 +183,7 @@ Kamus lengkap ada di `docs/instruksi/00-aturan-umum.md`.
 
 ## Di luar lingkup
 
-Jangan membuat hal berikut walaupun terlihat berguna: stok dan pembelian, unggah foto nota, pembacaan chat WhatsApp, antrean review, gabung barang, ekspor, cetak struk, grafik, pendaftaran pengguna, lupa kata sandi, hak akses, mode offline, API JSON, menghapus transaksi yang bukan draf, saluran selain Toko, harga terpisah eceran/grosir, Algolia/Scout/Meilisearch/Typesense atau paket pencarian lain.
+Jangan membuat hal berikut walaupun terlihat berguna: stok dan pembelian, unggah foto nota, pembacaan chat WhatsApp, antrean review, gabung barang, ekspor, cetak struk, grafik, pendaftaran pengguna, lupa kata sandi, hak akses, API JSON selain `/sync/pull` dan `/sync/push`, menghapus transaksi yang bukan draf, saluran selain Toko, harga terpisah eceran/grosir, Algolia/Scout/Meilisearch/Typesense atau paket pencarian lain.
 
 ## Larangan
 
@@ -181,6 +202,7 @@ File dibuat: <daftar>
 File diubah: <daftar>
 Hasil php artisan test: <jumlah lulus dan gagal>
 Hasil npm run build: <berhasil atau gagal>
+Hasil npm run typecheck / test:unit / test:e2e: <sejak tugas 43, lihat 00b bagian 12>
 Kriteria selesai: <tiap butir, terpenuhi atau tidak>
 Hal yang tidak bisa dikerjakan atau menyimpang dari instruksi: <daftar, atau "tidak ada">
 ```

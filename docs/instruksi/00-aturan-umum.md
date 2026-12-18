@@ -2,6 +2,8 @@
 
 Baca file ini sampai habis sebelum mengerjakan file tugas mana pun. Aturan di sini berlaku untuk semua tugas.
 
+> **Tugas 43 dan sesudahnya:** setelah file ini, baca juga `00b-aturan-react-offline.md`. File itu mengubah sebagian aturan di sini (tech stack, paket, Tailwind, Livewire, mode offline) untuk migrasi ke Inertia + React dan offline-first. Jika bertentangan, `00b` yang berlaku.
+
 ## 1. Peran Anda
 
 Anda adalah programmer Laravel. Anda mengerjakan satu file tugas dalam satu waktu. Kerjakan persis yang tertulis. Jangan menambah fitur, paket, tabel, atau kolom yang tidak diminta.
@@ -44,8 +46,8 @@ Yang TIDAK dibuat. Jangan membuatnya walaupun terlihat berguna:
 - Gabung barang.
 - Ekspor CSV, cetak struk.
 - Pendaftaran pengguna, lupa kata sandi, peran dan hak akses.
-- Mode offline, PWA.
-- API JSON.
+- Mode offline, PWA (sampai tugas 50; dibuat di tugas 51 sampai 58, lihat `00b-aturan-react-offline.md`).
+- API JSON (kecuali `/sync/pull` dan `/sync/push` sejak tugas 51).
 - Menghapus transaksi yang sudah dikonfirmasi atau dibatalkan. Yang boleh dihapus hanya draf.
 - Mesin atau layanan pencarian luar (Algolia, Meilisearch, Typesense, Laravel Scout) dan full text search khusus database.
 - Harga pelanggan dalam bentuk potongan atau persen, dan perubahan harga massal dalam persen.
