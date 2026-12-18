@@ -10,6 +10,7 @@ use App\Models\ProductPrice;
 use App\Models\User;
 use App\Services\CustomerPriceService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
 class CustomerPriceTest extends TestCase
@@ -190,13 +191,20 @@ class CustomerPriceTest extends TestCase
 
         $this->get("/customers/{$customer->id}")
             ->assertOk()
-            ->assertSee('Harga khusus')
-            ->assertSee('GULA')
-            ->assertSee('Harga umum: Rp18.000')
-            ->assertSee('Rp17.000')
-            ->assertSee('Riwayat harga khusus')
-            ->assertSee('Langganan')
-            ->assertSee('Simpan harga khusus');
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('customers/show')
+                ->where('specialPrices', [[
+                    'product_id' => $gula->id,
+                    'name' => 'GULA',
+                    'unit' => $gula->unit,
+                    'general_price' => 18000,
+                    'customer_price' => 17000,
+                ]])
+                ->has('priceHistory', 1)
+                ->where('priceHistory.0.product_name', 'GULA')
+                ->where('priceHistory.0.sell_price', 17000)
+                ->where('priceHistory.0.note', 'Langganan')
+                ->where('selectableProducts.0.id', $gula->id));
     }
 
     public function test_customer_page_without_special_price(): void
@@ -205,7 +213,6 @@ class CustomerPriceTest extends TestCase
 
         $this->get("/customers/{$customer->id}")
             ->assertOk()
-            ->assertSee('Belum ada harga khusus.')
-            ->assertDontSee('Riwayat harga khusus');
+            ->assertInertia(fn (Assert $page) => $page->has('specialPrices', 0)->has('priceHistory', 0));
     }
 }

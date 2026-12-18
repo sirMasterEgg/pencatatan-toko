@@ -76,8 +76,11 @@ class CustomerNameTest extends TestCase
     {
         $customer = Customer::factory()->create(['name' => 'BU SARI', 'address' => 'JL. MAWAR 1']);
 
-        $this->get('/customers?q=sari')->assertOk()->assertSee('BU SARI - JL. MAWAR 1');
-        $this->get("/customers/{$customer->id}")->assertOk()->assertSee('<h1 class="h4 mb-0">BU SARI - JL. MAWAR 1</h1>', false);
+        // Halaman pelanggan React (sejak tugas 48).
+        $this->get('/customers?q=sari')->assertOk()->assertInertia(fn (Assert $page) => $page
+            ->where('customers.data.0.display_name', 'BU SARI - JL. MAWAR 1'));
+        $this->get("/customers/{$customer->id}")->assertOk()->assertInertia(fn (Assert $page) => $page
+            ->where('customer.display_name', 'BU SARI - JL. MAWAR 1'));
     }
 
     public function test_transaction_pages_show_display_name(): void
@@ -119,10 +122,10 @@ class CustomerNameTest extends TestCase
 
     public function test_name_and_address_inputs_are_shown_in_uppercase(): void
     {
+        // Kolom nama dan alamat berkelas "uppercase" di customer-form-fields.tsx (diperiksa di tes e2e pelanggan-react.spec.js).
         $this->get('/customers/create')
             ->assertOk()
-            ->assertSee('id="name" name="name" value="" class="form-control text-uppercase', false)
-            ->assertSee('id="address" name="address" value="" class="form-control text-uppercase', false);
+            ->assertInertia(fn (Assert $page) => $page->component('customers/create'));
     }
 
     public function test_migration_uppercases_existing_names_and_addresses(): void

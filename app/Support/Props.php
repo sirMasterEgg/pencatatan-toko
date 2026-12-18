@@ -2,6 +2,9 @@
 
 namespace App\Support;
 
+use App\Enums\SaleType;
+use App\Models\Customer;
+use App\Models\CustomerPrice;
 use App\Models\Product;
 use App\Models\ProductPrice;
 use App\Models\TransactionItem;
@@ -156,5 +159,59 @@ class Props
             'unit' => $item->unit,
             'unit_price' => $item->unit_price,
         ];
+    }
+
+    /**
+     * Pelanggan untuk daftar, detail, dan form ubah (tugas 48).
+     */
+    public static function customer(Customer $customer): array
+    {
+        return [
+            'id' => $customer->id,
+            'name' => $customer->name,
+            'display_name' => $customer->displayName(),
+            'phone' => $customer->phone,
+            'address' => $customer->address,
+            'note' => $customer->note,
+            'sale_type' => $customer->sale_type->value,
+            'sale_type_label' => $customer->sale_type->label(),
+        ];
+    }
+
+    /**
+     * Satu baris riwayat harga pelanggan (tugas 48). Butuh relasi product. sell_price null berarti dihentikan.
+     */
+    public static function customerPrice(CustomerPrice $price): array
+    {
+        return [
+            'id' => $price->id,
+            'effective_from' => $price->effective_from->format('d/m/Y H:i'),
+            'product_name' => $price->product->name,
+            'sell_price' => $price->sell_price,
+            'note' => $price->note,
+        ];
+    }
+
+    /**
+     * Transaksi di halaman pelanggan (tugas 48): tanggal, nomor, total, status transaksi.
+     */
+    public static function customerTransaction(Transaction $transaction): array
+    {
+        return [
+            'id' => $transaction->id,
+            'number' => $transaction->number,
+            'transacted_at' => $transaction->transacted_at->format('d/m/Y H:i'),
+            'total' => $transaction->total,
+            'status' => $transaction->status->value,
+            'status_label' => $transaction->status->label(),
+        ];
+    }
+
+    /**
+     * Pilihan jenis penjualan (Eceran, Grosir) untuk <select> (tugas 48).
+     */
+    public static function saleTypes(): array
+    {
+        return collect(SaleType::cases())->map(fn (SaleType $type) => ['value' => $type->value, 'label' => $type->label()])->all();
     }
 }

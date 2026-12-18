@@ -6,6 +6,7 @@ use App\Models\Customer;
 use App\Models\User;
 use App\Services\CustomerService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
 class CustomerTest extends TestCase
@@ -146,7 +147,8 @@ class CustomerTest extends TestCase
     {
         $customer = Customer::factory()->create();
 
-        $this->get('/customers/create')->assertOk()->assertSee('Simpan dan tambah lagi');
-        $this->get("/customers/{$customer->id}/edit")->assertOk()->assertDontSee('Simpan dan tambah lagi');
+        // Tombol ada di pages/customers/create.tsx dan tidak ada di edit.tsx (diperiksa di tes e2e).
+        $this->get('/customers/create')->assertOk()->assertInertia(fn (Assert $page) => $page->component('customers/create'));
+        $this->get("/customers/{$customer->id}/edit")->assertOk()->assertInertia(fn (Assert $page) => $page->component('customers/edit'));
     }
 }

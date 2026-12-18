@@ -89,3 +89,15 @@ export type Product = {
     sell_price: number | null;
     cost_price: number | null;
 };
+
+/** Pelanggan dari App\Support\Props::customer() (tugas 48). */
+export type Customer = {
+    id: number;
+    name: string;
+    display_name: string;
+    phone: string | null;
+    address: string | null;
+    note: string | null;
+    sale_type: 'retail' | 'wholesale';
+    sale_type_label: string;
+};

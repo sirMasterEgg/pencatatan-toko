@@ -12,6 +12,7 @@ use App\Models\Transaction;
 use App\Models\User;
 use App\Services\TransactionService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Inertia\Testing\AssertableInertia as Assert;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -86,8 +87,12 @@ class SaleTypeTest extends TestCase
         $customer = Customer::sole();
         $this->assertSame(SaleType::Wholesale, $customer->sale_type);
 
-        $this->get('/customers/'.$customer->id)->assertOk()->assertSeeInOrder(['Jenis penjualan bawaan', 'Grosir']);
-        $this->get('/customers/'.$customer->id.'/edit')->assertOk()->assertSee('<option value="wholesale" selected>Grosir</option>', false);
+        $this->get('/customers/'.$customer->id)->assertOk()->assertInertia(fn (Assert $page) => $page
+            ->where('customer.sale_type', 'wholesale')
+            ->where('customer.sale_type_label', 'Grosir'));
+        $this->get('/customers/'.$customer->id.'/edit')->assertOk()->assertInertia(fn (Assert $page) => $page
+            ->where('customer.sale_type', 'wholesale')
+            ->where('saleTypes', [['value' => 'retail', 'label' => 'Eceran'], ['value' => 'wholesale', 'label' => 'Grosir']]));
 
         $this->put('/customers/'.$customer->id, ['name' => 'Toko Maju'])->assertSessionHasNoErrors();
         $this->assertSame(SaleType::Retail, $customer->fresh()->sale_type);
