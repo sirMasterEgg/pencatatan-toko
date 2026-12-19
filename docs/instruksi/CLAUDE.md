@@ -4,10 +4,10 @@ Aplikasi pencatatan penjualan untuk satu toko kecil, dipakai pemilik lewat HP. P
 
 ## Cara kerja di proyek ini
 
-- Pekerjaan dibagi menjadi file tugas di `docs/instruksi/`, bernomor `01` sampai `67`. Kerjakan satu file tugas dalam satu waktu, sesuai urutan.
+- Pekerjaan dibagi menjadi file tugas di `docs/instruksi/`, bernomor `01` sampai `71`. Kerjakan satu file tugas dalam satu waktu, sesuai urutan.
 - Sebelum mengerjakan tugas, baca `docs/instruksi/00-aturan-umum.md`. File itu memuat kamus istilah lengkap dan daftar semua rute.
 - Untuk tugas 43 sampai 60 (migrasi ke Inertia + React + TypeScript + Tailwind/shadcn, PWA, dan offline-first), baca juga `docs/instruksi/00b-aturan-react-offline.md`. Jika bertentangan dengan file ini atau `00-aturan-umum.md`, `00b` yang berlaku.
-- Untuk tugas 61 sampai 67 (tiga tampilan: HP, tablet, laptop; panduan Android/iOS dan keyboard), baca juga `docs/instruksi/00c-aturan-tampilan-tiga-layar.md` setelah `00b`. Jika bertentangan, `00c` yang berlaku.
+- Untuk tugas 61 sampai 71 (tiga tampilan: HP, tablet, laptop; panduan Android/iOS dan keyboard), baca juga `docs/instruksi/00c-aturan-tampilan-tiga-layar.md` setelah `00b`. Jika bertentangan, `00c` yang berlaku.
 - Kerjakan persis yang tertulis di file tugas. Jangan menambah fitur, paket, tabel, atau kolom.
 - Jika instruksi tidak bisa dijalankan atau saling bertentangan, berhenti dan laporkan. Jangan mengarang jalan keluar.
 - Setelah selesai, jalankan semua perintah di bagian "Kriteria selesai" pada file tugas, lalu tulis laporan sesuai format di bawah.
@@ -111,6 +111,10 @@ Livewire 4:
 29. Operasi dari perangkat diproses sekali saja (`sync_operations`), berurutan, masing-masing dalam `DB::transaction` sendiri (sejak tugas 51).
 30. Perubahan dari perangkat membawa `base_version`. Versi berbeda, atau transaksi yang sudah tidak bisa diubah, menjadi konflik: yang pertama sinkron menang, data server tidak berubah (sejak tugas 51).
 31. Perubahan yang ditolak atau kalah konflik disimpan di tabel lokal `problems` dan tampil di "Perlu ditinjau" sampai ditutup (sejak tugas 58).
+32. Jumlah per baris paling banyak 999.999 dan harga paling banyak Rp999.999.999 (`config/shop.php`, `lib/limits.ts`). Angkanya sama di server dan perangkat (sejak tugas 68).
+33. Galat tak terduga saat memproses satu operasi sinkron menjadi `rejected` dan masuk "Perlu ditinjau". Operasi lain tetap diproses. Hanya `DeadlockException` yang dibiarkan 500 agar perangkat mengirim ulang (sejak tugas 68).
+34. Barang dan pelanggan yang belum dikenal server (`id` null di perangkat) selalu dikirim lengkap bersama transaksi yang memakainya, atau pembuatannya dikirim lebih dulu (sejak tugas 69).
+35. Operasi yang sudah pernah dikirim (`sent`) tidak diubah lagi. Ubahan berikutnya menjadi operasi susulan. Perangkat tidak boleh bentrok dengan perubahannya sendiri, dan perubahan perangkat lain tetap konflik (sejak tugas 70).
 
 ## Sejak tugas 43 (ringkas, lengkapnya di `00b`)
 
@@ -129,6 +133,13 @@ Livewire 4:
 - Isi, teks, props, rute, dan logika tidak berubah di tugas 61 sampai 67.
 - Sejak tugas 66: `<html data-platform>` dari `lib/platform.ts`, varian CSS `ios:`. Tombol Catat melayang (Android) atau di navbar (iOS), tombol "Kembali" dari `backTarget()`. Jarak aman layar dengan `env(safe-area-inset-*)`.
 - Sejak tugas 67: `<html data-keyboard="open">` dari `lib/keyboard.ts`, varian CSS `keyboard:`. Jangan menyembunyikan menu bawah hanya karena `:focus`. Kolom dan tombol 44px di HP.
+
+## Sejak tugas 68 (perbaikan sinkron)
+
+- Isian transaksi dilengkapi `embedUnsent()` (`lib/unsent.ts`) tepat sebelum `enqueue()`. Jangan mengirim `product_uuid` atau uuid pelanggan yang `id`-nya masih null tanpa itu.
+- Urutan kirim dihitung `sendOrder()`. Jangan mengubah `seq` di antrean.
+- Jangan mengubah operasi bertanda `sent`. Semua penggabungan hanya lewat `enqueue()`.
+- Urutkan transaksi lokal dengan `recentTransactions()`, bukan `orderBy('transacted_at')`, karena format waktunya campuran.
 
 ## Batas tanggung jawab kelas
 

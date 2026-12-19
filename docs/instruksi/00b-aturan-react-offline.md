@@ -95,6 +95,8 @@ Sejak tugas 59: semua halaman React, tidak ada Blade lain selain `inertia.blade.
 - Harga lokal yang belum tersinkron memakai kunci `l:...` (lihat tugas 53, 55, 57). Baris dari server memakai `s:<id>`.
 - Aturan yang dipakai di perangkat dan di server harus sama persis: pencarian barang (`lib/search.ts` = `ProductSearchService`), harga berlaku (`lib/local-queries.ts`), nomor HP (`lib/phone.ts`), validasi form (`lib/transaction-form.ts`, `lib/bulk-form.ts`, `lib/catalog-save.ts` = validasi server). Jika salah satu diubah, yang lain wajib ikut diubah di tugas yang sama.
 - Server tetap sumber kebenaran: semua operasi divalidasi ulang dan ditulis lewat service yang sudah ada (`SyncService` hanya menerjemahkan uuid).
+- Sejak tugas 69: transaksi yang dicatat di perangkat melewati `embedUnsent()` dari `lib/unsent.ts` sebelum `enqueue()`, agar barang dan pelanggan yang belum dikenal server ikut dikirim lengkap.
+- Sejak tugas 70: operasi di antrean yang bertanda `sent` tidak boleh diubah. Ubahan berikutnya dicatat `enqueue()` sebagai operasi susulan.
 - Skema database lokal: jangan mengubah `db.version(1)`. Perubahan skema memakai `db.version(2)` dan seterusnya.
 
 ## 7. Aturan bisnis tambahan
@@ -104,7 +106,11 @@ Melanjutkan `00-aturan-umum.md` bagian 8.
 28. `products`, `customers`, dan `transactions` punya `uuid` (unik) dan `version` (naik setiap perubahan, termasuk perubahan tag barang lewat `markSyncChanged`). Baris yang dihapus dicatat di `sync_deletions` (tugas 51).
 29. Operasi dari perangkat diproses sekali saja (`sync_operations`), berurutan, dan masing-masing dalam `DB::transaction` sendiri (tugas 51).
 30. Ubah transaksi, hapus draf, ubah barang, dan ubah pelanggan dari perangkat membawa `base_version`. Jika berbeda dengan versi server, atau transaksi sudah tidak bisa diubah, hasilnya konflik dan data server tidak berubah (tugas 51).
-31. Perubahan yang ditolak atau kalah konflik disimpan di tabel lokal `problems` dan ditampilkan di "Perlu ditinjau" sampai pemilik menutupnya (tugas 58).
+31. Perubahan yang ditolak atau kalah konflik disimpan di tabel lokal `problems` dan ditampilkan di "Perlu ditinjau" sampai pemilik menutupnya (tugas 58). Kartu pembuatan yang ditolak juga hilang setelah datanya diperbaiki dan diterima server (tugas 69).
+32. Jumlah per baris paling banyak 999.999 dan harga paling banyak Rp999.999.999 (`config/shop.php`, `lib/limits.ts`). Angkanya sama di server dan perangkat (sejak tugas 68).
+33. Galat tak terduga saat memproses satu operasi sinkron menjadi `rejected` dan masuk "Perlu ditinjau". Operasi lain tetap diproses. Hanya `DeadlockException` yang dibiarkan 500 agar perangkat mengirim ulang (sejak tugas 68).
+34. Barang dan pelanggan yang belum dikenal server (`id` null di perangkat) selalu dikirim lengkap bersama transaksi yang memakainya, atau pembuatannya dikirim lebih dulu (sejak tugas 69).
+35. Operasi yang sudah pernah dikirim (`sent`) tidak diubah lagi. Ubahan berikutnya menjadi operasi susulan. Perangkat tidak boleh bentrok dengan perubahannya sendiri, dan perubahan perangkat lain tetap konflik (sejak tugas 70).
 
 ## 8. Tes
 
