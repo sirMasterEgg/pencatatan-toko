@@ -21,13 +21,23 @@ php artisan test --filter=NamaTes     # jalankan satu tes
 npm run build                         # bangun aset (wajib sebelum php artisan test)
 npm run test:e2e                      # tes e2e Playwright, perlu npm run build lebih dulu
 npm run typecheck                     # pemeriksaan TypeScript (sejak tugas 43)
-npm run test:unit                     # tes Vitest di tests/js (sejak tugas 53)
-npm run dev                           # mode pengembangan aset
+npm run test:unit                     # tes Vitest di tests/js lewat vp test (sejak tugas 53)
+npm run check                         # vp check: format (Oxfmt) dan lint (Oxlint), npm run check:fix untuk merapikan
+composer lint                         # rapikan gaya kode PHP dengan Pint (lint:check hanya memeriksa)
+composer types:check                  # PHPStan level 7, kesalahan lama di phpstan-baseline.neon
+npm run dev                           # mode pengembangan aset (vp dev)
 php artisan serve                     # jalankan aplikasi
 php artisan migrate:fresh --seed      # ulang database (OWNER_PASSWORD di .env harus terisi)
 php artisan route:list                # daftar rute
 php artisan make:livewire Nama --class  # SELALU pakai --class (hanya sampai tugas 42)
 ```
+
+## Sejak pindah ke Vite+
+
+- Konfigurasi Vite, Vitest, lint, dan format ada di satu file `vite.config.ts` (impor dari `vite-plus`). `vite.config.js` dan `vitest.config.ts` yang disebut file tugas lama sudah tidak ada.
+- Tes TypeScript mengimpor dari `vite-plus/test`, bukan `vitest`.
+- Komponen shadcn/ui di `resources/js/components/ui/` dikecualikan dari lint dan format. `components.json` dipakai `npx shadcn add`.
+- `public/hot` yang tertinggal setelah `npm run dev` dihentikan membuat halaman memuat aset dari dev server yang sudah mati (tes e2e gagal di halaman login). Hapus file itu.
 
 ## Tech stack
 

@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vite-plus/test';
 import { LocalDatabase } from '@/lib/db';
 import { enqueue } from '@/lib/sync';
 import {
@@ -25,8 +25,20 @@ import type { LocalTransaction } from '@/types/local';
 // (TransactionFormTest, TransactionTimeTest, TransactionSaveAndNewTest, dan sebagian AutoRowTest,
 // CustomerPriceTransactionTest, PartialPaymentTest, SaleTypeTest).
 
-const row = (patch: Partial<FormRow>): FormRow => ({ ...emptyRow(), mode: 'existing', product_uuid: 'gula', name: 'GULA', unit: 'kg', list_price: 18000, unit_price: '18.000', ...patch });
-const form = (patch: Partial<FormState> = {}): FormState => ({ ...emptyForm(new Date('2026-12-17T10:00:00')), ...patch });
+const row = (patch: Partial<FormRow>): FormRow => ({
+    ...emptyRow(),
+    mode: 'existing',
+    product_uuid: 'gula',
+    name: 'GULA',
+    unit: 'kg',
+    list_price: 18000,
+    unit_price: '18.000',
+    ...patch,
+});
+const form = (patch: Partial<FormState> = {}): FormState => ({
+    ...emptyForm(new Date('2026-12-17T10:00:00')),
+    ...patch,
+});
 
 describe('baris barang (tugas 38)', () => {
     it('form baru punya satu baris kosong; baris kosong baru muncul setelah mengetik', () => {
@@ -52,7 +64,11 @@ describe('hitungan', () => {
     });
 
     it('total dan sisa bayar sebagian', () => {
-        const state = form({ items: [row({ quantity: '2' }), row({ unit_price: '5.000' }), emptyRow()], paymentStatus: 'partial', paidAmount: '10.000' });
+        const state = form({
+            items: [row({ quantity: '2' }), row({ unit_price: '5.000' }), emptyRow()],
+            paymentStatus: 'partial',
+            paidAmount: '10.000',
+        });
         expect(total(state)).toBe(41000);
         expect(remaining(state)).toBe(31000);
     });
@@ -63,7 +79,9 @@ describe('validasi (sama dengan TransactionService)', () => {
         expect(validateForm(form({ items: [{ ...emptyRow(), search: 'gula' }, emptyRow()] }), [])).toEqual({
             'items.0.search': 'Pilih barang dari daftar atau buat sebagai barang baru.',
         });
-        expect(validateForm(form({ items: [emptyRow()] }), [])).toEqual({ items: 'Pilih atau buat barang terlebih dahulu.' });
+        expect(validateForm(form({ items: [emptyRow()] }), [])).toEqual({
+            items: 'Pilih atau buat barang terlebih dahulu.',
+        });
     });
 
     it('jumlah, harga, diskon, dan satuan bilangan bulat', () => {
@@ -116,7 +134,9 @@ describe('validasi (sama dengan TransactionService)', () => {
 
     it('bayar sebagian wajib lebih dari 0 dan kurang dari total', () => {
         const base = { items: [row({})], paymentStatus: 'partial' as const };
-        expect(validateForm(form({ ...base, paidAmount: '' }), ['kg']).paid_amount).toBe('Isi nominal yang sudah dibayar.');
+        expect(validateForm(form({ ...base, paidAmount: '' }), ['kg']).paid_amount).toBe(
+            'Isi nominal yang sudah dibayar.',
+        );
         expect(validateForm(form({ ...base, paidAmount: '18.000' }), ['kg']).paid_amount).toBe(
             'Nominal dibayar harus kurang dari total. Pilih "Lunas" jika sudah dibayar penuh.',
         );
@@ -135,12 +155,18 @@ describe('harga pelanggan (tugas 18)', () => {
     it('ganti pelanggan: harga yang belum diubah mengikuti acuan baru, harga ketikan tetap', () => {
         const untouched = row({ key: 'a', product_uuid: 'gula' });
         const typed = row({ key: 'b', product_uuid: 'teh', list_price: 5000, unit_price: '4.500' });
-        const withCustomer = applyCustomerPrices(form({ customerMode: 'existing', items: [untouched, typed] }), { gula: 17000, teh: 4000 });
+        const withCustomer = applyCustomerPrices(form({ customerMode: 'existing', items: [untouched, typed] }), {
+            gula: 17000,
+            teh: 4000,
+        });
 
         expect(withCustomer[0]).toMatchObject({ unit_price: '17.000', customer_price: 17000 });
         expect(withCustomer[1]).toMatchObject({ unit_price: '4.500', customer_price: 4000 });
 
-        const cleared = applyCustomerPrices(form({ customerMode: 'none', items: [{ ...withCustomer[0], price_mode: 'customer_price' }] }), {});
+        const cleared = applyCustomerPrices(
+            form({ customerMode: 'none', items: [{ ...withCustomer[0], price_mode: 'customer_price' }] }),
+            {},
+        );
         expect(cleared[0]).toMatchObject({ unit_price: '18.000', customer_price: null, price_mode: 'this_only' });
     });
 
@@ -153,10 +179,13 @@ describe('harga pelanggan (tugas 18)', () => {
 describe('isian operasi untuk /sync/push', () => {
     it('waktu otomatis memakai waktu saat simpan, waktu manual memakai isian', () => {
         const saved = new Date('2026-12-17T10:30:00');
-        expect(operationData(form({ autoTime: true, items: [row({})] }), saved).transacted_at).toBe(saved.toISOString());
-        expect(operationData(form({ autoTime: false, transactedAt: '2026-12-15T08:00', items: [row({})] }), saved).transacted_at).toBe(
-            new Date('2026-12-15T08:00').toISOString(),
+        expect(operationData(form({ autoTime: true, items: [row({})] }), saved).transacted_at).toBe(
+            saved.toISOString(),
         );
+        expect(
+            operationData(form({ autoTime: false, transactedAt: '2026-12-15T08:00', items: [row({})] }), saved)
+                .transacted_at,
+        ).toBe(new Date('2026-12-15T08:00').toISOString());
     });
 
     it('barang lama, barang baru, pelanggan baru, dan nominal bayar', () => {
@@ -169,7 +198,18 @@ describe('isian operasi untuk /sync/push', () => {
                 customerName: 'Bu Sari',
                 customerPhone: '0812',
                 customerAddress: 'Jl. A',
-                items: [row({ quantity: '1,5', price_mode: 'new_price' }), row({ mode: 'new', product_uuid: 'p-baru', name: 'Kopi', unit: 'pak', cost_price: '1.500', unit_price: '2.000' }), emptyRow()],
+                items: [
+                    row({ quantity: '1,5', price_mode: 'new_price' }),
+                    row({
+                        mode: 'new',
+                        product_uuid: 'p-baru',
+                        name: 'Kopi',
+                        unit: 'pak',
+                        cost_price: '1.500',
+                        unit_price: '2.000',
+                    }),
+                    emptyRow(),
+                ],
             }),
         );
 
@@ -177,7 +217,12 @@ describe('isian operasi untuk /sync/push', () => {
         expect(data.customer).toEqual({ uuid: 'c-baru', name: 'Bu Sari', phone: '0812', address: 'Jl. A' });
         expect(data.items).toEqual([
             { quantity: '1.5', unit_price: 18000, discount: 0, product_uuid: 'gula', price_mode: 'new_price' },
-            { quantity: '1', unit_price: 2000, discount: 0, new_product: { uuid: 'p-baru', name: 'Kopi', unit: 'pak', cost_price: 1500 } },
+            {
+                quantity: '1',
+                unit_price: 2000,
+                discount: 0,
+                new_product: { uuid: 'p-baru', name: 'Kopi', unit: 'pak', cost_price: 1500 },
+            },
         ]);
     });
 });
@@ -197,7 +242,10 @@ describe('simpan lokal dan kirim', () => {
             customerUuid: 'c-baru',
             customerName: 'bu sari',
             customerPhone: '0812-1',
-            items: [row({ mode: 'new', product_uuid: 'p-baru', name: 'kopi  bubuk', unit: 'pak', unit_price: '2.000' }), emptyRow()],
+            items: [
+                row({ mode: 'new', product_uuid: 'p-baru', name: 'kopi  bubuk', unit: 'pak', unit_price: '2.000' }),
+                emptyRow(),
+            ],
         });
 
         await saveLocal(db, state, 'draft');
@@ -232,9 +280,13 @@ describe('simpan lokal dan kirim', () => {
 
         expect(result.kind).toBe('saved');
         if (result.kind === 'saved') {
-            expect(successMessage(result.record, 'confirmed', null)).toBe('Transaksi TRX-20261217-007 berhasil disimpan.');
+            expect(successMessage(result.record, 'confirmed', null)).toBe(
+                'Transaksi TRX-20261217-007 berhasil disimpan.',
+            );
             expect(successMessage(result.record, 'draft', null)).toBe('Draf TRX-20261217-007 berhasil disimpan.');
-            expect(successMessage(result.record, 'confirmed', 'confirmed')).toBe('Transaksi TRX-20261217-007 berhasil diperbarui.');
+            expect(successMessage(result.record, 'confirmed', 'confirmed')).toBe(
+                'Transaksi TRX-20261217-007 berhasil diperbarui.',
+            );
         }
     });
 
@@ -245,15 +297,24 @@ describe('simpan lokal dan kirim', () => {
                 const [op] = await db.outbox.toArray();
                 await db.outbox.clear();
                 await db.problems.add({
-                    op_id: op.id, type: op.type, status: 'rejected', message: 'Diskon melebihi nilai baris.',
-                    errors: { 'items.0.discount': ['Diskon melebihi nilai baris.'] }, payload: op.payload, created_at: new Date().toISOString(),
+                    op_id: op.id,
+                    type: op.type,
+                    status: 'rejected',
+                    message: 'Diskon melebihi nilai baris.',
+                    errors: { 'items.0.discount': ['Diskon melebihi nilai baris.'] },
+                    payload: op.payload,
+                    created_at: new Date().toISOString(),
                 });
             },
         };
 
         const result = await submitTransaction(db, engine, state, 'confirmed', true);
 
-        expect(result).toEqual({ kind: 'rejected', errors: { 'items.0.discount': 'Diskon melebihi nilai baris.' }, message: 'Diskon melebihi nilai baris.' });
+        expect(result).toEqual({
+            kind: 'rejected',
+            errors: { 'items.0.discount': 'Diskon melebihi nilai baris.' },
+            message: 'Diskon melebihi nilai baris.',
+        });
         expect(await db.transactions.count()).toBe(0);
         expect(await db.products.count()).toBe(0);
         expect(await db.problems.count()).toBe(0);
@@ -262,7 +323,11 @@ describe('simpan lokal dan kirim', () => {
     it('ubah draf yang belum terkirim digabung ke operasi pembuatannya', async () => {
         const state = form({ items: [row({})] });
         await saveLocal(db, state, 'draft');
-        await saveLocal(db, { ...state, editing: true, originalStatus: 'draft', baseVersion: 1, note: 'ubah' }, 'confirmed');
+        await saveLocal(
+            db,
+            { ...state, editing: true, originalStatus: 'draft', baseVersion: 1, note: 'ubah' },
+            'confirmed',
+        );
 
         const ops = await db.outbox.toArray();
         expect(ops).toHaveLength(1);
@@ -275,22 +340,76 @@ describe('simpan lokal dan kirim', () => {
     it('form ubah diisi dari transaksi lokal: waktu asli, jenis penjualan nota, nominal sebagian, baris kosong', async () => {
         const base = { id: 1, code: null, tags: [], version: 1, created_at: null };
         await db.products.put({ ...base, uuid: 'gula', name: 'GULA', unit: 'kg', status: 'active' });
-        await db.productPrices.put({ key: 's:1', id: 1, product_uuid: 'gula', sell_price: 19000, cost_price: null, effective_from: '2026-01-01T00:00:00Z', note: null });
-        await db.customers.put({ uuid: 'c1', id: 1, name: 'BU SARI', phone: null, address: 'JL. A', note: null, sale_type: 'retail', version: 1 });
+        await db.productPrices.put({
+            key: 's:1',
+            id: 1,
+            product_uuid: 'gula',
+            sell_price: 19000,
+            cost_price: null,
+            effective_from: '2026-01-01T00:00:00Z',
+            note: null,
+        });
+        await db.customers.put({
+            uuid: 'c1',
+            id: 1,
+            name: 'BU SARI',
+            phone: null,
+            address: 'JL. A',
+            note: null,
+            sale_type: 'retail',
+            version: 1,
+        });
         const transaction: LocalTransaction = {
-            uuid: 't1', id: 5, number: 'TRX-1', transacted_at: '2026-12-15T08:00:00+07:00', customer_uuid: 'c1', sale_type: 'wholesale',
-            status: 'confirmed', payment_status: 'partial', total: 27000, paid_amount: 10000, note: 'catatan', input_source: 'form', archived: false,
-            version: 4, items: [{ product_uuid: 'gula', quantity: 1.5, unit: 'kg', unit_price: 18000, list_price: 18000, customer_price: null, discount: 0, subtotal: 27000 }],
+            uuid: 't1',
+            id: 5,
+            number: 'TRX-1',
+            transacted_at: '2026-12-15T08:00:00+07:00',
+            customer_uuid: 'c1',
+            sale_type: 'wholesale',
+            status: 'confirmed',
+            payment_status: 'partial',
+            total: 27000,
+            paid_amount: 10000,
+            note: 'catatan',
+            input_source: 'form',
+            archived: false,
+            version: 4,
+            items: [
+                {
+                    product_uuid: 'gula',
+                    quantity: 1.5,
+                    unit: 'kg',
+                    unit_price: 18000,
+                    list_price: 18000,
+                    customer_price: null,
+                    discount: 0,
+                    subtotal: 27000,
+                },
+            ],
         };
 
         const state = await formFromTransaction(db, transaction);
 
         expect(state).toMatchObject({
-            uuid: 't1', editing: true, originalStatus: 'confirmed', baseVersion: 4, autoTime: false,
-            saleType: 'wholesale', paymentStatus: 'partial', paidAmount: '10.000', note: 'catatan',
-            customerMode: 'existing', customerUuid: 'c1', customerLabel: 'BU SARI - JL. A',
+            uuid: 't1',
+            editing: true,
+            originalStatus: 'confirmed',
+            baseVersion: 4,
+            autoTime: false,
+            saleType: 'wholesale',
+            paymentStatus: 'partial',
+            paidAmount: '10.000',
+            note: 'catatan',
+            customerMode: 'existing',
+            customerUuid: 'c1',
+            customerLabel: 'BU SARI - JL. A',
         });
         expect(state.items).toHaveLength(2);
-        expect(state.items[0]).toMatchObject({ quantity: '1,5', unit_price: '18.000', list_price: 19000, name: 'GULA' });
+        expect(state.items[0]).toMatchObject({
+            quantity: '1,5',
+            unit_price: '18.000',
+            list_price: 19000,
+            name: 'GULA',
+        });
     });
 });

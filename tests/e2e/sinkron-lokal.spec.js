@@ -31,17 +31,18 @@ test('sinkron mengisi database lokal dan menampilkan status', async ({ page }) =
     expect(await countLocal(page, 'outbox')).toBe(0);
 
     // Sinkron berjalan di latar: tunggu sampai barang baru ada di database lokal.
-    const hasProduct = () => page.evaluate(
-        (name) =>
-            new Promise((resolve) => {
-                const open = indexedDB.open('catatan-toko');
-                open.onsuccess = () => {
-                    const request = open.result.transaction('products').objectStore('products').getAll();
-                    request.onsuccess = () => resolve(request.result.some((row) => row.name === name));
-                };
-            }),
-        `LOKAL ${suffix}`,
-    );
+    const hasProduct = () =>
+        page.evaluate(
+            (name) =>
+                new Promise((resolve) => {
+                    const open = indexedDB.open('catatan-toko');
+                    open.onsuccess = () => {
+                        const request = open.result.transaction('products').objectStore('products').getAll();
+                        request.onsuccess = () => resolve(request.result.some((row) => row.name === name));
+                    };
+                }),
+            `LOKAL ${suffix}`,
+        );
     await expect.poll(hasProduct).toBe(true);
 
     // Ketuk status untuk sinkron lagi.

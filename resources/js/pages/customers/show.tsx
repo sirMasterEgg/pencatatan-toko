@@ -11,10 +11,29 @@ import { NativeSelect } from '@/components/ui/native-select';
 import { rupiah } from '@/lib/format';
 import type { Customer } from '@/types';
 
-type SpecialPrice = { product_id: number; name: string; unit: string; general_price: number | null; customer_price: number };
+type SpecialPrice = {
+    product_id: number;
+    name: string;
+    unit: string;
+    general_price: number | null;
+    customer_price: number;
+};
 type SelectableProduct = { id: number; name: string; unit: string; sell_price: number | null };
-type PriceHistoryRow = { id: number; effective_from: string; product_name: string; sell_price: number | null; note: string | null };
-type CustomerTransaction = { id: number; number: string; transacted_at: string; total: number; status: string; status_label: string };
+type PriceHistoryRow = {
+    id: number;
+    effective_from: string;
+    product_name: string;
+    sell_price: number | null;
+    note: string | null;
+};
+type CustomerTransaction = {
+    id: number;
+    number: string;
+    transacted_at: string;
+    total: number;
+    status: string;
+    status_label: string;
+};
 
 type Props = {
     customer: Customer;
@@ -47,7 +66,8 @@ function SpecialPriceForm({ customer, products }: { customer: Customer; products
                     <option value="">Pilih barang</option>
                     {products.map((product) => (
                         <option key={product.id} value={product.id}>
-                            {product.name} ({product.unit}){product.sell_price === null ? '' : ` - ${rupiah(product.sell_price)}`}
+                            {product.name} ({product.unit})
+                            {product.sell_price === null ? '' : ` - ${rupiah(product.sell_price)}`}
                         </option>
                     ))}
                 </NativeSelect>
@@ -67,7 +87,11 @@ function SpecialPriceForm({ customer, products }: { customer: Customer; products
                 error={form.errors.note}
                 hint="Jika barang sudah punya harga khusus, harga lama diganti mulai sekarang."
             >
-                <Input id="special_note" value={form.data.note} onChange={(e) => form.setData('note', e.target.value)} />
+                <Input
+                    id="special_note"
+                    value={form.data.note}
+                    onChange={(e) => form.setData('note', e.target.value)}
+                />
             </Field>
             <Button type="submit" disabled={form.processing}>
                 Simpan harga khusus
@@ -81,7 +105,15 @@ function statusVariant(status: string) {
 }
 
 // Detail pelanggan dan harga khusus (tugas 05, 17, 34; React sejak tugas 48).
-export default function CustomerShow({ customer, transactionCount, totalSpent, transactions, specialPrices, selectableProducts, priceHistory }: Props) {
+export default function CustomerShow({
+    customer,
+    transactionCount,
+    totalSpent,
+    transactions,
+    specialPrices,
+    selectableProducts,
+    priceHistory,
+}: Props) {
     function destroy() {
         if (window.confirm('Hapus pelanggan ini?')) {
             router.delete(`/customers/${customer.id}`);
@@ -139,19 +171,33 @@ export default function CustomerShow({ customer, transactionCount, totalSpent, t
                             ) : (
                                 <ul className="mb-3 divide-y rounded-md border">
                                     {specialPrices.map((price) => (
-                                        <li key={price.product_id} className="flex items-center justify-between gap-2 p-2" data-special-price>
+                                        <li
+                                            key={price.product_id}
+                                            className="flex items-center justify-between gap-2 p-2"
+                                            data-special-price
+                                        >
                                             <div>
-                                                <Link href={`/products/${price.product_id}`} className="font-semibold underline">
+                                                <Link
+                                                    href={`/products/${price.product_id}`}
+                                                    className="font-semibold underline"
+                                                >
                                                     {price.name}
                                                 </Link>{' '}
                                                 <small className="text-muted-foreground">({price.unit})</small>
                                                 <div className="text-sm text-muted-foreground">
-                                                    Harga umum: {price.general_price === null ? '-' : rupiah(price.general_price)}
+                                                    Harga umum:{' '}
+                                                    {price.general_price === null ? '-' : rupiah(price.general_price)}
                                                 </div>
                                             </div>
                                             <div className="text-right">
                                                 <div className="font-semibold">{rupiah(price.customer_price)}</div>
-                                                <Button type="button" variant="link" size="sm" className="h-auto p-0 text-destructive" onClick={() => stop(price.product_id)}>
+                                                <Button
+                                                    type="button"
+                                                    variant="link"
+                                                    size="sm"
+                                                    className="h-auto p-0 text-destructive"
+                                                    onClick={() => stop(price.product_id)}
+                                                >
                                                     Hentikan
                                                 </Button>
                                             </div>
@@ -160,7 +206,11 @@ export default function CustomerShow({ customer, transactionCount, totalSpent, t
                                 </ul>
                             )}
                             {/* key: form kembali kosong setelah harga tersimpan. */}
-                            <SpecialPriceForm key={priceHistory.length} customer={customer} products={selectableProducts} />
+                            <SpecialPriceForm
+                                key={priceHistory.length}
+                                customer={customer}
+                                products={selectableProducts}
+                            />
                         </CardContent>
                     </Card>
 
@@ -182,7 +232,9 @@ export default function CustomerShow({ customer, transactionCount, totalSpent, t
                                             <tr key={row.id} className="border-b last:border-0">
                                                 <td className="p-2">{row.effective_from}</td>
                                                 <td className="p-2">{row.product_name}</td>
-                                                <td className="p-2">{row.sell_price === null ? 'Dihentikan' : rupiah(row.sell_price)}</td>
+                                                <td className="p-2">
+                                                    {row.sell_price === null ? 'Dihentikan' : rupiah(row.sell_price)}
+                                                </td>
                                                 <td className="p-2">{row.note || '-'}</td>
                                             </tr>
                                         ))}
@@ -218,7 +270,9 @@ export default function CustomerShow({ customer, transactionCount, totalSpent, t
                                             </td>
                                             <td className="p-2">{rupiah(transaction.total)}</td>
                                             <td className="p-2">
-                                                <Badge variant={statusVariant(transaction.status)}>{transaction.status_label}</Badge>
+                                                <Badge variant={statusVariant(transaction.status)}>
+                                                    {transaction.status_label}
+                                                </Badge>
                                             </td>
                                         </tr>
                                     ))}

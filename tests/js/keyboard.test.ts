@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 import { isKeyboardOpen, isTextEntry, MIN_KEYBOARD_HEIGHT } from '@/lib/keyboard';
 
 describe('isTextEntry (tugas 67)', () => {

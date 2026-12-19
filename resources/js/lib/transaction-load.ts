@@ -48,7 +48,11 @@ export async function formFromTransaction(db: LocalDatabase, transaction: LocalT
         note: transaction.note ?? '',
         customerMode: customer ? 'existing' : 'none',
         customerUuid: customer?.uuid ?? null,
-        customerLabel: customer ? (customer.phone ? `${customerDisplayName(customer)} (${customer.phone})` : customerDisplayName(customer)) : '',
+        customerLabel: customer
+            ? customer.phone
+                ? `${customerDisplayName(customer)} (${customer.phone})`
+                : customerDisplayName(customer)
+            : '',
         items: ensureTrailingRow(items),
     };
 }
@@ -68,7 +72,9 @@ export async function ensureLocalTransaction(
         await db.transactions.put(record);
     }
 
-    const missingProduct = (await Promise.all(record.items.map((item) => db.products.get(item.product_uuid)))).some((row) => !row);
+    const missingProduct = (await Promise.all(record.items.map((item) => db.products.get(item.product_uuid)))).some(
+        (row) => !row,
+    );
     const missingCustomer = record.customer_uuid !== null && !(await db.customers.get(record.customer_uuid));
 
     if (missingProduct || missingCustomer) {

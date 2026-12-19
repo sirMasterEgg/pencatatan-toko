@@ -13,8 +13,8 @@ use App\Models\User;
 use App\Services\DailyReportService;
 use App\Services\TransactionService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Inertia\Testing\AssertableInertia as Assert;
 use Illuminate\Validation\ValidationException;
+use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
 class TransactionDraftAndEditTest extends TestCase

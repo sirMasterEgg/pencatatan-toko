@@ -8,7 +8,9 @@ async function goOffline(page, context) {
     await page.evaluate(async () => {
         await navigator.serviceWorker.ready;
         if (!navigator.serviceWorker.controller) {
-            await new Promise((resolve) => navigator.serviceWorker.addEventListener('controllerchange', resolve, { once: true }));
+            await new Promise((resolve) =>
+                navigator.serviceWorker.addEventListener('controllerchange', resolve, { once: true }),
+            );
         }
     });
     await expect(page.locator('[data-sync-status="idle"]')).toBeVisible();
@@ -176,7 +178,10 @@ test('barcode di kolom Jumlah ditolak di form dan transaksi berikutnya tetap ter
 
     const sell = async (quantity) => {
         await page.getByPlaceholder('Ketik nama barang').fill(name);
-        await page.getByRole('button', { name: new RegExp(name, 'i') }).first().click();
+        await page
+            .getByRole('button', { name: new RegExp(name, 'i') })
+            .first()
+            .click();
         await page.getByLabel('Jumlah').fill(quantity);
         await page.getByRole('button', { name: 'Simpan transaksi' }).click();
     };

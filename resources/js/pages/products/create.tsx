@@ -6,7 +6,15 @@ import { ProductFormFields, type ProductFormData } from '@/components/product-fo
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 
-const empty: ProductFormData = { name: '', unit: '', tags: [], code: '', sell_price: '', cost_price: '', status: 'active' };
+const empty: ProductFormData = {
+    name: '',
+    unit: '',
+    tags: [],
+    code: '',
+    sell_price: '',
+    cost_price: '',
+    status: 'active',
+};
 
 // Tambah barang (tugas 04 dan 11, React sejak tugas 46).
 // "Simpan" kembali ke daftar barang, "Simpan dan tambah lagi" membuka form kosong lagi.
@@ -59,7 +67,12 @@ export default function ProductCreate({ units, tagOptions }: { units: string[]; 
                             <Button type="submit" disabled={form.processing}>
                                 Simpan
                             </Button>
-                            <Button type="button" variant="outline" disabled={form.processing} onClick={() => save('add_another')}>
+                            <Button
+                                type="button"
+                                variant="outline"
+                                disabled={form.processing}
+                                onClick={() => save('add_another')}
+                            >
                                 Simpan dan tambah lagi
                             </Button>
                         </div>

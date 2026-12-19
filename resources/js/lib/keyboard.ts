@@ -6,9 +6,31 @@
 export const MIN_KEYBOARD_HEIGHT = 150;
 
 // Jenis <input> yang tidak memunculkan keyboard ketik (pilihan, tanggal, dan tombol memakai pemilih sendiri).
-const NON_TEXT_TYPES = new Set(['button', 'checkbox', 'color', 'date', 'datetime-local', 'file', 'hidden', 'image', 'month', 'radio', 'range', 'reset', 'submit', 'time', 'week']);
+const NON_TEXT_TYPES = new Set([
+    'button',
+    'checkbox',
+    'color',
+    'date',
+    'datetime-local',
+    'file',
+    'hidden',
+    'image',
+    'month',
+    'radio',
+    'range',
+    'reset',
+    'submit',
+    'time',
+    'week',
+]);
 
-type FocusTarget = { tagName: string; type?: string; readOnly?: boolean; disabled?: boolean; isContentEditable?: boolean };
+type FocusTarget = {
+    tagName: string;
+    type?: string;
+    readOnly?: boolean;
+    disabled?: boolean;
+    isContentEditable?: boolean;
+};
 
 export function isTextEntry(el: FocusTarget | null): boolean {
     if (!el || el.disabled || el.readOnly) {

@@ -4,9 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Enums\ProductStatus;
 use App\Enums\TransactionStatus;
-use App\Models\Tag;
 use App\Models\Product;
 use App\Models\ProductPrice;
+use App\Models\Tag;
 use App\Models\TransactionItem;
 use App\Services\ProductBulkService;
 use App\Services\ProductSearchService;

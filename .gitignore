@@ -32,5 +32,7 @@ Homestead.yaml
 Thumbs.db
 /test-results
 /playwright-report
+# Laporan Vitest 5 (vp test)
+/.vitest
 database/e2e.sqlite
 tests/e2e/.auth/

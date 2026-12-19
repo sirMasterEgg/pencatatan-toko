@@ -19,28 +19,50 @@ const STATUS_LABELS = { draft: 'Draf', confirmed: 'Dikonfirmasi', cancelled: 'Di
 
 /** Tanggal ISO menjadi "dd/mm/yyyy hh:mm" (zona perangkat). */
 export function localDateLabel(iso: string): string {
-    return new Date(iso).toLocaleString('id-ID', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }).replace(/\./g, ':').replace(',', '');
+    return new Date(iso)
+        .toLocaleString('id-ID', {
+            day: '2-digit',
+            month: '2-digit',
+            year: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit',
+        })
+        .replace(/\./g, ':')
+        .replace(',', '');
 }
 
 /** Transaksi masih dianggap bisa diubah: draf, atau dikonfirmasi dan belum dibayar (Transaction::isEditable). */
 export function isEditable(transaction: LocalTransaction): boolean {
-    return transaction.status === 'draft' || (transaction.status === 'confirmed' && transaction.payment_status === 'unpaid');
+    return (
+        transaction.status === 'draft' ||
+        (transaction.status === 'confirmed' && transaction.payment_status === 'unpaid')
+    );
 }
 
 function usePendingUuids(): Set<string> {
-    return useLiveQuery(async () => new Set((await db.outbox.toArray()).map((op) => op.entity_uuid)), [], new Set<string>());
+    return useLiveQuery(
+        async () => new Set((await db.outbox.toArray()).map((op) => op.entity_uuid)),
+        [],
+        new Set<string>(),
+    );
 }
 
 /** Daftar transaksi yang tersimpan di perangkat (tugas 57), terbaru di atas. */
 export function LocalTransactionList({ nav }: { nav: OfflineNav }) {
     const transactions = useLiveQuery(() => recentTransactions(db), [], [] as LocalTransaction[]);
-    const customers = useLiveQuery(async () => new Map((await db.customers.toArray()).map((c) => [c.uuid, customerDisplayName(c)])), [], new Map<string, string>());
+    const customers = useLiveQuery(
+        async () => new Map((await db.customers.toArray()).map((c) => [c.uuid, customerDisplayName(c)])),
+        [],
+        new Map<string, string>(),
+    );
     const pending = usePendingUuids();
 
     return (
         <>
             <h2 className="mb-2 text-xl font-semibold">Transaksi di HP</h2>
-            <p className="mb-3 text-sm text-muted-foreground">90 hari terakhir, ditambah semua yang belum lunas dan draf.</p>
+            <p className="mb-3 text-sm text-muted-foreground">
+                90 hari terakhir, ditambah semua yang belum lunas dan draf.
+            </p>
             {transactions.length === 0 ? (
                 <p className="text-muted-foreground">Belum ada transaksi di HP ini.</p>
             ) : (
@@ -59,9 +81,16 @@ export function LocalTransactionList({ nav }: { nav: OfflineNav }) {
                             </div>
                             <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
                                 <span>{localDateLabel(transaction.transacted_at)}</span>
-                                <span>{transaction.customer_uuid ? (customers.get(transaction.customer_uuid) ?? '-') : 'Pembeli umum'}</span>
+                                <span>
+                                    {transaction.customer_uuid
+                                        ? (customers.get(transaction.customer_uuid) ?? '-')
+                                        : 'Pembeli umum'}
+                                </span>
                                 {transaction.status === 'draft' && <Badge variant="secondary">Draf</Badge>}
-                                <PaymentBadge status={transaction.payment_status} label={PAYMENT_LABELS[transaction.payment_status]} />
+                                <PaymentBadge
+                                    status={transaction.payment_status}
+                                    label={PAYMENT_LABELS[transaction.payment_status]}
+                                />
                                 {pending.has(transaction.uuid) && <Badge variant="outline">Menunggu dikirim</Badge>}
                             </div>
                         </button>
@@ -74,9 +103,21 @@ export function LocalTransactionList({ nav }: { nav: OfflineNav }) {
 
 /** Detail satu transaksi dari perangkat. Ubah dan hapus draf bekerja offline. */
 export function LocalTransactionDetail({ uuid, nav }: { uuid: string; nav: OfflineNav }) {
-    const transaction = useLiveQuery(() => db.transactions.get(uuid), [uuid], undefined as LocalTransaction | undefined);
-    const products = useLiveQuery(async () => new Map((await db.products.toArray()).map((p) => [p.uuid, p.name])), [], new Map<string, string>());
-    const customer = useLiveQuery(async () => (transaction?.customer_uuid ? db.customers.get(transaction.customer_uuid) : undefined), [transaction?.customer_uuid], undefined);
+    const transaction = useLiveQuery(
+        () => db.transactions.get(uuid),
+        [uuid],
+        undefined as LocalTransaction | undefined,
+    );
+    const products = useLiveQuery(
+        async () => new Map((await db.products.toArray()).map((p) => [p.uuid, p.name])),
+        [],
+        new Map<string, string>(),
+    );
+    const customer = useLiveQuery(
+        async () => (transaction?.customer_uuid ? db.customers.get(transaction.customer_uuid) : undefined),
+        [transaction?.customer_uuid],
+        undefined,
+    );
     const pending = usePendingUuids();
 
     if (!transaction) {
@@ -89,7 +130,10 @@ export function LocalTransactionDetail({ uuid, nav }: { uuid: string; nav: Offli
         }
 
         await db.transaction('rw', [db.transactions, db.outbox], async () => {
-            await enqueue(db, 'transaction.delete_draft', transaction.uuid, { uuid: transaction.uuid, base_version: transaction.version });
+            await enqueue(db, 'transaction.delete_draft', transaction.uuid, {
+                uuid: transaction.uuid,
+                base_version: transaction.version,
+            });
             await db.transactions.delete(transaction.uuid);
         });
         nav.go({ name: 'transactions' });
@@ -98,7 +142,9 @@ export function LocalTransactionDetail({ uuid, nav }: { uuid: string; nav: Offli
     return (
         <>
             <h2 className="mb-1 text-xl font-semibold">{transaction.number ?? 'Nomor menyusul'}</h2>
-            {pending.has(transaction.uuid) && <p className="mb-2 text-sm text-muted-foreground">Menunggu dikirim ke server.</p>}
+            {pending.has(transaction.uuid) && (
+                <p className="mb-2 text-sm text-muted-foreground">Menunggu dikirim ke server.</p>
+            )}
             <Card className="mb-3">
                 <CardContent>
                     <dl className="grid grid-cols-[2fr_3fr] gap-y-2">
@@ -108,7 +154,10 @@ export function LocalTransactionDetail({ uuid, nav }: { uuid: string; nav: Offli
                         <dd>{STATUS_LABELS[transaction.status]}</dd>
                         <dt className="font-medium">Status bayar</dt>
                         <dd>
-                            <PaymentBadge status={transaction.payment_status} label={PAYMENT_LABELS[transaction.payment_status]} />
+                            <PaymentBadge
+                                status={transaction.payment_status}
+                                label={PAYMENT_LABELS[transaction.payment_status]}
+                            />
                         </dd>
                         <dt className="font-medium">Pelanggan</dt>
                         <dd>{customer ? customerDisplayName(customer) : 'Pembeli umum'}</dd>
@@ -133,12 +182,21 @@ export function LocalTransactionDetail({ uuid, nav }: { uuid: string; nav: Offli
                 </li>
             </ul>
             {isEditable(transaction) && (
-                <Button type="button" className="mb-2 w-full" onClick={() => nav.go({ name: 'transaction-edit', uuid })}>
+                <Button
+                    type="button"
+                    className="mb-2 w-full"
+                    onClick={() => nav.go({ name: 'transaction-edit', uuid })}
+                >
                     Ubah transaksi
                 </Button>
             )}
             {transaction.status === 'draft' && (
-                <Button type="button" variant="outline" className="w-full text-destructive" onClick={() => void deleteDraft()}>
+                <Button
+                    type="button"
+                    variant="outline"
+                    className="w-full text-destructive"
+                    onClick={() => void deleteDraft()}
+                >
                     Hapus draf
                 </Button>
             )}
@@ -151,8 +209,14 @@ export function LocalTransactionEdit({ uuid }: { uuid: string }) {
     const [form, setForm] = useState<FormState | null>(null);
 
     useEffect(() => {
-        void db.transactions.get(uuid).then(async (transaction) => setForm(transaction ? await formFromTransaction(db, transaction) : null));
+        void db.transactions
+            .get(uuid)
+            .then(async (transaction) => setForm(transaction ? await formFromTransaction(db, transaction) : null));
     }, [uuid]);
 
-    return form ? <TransactionForm key={form.uuid} initial={form} /> : <p className="text-muted-foreground">Memuat...</p>;
+    return form ? (
+        <TransactionForm key={form.uuid} initial={form} />
+    ) : (
+        <p className="text-muted-foreground">Memuat...</p>
+    );
 }

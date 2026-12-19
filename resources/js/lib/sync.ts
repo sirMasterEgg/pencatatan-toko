@@ -117,7 +117,9 @@ const UPDATE_OF_CREATE: Partial<Record<OperationType, OperationType>> = {
     'customer.update': 'customer.create',
 };
 
-const CREATE_OF_UPDATE = Object.fromEntries(Object.entries(UPDATE_OF_CREATE).map(([update, create]) => [create, update])) as Partial<Record<OperationType, OperationType>>;
+const CREATE_OF_UPDATE = Object.fromEntries(
+    Object.entries(UPDATE_OF_CREATE).map(([update, create]) => [create, update]),
+) as Partial<Record<OperationType, OperationType>>;
 
 /** Operasi yang membawa isi data itu sendiri, bukan tambahan seperti harga. */
 const isContent = (op: OutboxOperation) => /\.(create|update|delete_draft)$/.test(op.type);
@@ -169,7 +171,11 @@ export async function enqueue(
             payload = { ...payload, base_version: ownBase(db, entityUuid, payload.base_version) };
         }
 
-        const create = pending.find((op) => op.type === UPDATE_OF_CREATE[type] || (type === 'transaction.delete_draft' && op.type === 'transaction.create'));
+        const create = pending.find(
+            (op) =>
+                op.type === UPDATE_OF_CREATE[type] ||
+                (type === 'transaction.delete_draft' && op.type === 'transaction.create'),
+        );
 
         if (type === 'transaction.delete_draft' && create) {
             await db.outbox.where('entity_uuid').equals(entityUuid).delete();
@@ -239,38 +245,42 @@ export async function applyPull(db: LocalDatabase, data: PullResponse, now = new
     const pending = await pendingUuids(db);
     const keep = <T extends { uuid: string }>(rows: T[]) => rows.filter((row) => !pending.has(row.uuid));
 
-    await db.transaction('rw', [db.products, db.productPrices, db.customers, db.customerPrices, db.transactions], async () => {
-        if (data.full) {
-            // Sinkron pertama: buang salinan lama kecuali yang masih punya perubahan belum terkirim.
-            await db.products.filter((row) => !pending.has(row.uuid)).delete();
-            await db.customers.filter((row) => !pending.has(row.uuid)).delete();
-            await db.transactions.filter((row) => !pending.has(row.uuid)).delete();
-            await db.productPrices.filter((row) => row.key.startsWith('s:')).delete();
-            await db.customerPrices.filter((row) => row.key.startsWith('s:')).delete();
-        }
-
-        await db.products.bulkPut(keep(data.products));
-        await db.customers.bulkPut(keep(data.customers));
-        await db.transactions.bulkPut(keep(data.transactions));
-        await db.productPrices.bulkPut(data.product_prices.map((row) => ({ ...row, key: `s:${row.id}` })));
-        await db.customerPrices.bulkPut(data.customer_prices.map((row) => ({ ...row, key: `s:${row.id}` })));
-
-        for (const row of data.deleted) {
-            if (pending.has(row.uuid)) {
-                continue;
+    await db.transaction(
+        'rw',
+        [db.products, db.productPrices, db.customers, db.customerPrices, db.transactions],
+        async () => {
+            if (data.full) {
+                // Sinkron pertama: buang salinan lama kecuali yang masih punya perubahan belum terkirim.
+                await db.products.filter((row) => !pending.has(row.uuid)).delete();
+                await db.customers.filter((row) => !pending.has(row.uuid)).delete();
+                await db.transactions.filter((row) => !pending.has(row.uuid)).delete();
+                await db.productPrices.filter((row) => row.key.startsWith('s:')).delete();
+                await db.customerPrices.filter((row) => row.key.startsWith('s:')).delete();
             }
 
-            if (row.entity === 'transactions') {
-                await db.transactions.delete(row.uuid);
-            } else if (row.entity === 'customers') {
-                await db.customers.delete(row.uuid);
-            } else if (row.entity === 'products') {
-                await db.products.delete(row.uuid);
-            }
-        }
+            await db.products.bulkPut(keep(data.products));
+            await db.customers.bulkPut(keep(data.customers));
+            await db.transactions.bulkPut(keep(data.transactions));
+            await db.productPrices.bulkPut(data.product_prices.map((row) => ({ ...row, key: `s:${row.id}` })));
+            await db.customerPrices.bulkPut(data.customer_prices.map((row) => ({ ...row, key: `s:${row.id}` })));
 
-        await db.transactions.filter((row) => !pending.has(row.uuid) && oldAndSettled(row, now)).delete();
-    });
+            for (const row of data.deleted) {
+                if (pending.has(row.uuid)) {
+                    continue;
+                }
+
+                if (row.entity === 'transactions') {
+                    await db.transactions.delete(row.uuid);
+                } else if (row.entity === 'customers') {
+                    await db.customers.delete(row.uuid);
+                } else if (row.entity === 'products') {
+                    await db.products.delete(row.uuid);
+                }
+            }
+
+            await db.transactions.filter((row) => !pending.has(row.uuid) && oldAndSettled(row, now)).delete();
+        },
+    );
 
     // Daftar satuan dari config/shop.php, dipakai form offline (tugas 54).
     if (data.settings) {
@@ -373,71 +383,98 @@ async function rebaseFollowUp(db: LocalDatabase, followUp: OutboxOperation, resu
 }
 
 /** Terapkan jawaban /sync/push: data dari server disimpan, operasi dibuang dari outbox. */
-export async function applyPushResults(db: LocalDatabase, operations: OutboxOperation[], results: PushResult[]): Promise<void> {
+export async function applyPushResults(
+    db: LocalDatabase,
+    operations: OutboxOperation[],
+    results: PushResult[],
+): Promise<void> {
     const byId = new Map(operations.map((op) => [op.id, op]));
 
-    await db.transaction('rw', [db.products, db.productPrices, db.customers, db.customerPrices, db.transactions, db.outbox, db.problems], async () => {
-        for (const result of results) {
-            const op = byId.get(result.id);
+    await db.transaction(
+        'rw',
+        [db.products, db.productPrices, db.customers, db.customerPrices, db.transactions, db.outbox, db.problems],
+        async () => {
+            for (const result of results) {
+                const op = byId.get(result.id);
 
-            if (!op) {
-                continue;
-            }
-
-            await db.outbox.delete(op.seq!);
-
-            if (result.status === 'applied') {
-                await applyAliases(db, result.aliases ?? {});
-
-                if (isContent(op) && result.record) {
-                    rememberOwnVersion(db, String(result.record.uuid ?? op.entity_uuid), Number(op.payload.base_version ?? 1), Number(result.record.version));
-                }
-
-                const followUp = isContent(op) && result.record ? await followUpOf(db, String(result.record.uuid ?? op.entity_uuid)) : undefined;
-
-                if (followUp) {
-                    await rebaseFollowUp(db, followUp, result);
-                } else {
-                    await applyRecord(db, op, result);
-                }
-
-                // Data yang tadinya ditolak sudah diperbaiki dan diterima: kartunya di "Perlu ditinjau" ditutup (tugas 69).
-                await db.problems.filter((row) => row.status === 'rejected' && row.type === op.type && op.type.endsWith('.create') && row.payload.uuid === op.payload.uuid).delete();
-            } else {
-                const followUp = isContent(op) ? await followUpOf(db, op.entity_uuid) : undefined;
-
-                if (followUp) {
-                    // Isiannya sudah diganti operasi susulan, jadi yang ini tidak perlu ditinjau (tugas 70).
-                    // Pembuatan yang ditolak: susulannya dikirim sebagai pembuatan. Hapus draf: tidak ada yang perlu dihapus.
-                    if (op.type.endsWith('.create')) {
-                        if (followUp.type === 'transaction.delete_draft') {
-                            await db.outbox.delete(followUp.seq!);
-                        } else {
-                            const { base_version: _ignored, ...rest } = followUp.payload;
-                            await db.outbox.update(followUp.seq!, { type: op.type, payload: { ...op.payload, ...rest } });
-                        }
-                    }
-
+                if (!op) {
                     continue;
                 }
 
-                // Konflik: data server menggantikan data lokal. Ditolak: data lokal dibiarkan.
-                if (result.status === 'conflict') {
-                    await applyRecord(db, op, result);
-                }
+                await db.outbox.delete(op.seq!);
 
-                await db.problems.add({
-                    op_id: op.id,
-                    type: op.type,
-                    status: result.status,
-                    message: result.message ?? '',
-                    errors: result.errors ?? {},
-                    payload: op.payload,
-                    created_at: new Date().toISOString(),
-                });
+                if (result.status === 'applied') {
+                    await applyAliases(db, result.aliases ?? {});
+
+                    if (isContent(op) && result.record) {
+                        rememberOwnVersion(
+                            db,
+                            String(result.record.uuid ?? op.entity_uuid),
+                            Number(op.payload.base_version ?? 1),
+                            Number(result.record.version),
+                        );
+                    }
+
+                    const followUp =
+                        isContent(op) && result.record
+                            ? await followUpOf(db, String(result.record.uuid ?? op.entity_uuid))
+                            : undefined;
+
+                    if (followUp) {
+                        await rebaseFollowUp(db, followUp, result);
+                    } else {
+                        await applyRecord(db, op, result);
+                    }
+
+                    // Data yang tadinya ditolak sudah diperbaiki dan diterima: kartunya di "Perlu ditinjau" ditutup (tugas 69).
+                    await db.problems
+                        .filter(
+                            (row) =>
+                                row.status === 'rejected' &&
+                                row.type === op.type &&
+                                op.type.endsWith('.create') &&
+                                row.payload.uuid === op.payload.uuid,
+                        )
+                        .delete();
+                } else {
+                    const followUp = isContent(op) ? await followUpOf(db, op.entity_uuid) : undefined;
+
+                    if (followUp) {
+                        // Isiannya sudah diganti operasi susulan, jadi yang ini tidak perlu ditinjau (tugas 70).
+                        // Pembuatan yang ditolak: susulannya dikirim sebagai pembuatan. Hapus draf: tidak ada yang perlu dihapus.
+                        if (op.type.endsWith('.create')) {
+                            if (followUp.type === 'transaction.delete_draft') {
+                                await db.outbox.delete(followUp.seq!);
+                            } else {
+                                const { base_version: _ignored, ...rest } = followUp.payload;
+                                await db.outbox.update(followUp.seq!, {
+                                    type: op.type,
+                                    payload: { ...op.payload, ...rest },
+                                });
+                            }
+                        }
+
+                        continue;
+                    }
+
+                    // Konflik: data server menggantikan data lokal. Ditolak: data lokal dibiarkan.
+                    if (result.status === 'conflict') {
+                        await applyRecord(db, op, result);
+                    }
+
+                    await db.problems.add({
+                        op_id: op.id,
+                        type: op.type,
+                        status: result.status,
+                        message: result.message ?? '',
+                        errors: result.errors ?? {},
+                        payload: op.payload,
+                        created_at: new Date().toISOString(),
+                    });
+                }
             }
-        }
-    });
+        },
+    );
 }
 
 // ----------------------------------------------------------- mesin sync
@@ -529,7 +566,10 @@ export class SyncEngine {
                 batch.push(op);
             }
 
-            await this.db.outbox.where('seq').anyOf(batch.map((op) => op.seq!)).modify({ sent: true });
+            await this.db.outbox
+                .where('seq')
+                .anyOf(batch.map((op) => op.seq!))
+                .modify({ sent: true });
 
             return batch;
         });
@@ -552,7 +592,9 @@ export class SyncEngine {
 
     private async pull(): Promise<void> {
         const cursor = (await this.db.meta.get('cursor'))?.value ?? null;
-        const data = await this.http.get<PullResponse>(cursor ? `/sync/pull?since=${encodeURIComponent(cursor)}` : '/sync/pull');
+        const data = await this.http.get<PullResponse>(
+            cursor ? `/sync/pull?since=${encodeURIComponent(cursor)}` : '/sync/pull',
+        );
         await applyPull(this.db, data);
         await this.db.meta.put({ key: 'cursor', value: data.cursor });
     }

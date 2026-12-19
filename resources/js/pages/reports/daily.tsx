@@ -76,7 +76,13 @@ export default function DailyReportPage({ report, outstanding, previousDate, nex
                     <Button asChild variant="outline">
                         <Link href={`/reports/daily?date=${previousDate}`}>‹ Sebelumnya</Link>
                     </Button>
-                    <Input type="date" value={date} onChange={(e) => setDate(e.target.value)} className="w-auto" aria-label="Tanggal" />
+                    <Input
+                        type="date"
+                        value={date}
+                        onChange={(e) => setDate(e.target.value)}
+                        className="w-auto"
+                        aria-label="Tanggal"
+                    />
                     <Button type="submit">Lihat</Button>
                     {!isToday && (
                         <Button asChild variant="outline">

@@ -8,8 +8,8 @@ use App\Models\Customer;
 use App\Models\CustomerPrice;
 use App\Models\Product;
 use App\Models\ProductPrice;
-use App\Models\TransactionItem;
 use App\Models\Transaction;
+use App\Models\TransactionItem;
 use Illuminate\Pagination\LengthAwarePaginator;
 
 /**

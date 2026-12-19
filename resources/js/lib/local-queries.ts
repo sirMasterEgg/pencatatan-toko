@@ -2,7 +2,13 @@
 import type { LocalDatabase } from '@/lib/db';
 import { normalizePhone } from '@/lib/phone';
 import { productSearchResults } from '@/lib/search';
-import type { LocalCustomer, LocalCustomerPrice, LocalProduct, LocalProductPrice, LocalTransaction } from '@/types/local';
+import type {
+    LocalCustomer,
+    LocalCustomerPrice,
+    LocalProduct,
+    LocalProductPrice,
+    LocalTransaction,
+} from '@/types/local';
 
 export type Settings = { units: string[]; decimal_units: string[] };
 
@@ -14,7 +20,10 @@ export async function settings(db: LocalDatabase): Promise<Settings> {
 }
 
 // Harga yang belum tersinkron (id null) dianggap paling baru di antara harga dengan waktu yang sama.
-function newerFirst(a: { effective_from: string; id: number | null }, b: { effective_from: string; id: number | null }): number {
+function newerFirst(
+    a: { effective_from: string; id: number | null },
+    b: { effective_from: string; id: number | null },
+): number {
     const time = Date.parse(b.effective_from) - Date.parse(a.effective_from);
 
     if (time !== 0) {
@@ -28,7 +37,11 @@ function newerFirst(a: { effective_from: string; id: number | null }, b: { effec
  * Harga jual umum yang berlaku pada waktu tertentu (padanan Product::currentPrice): null jika belum ada.
  * Dengan firstAsFallback, harga pertama dipakai jika belum ada harga pada waktu itu (padanan ProductService::priceAt()).
  */
-export function priceAt(prices: LocalProductPrice[], at: Date = new Date(), firstAsFallback = false): LocalProductPrice | null {
+export function priceAt(
+    prices: LocalProductPrice[],
+    at: Date = new Date(),
+    firstAsFallback = false,
+): LocalProductPrice | null {
     const sorted = [...prices].sort(newerFirst);
     const current = sorted.find((price) => Date.parse(price.effective_from) <= at.getTime()) ?? null;
 
@@ -60,24 +73,42 @@ export async function searchProducts(db: LocalDatabase, term: string): Promise<P
     return Promise.all(
         results.map(async (product) => ({
             ...product,
-            price: priceAt(await db.productPrices.where('product_uuid').equals(product.uuid).toArray())?.sell_price ?? null,
+            price:
+                priceAt(await db.productPrices.where('product_uuid').equals(product.uuid).toArray())?.sell_price ??
+                null,
         })),
     );
 }
 
 /** Harga jual umum yang berlaku untuk satu barang pada waktu itu (null jika belum ada). */
-export async function currentPrice(db: LocalDatabase, productUuid: string, at: Date = new Date()): Promise<LocalProductPrice | null> {
+export async function currentPrice(
+    db: LocalDatabase,
+    productUuid: string,
+    at: Date = new Date(),
+): Promise<LocalProductPrice | null> {
     return priceAt(await db.productPrices.where('product_uuid').equals(productUuid).toArray(), at);
 }
 
 /** Harga acuan pada tanggal transaksi untuk input transaksi terlewat (padanan ProductService::priceAt()). */
 export async function priceOnDate(db: LocalDatabase, productUuid: string, at: Date): Promise<number | null> {
-    return priceAt(await db.productPrices.where('product_uuid').equals(productUuid).toArray(), at, true)?.sell_price ?? null;
+    return (
+        priceAt(await db.productPrices.where('product_uuid').equals(productUuid).toArray(), at, true)?.sell_price ??
+        null
+    );
 }
 
 /** Harga pelanggan saat ini untuk satu barang. */
-export async function currentCustomerPrice(db: LocalDatabase, customerUuid: string, productUuid: string, at: Date = new Date()): Promise<number | null> {
-    const rows = await db.customerPrices.where('customer_uuid').equals(customerUuid).filter((row) => row.product_uuid === productUuid).toArray();
+export async function currentCustomerPrice(
+    db: LocalDatabase,
+    customerUuid: string,
+    productUuid: string,
+    at: Date = new Date(),
+): Promise<number | null> {
+    const rows = await db.customerPrices
+        .where('customer_uuid')
+        .equals(customerUuid)
+        .filter((row) => row.product_uuid === productUuid)
+        .toArray();
 
     return customerPriceAt(rows, at);
 }
@@ -109,7 +140,11 @@ export async function searchCustomers(db: LocalDatabase, term: string): Promise<
     const all = await db.customers.toArray();
 
     return all
-        .filter((customer) => customer.name.toLowerCase().includes(text) || (phone !== null && (customer.phone ?? '').includes(phone)))
+        .filter(
+            (customer) =>
+                customer.name.toLowerCase().includes(text) ||
+                (phone !== null && (customer.phone ?? '').includes(phone)),
+        )
         .sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0))
         .slice(0, 8);
 }

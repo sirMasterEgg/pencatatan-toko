@@ -34,7 +34,10 @@ test('semua halaman React rapi di 375px tanpa galat', async ({ page }) => {
 
     await page.goto('/transactions/create');
     await page.getByPlaceholder('Ketik nama barang').fill(`Barang Cek ${suffix}`);
-    await page.getByRole('button', { name: new RegExp(`Barang Cek ${suffix}`, 'i') }).first().click();
+    await page
+        .getByRole('button', { name: new RegExp(`Barang Cek ${suffix}`, 'i') })
+        .first()
+        .click();
     await page.getByRole('button', { name: 'Simpan transaksi' }).click();
     await page.waitForURL(/\/transactions\/\d+$/);
     const transactionUrl = new URL(page.url()).pathname;
@@ -70,7 +73,12 @@ test('semua halaman React rapi di 375px tanpa galat', async ({ page }) => {
     await page.evaluate(() => {
         window.__tetap = true;
     });
-    for (const [label, path] of [['Barang', /\/products$/], ['Pelanggan', /\/customers$/], ['Transaksi', /\/transactions$/], ['Laporan', /\/reports\/daily$/]]) {
+    for (const [label, path] of [
+        ['Barang', /\/products$/],
+        ['Pelanggan', /\/customers$/],
+        ['Transaksi', /\/transactions$/],
+        ['Laporan', /\/reports\/daily$/],
+    ]) {
         await page.getByRole('button', { name: 'Buka menu' }).click();
         await page.getByRole('link', { name: label, exact: true }).click();
         await expect(page).toHaveURL(path);

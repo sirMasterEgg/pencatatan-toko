@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vite-plus/test';
 import { saveCustomer } from '@/lib/catalog-save';
 import { LocalDatabase } from '@/lib/db';
 import { enqueue, SyncEngine, type Http, type PullResponse, type PushResult } from '@/lib/sync';
@@ -17,7 +17,17 @@ let counter = 0;
 beforeEach(async () => {
     db = new LocalDatabase(`tes-susulan-${++counter}`);
     await db.open();
-    await db.products.put({ uuid: 'gula', id: 1, name: 'GULA', unit: 'kg', code: null, status: 'active', tags: [], version: 1, created_at: null });
+    await db.products.put({
+        uuid: 'gula',
+        id: 1,
+        name: 'GULA',
+        unit: 'kg',
+        code: null,
+        status: 'active',
+        tags: [],
+        version: 1,
+        created_at: null,
+    });
 });
 
 /** Server tiruan dengan aturan SyncService::push: jawaban disimpan per id operasi, dan base_version harus cocok. */
@@ -40,11 +50,19 @@ function fakeServer() {
         }
 
         if (op.type.endsWith('.create') ? current : !current) {
-            return op.type === 'transaction.delete_draft' ? { id: op.id, status: 'applied', entity, record: null, deleted: op.payload.uuid } : { id: op.id, status: 'rejected', message: 'uuid salah' };
+            return op.type === 'transaction.delete_draft'
+                ? { id: op.id, status: 'applied', entity, record: null, deleted: op.payload.uuid }
+                : { id: op.id, status: 'rejected', message: 'uuid salah' };
         }
 
         if (current && op.payload.base_version !== current.version) {
-            return { id: op.id, status: 'conflict', entity, record: current, message: 'Sudah diubah dari perangkat lain.' };
+            return {
+                id: op.id,
+                status: 'conflict',
+                entity,
+                record: current,
+                message: 'Sudah diubah dari perangkat lain.',
+            };
         }
 
         if (op.type === 'transaction.delete_draft') {
@@ -54,7 +72,15 @@ function fakeServer() {
         }
 
         // Transaksi baru di server sungguhan langsung berversi 2.
-        const record = { ...current, ...op.payload, ...op.payload.data, data: undefined, id: 7, number: 'TRX-7', version: (current?.version ?? 1) + 1 };
+        const record = {
+            ...current,
+            ...op.payload,
+            ...op.payload.data,
+            data: undefined,
+            id: 7,
+            number: 'TRX-7',
+            version: (current?.version ?? 1) + 1,
+        };
         rows.set(op.payload.uuid, record);
 
         return { id: op.id, status: 'applied', entity, record };
@@ -62,7 +88,16 @@ function fakeServer() {
 
     const http: Http = {
         async get<T>() {
-            return { cursor: 'c', full: false, products: [], product_prices: [], customers: [], customer_prices: [], transactions: [], deleted: [] } satisfies PullResponse as T;
+            return {
+                cursor: 'c',
+                full: false,
+                products: [],
+                product_prices: [],
+                customers: [],
+                customer_prices: [],
+                transactions: [],
+                deleted: [],
+            } satisfies PullResponse as T;
         },
         async post<T>(_url: string, body: unknown) {
             const operations = (body as { operations: Op[] }).operations;
@@ -82,7 +117,13 @@ function fakeServer() {
         },
     };
 
-    return { http, rows, batches, duringNextPush: (run: () => Promise<void> | void) => (hook = run), rejectNext: (message: string) => (reject = message) };
+    return {
+        http,
+        rows,
+        batches,
+        duringNextPush: (run: () => Promise<void> | void) => (hook = run),
+        rejectNext: (message: string) => (reject = message),
+    };
 }
 
 const lost = () => {
@@ -93,7 +134,10 @@ const draft = (patch: Partial<FormState> = {}): FormState => ({
     items: [{ ...emptyRow(), mode: 'existing', product_uuid: 'gula', name: 'GULA', unit: 'kg', unit_price: '18.000' }],
     ...patch,
 });
-const reopen = async (uuid: string, note: string) => ({ ...(await formFromTransaction(db, (await db.transactions.get(uuid))!)), note });
+const reopen = async (uuid: string, note: string) => ({
+    ...(await formFromTransaction(db, (await db.transactions.get(uuid))!)),
+    note,
+});
 const customer = { name: 'sari', phone: '', address: '', sale_type: 'retail', note: '' };
 
 describe('transaksi', () => {
@@ -208,7 +252,9 @@ describe('hapus draf', () => {
         await enqueue(db, 'transaction.update', 't1', { uuid: 't1', base_version: 2 });
         await enqueue(db, 'transaction.delete_draft', 't1', { uuid: 't1', base_version: 5 });
 
-        expect((await db.outbox.toArray()).map((op) => [op.type, op.payload.base_version])).toEqual([['transaction.delete_draft', 2]]);
+        expect((await db.outbox.toArray()).map((op) => [op.type, op.payload.base_version])).toEqual([
+            ['transaction.delete_draft', 2],
+        ]);
     });
 });
 

@@ -24,7 +24,12 @@ test('keyboard terbuka: menu bawah disembunyikan dan panel simpan diringkas', as
     // Kolom yang diketik digeser ke dalam layar dan tidak tertutup panel simpan.
     await expect(page.getByPlaceholder('Ketik nama barang')).toBeInViewport();
     const input = await page.getByPlaceholder('Ketik nama barang').boundingBox();
-    const panelTop = (await page.locator('[data-form-total]').locator('xpath=ancestor::div[contains(@class,"sticky")][1]').boundingBox()).y;
+    const panelTop = (
+        await page
+            .locator('[data-form-total]')
+            .locator('xpath=ancestor::div[contains(@class,"sticky")][1]')
+            .boundingBox()
+    ).y;
     expect(input.y + input.height).toBeLessThanOrEqual(panelTop);
     // Panel ringkas: satu baris, tidak lebih tinggi dari 72px.
     const panel = page.locator('[data-form-total]').locator('xpath=ancestor::div[contains(@class,"sticky")][1]');
@@ -56,7 +61,10 @@ test('ukuran sentuh minimal 44px di HP, ukuran biasa di tablet', async ({ page }
     expect(await height(page.getByRole('link', { name: 'Input terlewat' }))).toBeGreaterThanOrEqual(44);
     // Menu bawah: setiap tujuan paling sedikit 48px tinggi dan lebar (Material 3).
     for (const label of ['Beranda', 'Transaksi', 'Barang', 'Pelanggan']) {
-        const box = await page.getByRole('navigation', { name: 'Menu bawah' }).getByRole('link', { name: label, exact: true }).boundingBox();
+        const box = await page
+            .getByRole('navigation', { name: 'Menu bawah' })
+            .getByRole('link', { name: label, exact: true })
+            .boundingBox();
         expect(box.height).toBeGreaterThanOrEqual(48);
         expect(box.width).toBeGreaterThanOrEqual(48);
     }

@@ -13,10 +13,10 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 #[Fillable(['uuid', 'name', 'phone', 'address', 'note', 'sale_type'])]
 class Customer extends Model
 {
-    use Syncable;
-
     /** @use HasFactory<CustomerFactory> */
     use HasFactory;
+
+    use Syncable;
 
     /**
      * Pelanggan baru bawaannya Eceran (tugas 34).

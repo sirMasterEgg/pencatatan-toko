@@ -14,7 +14,10 @@ test.describe('Android', () => {
         for (const label of ['Beranda', 'Transaksi', 'Barang', 'Pelanggan']) {
             await expect(bottom.getByRole('link', { name: label, exact: true })).toBeVisible();
         }
-        await expect(bottom.getByRole('link', { name: 'Beranda', exact: true })).toHaveAttribute('aria-current', 'page');
+        await expect(bottom.getByRole('link', { name: 'Beranda', exact: true })).toHaveAttribute(
+            'aria-current',
+            'page',
+        );
         // Label 12px (Material 3).
         await expect(bottom.getByRole('link', { name: 'Beranda', exact: true })).toHaveCSS('font-size', '12px');
 
@@ -47,7 +50,13 @@ test.describe('Android', () => {
             await page.goto(url);
             await expect(page.getByRole('link', { name: 'Catat transaksi baru' })).toBeVisible();
         }
-        for (const url of ['/transactions/create', '/transactions/bulk', '/products/create', '/customers/create', '/products/bulk-price']) {
+        for (const url of [
+            '/transactions/create',
+            '/transactions/bulk',
+            '/products/create',
+            '/customers/create',
+            '/products/bulk-price',
+        ]) {
             await page.goto(url);
             await expect(page.locator('h1').first()).toBeVisible();
             await expect(page.getByRole('link', { name: 'Catat transaksi baru' })).toHaveCount(0);
@@ -68,7 +77,9 @@ test.describe('iOS', () => {
         expect(await add.evaluate((el) => !!el.closest('nav.navbar'))).toBe(true);
 
         // Label 10px dan menu aktif tanpa pil (Human Interface Guidelines).
-        const home = page.getByRole('navigation', { name: 'Menu bawah' }).getByRole('link', { name: 'Beranda', exact: true });
+        const home = page
+            .getByRole('navigation', { name: 'Menu bawah' })
+            .getByRole('link', { name: 'Beranda', exact: true });
         await expect(home).toHaveCSS('font-size', '10px');
         await expect(home.locator('span').first()).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
 

@@ -86,7 +86,13 @@ export function ClearDefaultInput({
     );
 }
 
-export function ProductResults({ results, onPick }: { results: ProductOption[]; onPick: (product: ProductOption) => void }) {
+export function ProductResults({
+    results,
+    onPick,
+}: {
+    results: ProductOption[];
+    onPick: (product: ProductOption) => void;
+}) {
     let unit: string | null = null;
 
     return (
@@ -94,7 +100,11 @@ export function ProductResults({ results, onPick }: { results: ProductOption[]; 
             {results.flatMap((product) => {
                 const header =
                     product.unit !== unit ? (
-                        <div key={`unit-${product.unit}`} className="bg-muted px-3 py-1 text-sm font-semibold" data-result-line>
+                        <div
+                            key={`unit-${product.unit}`}
+                            className="bg-muted px-3 py-1 text-sm font-semibold"
+                            data-result-line
+                        >
                             {product.unit}
                         </div>
                     ) : null;
@@ -151,7 +161,10 @@ export function TransactionForm({ initial }: { initial?: FormState }) {
 
     const update = (patch: Partial<FormState>) => setState((current) => ({ ...current, ...patch }));
     const updateRow = (key: string, patch: Partial<FormRow>) =>
-        setState((current) => ({ ...current, items: current.items.map((row) => (row.key === key ? { ...row, ...patch } : row)) }));
+        setState((current) => ({
+            ...current,
+            items: current.items.map((row) => (row.key === key ? { ...row, ...patch } : row)),
+        }));
 
     useEffect(() => {
         if (!shop) {
@@ -184,7 +197,11 @@ export function TransactionForm({ initial }: { initial?: FormState }) {
                 if (row.mode === 'search') {
                     subscriptions.push(
                         liveQuery(() => searchProducts(db, row.search)).subscribe({
-                            next: (found) => setResults((current) => ({ ...current, [row.key]: { term: row.search, items: found } })),
+                            next: (found) =>
+                                setResults((current) => ({
+                                    ...current,
+                                    [row.key]: { term: row.search, items: found },
+                                })),
                         }),
                     );
                 }
@@ -221,7 +238,10 @@ export function TransactionForm({ initial }: { initial?: FormState }) {
 
     async function pickProduct(row: FormRow, product: ProductOption) {
         const listPrice = (await currentPrice(db, product.uuid))?.sell_price ?? null;
-        const customerPrice = state.customerMode === 'existing' && state.customerUuid ? await currentCustomerPrice(db, state.customerUuid, product.uuid) : null;
+        const customerPrice =
+            state.customerMode === 'existing' && state.customerUuid
+                ? await currentCustomerPrice(db, state.customerUuid, product.uuid)
+                : null;
 
         setState((current) => ({
             ...current,
@@ -252,7 +272,16 @@ export function TransactionForm({ initial }: { initial?: FormState }) {
             items: ensureTrailingRow(
                 current.items.map((r) =>
                     r.key === row.key
-                        ? { ...r, mode: 'new', name: r.search.trim(), unit: config.units[0] ?? '', product_uuid: crypto.randomUUID(), list_price: null, unit_price: '', cost_price: '' }
+                        ? {
+                              ...r,
+                              mode: 'new',
+                              name: r.search.trim(),
+                              unit: config.units[0] ?? '',
+                              product_uuid: crypto.randomUUID(),
+                              list_price: null,
+                              unit_price: '',
+                              cost_price: '',
+                          }
                         : r,
                 ),
             ),
@@ -264,7 +293,10 @@ export function TransactionForm({ initial }: { initial?: FormState }) {
     }
 
     function removeRow(row: FormRow) {
-        setState((current) => ({ ...current, items: ensureTrailingRow(current.items.filter((r) => r.key !== row.key)) }));
+        setState((current) => ({
+            ...current,
+            items: ensureTrailingRow(current.items.filter((r) => r.key !== row.key)),
+        }));
     }
 
     async function changeCustomer(next: FormState) {
@@ -273,7 +305,9 @@ export function TransactionForm({ initial }: { initial?: FormState }) {
         for (const row of next.items) {
             if (row.mode === 'existing' && row.product_uuid) {
                 prices[row.product_uuid] =
-                    next.customerMode === 'existing' && next.customerUuid ? await currentCustomerPrice(db, next.customerUuid, row.product_uuid) : null;
+                    next.customerMode === 'existing' && next.customerUuid
+                        ? await currentCustomerPrice(db, next.customerUuid, row.product_uuid)
+                        : null;
             }
         }
 
@@ -281,17 +315,31 @@ export function TransactionForm({ initial }: { initial?: FormState }) {
     }
 
     function selectCustomer(customer: LocalCustomer) {
-        const label = customer.phone ? `${customerDisplayName(customer)} (${customer.phone})` : customerDisplayName(customer);
+        const label = customer.phone
+            ? `${customerDisplayName(customer)} (${customer.phone})`
+            : customerDisplayName(customer);
         setCustomerSearch('');
         setCustomerResults([]);
-        void changeCustomer({ ...state, customerMode: 'existing', customerUuid: customer.uuid, customerLabel: label, saleType: customer.sale_type });
+        void changeCustomer({
+            ...state,
+            customerMode: 'existing',
+            customerUuid: customer.uuid,
+            customerLabel: label,
+            saleType: customer.sale_type,
+        });
     }
 
     function startNewCustomer() {
         const fields = newCustomerFromSearch(customerSearch);
         setCustomerSearch('');
         setCustomerResults([]);
-        void changeCustomer({ ...state, customerMode: 'new', customerUuid: crypto.randomUUID(), ...fields, customerAddress: '' });
+        void changeCustomer({
+            ...state,
+            customerMode: 'new',
+            customerUuid: crypto.randomUUID(),
+            ...fields,
+            customerAddress: '',
+        });
     }
 
     function clearCustomer() {
@@ -358,7 +406,10 @@ export function TransactionForm({ initial }: { initial?: FormState }) {
             setAlert({ variant: 'success', text: successMessage(result.record, status, state.originalStatus) });
             setLastSaved({ uuid: result.record.uuid, id: result.record.id, number: result.record.number });
         } else {
-            setAlert({ variant: 'success', text: 'Tersimpan di HP. Nomor transaksi dibuat saat terhubung ke internet.' });
+            setAlert({
+                variant: 'success',
+                text: 'Tersimpan di HP. Nomor transaksi dibuat saat terhubung ke internet.',
+            });
             setLastSaved({ uuid: state.uuid, id: null, number: null });
         }
 
@@ -414,7 +465,11 @@ export function TransactionForm({ initial }: { initial?: FormState }) {
                             id="transactedAt"
                             label="Tanggal"
                             error={errors.transacted_at}
-                            hint={state.autoTime ? 'Mengikuti waktu sekarang. Ubah jika transaksi terjadi di waktu lain.' : undefined}
+                            hint={
+                                state.autoTime
+                                    ? 'Mengikuti waktu sekarang. Ubah jika transaksi terjadi di waktu lain.'
+                                    : undefined
+                            }
                         >
                             <Input
                                 id="transactedAt"
@@ -424,13 +479,23 @@ export function TransactionForm({ initial }: { initial?: FormState }) {
                             />
                         </Field>
                         {!state.autoTime && (
-                            <Button type="button" variant="link" size="sm" className="w-fit px-0" onClick={() => update({ autoTime: true, transactedAt: localDateTime() })}>
+                            <Button
+                                type="button"
+                                variant="link"
+                                size="sm"
+                                className="w-fit px-0"
+                                onClick={() => update({ autoTime: true, transactedAt: localDateTime() })}
+                            >
                                 Pakai waktu sekarang
                             </Button>
                         )}
                         <div className="grid grid-cols-2 gap-2">
                             <Field id="saleType" label="Jenis penjualan" error={errors.sale_type}>
-                                <NativeSelect id="saleType" value={state.saleType} onChange={(e) => update({ saleType: e.target.value as FormState['saleType'] })}>
+                                <NativeSelect
+                                    id="saleType"
+                                    value={state.saleType}
+                                    onChange={(e) => update({ saleType: e.target.value as FormState['saleType'] })}
+                                >
                                     {SALE_TYPES.map((option) => (
                                         <option key={option.value} value={option.value}>
                                             {option.label}
@@ -442,7 +507,9 @@ export function TransactionForm({ initial }: { initial?: FormState }) {
                                 <NativeSelect
                                     id="paymentStatus"
                                     value={state.paymentStatus}
-                                    onChange={(e) => update({ paymentStatus: e.target.value as FormState['paymentStatus'] })}
+                                    onChange={(e) =>
+                                        update({ paymentStatus: e.target.value as FormState['paymentStatus'] })
+                                    }
                                 >
                                     {PAYMENT_STATUSES.map((option) => (
                                         <option key={option.value} value={option.value}>
@@ -463,7 +530,11 @@ export function TransactionForm({ initial }: { initial?: FormState }) {
                                     </>
                                 }
                             >
-                                <RupiahInput id="paidAmount" value={state.paidAmount} onValueChange={(value) => update({ paidAmount: value })} />
+                                <RupiahInput
+                                    id="paidAmount"
+                                    value={state.paidAmount}
+                                    onValueChange={(value) => update({ paidAmount: value })}
+                                />
                             </Field>
                         )}
                     </CardContent>
@@ -472,12 +543,17 @@ export function TransactionForm({ initial }: { initial?: FormState }) {
                 <Card className="order-4 mb-3 md:order-none">
                     <CardContent className="grid gap-2">
                         <h2 className="font-semibold">Catatan</h2>
-                        <Textarea rows={2} aria-label="Catatan" value={state.note} onChange={(e) => update({ note: e.target.value })} />
+                        <Textarea
+                            rows={2}
+                            aria-label="Catatan"
+                            value={state.note}
+                            onChange={(e) => update({ note: e.target.value })}
+                        />
                     </CardContent>
                 </Card>
 
                 {/* Selama keyboard HP terbuka (tugas 67) panel diringkas menjadi satu baris: total dan "Simpan transaksi". */}
-                <div className="sticky bottom-[var(--bottom-nav-h,0px)] z-10 order-5 -mx-3 border-t bg-background p-3 max-md:keyboard:flex max-md:keyboard:items-center max-md:keyboard:gap-3 max-md:keyboard:py-2 md:static md:order-none md:mx-0 md:rounded-xl md:border md:shadow-sm">
+                <div className="sticky bottom-[var(--bottom-nav-h,0px)] z-10 order-5 -mx-3 border-t bg-background p-3 md:static md:order-none md:mx-0 md:rounded-xl md:border md:shadow-sm max-md:keyboard:flex max-md:keyboard:items-center max-md:keyboard:gap-3 max-md:keyboard:py-2">
                     <div className="mb-2 flex items-center justify-between max-md:keyboard:mb-0 max-md:keyboard:flex-1 max-md:keyboard:gap-2">
                         <span>Total</span>
                         <strong data-form-total className="md:text-2xl">
@@ -491,7 +567,13 @@ export function TransactionForm({ initial }: { initial?: FormState }) {
                             </Button>
                         ) : (
                             <>
-                                <Button type="button" variant="outline" className="flex-1 max-md:keyboard:hidden" disabled={saving} onClick={() => void save('draft')}>
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    className="flex-1 max-md:keyboard:hidden"
+                                    disabled={saving}
+                                    onClick={() => void save('draft')}
+                                >
                                     Simpan draf
                                 </Button>
                                 <Button type="submit" className="flex-1" disabled={saving}>
@@ -501,7 +583,13 @@ export function TransactionForm({ initial }: { initial?: FormState }) {
                         )}
                     </div>
                     {!editingConfirmed && (
-                        <Button type="button" variant="outline" className="mt-2 w-full max-md:keyboard:hidden" disabled={saving} onClick={() => void save('confirmed', true)}>
+                        <Button
+                            type="button"
+                            variant="outline"
+                            className="mt-2 w-full max-md:keyboard:hidden"
+                            disabled={saving}
+                            onClick={() => void save('confirmed', true)}
+                        >
                             Simpan &amp; transaksi baru
                         </Button>
                     )}
@@ -530,13 +618,21 @@ export function TransactionForm({ initial }: { initial?: FormState }) {
                                                 onClick={() => selectCustomer(customer)}
                                             >
                                                 {customerDisplayName(customer)}
-                                                {customer.phone && <small className="text-muted-foreground"> ({customer.phone})</small>}
+                                                {customer.phone && (
+                                                    <small className="text-muted-foreground"> ({customer.phone})</small>
+                                                )}
                                             </button>
                                         ))}
                                     </div>
                                 )}
                                 {customerSearch.trim() !== '' && (
-                                    <Button type="button" variant="outline" size="sm" className="w-fit" onClick={startNewCustomer}>
+                                    <Button
+                                        type="button"
+                                        variant="outline"
+                                        size="sm"
+                                        className="w-fit"
+                                        onClick={startNewCustomer}
+                                    >
                                         + Pelanggan baru
                                     </Button>
                                 )}
@@ -562,7 +658,12 @@ export function TransactionForm({ initial }: { initial?: FormState }) {
                                     />
                                 </Field>
                                 <Field id="customerPhone" label="Nomor HP">
-                                    <Input id="customerPhone" type="tel" value={state.customerPhone} onChange={(e) => update({ customerPhone: e.target.value })} />
+                                    <Input
+                                        id="customerPhone"
+                                        type="tel"
+                                        value={state.customerPhone}
+                                        onChange={(e) => update({ customerPhone: e.target.value })}
+                                    />
                                 </Field>
                                 <Field
                                     id="customerAddress"
@@ -581,7 +682,13 @@ export function TransactionForm({ initial }: { initial?: FormState }) {
                                         onChange={(e) => update({ customerAddress: e.target.value })}
                                     />
                                 </Field>
-                                <Button type="button" variant="outline" size="sm" className="w-fit" onClick={clearCustomer}>
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    size="sm"
+                                    className="w-fit"
+                                    onClick={clearCustomer}
+                                >
                                     Batal
                                 </Button>
                             </>
@@ -613,13 +720,26 @@ export function TransactionForm({ initial }: { initial?: FormState }) {
                                             onChange={(e) => typeSearch(row, e.target.value)}
                                             aria-invalid={!!error('search')}
                                         />
-                                        {error('search') && <p className="text-sm text-destructive">{error('search')}</p>}
-                                        {row.search.trim() !== '' && !searchReady && <p className="text-sm text-muted-foreground">Mencari...</p>}
+                                        {error('search') && (
+                                            <p className="text-sm text-destructive">{error('search')}</p>
+                                        )}
+                                        {row.search.trim() !== '' && !searchReady && (
+                                            <p className="text-sm text-muted-foreground">Mencari...</p>
+                                        )}
                                         {row.search.trim() !== '' && searchReady && rowResults.length > 0 && (
-                                            <ProductResults results={rowResults} onPick={(product) => void pickProduct(row, product)} />
+                                            <ProductResults
+                                                results={rowResults}
+                                                onPick={(product) => void pickProduct(row, product)}
+                                            />
                                         )}
                                         {row.search.trim() !== '' && searchReady && (
-                                            <Button type="button" variant="outline" size="sm" className="w-fit whitespace-normal text-left" onClick={() => startNewProduct(row)}>
+                                            <Button
+                                                type="button"
+                                                variant="outline"
+                                                size="sm"
+                                                className="w-fit text-left whitespace-normal"
+                                                onClick={() => startNewProduct(row)}
+                                            >
                                                 + Tambah "{row.search}" sebagai barang baru
                                             </Button>
                                         )}
@@ -630,14 +750,27 @@ export function TransactionForm({ initial }: { initial?: FormState }) {
                                             <div className="flex items-start justify-between gap-2">
                                                 <div>
                                                     <div className="font-semibold">
-                                                        {row.name} <small className="font-normal text-muted-foreground">({row.unit})</small>
+                                                        {row.name}{' '}
+                                                        <small className="font-normal text-muted-foreground">
+                                                            ({row.unit})
+                                                        </small>
                                                     </div>
-                                                    <small className="text-muted-foreground">Harga daftar: {row.list_price === null ? '-' : rupiah(row.list_price)}</small>
+                                                    <small className="text-muted-foreground">
+                                                        Harga daftar:{' '}
+                                                        {row.list_price === null ? '-' : rupiah(row.list_price)}
+                                                    </small>
                                                     {row.customer_price !== null && (
-                                                        <small className="block text-muted-foreground">Harga pelanggan: {rupiah(row.customer_price)}</small>
+                                                        <small className="block text-muted-foreground">
+                                                            Harga pelanggan: {rupiah(row.customer_price)}
+                                                        </small>
                                                     )}
                                                 </div>
-                                                <Button type="button" variant="outline" size="sm" onClick={() => resetRow(row)}>
+                                                <Button
+                                                    type="button"
+                                                    variant="outline"
+                                                    size="sm"
+                                                    onClick={() => resetRow(row)}
+                                                >
                                                     Ganti barang
                                                 </Button>
                                             </div>
@@ -645,11 +778,20 @@ export function TransactionForm({ initial }: { initial?: FormState }) {
                                             <>
                                                 <div className="flex items-center justify-between">
                                                     <Badge variant="warning">Barang baru</Badge>
-                                                    <Button type="button" variant="outline" size="sm" onClick={() => resetRow(row)}>
+                                                    <Button
+                                                        type="button"
+                                                        variant="outline"
+                                                        size="sm"
+                                                        onClick={() => resetRow(row)}
+                                                    >
                                                         Batal
                                                     </Button>
                                                 </div>
-                                                <Field id={`name-${row.key}`} label="Nama" error={error('new_product.name')}>
+                                                <Field
+                                                    id={`name-${row.key}`}
+                                                    label="Nama"
+                                                    error={error('new_product.name')}
+                                                >
                                                     <Input
                                                         id={`name-${row.key}`}
                                                         className="uppercase"
@@ -659,8 +801,18 @@ export function TransactionForm({ initial }: { initial?: FormState }) {
                                                     />
                                                 </Field>
                                                 <div className="grid grid-cols-2 gap-2">
-                                                    <Field id={`unit-${row.key}`} label="Satuan" error={error('new_product.unit')}>
-                                                        <NativeSelect id={`unit-${row.key}`} value={row.unit} onChange={(e) => updateRow(row.key, { unit: e.target.value })}>
+                                                    <Field
+                                                        id={`unit-${row.key}`}
+                                                        label="Satuan"
+                                                        error={error('new_product.unit')}
+                                                    >
+                                                        <NativeSelect
+                                                            id={`unit-${row.key}`}
+                                                            value={row.unit}
+                                                            onChange={(e) =>
+                                                                updateRow(row.key, { unit: e.target.value })
+                                                            }
+                                                        >
                                                             {config.units.map((unit) => (
                                                                 <option key={unit} value={unit}>
                                                                     {unit}
@@ -668,33 +820,63 @@ export function TransactionForm({ initial }: { initial?: FormState }) {
                                                             ))}
                                                         </NativeSelect>
                                                     </Field>
-                                                    <Field id={`cost-${row.key}`} label="Harga modal" error={error('new_product.cost_price')}>
-                                                        <RupiahInput id={`cost-${row.key}`} value={row.cost_price} onValueChange={(value) => updateRow(row.key, { cost_price: value })} />
+                                                    <Field
+                                                        id={`cost-${row.key}`}
+                                                        label="Harga modal"
+                                                        error={error('new_product.cost_price')}
+                                                    >
+                                                        <RupiahInput
+                                                            id={`cost-${row.key}`}
+                                                            value={row.cost_price}
+                                                            onValueChange={(value) =>
+                                                                updateRow(row.key, { cost_price: value })
+                                                            }
+                                                        />
                                                     </Field>
                                                 </div>
                                                 {rowResults.length > 0 && (
                                                     <Alert variant="warning">
                                                         <strong>Barang yang mirip:</strong>
-                                                        <ProductResults results={rowResults} onPick={(product) => void pickProduct(row, product)} />
+                                                        <ProductResults
+                                                            results={rowResults}
+                                                            onPick={(product) => void pickProduct(row, product)}
+                                                        />
                                                     </Alert>
                                                 )}
                                             </>
                                         )}
-                                        {error('product_id') && <p className="text-sm text-destructive">{error('product_id')}</p>}
+                                        {error('product_id') && (
+                                            <p className="text-sm text-destructive">{error('product_id')}</p>
+                                        )}
 
                                         <div className="grid grid-cols-3 gap-2">
-                                            <Field id={`qty-${row.key}`} label="Jumlah" error={error('quantity')} hint={row.unit}>
+                                            <Field
+                                                id={`qty-${row.key}`}
+                                                label="Jumlah"
+                                                error={error('quantity')}
+                                                hint={row.unit}
+                                            >
                                                 <ClearDefaultInput
                                                     id={`qty-${row.key}`}
                                                     defaultValue="1"
                                                     value={row.quantity}
                                                     onValueChange={(value) => updateRow(row.key, { quantity: value })}
-                                                    inputMode={config.decimal_units.includes(row.unit) ? 'decimal' : 'numeric'}
+                                                    inputMode={
+                                                        config.decimal_units.includes(row.unit) ? 'decimal' : 'numeric'
+                                                    }
                                                     autoComplete="off"
                                                 />
                                             </Field>
-                                            <Field id={`price-${row.key}`} label={row.mode === 'new' ? 'Harga jual' : 'Harga satuan'} error={error('unit_price')}>
-                                                <RupiahInput id={`price-${row.key}`} value={row.unit_price} onValueChange={(value) => updateRow(row.key, { unit_price: value })} />
+                                            <Field
+                                                id={`price-${row.key}`}
+                                                label={row.mode === 'new' ? 'Harga jual' : 'Harga satuan'}
+                                                error={error('unit_price')}
+                                            >
+                                                <RupiahInput
+                                                    id={`price-${row.key}`}
+                                                    value={row.unit_price}
+                                                    onValueChange={(value) => updateRow(row.key, { unit_price: value })}
+                                                />
                                             </Field>
                                             <Field id={`disc-${row.key}`} label="Diskon" error={error('discount')}>
                                                 <ClearDefaultInput
@@ -713,7 +895,9 @@ export function TransactionForm({ initial }: { initial?: FormState }) {
                                                     [
                                                         ['this_only', 'Hanya nota ini'],
                                                         ['new_price', 'Jadikan harga baru'],
-                                                        ...(state.customerMode !== 'none' ? [['customer_price', 'Jadikan harga pelanggan']] : []),
+                                                        ...(state.customerMode !== 'none'
+                                                            ? [['customer_price', 'Jadikan harga pelanggan']]
+                                                            : []),
                                                     ] as [PriceMode, string][]
                                                 ).map(([value, label]) => (
                                                     <div key={value} className="flex items-center gap-2">
@@ -725,12 +909,17 @@ export function TransactionForm({ initial }: { initial?: FormState }) {
                                                             checked={row.price_mode === value}
                                                             onChange={() => updateRow(row.key, { price_mode: value })}
                                                         />
-                                                        <Label htmlFor={`pm-${value}-${row.key}`} className="font-normal">
+                                                        <Label
+                                                            htmlFor={`pm-${value}-${row.key}`}
+                                                            className="font-normal"
+                                                        >
                                                             {label}
                                                         </Label>
                                                     </div>
                                                 ))}
-                                                {error('price_mode') && <p className="text-sm text-destructive">{error('price_mode')}</p>}
+                                                {error('price_mode') && (
+                                                    <p className="text-sm text-destructive">{error('price_mode')}</p>
+                                                )}
                                             </div>
                                         )}
 
@@ -738,7 +927,13 @@ export function TransactionForm({ initial }: { initial?: FormState }) {
                                             <span>
                                                 Subtotal: <strong>{rupiah(rowSubtotal(row))}</strong>
                                             </span>
-                                            <Button type="button" variant="outline" size="sm" className="text-destructive" onClick={() => removeRow(row)}>
+                                            <Button
+                                                type="button"
+                                                variant="outline"
+                                                size="sm"
+                                                className="text-destructive"
+                                                onClick={() => removeRow(row)}
+                                            >
                                                 Hapus baris
                                             </Button>
                                         </div>
@@ -749,7 +944,9 @@ export function TransactionForm({ initial }: { initial?: FormState }) {
                     );
                 })}
 
-                <p className="mb-2 text-sm text-muted-foreground">Baris barang baru muncul sendiri di bawah setelah Anda mengetik.</p>
+                <p className="mb-2 text-sm text-muted-foreground">
+                    Baris barang baru muncul sendiri di bawah setelah Anda mengetik.
+                </p>
                 {errors.items && <p className="mb-2 text-sm text-destructive">{errors.items}</p>}
             </div>
         </form>

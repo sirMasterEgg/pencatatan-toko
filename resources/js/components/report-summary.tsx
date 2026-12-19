@@ -23,7 +23,11 @@ export function ReportSummary({ report }: { report: DailyReport }) {
                 <Stat label="Omzet" value={rupiah(report.revenue)} />
                 <Stat label="Transaksi" value={String(report.transaction_count)} />
                 <Stat label="Rata-rata nota" value={rupiah(report.average)} />
-                <Stat label="Belum lunas" value={rupiah(report.unpaid_total)} note={`${report.unpaid_count} transaksi`} />
+                <Stat
+                    label="Belum lunas"
+                    value={rupiah(report.unpaid_total)}
+                    note={`${report.unpaid_count} transaksi`}
+                />
             </div>
             {report.cancelled_count > 0 && (
                 <p className="mb-3 text-sm text-muted-foreground">{report.cancelled_count} transaksi dibatalkan</p>

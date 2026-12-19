@@ -53,7 +53,13 @@ export function ProductFormFields({
                 />
             </Field>
             <Field id="unit" label="Satuan" error={errors.unit}>
-                <NativeSelect id="unit" value={data.unit} onChange={(e) => setData('unit', e.target.value)} aria-invalid={!!errors.unit} required>
+                <NativeSelect
+                    id="unit"
+                    value={data.unit}
+                    onChange={(e) => setData('unit', e.target.value)}
+                    aria-invalid={!!errors.unit}
+                    required
+                >
                     <option value="">Pilih satuan</option>
                     {units.map((unit) => (
                         <option key={unit} value={unit}>
@@ -62,7 +68,12 @@ export function ProductFormFields({
                     ))}
                 </NativeSelect>
             </Field>
-            <Field id="tag-input" label="Tag" error={tagError} hint="Bisa lebih dari satu. Tekan Enter atau koma setelah mengetik satu tag.">
+            <Field
+                id="tag-input"
+                label="Tag"
+                error={tagError}
+                hint="Bisa lebih dari satu. Tekan Enter atau koma setelah mengetik satu tag."
+            >
                 <ChipInput
                     id="tag-input"
                     tags={data.tags}
@@ -74,7 +85,12 @@ export function ProductFormFields({
                 />
             </Field>
             <Field id="code" label="Kode" error={errors.code}>
-                <Input id="code" value={data.code} onChange={(e) => setData('code', e.target.value)} aria-invalid={!!errors.code} />
+                <Input
+                    id="code"
+                    value={data.code}
+                    onChange={(e) => setData('code', e.target.value)}
+                    aria-invalid={!!errors.code}
+                />
             </Field>
             {mode === 'create' && (
                 <>

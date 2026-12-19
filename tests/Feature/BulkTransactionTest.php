@@ -2,21 +2,12 @@
 
 namespace Tests\Feature;
 
-use App\Enums\PaymentStatus;
-use App\Enums\TransactionStatus;
-
-use App\Models\Customer;
-use App\Models\CustomerPrice;
 use App\Models\Product;
 use App\Models\ProductPrice;
-use App\Models\Transaction;
 use App\Models\User;
-use App\Services\CustomerPriceService;
 use App\Services\ProductService;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Inertia\Testing\AssertableInertia as Assert;
-
 use Tests\TestCase;
 
 class BulkTransactionTest extends TestCase

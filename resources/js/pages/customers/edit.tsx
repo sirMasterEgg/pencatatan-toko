@@ -29,7 +29,12 @@ export default function CustomerEdit({ customer, saleTypes }: { customer: Custom
             <Card className="md:max-w-2xl">
                 <CardContent>
                     <form onSubmit={submit} className="grid gap-4">
-                        <CustomerFormFields data={form.data} setData={form.setData} errors={form.errors} saleTypes={saleTypes} />
+                        <CustomerFormFields
+                            data={form.data}
+                            setData={form.setData}
+                            errors={form.errors}
+                            saleTypes={saleTypes}
+                        />
                         <Button type="submit" disabled={form.processing}>
                             Simpan
                         </Button>

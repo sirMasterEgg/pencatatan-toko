@@ -47,12 +47,20 @@ const COLUMNS = 'xl:grid-cols-[1.5rem_minmax(0,2fr)_5rem_7.5rem_minmax(0,1.5fr)_
 // Kunci galat aksi massal, ditampilkan satu yang pertama (tugas 42).
 const BULK_ERROR_KEYS = ['action', 'scope', 'product_ids', 'tags', 'new_status', 'new_unit'];
 
-function FilterForm({ filters, statuses, units, tags, sorts, filtersOpen }: Omit<Props, 'products' | 'filterQuery' | 'bulkActions'>) {
+function FilterForm({
+    filters,
+    statuses,
+    units,
+    tags,
+    sorts,
+    filtersOpen,
+}: Omit<Props, 'products' | 'filterQuery' | 'bulkActions'>) {
     const { errors } = usePage<SharedProps>().props;
     const [values, setValues] = useState<Filters>(filters);
     const [open, setOpen] = useState(filtersOpen);
 
-    const set = <K extends keyof Filters>(key: K, value: Filters[K]) => setValues((current) => ({ ...current, [key]: value }));
+    const set = <K extends keyof Filters>(key: K, value: Filters[K]) =>
+        setValues((current) => ({ ...current, [key]: value }));
 
     function toggleTag(tag: string) {
         set('tags', values.tags.includes(tag) ? values.tags.filter((t) => t !== tag) : [...values.tags, tag]);
@@ -79,7 +87,11 @@ function FilterForm({ filters, statuses, units, tags, sorts, filtersOpen }: Omit
                         aria-label="Cari"
                     />
                     <div className="grid grid-cols-2 gap-2">
-                        <NativeSelect value={values.status} onChange={(e) => set('status', e.target.value)} aria-label="Status">
+                        <NativeSelect
+                            value={values.status}
+                            onChange={(e) => set('status', e.target.value)}
+                            aria-label="Status"
+                        >
                             <option value="">Semua</option>
                             {statuses.map((status) => (
                                 <option key={status.value} value={status.value}>
@@ -87,7 +99,11 @@ function FilterForm({ filters, statuses, units, tags, sorts, filtersOpen }: Omit
                                 </option>
                             ))}
                         </NativeSelect>
-                        <NativeSelect value={values.sort} onChange={(e) => set('sort', e.target.value)} aria-label="Urutkan">
+                        <NativeSelect
+                            value={values.sort}
+                            onChange={(e) => set('sort', e.target.value)}
+                            aria-label="Urutkan"
+                        >
                             {sorts.map((sort) => (
                                 <option key={sort.value} value={sort.value}>
                                     {sort.label}
@@ -98,7 +114,11 @@ function FilterForm({ filters, statuses, units, tags, sorts, filtersOpen }: Omit
 
                     <div id="productFilters" className={cn('grid grid-cols-2 gap-2 xl:grid', !open && 'hidden')}>
                         <Field id="filter-unit" label="Satuan" className="col-span-1 xl:col-span-2">
-                            <NativeSelect id="filter-unit" value={values.unit} onChange={(e) => set('unit', e.target.value)}>
+                            <NativeSelect
+                                id="filter-unit"
+                                value={values.unit}
+                                onChange={(e) => set('unit', e.target.value)}
+                            >
                                 <option value="">Semua satuan</option>
                                 {units.map((unit) => (
                                     <option key={unit} value={unit}>
@@ -112,7 +132,9 @@ function FilterForm({ filters, statuses, units, tags, sorts, filtersOpen }: Omit
                                 Tag <span className="font-normal text-muted-foreground">(pilih satu atau lebih)</span>
                             </div>
                             <div className="flex flex-wrap gap-1">
-                                {tags.length === 0 && <span className="text-sm text-muted-foreground">Belum ada tag.</span>}
+                                {tags.length === 0 && (
+                                    <span className="text-sm text-muted-foreground">Belum ada tag.</span>
+                                )}
                                 {tags.map((tag, index) => (
                                     <span key={tag}>
                                         <input
@@ -133,10 +155,18 @@ function FilterForm({ filters, statuses, units, tags, sorts, filtersOpen }: Omit
                             </div>
                         </div>
                         <Field id="filter-min-price" label="Harga minimal" error={errors.min_price}>
-                            <RupiahInput id="filter-min-price" value={values.min_price} onValueChange={(v) => set('min_price', v)} />
+                            <RupiahInput
+                                id="filter-min-price"
+                                value={values.min_price}
+                                onValueChange={(v) => set('min_price', v)}
+                            />
                         </Field>
                         <Field id="filter-max-price" label="Harga maksimal" error={errors.max_price}>
-                            <RupiahInput id="filter-max-price" value={values.max_price} onValueChange={(v) => set('max_price', v)} />
+                            <RupiahInput
+                                id="filter-max-price"
+                                value={values.max_price}
+                                onValueChange={(v) => set('max_price', v)}
+                            />
                         </Field>
                     </div>
 
@@ -185,7 +215,9 @@ export default function ProductIndex(props: Props) {
     const pageIds = products.data.map((product) => product.id);
     const allPageChecked = pageIds.length > 0 && pageIds.every((id) => form.data.product_ids.includes(id));
     const selectedCount = filtered ? products.total : form.data.product_ids.length;
-    const bulkError = BULK_ERROR_KEYS.map((key) => errors[key]).find(Boolean) ?? Object.entries(errors).find(([key]) => key.startsWith('tags.'))?.[1];
+    const bulkError =
+        BULK_ERROR_KEYS.map((key) => errors[key]).find(Boolean) ??
+        Object.entries(errors).find(([key]) => key.startsWith('tags.'))?.[1];
 
     function toggleProduct(id: number) {
         const ids = form.data.product_ids;
@@ -243,7 +275,9 @@ export default function ProductIndex(props: Props) {
                                 <form onSubmit={submitBulk} className="grid gap-2">
                                     <div className="flex items-center justify-between">
                                         <h2 className="font-semibold">Aksi massal</h2>
-                                        <span className="text-sm text-muted-foreground">{selectedCount} barang dipilih</span>
+                                        <span className="text-sm text-muted-foreground">
+                                            {selectedCount} barang dipilih
+                                        </span>
                                     </div>
                                     {bulkError && (
                                         <Alert variant="destructive" className="py-2">
@@ -251,20 +285,33 @@ export default function ProductIndex(props: Props) {
                                         </Alert>
                                     )}
                                     <div className="flex items-center gap-2">
-                                        <Checkbox id="bulk-check-page" checked={allPageChecked} disabled={filtered} onChange={togglePage} />
+                                        <Checkbox
+                                            id="bulk-check-page"
+                                            checked={allPageChecked}
+                                            disabled={filtered}
+                                            onChange={togglePage}
+                                        />
                                         <Label htmlFor="bulk-check-page">Pilih semua di halaman ini</Label>
                                     </div>
                                     <div className="flex items-center gap-2">
                                         <Checkbox
                                             id="bulk-scope-filtered"
                                             checked={filtered}
-                                            onChange={(e) => form.setData('scope', e.target.checked ? 'filtered' : 'selected')}
+                                            onChange={(e) =>
+                                                form.setData('scope', e.target.checked ? 'filtered' : 'selected')
+                                            }
                                         />
-                                        <Label htmlFor="bulk-scope-filtered">Pilih semua {products.total} barang hasil filter</Label>
+                                        <Label htmlFor="bulk-scope-filtered">
+                                            Pilih semua {products.total} barang hasil filter
+                                        </Label>
                                     </div>
                                     <div className="grid gap-2 md:grid-cols-3 xl:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
                                         <Field id="bulk-action" label="Aksi">
-                                            <NativeSelect id="bulk-action" value={form.data.action} onChange={(e) => form.setData('action', e.target.value)}>
+                                            <NativeSelect
+                                                id="bulk-action"
+                                                value={form.data.action}
+                                                onChange={(e) => form.setData('action', e.target.value)}
+                                            >
                                                 <option value="">Pilih aksi</option>
                                                 {bulkActions.map((action) => (
                                                     <option key={action.value} value={action.value}>
@@ -287,15 +334,28 @@ export default function ProductIndex(props: Props) {
                                         )}
                                         {form.data.action === 'set_status' && (
                                             <Field id="bulk-status" label="Status baru" className="md:col-span-2">
-                                                <NativeSelect id="bulk-status" value={form.data.new_status} onChange={(e) => form.setData('new_status', e.target.value)}>
+                                                <NativeSelect
+                                                    id="bulk-status"
+                                                    value={form.data.new_status}
+                                                    onChange={(e) => form.setData('new_status', e.target.value)}
+                                                >
                                                     <option value="active">Aktif</option>
                                                     <option value="inactive">Nonaktif</option>
                                                 </NativeSelect>
                                             </Field>
                                         )}
                                         {form.data.action === 'set_unit' && (
-                                            <Field id="bulk-unit" label="Satuan baru" hint="Barang yang sudah dipakai di transaksi dilewati." className="md:col-span-2">
-                                                <NativeSelect id="bulk-unit" value={form.data.new_unit} onChange={(e) => form.setData('new_unit', e.target.value)}>
+                                            <Field
+                                                id="bulk-unit"
+                                                label="Satuan baru"
+                                                hint="Barang yang sudah dipakai di transaksi dilewati."
+                                                className="md:col-span-2"
+                                            >
+                                                <NativeSelect
+                                                    id="bulk-unit"
+                                                    value={form.data.new_unit}
+                                                    onChange={(e) => form.setData('new_unit', e.target.value)}
+                                                >
                                                     {units.map((unit) => (
                                                         <option key={unit} value={unit}>
                                                             {unit}
@@ -305,7 +365,11 @@ export default function ProductIndex(props: Props) {
                                             </Field>
                                         )}
                                     </div>
-                                    <Button type="submit" className="w-fit" disabled={selectedCount === 0 || form.data.action === '' || form.processing}>
+                                    <Button
+                                        type="submit"
+                                        className="w-fit"
+                                        disabled={selectedCount === 0 || form.data.action === '' || form.processing}
+                                    >
                                         Terapkan
                                     </Button>
                                 </form>
@@ -326,7 +390,11 @@ export default function ProductIndex(props: Props) {
                             }
                         >
                             {products.data.map((product) => (
-                                <div key={product.id} className={listRowClass(COLUMNS, 'flex items-start gap-2')} data-product-row>
+                                <div
+                                    key={product.id}
+                                    className={listRowClass(COLUMNS, 'flex items-start gap-2')}
+                                    data-product-row
+                                >
                                     <Checkbox
                                         className="mt-1 xl:mt-0"
                                         checked={filtered || form.data.product_ids.includes(product.id)}
@@ -334,16 +402,29 @@ export default function ProductIndex(props: Props) {
                                         onChange={() => toggleProduct(product.id)}
                                         aria-label={`Pilih ${product.name}`}
                                     />
-                                    <Link href={`/products/${product.id}`} className="flex flex-1 items-start justify-between gap-2 xl:contents">
+                                    <Link
+                                        href={`/products/${product.id}`}
+                                        className="flex flex-1 items-start justify-between gap-2 xl:contents"
+                                    >
                                         <div className="xl:contents">
-                                            <div className="font-semibold xl:col-start-2 xl:row-start-1" data-product-name>
+                                            <div
+                                                className="font-semibold xl:col-start-2 xl:row-start-1"
+                                                data-product-name
+                                            >
                                                 {product.name}
                                             </div>
                                             <small className="text-muted-foreground xl:col-start-3 xl:row-start-1 xl:text-sm">
                                                 {product.unit}
-                                                {filters.sort === 'best_selling' && <> · Terjual {quantity(product.sold_quantity)}</>}
+                                                {filters.sort === 'best_selling' && (
+                                                    <> · Terjual {quantity(product.sold_quantity)}</>
+                                                )}
                                             </small>
-                                            <div className={cn('xl:col-start-5 xl:row-start-1', product.tags.length > 0 ? 'mt-1 xl:mt-0' : 'hidden xl:block')}>
+                                            <div
+                                                className={cn(
+                                                    'xl:col-start-5 xl:row-start-1',
+                                                    product.tags.length > 0 ? 'mt-1 xl:mt-0' : 'hidden xl:block',
+                                                )}
+                                            >
                                                 {product.tags.length > 0 && <TagList tags={product.tags} />}
                                             </div>
                                         </div>
@@ -352,7 +433,10 @@ export default function ProductIndex(props: Props) {
                                                 {product.sell_price === null ? '-' : rupiah(product.sell_price)}
                                             </div>
                                             <div className="xl:col-start-6 xl:row-start-1 xl:text-left">
-                                                <ProductStatusBadge status={product.status} label={product.status_label} />
+                                                <ProductStatusBadge
+                                                    status={product.status}
+                                                    label={product.status_label}
+                                                />
                                             </div>
                                         </div>
                                     </Link>

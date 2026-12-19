@@ -45,7 +45,10 @@ test('form transaksi: barang baru, pelanggan baru, total, simpan', async ({ page
     const overflowList = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
     expect(overflowList).toBe(false);
 
-    await page.getByRole('link', { name: /TRX-\d{8}-\d{3}/ }).first().click();
+    await page
+        .getByRole('link', { name: /TRX-\d{8}-\d{3}/ })
+        .first()
+        .click();
     page.once('dialog', (d) => d.accept());
     await page.getByPlaceholder('Alasan pembatalan (opsional)').fill('Uji e2e');
     await page.getByRole('button', { name: 'Batalkan transaksi' }).click();
@@ -83,7 +86,10 @@ test('form transaksi: harga barang lama bertitik ribuan dan bisa diubah', async 
 
     await page.goto('/transactions/create');
     await page.getByPlaceholder('Ketik nama barang').fill(name);
-    await page.getByRole('button', { name: new RegExp(name, 'i') }).first().click();
+    await page
+        .getByRole('button', { name: new RegExp(name, 'i') })
+        .first()
+        .click();
     await expect(page.getByLabel('Harga satuan')).toHaveValue('118.000');
 
     await page.getByLabel('Harga satuan').fill('');

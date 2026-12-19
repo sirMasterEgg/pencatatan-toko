@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 import { backTarget } from '@/lib/navigation';
 import { detectPlatform } from '@/lib/platform';
 
@@ -21,7 +21,15 @@ describe('detectPlatform (tugas 66)', () => {
 
 describe('backTarget (tugas 66)', () => {
     it('halaman utama tidak punya tombol kembali', () => {
-        for (const url of ['/', '/transactions', '/products', '/customers', '/reports/daily', '/products?q=gula', '/reports/daily?date=2026-12-01']) {
+        for (const url of [
+            '/',
+            '/transactions',
+            '/products',
+            '/customers',
+            '/reports/daily',
+            '/products?q=gula',
+            '/reports/daily?date=2026-12-01',
+        ]) {
             expect(backTarget(url)).toBeNull();
         }
     });

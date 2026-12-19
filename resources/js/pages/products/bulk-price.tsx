@@ -37,14 +37,18 @@ export default function BulkPrice({ products, q, now }: { products: BulkPricePro
     const selected = new Set(form.data.product_ids);
     const terms = words(search);
     const visible = products.filter(
-        (product) => terms.every((term) => product.filter_text.includes(term)) && (!onlySelected || selected.has(product.id)),
+        (product) =>
+            terms.every((term) => product.filter_text.includes(term)) && (!onlySelected || selected.has(product.id)),
     );
     const visibleIds = visible.map((product) => product.id);
     const checkedVisible = visibleIds.filter((id) => selected.has(id)).length;
     const allVisibleChecked = visibleIds.length > 0 && checkedVisible === visibleIds.length;
 
     function toggle(id: number) {
-        form.setData('product_ids', selected.has(id) ? form.data.product_ids.filter((x) => x !== id) : [...form.data.product_ids, id]);
+        form.setData(
+            'product_ids',
+            selected.has(id) ? form.data.product_ids.filter((x) => x !== id) : [...form.data.product_ids, id],
+        );
     }
 
     function toggleVisible() {
@@ -125,7 +129,10 @@ export default function BulkPrice({ products, q, now }: { products: BulkPricePro
                                     {products.map((product) => (
                                         <label
                                             key={product.id}
-                                            className={cn('flex items-start gap-2 p-2', !visibleIds.includes(product.id) && 'hidden')}
+                                            className={cn(
+                                                'flex items-start gap-2 p-2',
+                                                !visibleIds.includes(product.id) && 'hidden',
+                                            )}
                                         >
                                             <Checkbox
                                                 className="mt-1"
@@ -142,14 +149,20 @@ export default function BulkPrice({ products, q, now }: { products: BulkPricePro
                                         </label>
                                     ))}
                                 </div>
-                                {visible.length === 0 && <p className="mt-2 text-muted-foreground">Tidak ada barang yang cocok.</p>}
+                                {visible.length === 0 && (
+                                    <p className="mt-2 text-muted-foreground">Tidak ada barang yang cocok.</p>
+                                )}
                             </CardContent>
                         </Card>
 
                         <Card className="mb-3 md:sticky md:top-16">
                             <CardContent className="grid gap-3">
                                 <Field id="direction" label="Arah perubahan" error={form.errors.direction}>
-                                    <NativeSelect id="direction" value={form.data.direction} onChange={(e) => form.setData('direction', e.target.value)}>
+                                    <NativeSelect
+                                        id="direction"
+                                        value={form.data.direction}
+                                        onChange={(e) => form.setData('direction', e.target.value)}
+                                    >
                                         <option value="up">Naik</option>
                                         <option value="down">Turun</option>
                                     </NativeSelect>
@@ -163,8 +176,17 @@ export default function BulkPrice({ products, q, now }: { products: BulkPricePro
                                         required
                                     />
                                 </Field>
-                                <Field id="cost_amount" label="Perubahan harga modal" error={form.errors.cost_amount} hint="Kosongkan jika harga modal tetap.">
-                                    <RupiahInput id="cost_amount" value={form.data.cost_amount} onValueChange={(value) => form.setData('cost_amount', value)} />
+                                <Field
+                                    id="cost_amount"
+                                    label="Perubahan harga modal"
+                                    error={form.errors.cost_amount}
+                                    hint="Kosongkan jika harga modal tetap."
+                                >
+                                    <RupiahInput
+                                        id="cost_amount"
+                                        value={form.data.cost_amount}
+                                        onValueChange={(value) => form.setData('cost_amount', value)}
+                                    />
                                 </Field>
                                 <Field id="effective_from" label="Berlaku mulai" error={form.errors.effective_from}>
                                     <Input

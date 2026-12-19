@@ -95,7 +95,11 @@ export function ChipInput({
             }}
         >
             {tags.map((tag) => (
-                <span key={tag.toLowerCase()} className="inline-flex items-center gap-1 rounded-full bg-secondary px-2 py-0.5 text-sm" data-chip>
+                <span
+                    key={tag.toLowerCase()}
+                    className="inline-flex items-center gap-1 rounded-full bg-secondary px-2 py-0.5 text-sm"
+                    data-chip
+                >
                     <span>{tag}</span>
                     <button
                         type="button"

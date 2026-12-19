@@ -32,11 +32,27 @@ import {
     type BulkRow,
     type BulkState,
 } from '@/lib/bulk-form';
-import { discardDraft, loadDraft, mergePrices, referencePrice, refreshPrices, saveDraft, submitBulk, type StoredDraft } from '@/lib/bulk-save';
+import {
+    discardDraft,
+    loadDraft,
+    mergePrices,
+    referencePrice,
+    refreshPrices,
+    saveDraft,
+    submitBulk,
+    type StoredDraft,
+} from '@/lib/bulk-save';
 import { db } from '@/lib/db';
 import { rupiah, thousands } from '@/lib/format';
 import { setLocalFlash } from '@/lib/local-flash';
-import { customerDisplayName, searchCustomers, searchProducts, settings, type ProductOption, type Settings } from '@/lib/local-queries';
+import {
+    customerDisplayName,
+    searchCustomers,
+    searchProducts,
+    settings,
+    type ProductOption,
+    type Settings,
+} from '@/lib/local-queries';
 import { syncEngine } from '@/lib/sync-engine';
 import { cn } from '@/lib/utils';
 import type { SharedProps } from '@/types';
@@ -97,7 +113,15 @@ export function BulkTransactionsForm({ legacyDraft }: { legacyDraft: StoredDraft
                     const selectable = product && (product.status === 'active' || product.status === 'needs_review');
 
                     return row.product_uuid && !selectable
-                        ? { ...row, product_search: row.name, product_uuid: null, name: '', unit: '', unit_price: '', reference_price: null }
+                        ? {
+                              ...row,
+                              product_search: row.name,
+                              product_uuid: null,
+                              name: '',
+                              unit: '',
+                              unit_price: '',
+                              reference_price: null,
+                          }
                         : row;
                 }),
             );
@@ -108,7 +132,12 @@ export function BulkTransactionsForm({ legacyDraft }: { legacyDraft: StoredDraft
     }, [legacyDraft]);
 
     // Cari barang dan pelanggan per baris (300 ms, sejak huruf pertama), dari database lokal.
-    const searchKey = state.rows.map((row) => `${row.key}:${row.product_uuid ?? ''}:${row.product_search}:${row.customer_uuid ?? ''}:${row.customer_search}`).join('|');
+    const searchKey = state.rows
+        .map(
+            (row) =>
+                `${row.key}:${row.product_uuid ?? ''}:${row.product_search}:${row.customer_uuid ?? ''}:${row.customer_search}`,
+        )
+        .join('|');
     useEffect(() => {
         const subscriptions: { unsubscribe(): void }[] = [];
         const timer = setTimeout(() => {
@@ -116,7 +145,11 @@ export function BulkTransactionsForm({ legacyDraft }: { legacyDraft: StoredDraft
                 if (row.product_uuid === null && row.product_search.trim() !== '') {
                     subscriptions.push(
                         liveQuery(() => searchProducts(db, row.product_search)).subscribe({
-                            next: (items) => setProductResults((current) => ({ ...current, [row.key]: { term: row.product_search, items } })),
+                            next: (items) =>
+                                setProductResults((current) => ({
+                                    ...current,
+                                    [row.key]: { term: row.product_search, items },
+                                })),
                         }),
                     );
                 }
@@ -178,7 +211,15 @@ export function BulkTransactionsForm({ legacyDraft }: { legacyDraft: StoredDraft
         updateRows((current) => {
             const next = current.map((row, i) =>
                 i === index
-                    ? { ...row, product_uuid: product.uuid, name: product.name, unit: product.unit, unit_price: thousands(reference), reference_price: reference, product_search: '' }
+                    ? {
+                          ...row,
+                          product_uuid: product.uuid,
+                          name: product.name,
+                          unit: product.unit,
+                          unit_price: thousands(reference),
+                          reference_price: reference,
+                          product_search: '',
+                      }
                     : row,
             );
 
@@ -187,7 +228,16 @@ export function BulkTransactionsForm({ legacyDraft }: { legacyDraft: StoredDraft
     }
 
     function pickCustomer(index: number, customer: LocalCustomer) {
-        setRow(index, { customer_uuid: customer.uuid, customer_label: customerDisplayName(customer), customer_search: '', sale_type: customer.sale_type }, true);
+        setRow(
+            index,
+            {
+                customer_uuid: customer.uuid,
+                customer_label: customerDisplayName(customer),
+                customer_search: '',
+                sale_type: customer.sale_type,
+            },
+            true,
+        );
     }
 
     async function storeDraft() {
@@ -247,7 +297,10 @@ export function BulkTransactionsForm({ legacyDraft }: { legacyDraft: StoredDraft
             setDraftSavedAt(null);
             setErrors({});
             setState(freshState(new Date(), state.defaultPaymentStatus));
-            setMessage({ variant: 'success', text: `${result.saved.length + result.queued} nota tersimpan di HP. Nomor transaksi dibuat saat terhubung ke internet.` });
+            setMessage({
+                variant: 'success',
+                text: `${result.saved.length + result.queued} nota tersimpan di HP. Nomor transaksi dibuat saat terhubung ke internet.`,
+            });
 
             return;
         }
@@ -274,15 +327,17 @@ export function BulkTransactionsForm({ legacyDraft }: { legacyDraft: StoredDraft
             <Card className="mb-3">
                 <CardContent className="grid gap-2">
                     <p className="text-sm text-muted-foreground">
-                        Satu baris untuk satu barang. Baris dengan nomor nota yang sama menjadi satu transaksi. Tanggal, pelanggan, jenis penjualan, dan
-                        status bayar diisi di baris pertama nota.
+                        Satu baris untuk satu barang. Baris dengan nomor nota yang sama menjadi satu transaksi. Tanggal,
+                        pelanggan, jenis penjualan, dan status bayar diisi di baris pertama nota.
                     </p>
                     <div className="grid max-w-xs gap-1">
                         <Label htmlFor="defaultPaymentStatus">Status bayar bawaan</Label>
                         <NativeSelect
                             id="defaultPaymentStatus"
                             value={state.defaultPaymentStatus}
-                            onChange={(e) => setState(changeDefaultPaymentStatus(state, e.target.value as BulkPaymentStatus))}
+                            onChange={(e) =>
+                                setState(changeDefaultPaymentStatus(state, e.target.value as BulkPaymentStatus))
+                            }
                         >
                             {PAYMENT_STATUSES.map((option) => (
                                 <option key={option.value} value={option.value}>
@@ -296,8 +351,17 @@ export function BulkTransactionsForm({ legacyDraft }: { legacyDraft: StoredDraft
 
             {draftSavedAt !== null && (
                 <Alert className="mb-3 flex flex-wrap items-center justify-between gap-2" data-draft-info>
-                    <span>Draf tersimpan {draftTimeLabel(draftSavedAt)}. Buka halaman ini lagi kapan saja untuk melanjutkan.</span>
-                    <Button type="button" variant="outline" size="sm" className="text-destructive" onClick={() => void throwDraft()}>
+                    <span>
+                        Draf tersimpan {draftTimeLabel(draftSavedAt)}. Buka halaman ini lagi kapan saja untuk
+                        melanjutkan.
+                    </span>
+                    <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        className="text-destructive"
+                        onClick={() => void throwDraft()}
+                    >
                         Buang draf
                     </Button>
                 </Alert>
@@ -343,7 +407,11 @@ export function BulkTransactionsForm({ legacyDraft }: { legacyDraft: StoredDraft
                 const invalid = (field: string) => (fieldError(row, field) ? 'border-destructive' : '');
 
                 return (
-                    <div key={row.key} className="mb-2 grid grid-cols-12 items-start gap-2 rounded-md border bg-card p-2" data-bulk-row>
+                    <div
+                        key={row.key}
+                        className="mb-2 grid grid-cols-12 items-start gap-2 rounded-md border bg-card p-2"
+                        data-bulk-row
+                    >
                         <div className="col-span-4 lg:col-span-1">
                             <span className="text-xs text-muted-foreground lg:hidden">Nota</span>
                             <Input
@@ -355,8 +423,16 @@ export function BulkTransactionsForm({ legacyDraft }: { legacyDraft: StoredDraft
                                 onChange={(e) => updateRows((rows) => changeNota(rows, i, e.target.value))}
                                 onBlur={() => updateRows((rows) => rows, true)}
                             />
-                            {fieldError(row, 'nota') && <p className="text-xs text-destructive">{fieldError(row, 'nota')}</p>}
-                            <Button type="button" variant="link" size="sm" className="h-auto px-0 text-destructive" onClick={() => updateRows((rows) => removeRow({ ...stateRef.current, rows }, i), true)}>
+                            {fieldError(row, 'nota') && (
+                                <p className="text-xs text-destructive">{fieldError(row, 'nota')}</p>
+                            )}
+                            <Button
+                                type="button"
+                                variant="link"
+                                size="sm"
+                                className="h-auto px-0 text-destructive"
+                                onClick={() => updateRows((rows) => removeRow({ ...stateRef.current, rows }, i), true)}
+                            >
                                 Hapus
                             </Button>
                         </div>
@@ -373,7 +449,9 @@ export function BulkTransactionsForm({ legacyDraft }: { legacyDraft: StoredDraft
                                         value={row.date}
                                         onChange={(e) => setRow(i, { date: e.target.value }, true)}
                                     />
-                                    {fieldError(row, 'date') && <p className="text-xs text-destructive">{fieldError(row, 'date')}</p>}
+                                    {fieldError(row, 'date') && (
+                                        <p className="text-xs text-destructive">{fieldError(row, 'date')}</p>
+                                    )}
                                 </div>
                                 <div className="col-span-12 lg:col-span-3">
                                     <span className="text-xs text-muted-foreground lg:hidden">Pelanggan</span>
@@ -384,7 +462,18 @@ export function BulkTransactionsForm({ legacyDraft }: { legacyDraft: StoredDraft
                                                 type="button"
                                                 variant="outline"
                                                 size="sm"
-                                                onClick={() => setRow(i, { customer_uuid: null, customer_label: '', customer_search: '', sale_type: 'retail' }, true)}
+                                                onClick={() =>
+                                                    setRow(
+                                                        i,
+                                                        {
+                                                            customer_uuid: null,
+                                                            customer_label: '',
+                                                            customer_search: '',
+                                                            sale_type: 'retail',
+                                                        },
+                                                        true,
+                                                    )
+                                                }
                                             >
                                                 Ganti
                                             </Button>
@@ -399,22 +488,32 @@ export function BulkTransactionsForm({ legacyDraft }: { legacyDraft: StoredDraft
                                                 value={row.customer_search}
                                                 onChange={(e) => setRow(i, { customer_search: e.target.value })}
                                             />
-                                            {fieldError(row, 'customer_search') && <p className="text-xs text-destructive">{fieldError(row, 'customer_search')}</p>}
-                                            {row.customer_search.trim() !== '' && (customerResults[row.key] ?? []).length > 0 && (
-                                                <div className="mt-1 divide-y rounded-md border">
-                                                    {customerResults[row.key].map((customer) => (
-                                                        <button
-                                                            key={customer.uuid}
-                                                            type="button"
-                                                            className="block w-full px-2 py-1 text-left text-sm hover:bg-accent"
-                                                            onClick={() => pickCustomer(i, customer)}
-                                                        >
-                                                            {customerDisplayName(customer)}
-                                                            {customer.phone && <span className="text-muted-foreground"> ({customer.phone})</span>}
-                                                        </button>
-                                                    ))}
-                                                </div>
+                                            {fieldError(row, 'customer_search') && (
+                                                <p className="text-xs text-destructive">
+                                                    {fieldError(row, 'customer_search')}
+                                                </p>
                                             )}
+                                            {row.customer_search.trim() !== '' &&
+                                                (customerResults[row.key] ?? []).length > 0 && (
+                                                    <div className="mt-1 divide-y rounded-md border">
+                                                        {customerResults[row.key].map((customer) => (
+                                                            <button
+                                                                key={customer.uuid}
+                                                                type="button"
+                                                                className="block w-full px-2 py-1 text-left text-sm hover:bg-accent"
+                                                                onClick={() => pickCustomer(i, customer)}
+                                                            >
+                                                                {customerDisplayName(customer)}
+                                                                {customer.phone && (
+                                                                    <span className="text-muted-foreground">
+                                                                        {' '}
+                                                                        ({customer.phone})
+                                                                    </span>
+                                                                )}
+                                                            </button>
+                                                        ))}
+                                                    </div>
+                                                )}
                                         </>
                                     )}
                                     <div className="mt-1 grid grid-cols-2 gap-1">
@@ -422,7 +521,9 @@ export function BulkTransactionsForm({ legacyDraft }: { legacyDraft: StoredDraft
                                             aria-label={`Jenis penjualan baris ${n}`}
                                             className={cn('h-8 text-sm', invalid('sale_type'))}
                                             value={row.sale_type}
-                                            onChange={(e) => setRow(i, { sale_type: e.target.value as BulkRow['sale_type'] })}
+                                            onChange={(e) =>
+                                                setRow(i, { sale_type: e.target.value as BulkRow['sale_type'] })
+                                            }
                                         >
                                             {SALE_TYPES.map((option) => (
                                                 <option key={option.value} value={option.value}>
@@ -434,7 +535,9 @@ export function BulkTransactionsForm({ legacyDraft }: { legacyDraft: StoredDraft
                                             aria-label={`Status bayar baris ${n}`}
                                             className={cn('h-8 text-sm', invalid('payment_status'))}
                                             value={row.payment_status}
-                                            onChange={(e) => setRow(i, { payment_status: e.target.value as BulkPaymentStatus })}
+                                            onChange={(e) =>
+                                                setRow(i, { payment_status: e.target.value as BulkPaymentStatus })
+                                            }
                                         >
                                             {PAYMENT_STATUSES.map((option) => (
                                                 <option key={option.value} value={option.value}>
@@ -446,7 +549,9 @@ export function BulkTransactionsForm({ legacyDraft }: { legacyDraft: StoredDraft
                                 </div>
                             </>
                         ) : (
-                            <div className="col-span-8 py-2 text-sm text-muted-foreground lg:col-span-5">Ikut nota {row.nota}</div>
+                            <div className="col-span-8 py-2 text-sm text-muted-foreground lg:col-span-5">
+                                Ikut nota {row.nota}
+                            </div>
                         )}
 
                         <div className="col-span-12 lg:col-span-3">
@@ -454,13 +559,22 @@ export function BulkTransactionsForm({ legacyDraft }: { legacyDraft: StoredDraft
                             {row.product_uuid !== null ? (
                                 <div className="flex items-center justify-between gap-2">
                                     <span className="text-sm font-semibold">
-                                        {row.name} <span className="font-normal text-muted-foreground">({row.unit})</span>
+                                        {row.name}{' '}
+                                        <span className="font-normal text-muted-foreground">({row.unit})</span>
                                     </span>
                                     <Button
                                         type="button"
                                         variant="outline"
                                         size="sm"
-                                        onClick={() => setRow(i, { product_uuid: null, name: '', unit: '', unit_price: '', reference_price: null })}
+                                        onClick={() =>
+                                            setRow(i, {
+                                                product_uuid: null,
+                                                name: '',
+                                                unit: '',
+                                                unit_price: '',
+                                                reference_price: null,
+                                            })
+                                        }
                                     >
                                         Ganti
                                     </Button>
@@ -475,9 +589,14 @@ export function BulkTransactionsForm({ legacyDraft }: { legacyDraft: StoredDraft
                                         value={row.product_search}
                                         onChange={(e) => typeProduct(i, e.target.value)}
                                     />
-                                    {fieldError(row, 'product_search') && <p className="text-xs text-destructive">{fieldError(row, 'product_search')}</p>}
+                                    {fieldError(row, 'product_search') && (
+                                        <p className="text-xs text-destructive">{fieldError(row, 'product_search')}</p>
+                                    )}
                                     {row.product_search.trim() !== '' && searchReady && searched.items.length > 0 && (
-                                        <ProductResults results={searched.items} onPick={(product) => void pickProduct(i, product)} />
+                                        <ProductResults
+                                            results={searched.items}
+                                            onPick={(product) => void pickProduct(i, product)}
+                                        />
                                     )}
                                 </>
                             )}
@@ -494,7 +613,9 @@ export function BulkTransactionsForm({ legacyDraft }: { legacyDraft: StoredDraft
                                 value={row.quantity}
                                 onValueChange={(value) => setRow(i, { quantity: value })}
                             />
-                            {fieldError(row, 'quantity') && <p className="text-xs text-destructive">{fieldError(row, 'quantity')}</p>}
+                            {fieldError(row, 'quantity') && (
+                                <p className="text-xs text-destructive">{fieldError(row, 'quantity')}</p>
+                            )}
                         </div>
 
                         <div className="col-span-8 lg:col-span-2">
@@ -505,7 +626,9 @@ export function BulkTransactionsForm({ legacyDraft }: { legacyDraft: StoredDraft
                                 value={row.unit_price}
                                 onValueChange={(value) => setRow(i, { unit_price: value })}
                             />
-                            {fieldError(row, 'unit_price') && <p className="text-xs text-destructive">{fieldError(row, 'unit_price')}</p>}
+                            {fieldError(row, 'unit_price') && (
+                                <p className="text-xs text-destructive">{fieldError(row, 'unit_price')}</p>
+                            )}
                             <p className="text-xs text-muted-foreground">Subtotal: {rupiah(rowSubtotal(row))}</p>
                         </div>
                     </div>
@@ -513,15 +636,22 @@ export function BulkTransactionsForm({ legacyDraft }: { legacyDraft: StoredDraft
             })}
 
             <div className="mb-3 flex flex-wrap gap-2">
-                <Button type="button" variant="outline" disabled={state.rows.length >= MAX_ROWS} onClick={() => updateRows((rows) => addNota({ ...stateRef.current, rows }))}>
+                <Button
+                    type="button"
+                    variant="outline"
+                    disabled={state.rows.length >= MAX_ROWS}
+                    onClick={() => updateRows((rows) => addNota({ ...stateRef.current, rows }))}
+                >
                     + Nota baru
                 </Button>
             </div>
-            {state.rows.length >= MAX_ROWS && <p className="text-sm text-muted-foreground">Maksimal {MAX_ROWS} baris sekali simpan.</p>}
+            {state.rows.length >= MAX_ROWS && (
+                <p className="text-sm text-muted-foreground">Maksimal {MAX_ROWS} baris sekali simpan.</p>
+            )}
 
             {/* Menempel di atas menu bawah HP (tugas 63). Di tablet dan laptop berbentuk kartu.
                 Selama keyboard HP terbuka (tugas 67) diringkas menjadi satu baris tanpa "Simpan draf". */}
-            <div className="sticky bottom-[var(--bottom-nav-h,0px)] z-10 -mx-3 border-t bg-background p-3 max-md:keyboard:flex max-md:keyboard:items-center max-md:keyboard:gap-3 max-md:keyboard:py-2 md:mx-0 md:rounded-xl md:border md:shadow-sm">
+            <div className="sticky bottom-[var(--bottom-nav-h,0px)] z-10 -mx-3 border-t bg-background p-3 md:mx-0 md:rounded-xl md:border md:shadow-sm max-md:keyboard:flex max-md:keyboard:items-center max-md:keyboard:gap-3 max-md:keyboard:py-2">
                 <div className="mb-2 flex items-center justify-between max-md:keyboard:mb-0 max-md:keyboard:flex-1 max-md:keyboard:gap-2">
                     <span>
                         {notaCount(state.rows)} nota, {filledRowCount(state.rows)} baris
@@ -529,7 +659,13 @@ export function BulkTransactionsForm({ legacyDraft }: { legacyDraft: StoredDraft
                     <strong>{rupiah(total(state.rows))}</strong>
                 </div>
                 <div className="flex gap-2">
-                    <Button type="button" variant="outline" className="flex-1 max-md:keyboard:hidden" disabled={saving} onClick={() => void storeDraft()}>
+                    <Button
+                        type="button"
+                        variant="outline"
+                        className="flex-1 max-md:keyboard:hidden"
+                        disabled={saving}
+                        onClick={() => void storeDraft()}
+                    >
                         Simpan draf
                     </Button>
                     <Button type="submit" className="flex-1" disabled={saving}>

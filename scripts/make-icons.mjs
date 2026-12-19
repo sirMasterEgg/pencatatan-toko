@@ -81,13 +81,19 @@ function receipt(x, y, scale) {
 mkdirSync('public/icons', { recursive: true });
 
 for (const size of [192, 512]) {
-    writeFileSync(`public/icons/icon-${size}.png`, png(size, (x, y) => {
-        if (!insideRoundedSquare(x, y, 0.02, 0.18)) return CLEAR;
-        return receipt(x, y, 1) ?? DARK;
-    }));
+    writeFileSync(
+        `public/icons/icon-${size}.png`,
+        png(size, (x, y) => {
+            if (!insideRoundedSquare(x, y, 0.02, 0.18)) return CLEAR;
+            return receipt(x, y, 1) ?? DARK;
+        }),
+    );
 }
 
 // Maskable: penuh sampai tepi, gambar di zona aman tengah.
-writeFileSync('public/icons/icon-maskable-512.png', png(512, (x, y) => receipt(x, y, 0.75) ?? DARK));
+writeFileSync(
+    'public/icons/icon-maskable-512.png',
+    png(512, (x, y) => receipt(x, y, 0.75) ?? DARK),
+);
 
 console.log('Ikon dibuat di public/icons/');

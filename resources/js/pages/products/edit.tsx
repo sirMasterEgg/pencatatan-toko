@@ -8,7 +8,15 @@ import { Card, CardContent } from '@/components/ui/card';
 import type { Product } from '@/types';
 
 // Ubah barang (tugas 04, React sejak tugas 46). Harga diubah lewat "Tambah harga baru" di halaman detail.
-export default function ProductEdit({ product, units, tagOptions }: { product: Product; units: string[]; tagOptions: string[] }) {
+export default function ProductEdit({
+    product,
+    units,
+    tagOptions,
+}: {
+    product: Product;
+    units: string[];
+    tagOptions: string[];
+}) {
     const form = useForm<ProductFormData>({
         name: product.name,
         unit: product.unit,

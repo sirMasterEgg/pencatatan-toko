@@ -18,13 +18,21 @@ export function OutstandingWarning({ outstanding }: { outstanding: Outstanding }
             </div>
             <ul className="mt-2 text-sm">
                 {outstanding.transactions.map((transaction) => (
-                    <li key={transaction.id} className="flex items-start justify-between gap-2 border-t border-warning/40 py-1">
+                    <li
+                        key={transaction.id}
+                        className="flex items-start justify-between gap-2 border-t border-warning/40 py-1"
+                    >
                         <Link href={`/transactions/${transaction.id}`}>
                             {transaction.date} · {transaction.number}
-                            <span className="block text-muted-foreground">{transaction.customer_name ?? 'Pembeli umum'}</span>
+                            <span className="block text-muted-foreground">
+                                {transaction.customer_name ?? 'Pembeli umum'}
+                            </span>
                         </Link>
                         <span className="text-right whitespace-nowrap">
-                            <PaymentBadge status={transaction.payment_status} label={transaction.payment_status_label} />
+                            <PaymentBadge
+                                status={transaction.payment_status}
+                                label={transaction.payment_status_label}
+                            />
                             <span className="block font-semibold">Kurang {rupiah(transaction.remaining)}</span>
                         </span>
                     </li>

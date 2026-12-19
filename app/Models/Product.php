@@ -16,10 +16,10 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 #[Fillable(['uuid', 'name', 'unit', 'code', 'status', 'merged_into_id', 'created_from_transaction_id'])]
 class Product extends Model
 {
-    use Syncable;
-
     /** @use HasFactory<ProductFactory> */
     use HasFactory;
+
+    use Syncable;
 
     /**
      * Get the attributes that should be cast.

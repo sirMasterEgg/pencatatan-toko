@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 import { LocalDatabase } from '@/lib/db';
 import { customerDisplayName, customerPriceAt, priceAt, searchCustomers, searchProducts } from '@/lib/local-queries';
 import { normalizePhone } from '@/lib/phone';
@@ -8,7 +8,11 @@ import type { LocalProductPrice } from '@/types/local';
 // Tugas 54: pencarian dan harga di perangkat. Kasus disalin dari tests/Feature/ProductSearchTest.php,
 // agar hasil di perangkat sama dengan hasil di server.
 
-const names = (list: string[], term: string) => matchProducts(list.map((name) => ({ name })), term).map((p) => p.name);
+const names = (list: string[], term: string) =>
+    matchProducts(
+        list.map((name) => ({ name })),
+        term,
+    ).map((p) => p.name);
 
 describe('matchProducts (sama dengan ProductSearchService)', () => {
     it('jarak salah ketik termasuk huruf tertukar', () => {
@@ -68,7 +72,12 @@ describe('matchProducts (sama dengan ProductSearchService)', () => {
             { name: 'GULA SACHET', unit: 'pcs' },
             { name: 'GULA LAIN', unit: 'ton' },
         ];
-        expect(productSearchResults(items, 'gula', ['pcs', 'kg']).map((p) => p.name)).toEqual(['GULA SACHET', 'GULA A', 'GULA B', 'GULA LAIN']);
+        expect(productSearchResults(items, 'gula', ['pcs', 'kg']).map((p) => p.name)).toEqual([
+            'GULA SACHET',
+            'GULA A',
+            'GULA B',
+            'GULA LAIN',
+        ]);
 
         const many = Array.from({ length: 25 }, (_, i) => ({ name: `GULA ${String(i).padStart(2, '0')}`, unit: 'kg' }));
         expect(productSearchResults(many, 'gula', ['kg'])).toHaveLength(20);
@@ -77,21 +86,52 @@ describe('matchProducts (sama dengan ProductSearchService)', () => {
 
 describe('harga dan pelanggan', () => {
     const price = (id: number | null, sell: number, at: string): LocalProductPrice => ({
-        key: id === null ? 'l:x' : `s:${id}`, id, product_uuid: 'p', sell_price: sell, cost_price: null, effective_from: at, note: null,
+        key: id === null ? 'l:x' : `s:${id}`,
+        id,
+        product_uuid: 'p',
+        sell_price: sell,
+        cost_price: null,
+        effective_from: at,
+        note: null,
     });
 
     it('harga berlaku: terbaru yang tidak melewati waktu; harga lokal menang jika waktunya sama', () => {
-        const prices = [price(1, 1000, '2026-01-01T00:00:00+07:00'), price(2, 2000, '2026-06-01T00:00:00+07:00'), price(3, 3000, '2099-01-01T00:00:00+07:00')];
+        const prices = [
+            price(1, 1000, '2026-01-01T00:00:00+07:00'),
+            price(2, 2000, '2026-06-01T00:00:00+07:00'),
+            price(3, 3000, '2099-01-01T00:00:00+07:00'),
+        ];
         expect(priceAt(prices, new Date('2026-07-01'))?.sell_price).toBe(2000);
         expect(priceAt(prices, new Date('2025-01-01'))).toBeNull();
         expect(priceAt(prices, new Date('2025-01-01'), true)?.sell_price).toBe(1000);
-        expect(priceAt([price(5, 1, '2026-01-01T00:00:00Z'), price(null, 2, '2026-01-01T00:00:00Z')], new Date('2026-02-01'))?.sell_price).toBe(2);
+        expect(
+            priceAt(
+                [price(5, 1, '2026-01-01T00:00:00Z'), price(null, 2, '2026-01-01T00:00:00Z')],
+                new Date('2026-02-01'),
+            )?.sell_price,
+        ).toBe(2);
     });
 
     it('harga pelanggan yang dihentikan menjadi null', () => {
         const rows = [
-            { key: 's:1', id: 1, customer_uuid: 'c', product_uuid: 'p', sell_price: 900, effective_from: '2026-01-01T00:00:00Z', note: null },
-            { key: 's:2', id: 2, customer_uuid: 'c', product_uuid: 'p', sell_price: null, effective_from: '2026-02-01T00:00:00Z', note: null },
+            {
+                key: 's:1',
+                id: 1,
+                customer_uuid: 'c',
+                product_uuid: 'p',
+                sell_price: 900,
+                effective_from: '2026-01-01T00:00:00Z',
+                note: null,
+            },
+            {
+                key: 's:2',
+                id: 2,
+                customer_uuid: 'c',
+                product_uuid: 'p',
+                sell_price: null,
+                effective_from: '2026-02-01T00:00:00Z',
+                note: null,
+            },
         ];
         expect(customerPriceAt(rows, new Date('2026-01-15'))).toBe(900);
         expect(customerPriceAt(rows, new Date('2026-03-01'))).toBeNull();

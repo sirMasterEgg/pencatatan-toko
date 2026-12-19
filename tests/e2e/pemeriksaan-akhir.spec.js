@@ -20,7 +20,14 @@ test('halaman form dan mode offline rapi di 375px tanpa galat konsol', async ({ 
     }
 
     // Setiap menu mode offline.
-    for (const menu of [/^Transaksi baru/, /^Input transaksi terlewat/, /^Transaksi di HP/, /^Barang/, /^Pelanggan/, /^Perlu ditinjau/]) {
+    for (const menu of [
+        /^Transaksi baru/,
+        /^Input transaksi terlewat/,
+        /^Transaksi di HP/,
+        /^Barang/,
+        /^Pelanggan/,
+        /^Perlu ditinjau/,
+    ]) {
         await page.getByRole('button', { name: menu }).click();
         expect(await overflow(), String(menu)).toBe(false);
         await page.getByRole('button', { name: 'Menu offline' }).click();
@@ -29,7 +36,11 @@ test('halaman form dan mode offline rapi di 375px tanpa galat konsol', async ({ 
     expect(errors).toEqual([]);
 });
 
-test('dua perangkat: data dari HP yang offline muncul di perangkat lain setelah sinkron', async ({ page, context, browser }) => {
+test('dua perangkat: data dari HP yang offline muncul di perangkat lain setelah sinkron', async ({
+    page,
+    context,
+    browser,
+}) => {
     const suffix = Date.now();
     const customer = `Dua Perangkat ${suffix}`;
 
@@ -38,7 +49,9 @@ test('dua perangkat: data dari HP yang offline muncul di perangkat lain setelah 
     await page.evaluate(async () => {
         await navigator.serviceWorker.ready;
         if (!navigator.serviceWorker.controller) {
-            await new Promise((resolve) => navigator.serviceWorker.addEventListener('controllerchange', resolve, { once: true }));
+            await new Promise((resolve) =>
+                navigator.serviceWorker.addEventListener('controllerchange', resolve, { once: true }),
+            );
         }
     });
     await expect(page.locator('[data-sync-status="idle"]')).toBeVisible();

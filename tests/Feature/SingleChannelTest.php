@@ -3,16 +3,14 @@
 namespace Tests\Feature;
 
 use App\Enums\Channel;
-
 use App\Models\Product;
 use App\Models\ProductPrice;
 use App\Models\Transaction;
 use App\Models\User;
 use App\Services\TransactionService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Inertia\Testing\AssertableInertia as Assert;
 use Illuminate\Support\Facades\DB;
-
+use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
 class SingleChannelTest extends TestCase

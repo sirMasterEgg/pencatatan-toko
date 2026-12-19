@@ -10,7 +10,9 @@ test('mode offline: tambah barang, pelanggan, dan transaksi tanpa internet', asy
     await page.evaluate(async () => {
         await navigator.serviceWorker.ready;
         if (!navigator.serviceWorker.controller) {
-            await new Promise((resolve) => navigator.serviceWorker.addEventListener('controllerchange', resolve, { once: true }));
+            await new Promise((resolve) =>
+                navigator.serviceWorker.addEventListener('controllerchange', resolve, { once: true }),
+            );
         }
     });
     await expect(page.locator('[data-sync-status="idle"]')).toBeVisible();
@@ -53,7 +55,10 @@ test('mode offline: tambah barang, pelanggan, dan transaksi tanpa internet', asy
     await page.getByPlaceholder(/Cari nama atau nomor HP/).fill(String(suffix).slice(-7));
     await page.getByRole('button', { name: new RegExp(customer, 'i') }).click();
     await page.getByPlaceholder('Ketik nama barang').fill(product);
-    await page.getByRole('button', { name: new RegExp(product, 'i') }).first().click();
+    await page
+        .getByRole('button', { name: new RegExp(product, 'i') })
+        .first()
+        .click();
     await expect(page.getByLabel('Harga satuan')).toHaveValue('6.500');
     await page.getByRole('button', { name: 'Simpan transaksi' }).click();
     await expect(page.getByText('Tersimpan di HP. Nomor transaksi dibuat saat terhubung ke internet.')).toBeVisible();
@@ -76,5 +81,7 @@ test('mode offline: tambah barang, pelanggan, dan transaksi tanpa internet', asy
     await expect(page.getByRole('cell', { name: 'Rp6.500' })).toHaveCount(2);
 
     await page.goto(`/products?q=${suffix}`);
-    await expect(page.locator('[data-product-row]').filter({ hasText: product.toUpperCase() })).toContainText('Rp7.500');
+    await expect(page.locator('[data-product-row]').filter({ hasText: product.toUpperCase() })).toContainText(
+        'Rp7.500',
+    );
 });

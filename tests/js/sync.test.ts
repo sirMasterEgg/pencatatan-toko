@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vite-plus/test';
 import { LocalDatabase } from '@/lib/db';
 import { applyPull, applyPushResults, enqueue, SyncEngine, type Http, type PullResponse } from '@/lib/sync';
 import type { LocalProduct, LocalTransaction } from '@/types/local';
@@ -14,18 +14,47 @@ beforeEach(async () => {
 });
 
 const product = (uuid: string, name: string, extra: Partial<LocalProduct> = {}): LocalProduct => ({
-    uuid, id: 1, name, unit: 'kg', code: null, status: 'active', tags: [], version: 1, created_at: null, ...extra,
+    uuid,
+    id: 1,
+    name,
+    unit: 'kg',
+    code: null,
+    status: 'active',
+    tags: [],
+    version: 1,
+    created_at: null,
+    ...extra,
 });
 
 const transaction = (uuid: string, extra: Partial<LocalTransaction> = {}): LocalTransaction => ({
-    uuid, id: 1, number: 'TRX-1', transacted_at: new Date().toISOString(), customer_uuid: null, sale_type: 'retail',
-    status: 'confirmed', payment_status: 'paid', total: 1000, paid_amount: 1000, note: null, input_source: 'form',
-    archived: false, version: 1, items: [], ...extra,
+    uuid,
+    id: 1,
+    number: 'TRX-1',
+    transacted_at: new Date().toISOString(),
+    customer_uuid: null,
+    sale_type: 'retail',
+    status: 'confirmed',
+    payment_status: 'paid',
+    total: 1000,
+    paid_amount: 1000,
+    note: null,
+    input_source: 'form',
+    archived: false,
+    version: 1,
+    items: [],
+    ...extra,
 });
 
 const pull = (extra: Partial<PullResponse>): PullResponse => ({
-    cursor: '2026-12-17 10:00:00', full: false, products: [], product_prices: [], customers: [], customer_prices: [],
-    transactions: [], deleted: [], ...extra,
+    cursor: '2026-12-17 10:00:00',
+    full: false,
+    products: [],
+    product_prices: [],
+    customers: [],
+    customer_prices: [],
+    transactions: [],
+    deleted: [],
+    ...extra,
 });
 
 describe('enqueue', () => {
@@ -69,10 +98,22 @@ describe('applyPull', () => {
         await db.products.put(product('p1', 'GULA LOKAL', { id: null }));
         await enqueue(db, 'product.create', 'p1', { uuid: 'p1' });
 
-        await applyPull(db, pull({
-            products: [product('p1', 'GULA SERVER'), product('p2', 'TEH')],
-            product_prices: [{ id: 7, product_uuid: 'p2', sell_price: 5000, cost_price: null, effective_from: '2026-12-01T00:00:00+07:00', note: null }],
-        }));
+        await applyPull(
+            db,
+            pull({
+                products: [product('p1', 'GULA SERVER'), product('p2', 'TEH')],
+                product_prices: [
+                    {
+                        id: 7,
+                        product_uuid: 'p2',
+                        sell_price: 5000,
+                        cost_price: null,
+                        effective_from: '2026-12-01T00:00:00+07:00',
+                        note: null,
+                    },
+                ],
+            }),
+        );
 
         expect((await db.products.get('p1'))?.name).toBe('GULA LOKAL');
         expect((await db.products.get('p2'))?.name).toBe('TEH');
@@ -94,14 +135,17 @@ describe('applyPull', () => {
     it('membuang transaksi lunas lebih dari 90 hari dan arsip, menyimpan yang belum lunas', async () => {
         const old = new Date(Date.now() - 120 * 86400_000).toISOString();
 
-        await applyPull(db, pull({
-            transactions: [
-                transaction('lunas-lama', { transacted_at: old }),
-                transaction('utang-lama', { transacted_at: old, payment_status: 'unpaid', paid_amount: 0 }),
-                transaction('arsip', { status: 'cancelled', archived: true }),
-                transaction('baru'),
-            ],
-        }));
+        await applyPull(
+            db,
+            pull({
+                transactions: [
+                    transaction('lunas-lama', { transacted_at: old }),
+                    transaction('utang-lama', { transacted_at: old, payment_status: 'unpaid', paid_amount: 0 }),
+                    transaction('arsip', { status: 'cancelled', archived: true }),
+                    transaction('baru'),
+                ],
+            }),
+        );
 
         expect((await db.transactions.toCollection().primaryKeys()).sort()).toEqual(['baru', 'utang-lama']);
     });
@@ -110,19 +154,58 @@ describe('applyPull', () => {
 describe('applyPushResults', () => {
     it('applied: data server disimpan dan uuid kembar diganti di semua tempat', async () => {
         await db.products.put(product('device-p', 'KOPI', { id: null }));
-        await db.transactions.put(transaction('t1', {
-            id: null, number: null,
-            items: [{ product_uuid: 'device-p', quantity: 1, unit: 'kg', unit_price: 1, list_price: null, customer_price: null, discount: 0, subtotal: 1 }],
-        }));
+        await db.transactions.put(
+            transaction('t1', {
+                id: null,
+                number: null,
+                items: [
+                    {
+                        product_uuid: 'device-p',
+                        quantity: 1,
+                        unit: 'kg',
+                        unit_price: 1,
+                        list_price: null,
+                        customer_price: null,
+                        discount: 0,
+                        subtotal: 1,
+                    },
+                ],
+            }),
+        );
         await enqueue(db, 'transaction.create', 't1', { uuid: 't1' });
         await enqueue(db, 'product.add_price', 'device-p', { product_uuid: 'device-p', sell_price: 9 });
         const ops = await db.outbox.orderBy('seq').toArray();
 
-        await applyPushResults(db, [ops[0]], [{
-            id: ops[0].id, status: 'applied', entity: 'transactions',
-            record: { ...transaction('t1', { id: 50, number: 'TRX-50', items: [{ product_uuid: 'server-p', quantity: 1, unit: 'kg', unit_price: 1, list_price: 1, customer_price: null, discount: 0, subtotal: 1 }] }) },
-            aliases: { 'device-p': 'server-p' },
-        }]);
+        await applyPushResults(
+            db,
+            [ops[0]],
+            [
+                {
+                    id: ops[0].id,
+                    status: 'applied',
+                    entity: 'transactions',
+                    record: {
+                        ...transaction('t1', {
+                            id: 50,
+                            number: 'TRX-50',
+                            items: [
+                                {
+                                    product_uuid: 'server-p',
+                                    quantity: 1,
+                                    unit: 'kg',
+                                    unit_price: 1,
+                                    list_price: 1,
+                                    customer_price: null,
+                                    discount: 0,
+                                    subtotal: 1,
+                                },
+                            ],
+                        }),
+                    },
+                    aliases: { 'device-p': 'server-p' },
+                },
+            ],
+        );
 
         expect((await db.transactions.get('t1'))?.number).toBe('TRX-50');
         expect(await db.products.get('device-p')).toBeUndefined();
@@ -133,14 +216,41 @@ describe('applyPushResults', () => {
     });
 
     it('conflict: data server menggantikan data lokal dan masuk daftar masalah', async () => {
-        await db.customers.put({ uuid: 'c1', id: 3, name: 'LOKAL', phone: null, address: null, note: null, sale_type: 'retail', version: 1 });
+        await db.customers.put({
+            uuid: 'c1',
+            id: 3,
+            name: 'LOKAL',
+            phone: null,
+            address: null,
+            note: null,
+            sale_type: 'retail',
+            version: 1,
+        });
         await enqueue(db, 'customer.update', 'c1', { uuid: 'c1', name: 'LOKAL', base_version: 1 });
         const [op] = await db.outbox.toArray();
 
-        await applyPushResults(db, [op], [{
-            id: op.id, status: 'conflict', entity: 'customers', message: 'Pelanggan ini sudah diubah dari perangkat lain.',
-            record: { uuid: 'c1', id: 3, name: 'SERVER', phone: null, address: null, note: null, sale_type: 'retail', version: 2 },
-        }]);
+        await applyPushResults(
+            db,
+            [op],
+            [
+                {
+                    id: op.id,
+                    status: 'conflict',
+                    entity: 'customers',
+                    message: 'Pelanggan ini sudah diubah dari perangkat lain.',
+                    record: {
+                        uuid: 'c1',
+                        id: 3,
+                        name: 'SERVER',
+                        phone: null,
+                        address: null,
+                        note: null,
+                        sale_type: 'retail',
+                        version: 2,
+                    },
+                },
+            ],
+        );
 
         expect((await db.customers.get('c1'))?.name).toBe('SERVER');
         expect(await db.outbox.count()).toBe(0);
@@ -153,12 +263,35 @@ describe('applyPushResults', () => {
     it('harga yang tersinkron mengganti baris lokalnya', async () => {
         await enqueue(db, 'product.add_price', 'p1', { product_uuid: 'p1', sell_price: 9 });
         const [op] = await db.outbox.toArray();
-        await db.productPrices.put({ key: `l:${op.id}`, id: null, product_uuid: 'p1', sell_price: 9, cost_price: null, effective_from: 'x', note: null });
+        await db.productPrices.put({
+            key: `l:${op.id}`,
+            id: null,
+            product_uuid: 'p1',
+            sell_price: 9,
+            cost_price: null,
+            effective_from: 'x',
+            note: null,
+        });
 
-        await applyPushResults(db, [op], [{
-            id: op.id, status: 'applied', entity: 'product_prices',
-            record: { id: 12, product_uuid: 'p1', sell_price: 9, cost_price: null, effective_from: 'x', note: null },
-        }]);
+        await applyPushResults(
+            db,
+            [op],
+            [
+                {
+                    id: op.id,
+                    status: 'applied',
+                    entity: 'product_prices',
+                    record: {
+                        id: 12,
+                        product_uuid: 'p1',
+                        sell_price: 9,
+                        cost_price: null,
+                        effective_from: 'x',
+                        note: null,
+                    },
+                },
+            ],
+        );
 
         expect(await db.productPrices.toCollection().primaryKeys()).toEqual(['s:12']);
     });
@@ -193,8 +326,12 @@ describe('SyncEngine', () => {
 
     it('gagal koneksi: outbox tetap ada dan status error', async () => {
         const http: Http = {
-            get: async () => { throw new Error('Tidak ada koneksi ke server.'); },
-            post: async () => { throw new Error('Tidak ada koneksi ke server.'); },
+            get: async () => {
+                throw new Error('Tidak ada koneksi ke server.');
+            },
+            post: async () => {
+                throw new Error('Tidak ada koneksi ke server.');
+            },
         };
         const engine = new SyncEngine(db, http);
         await enqueue(db, 'customer.create', 'c1', { uuid: 'c1' });

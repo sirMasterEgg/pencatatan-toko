@@ -30,7 +30,15 @@ export async function embedUnsent(db: LocalDatabase, data: Row): Promise<Row> {
             const { product_uuid: _uuid, ...rest } = item;
             const price = priceAt(await db.productPrices.where('product_uuid').equals(product.uuid).toArray());
 
-            return { ...rest, new_product: { uuid: product.uuid, name: product.name, unit: product.unit, cost_price: price?.cost_price ?? null } };
+            return {
+                ...rest,
+                new_product: {
+                    uuid: product.uuid,
+                    name: product.name,
+                    unit: product.unit,
+                    cost_price: price?.cost_price ?? null,
+                },
+            };
         }),
     );
 
@@ -41,7 +49,11 @@ export async function embedUnsent(db: LocalDatabase, data: Row): Promise<Row> {
         return { ...data, items };
     }
 
-    return { ...data, items, customer: { uuid: customer.uuid, name: customer.name, phone: customer.phone, address: customer.address } };
+    return {
+        ...data,
+        items,
+        customer: { uuid: customer.uuid, name: customer.name, phone: customer.phone, address: customer.address },
+    };
 }
 
 /** Apakah antrean masih berisi operasi yang akan membuat barang atau pelanggan ini di server. */

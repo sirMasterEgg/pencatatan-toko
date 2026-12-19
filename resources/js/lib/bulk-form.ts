@@ -112,8 +112,16 @@ export function isBlankRow(row: BulkRow): boolean {
     return row.product_uuid === null && row.product_search.trim() === '';
 }
 
-function headerValues(row: BulkRow): Pick<BulkRow, 'date' | 'customer_uuid' | 'customer_label' | 'sale_type' | 'payment_status'> {
-    return { date: row.date, customer_uuid: row.customer_uuid, customer_label: row.customer_label, sale_type: row.sale_type, payment_status: row.payment_status };
+function headerValues(
+    row: BulkRow,
+): Pick<BulkRow, 'date' | 'customer_uuid' | 'customer_label' | 'sale_type' | 'payment_status'> {
+    return {
+        date: row.date,
+        customer_uuid: row.customer_uuid,
+        customer_label: row.customer_label,
+        sale_type: row.sale_type,
+        payment_status: row.payment_status,
+    };
 }
 
 /** Tambah baris kosong yang ikut nota baris terakhir (tidak lebih dari MAX_ROWS). */
@@ -148,7 +156,10 @@ export function addNota(state: BulkState): BulkRow[] {
         rows = rows.slice(0, -1);
     }
 
-    const numbers = rows.map((row) => notaKey(row.nota)).filter((key): key is string => key !== null).map(Number);
+    const numbers = rows
+        .map((row) => notaKey(row.nota))
+        .filter((key): key is string => key !== null)
+        .map(Number);
     const next = numbers.length === 0 ? 1 : Math.max(...numbers) + 1;
     const header = rows[headerIndexFor(rows, rows.length - 1)];
 
@@ -186,7 +197,9 @@ export function changeNota(rows: BulkRow[], index: number, nota: string): BulkRo
 export function changeDefaultPaymentStatus(state: BulkState, value: BulkPaymentStatus): BulkState {
     return {
         defaultPaymentStatus: value,
-        rows: state.rows.map((row) => (row.payment_status === state.defaultPaymentStatus ? { ...row, payment_status: value } : row)),
+        rows: state.rows.map((row) =>
+            row.payment_status === state.defaultPaymentStatus ? { ...row, payment_status: value } : row,
+        ),
     };
 }
 

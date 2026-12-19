@@ -26,11 +26,20 @@ export type StoredDraft = { saved_at: string; state: BulkState };
  * Harga acuan satu barang pada tanggal nota: harga pelanggan pada tanggal itu, atau harga umum pada tanggal itu
  * (harga pertama jika tanggalnya sebelum harga pertama). Padanan BulkTransactionForm::referencePrice.
  */
-export async function referencePrice(db: LocalDatabase, productUuid: string, header: BulkRow, now: Date = new Date()): Promise<number | null> {
+export async function referencePrice(
+    db: LocalDatabase,
+    productUuid: string,
+    header: BulkRow,
+    now: Date = new Date(),
+): Promise<number | null> {
     const at = transactedAtFor(header.date, now) ?? now;
 
     if (header.customer_uuid) {
-        const rows = await db.customerPrices.where('customer_uuid').equals(header.customer_uuid).filter((row) => row.product_uuid === productUuid).toArray();
+        const rows = await db.customerPrices
+            .where('customer_uuid')
+            .equals(header.customer_uuid)
+            .filter((row) => row.product_uuid === productUuid)
+            .toArray();
         const customerPrice = customerPriceAt(rows, at);
 
         if (customerPrice !== null) {
@@ -52,7 +61,11 @@ export async function refreshPrices(db: LocalDatabase, rows: BulkRow[], now: Dat
             const reference = await referencePrice(db, row.product_uuid, rows[headerIndexFor(rows, i)], now);
             const untouched = row.unit_price.trim() === '' || parseRupiah(row.unit_price) === row.reference_price;
 
-            return { ...row, unit_price: untouched ? thousands(reference) : row.unit_price, reference_price: reference };
+            return {
+                ...row,
+                unit_price: untouched ? thousands(reference) : row.unit_price,
+                reference_price: reference,
+            };
         }),
     );
 }
@@ -73,7 +86,11 @@ export function mergePrices(current: BulkRow[], refreshed: BulkRow[]): BulkRow[]
 
         const untouched = row.unit_price.trim() === '' || parseRupiah(row.unit_price) === row.reference_price;
 
-        return { ...row, reference_price: next.reference_price, unit_price: untouched ? thousands(next.reference_price) : row.unit_price };
+        return {
+            ...row,
+            reference_price: next.reference_price,
+            unit_price: untouched ? thousands(next.reference_price) : row.unit_price,
+        };
     });
 }
 
@@ -131,35 +148,44 @@ export async function submitBulk(
         const sum = rows.reduce((total, row) => total + rowSubtotal(row), 0);
         const header = rows[0];
 
-        await db.transaction('rw', [db.transactions, db.products, db.productPrices, db.customers, db.outbox], async () => {
-            await db.transactions.put({
-                uuid,
-                id: null,
-                number: null,
-                transacted_at: String(data.transacted_at),
-                customer_uuid: header.customer_uuid,
-                sale_type: header.sale_type,
-                status: 'confirmed',
-                payment_status: header.payment_status,
-                total: sum,
-                paid_amount: header.payment_status === 'paid' ? sum : 0,
-                note: null,
-                input_source: 'bulk',
-                archived: false,
-                version: 1,
-                items: rows.map((row) => ({
-                    product_uuid: row.product_uuid!,
-                    quantity: parseQuantity(row.quantity) ?? 0,
-                    unit: row.unit,
-                    unit_price: parseRupiah(row.unit_price) ?? 0,
-                    list_price: row.reference_price,
-                    customer_price: null,
-                    discount: 0,
-                    subtotal: rowSubtotal(row),
-                })),
-            });
-            await enqueue(db, 'transaction.create', uuid, { uuid, status: 'confirmed', input_source: 'bulk', data: await embedUnsent(db, data) });
-        });
+        await db.transaction(
+            'rw',
+            [db.transactions, db.products, db.productPrices, db.customers, db.outbox],
+            async () => {
+                await db.transactions.put({
+                    uuid,
+                    id: null,
+                    number: null,
+                    transacted_at: String(data.transacted_at),
+                    customer_uuid: header.customer_uuid,
+                    sale_type: header.sale_type,
+                    status: 'confirmed',
+                    payment_status: header.payment_status,
+                    total: sum,
+                    paid_amount: header.payment_status === 'paid' ? sum : 0,
+                    note: null,
+                    input_source: 'bulk',
+                    archived: false,
+                    version: 1,
+                    items: rows.map((row) => ({
+                        product_uuid: row.product_uuid!,
+                        quantity: parseQuantity(row.quantity) ?? 0,
+                        unit: row.unit,
+                        unit_price: parseRupiah(row.unit_price) ?? 0,
+                        list_price: row.reference_price,
+                        customer_price: null,
+                        discount: 0,
+                        subtotal: rowSubtotal(row),
+                    })),
+                });
+                await enqueue(db, 'transaction.create', uuid, {
+                    uuid,
+                    status: 'confirmed',
+                    input_source: 'bulk',
+                    data: await embedUnsent(db, data),
+                });
+            },
+        );
         sent.push({ uuid, rows });
     }
 
@@ -183,9 +209,14 @@ export async function submitBulk(
             result.failedKeys.push(...rows.map((row) => row.key));
 
             const errors = Object.entries(problem.errors ?? {});
-            for (const [field, messages] of errors.length > 0 ? errors : [['nota', [problem.message]] as [string, string[]]]) {
+            for (const [field, messages] of errors.length > 0
+                ? errors
+                : [['nota', [problem.message]] as [string, string[]]]) {
                 const [key, column] = errorTarget(field, rows);
-                result.errors[key] = { ...(result.errors[key] ?? {}), [column]: result.errors[key]?.[column] ?? messages[0] };
+                result.errors[key] = {
+                    ...(result.errors[key] ?? {}),
+                    [column]: result.errors[key]?.[column] ?? messages[0],
+                };
             }
             continue;
         }

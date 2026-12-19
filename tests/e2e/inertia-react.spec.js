@@ -15,7 +15,9 @@ test.describe('Tugas 43: Inertia dan React', () => {
         await expect(page).toHaveTitle('Masuk - Catatan Toko');
         await expect(page.locator('#app [data-slot="card"]')).toBeVisible();
         // Tailwind termuat: tombol utama berwarna gelap (bg-primary), bukan biru Bootstrap.
-        const bg = await page.getByRole('button', { name: 'Masuk' }).evaluate((el) => getComputedStyle(el).backgroundColor);
+        const bg = await page
+            .getByRole('button', { name: 'Masuk' })
+            .evaluate((el) => getComputedStyle(el).backgroundColor);
         expect(bg).not.toBe('rgb(13, 110, 253)');
         expect(errors).toEqual([]);
     });

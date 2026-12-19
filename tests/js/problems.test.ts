@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vite-plus/test';
 import { LocalDatabase } from '@/lib/db';
 import { describeProblem, discardRejected, dismissProblem } from '@/lib/problems';
 import { enqueue } from '@/lib/sync';
@@ -16,27 +16,72 @@ beforeEach(async () => {
 });
 
 const problem = (extra: Partial<SyncProblem>): SyncProblem => ({
-    op_id: 'op', type: 'transaction.update', status: 'conflict', message: 'Transaksi ini sudah diubah dari perangkat lain.',
-    payload: { uuid: 't1' }, created_at: '2026-12-17T10:00:00Z', ...extra,
+    op_id: 'op',
+    type: 'transaction.update',
+    status: 'conflict',
+    message: 'Transaksi ini sudah diubah dari perangkat lain.',
+    payload: { uuid: 't1' },
+    created_at: '2026-12-17T10:00:00Z',
+    ...extra,
 });
 
 const transaction = (extra: Partial<LocalTransaction> = {}): LocalTransaction => ({
-    uuid: 't1', id: null, number: null, transacted_at: '2026-12-17T10:00:00Z', customer_uuid: null, sale_type: 'retail', status: 'confirmed',
-    payment_status: 'paid', total: 0, paid_amount: 0, note: null, input_source: 'form', archived: false, version: 1, items: [], ...extra,
+    uuid: 't1',
+    id: null,
+    number: null,
+    transacted_at: '2026-12-17T10:00:00Z',
+    customer_uuid: null,
+    sale_type: 'retail',
+    status: 'confirmed',
+    payment_status: 'paid',
+    total: 0,
+    paid_amount: 0,
+    note: null,
+    input_source: 'form',
+    archived: false,
+    version: 1,
+    items: [],
+    ...extra,
 });
 
 describe('ringkasan masalah', () => {
     it('konflik dan penolakan diberi judul dan status yang mudah dibaca', () => {
         const conflict = describeProblem({ ...problem({}), id: 1 });
-        expect(conflict).toMatchObject({ title: 'Ubah transaksi', status: 'Bentrok dengan perubahan lain', entity: 'transaction', entityUuid: 't1', rejectedCreate: false });
+        expect(conflict).toMatchObject({
+            title: 'Ubah transaksi',
+            status: 'Bentrok dengan perubahan lain',
+            entity: 'transaction',
+            entityUuid: 't1',
+            rejectedCreate: false,
+        });
 
         const rejected = describeProblem({
-            ...problem({ type: 'product.create', status: 'rejected', message: 'Kolom nama wajib diisi.', payload: { uuid: 'p1' }, errors: { name: ['Kolom nama wajib diisi.'], unit: ['Kolom satuan wajib diisi.'] } }),
+            ...problem({
+                type: 'product.create',
+                status: 'rejected',
+                message: 'Kolom nama wajib diisi.',
+                payload: { uuid: 'p1' },
+                errors: { name: ['Kolom nama wajib diisi.'], unit: ['Kolom satuan wajib diisi.'] },
+            }),
             id: 2,
         });
-        expect(rejected).toMatchObject({ title: 'Barang baru', status: 'Ditolak server', entity: 'product', entityUuid: 'p1', rejectedCreate: true, details: ['Kolom satuan wajib diisi.'] });
+        expect(rejected).toMatchObject({
+            title: 'Barang baru',
+            status: 'Ditolak server',
+            entity: 'product',
+            entityUuid: 'p1',
+            rejectedCreate: true,
+            details: ['Kolom satuan wajib diisi.'],
+        });
 
-        const price = describeProblem({ ...problem({ type: 'customer_price.set', status: 'rejected', payload: { customer_uuid: 'c1', product_uuid: 'p1' } }), id: 3 });
+        const price = describeProblem({
+            ...problem({
+                type: 'customer_price.set',
+                status: 'rejected',
+                payload: { customer_uuid: 'c1', product_uuid: 'p1' },
+            }),
+            id: 3,
+        });
         expect(price).toMatchObject({ entity: 'customer', entityUuid: 'c1', rejectedCreate: false });
     });
 });
@@ -53,9 +98,29 @@ describe('tindakan', () => {
     });
 
     it('buang dari HP menghapus data yang ditolak beserta harga lokalnya', async () => {
-        await db.products.put({ uuid: 'p1', id: null, name: 'X', unit: 'pcs', code: null, status: 'active', tags: [], version: 1, created_at: null });
-        await db.productPrices.put({ key: 'l:p:p1', id: null, product_uuid: 'p1', sell_price: 1, cost_price: null, effective_from: 'x', note: null });
-        const id = (await db.problems.add(problem({ type: 'product.create', status: 'rejected', payload: { uuid: 'p1' } }))) as number;
+        await db.products.put({
+            uuid: 'p1',
+            id: null,
+            name: 'X',
+            unit: 'pcs',
+            code: null,
+            status: 'active',
+            tags: [],
+            version: 1,
+            created_at: null,
+        });
+        await db.productPrices.put({
+            key: 'l:p:p1',
+            id: null,
+            product_uuid: 'p1',
+            sell_price: 1,
+            cost_price: null,
+            effective_from: 'x',
+            note: null,
+        });
+        const id = (await db.problems.add(
+            problem({ type: 'product.create', status: 'rejected', payload: { uuid: 'p1' } }),
+        )) as number;
 
         await discardRejected(db, describeProblem({ ...(await db.problems.get(id))!, id }));
 

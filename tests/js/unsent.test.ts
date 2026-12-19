@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vite-plus/test';
 import { newRow } from '@/lib/bulk-form';
 import { submitBulk } from '@/lib/bulk-save';
 import { saveCustomer, saveProduct } from '@/lib/catalog-save';
@@ -22,7 +22,13 @@ beforeEach(async () => {
     await db.open();
 });
 
-const row = (patch: Partial<FormRow>): FormRow => ({ ...emptyRow(), mode: 'existing', unit: 'pak', unit_price: '2.000', ...patch });
+const row = (patch: Partial<FormRow>): FormRow => ({
+    ...emptyRow(),
+    mode: 'existing',
+    unit: 'pak',
+    unit_price: '2.000',
+    ...patch,
+});
 const form = (patch: Partial<FormState>): FormState => ({ ...emptyForm(), ...patch });
 const newProduct = { mode: 'new' as const, product_uuid: 'p-kopi', name: 'kopi', cost_price: '1.500' };
 const items = (op: OutboxOperation) => (op.payload.data as { items: Item[] }).items;
@@ -39,9 +45,36 @@ describe('barang dan pelanggan yang belum dikenal server', () => {
     });
 
     it('barang yang sudah punya id, atau yang operasi pembuatannya masih antre, cukup uuid', async () => {
-        await db.products.put({ uuid: 'p-gula', id: 1, name: 'GULA', unit: 'kg', code: null, status: 'active', tags: [], version: 1, created_at: null });
-        const { uuid } = await saveProduct(db, { name: 'teh', unit: 'pcs', tags: ['Minuman'], code: '', sell_price: '5.000', cost_price: '', status: 'active' }, ['pcs'], null);
-        await saveLocal(db, form({ items: [row({ product_uuid: 'p-gula' }), row({ product_uuid: uuid })] }), 'confirmed');
+        await db.products.put({
+            uuid: 'p-gula',
+            id: 1,
+            name: 'GULA',
+            unit: 'kg',
+            code: null,
+            status: 'active',
+            tags: [],
+            version: 1,
+            created_at: null,
+        });
+        const { uuid } = await saveProduct(
+            db,
+            {
+                name: 'teh',
+                unit: 'pcs',
+                tags: ['Minuman'],
+                code: '',
+                sell_price: '5.000',
+                cost_price: '',
+                status: 'active',
+            },
+            ['pcs'],
+            null,
+        );
+        await saveLocal(
+            db,
+            form({ items: [row({ product_uuid: 'p-gula' }), row({ product_uuid: uuid })] }),
+            'confirmed',
+        );
 
         const [, sale] = await queue();
         expect(items(sale).map((item) => item.product_uuid)).toEqual(['p-gula', uuid]);
@@ -50,7 +83,12 @@ describe('barang dan pelanggan yang belum dikenal server', () => {
     it('input transaksi terlewat', async () => {
         await saveLocal(db, form({ items: [row(newProduct)] }), 'confirmed');
         await db.outbox.clear(); // nota itu ditolak: barangnya hanya ada di HP
-        const state = { defaultPaymentStatus: 'paid' as const, rows: [newRow({ date: '2026-12-01', product_uuid: 'p-kopi', name: 'KOPI', unit: 'pak', unit_price: '2.000' })] };
+        const state = {
+            defaultPaymentStatus: 'paid' as const,
+            rows: [
+                newRow({ date: '2026-12-01', product_uuid: 'p-kopi', name: 'KOPI', unit: 'pak', unit_price: '2.000' }),
+            ],
+        };
         await submitBulk(db, { syncNow: async () => undefined }, state, [], false);
 
         const [sale] = await queue();
@@ -58,24 +96,42 @@ describe('barang dan pelanggan yang belum dikenal server', () => {
     });
 
     it('creationQueued mengenali barang dan pelanggan baru di dalam isian transaksi', async () => {
-        await saveLocal(db, form({ customerMode: 'new', customerUuid: 'c-sari', customerName: 'sari', items: [row(newProduct)] }), 'confirmed');
+        await saveLocal(
+            db,
+            form({ customerMode: 'new', customerUuid: 'c-sari', customerName: 'sari', items: [row(newProduct)] }),
+            'confirmed',
+        );
 
         expect(await creationQueued(db, 'p-kopi')).toBe(true);
         expect(await creationQueued(db, 'c-sari')).toBe(true);
         expect(await creationQueued(db, 'lain')).toBe(false);
 
         // Selama pembuatannya masih antre, mengubahnya dari halaman pelanggan tetap dikirim sebagai ubahan.
-        await saveCustomer(db, { name: 'bu sari', phone: '', address: '', sale_type: 'retail', note: '' }, (await db.customers.get('c-sari'))!);
+        await saveCustomer(
+            db,
+            { name: 'bu sari', phone: '', address: '', sale_type: 'retail', note: '' },
+            (await db.customers.get('c-sari'))!,
+        );
         expect((await queue()).map((op) => op.type)).toEqual(['transaction.create', 'customer.update']);
     });
 });
 
 describe('sendOrder', () => {
-    const op = (seq: number, type: OutboxOperation['type'], entity_uuid: string, data?: unknown): OutboxOperation => ({ seq, id: `op${seq}`, type, entity_uuid, payload: { uuid: entity_uuid, ...(data ? { data } : {}) }, created_at: '' });
+    const op = (seq: number, type: OutboxOperation['type'], entity_uuid: string, data?: unknown): OutboxOperation => ({
+        seq,
+        id: `op${seq}`,
+        type,
+        entity_uuid,
+        payload: { uuid: entity_uuid, ...(data ? { data } : {}) },
+        created_at: '',
+    });
 
     it('hanya pembuatan yang dipakai transaksi sebelumnya yang didahulukan', () => {
         const sent = sendOrder([
-            op(1, 'transaction.create', 't1', { customer: { uuid: 'c1' }, items: [{ product_uuid: 'p1' }, { product_uuid: 'lama' }] }),
+            op(1, 'transaction.create', 't1', {
+                customer: { uuid: 'c1' },
+                items: [{ product_uuid: 'p1' }, { product_uuid: 'lama' }],
+            }),
             op(2, 'customer.update', 'c0'),
             op(3, 'product.create', 'p0'),
             op(4, 'product.create', 'p1'),
@@ -88,7 +144,9 @@ describe('sendOrder', () => {
     it('dipakai saat mengirim', async () => {
         const order: string[] = [];
         const http: Http = {
-            get: async () => { throw new Error('selesai'); },
+            get: async () => {
+                throw new Error('selesai');
+            },
             async post<T>(_url: string, body: unknown) {
                 const operations = (body as { operations: { id: string; type: string }[] }).operations;
                 order.push(...operations.map((row) => row.type));
@@ -96,7 +154,10 @@ describe('sendOrder', () => {
                 return { results: operations.map(({ id }) => ({ id, status: 'applied', record: null })) } as T;
             },
         };
-        await db.outbox.bulkAdd([op(1, 'transaction.create', 't1', { items: [{ product_uuid: 'p1' }] }), op(2, 'product.create', 'p1')]);
+        await db.outbox.bulkAdd([
+            op(1, 'transaction.create', 't1', { items: [{ product_uuid: 'p1' }] }),
+            op(2, 'product.create', 'p1'),
+        ]);
         await new SyncEngine(db, http).syncNow();
 
         expect(order).toEqual(['product.create', 'transaction.create']);
@@ -105,20 +166,58 @@ describe('sendOrder', () => {
 });
 
 describe('data yang ditolak', () => {
-    const input = { name: 'teh', unit: 'pcs', tags: ['Minuman'], code: 'A1', sell_price: '5.000', cost_price: '4.000', status: 'active' };
+    const input = {
+        name: 'teh',
+        unit: 'pcs',
+        tags: ['Minuman'],
+        code: 'A1',
+        sell_price: '5.000',
+        cost_price: '4.000',
+        status: 'active',
+    };
 
     it('barang dikirim lagi lengkap dengan harganya, dan kartunya ditutup setelah diterima', async () => {
         const { uuid } = await saveProduct(db, input, ['pcs'], null);
         const [create] = await queue();
-        await applyPushResults(db, [create], [{ id: create.id, status: 'rejected', message: 'kode sudah dipakai.', errors: { code: ['kode sudah dipakai.'] } }]);
+        await applyPushResults(
+            db,
+            [create],
+            [
+                {
+                    id: create.id,
+                    status: 'rejected',
+                    message: 'kode sudah dipakai.',
+                    errors: { code: ['kode sudah dipakai.'] },
+                },
+            ],
+        );
         expect(await db.problems.count()).toBe(1);
 
-        await saveProduct(db, { ...input, sell_price: '', cost_price: '', code: 'A2' }, ['pcs'], (await db.products.get(uuid))!);
+        await saveProduct(
+            db,
+            { ...input, sell_price: '', cost_price: '', code: 'A2' },
+            ['pcs'],
+            (await db.products.get(uuid))!,
+        );
         const [again] = await queue();
-        expect(again).toMatchObject({ type: 'product.create', payload: { uuid, code: 'A2', tags: ['Minuman'], sell_price: 5000, cost_price: 4000 } });
+        expect(again).toMatchObject({
+            type: 'product.create',
+            payload: { uuid, code: 'A2', tags: ['Minuman'], sell_price: 5000, cost_price: 4000 },
+        });
         expect(again.payload.effective_from).toBe(create.payload.effective_from);
 
-        await applyPushResults(db, [again], [{ id: again.id, status: 'applied', entity: 'products', record: { ...(await db.products.get(uuid)), id: 9 } }]);
+        await applyPushResults(
+            db,
+            [again],
+            [
+                {
+                    id: again.id,
+                    status: 'applied',
+                    entity: 'products',
+                    record: { ...(await db.products.get(uuid)), id: 9 },
+                },
+            ],
+        );
         expect(await db.problems.count()).toBe(0);
         expect(await db.products.get(uuid)).toMatchObject({ id: 9, code: 'A2' });
     });
@@ -126,7 +225,11 @@ describe('data yang ditolak', () => {
     it('uuid yang dipetakan ke dirinya sendiri tidak menghapus barang dari HP', async () => {
         const { uuid } = await saveProduct(db, input, ['pcs'], null);
         const [create] = await queue();
-        await applyPushResults(db, [create], [{ id: create.id, status: 'applied', aliases: { [uuid]: uuid }, record: null }]);
+        await applyPushResults(
+            db,
+            [create],
+            [{ id: create.id, status: 'applied', aliases: { [uuid]: uuid }, record: null }],
+        );
 
         expect(await db.products.get(uuid)).toBeDefined();
     });

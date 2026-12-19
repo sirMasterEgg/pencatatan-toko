@@ -31,7 +31,12 @@ export default function CustomerIndex({ customers, q }: { customers: Paginated<C
             </div>
 
             <form onSubmit={submit} className="mb-3 md:max-w-md">
-                <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Cari nama atau nomor HP" aria-label="Cari" />
+                <Input
+                    value={search}
+                    onChange={(e) => setSearch(e.target.value)}
+                    placeholder="Cari nama atau nomor HP"
+                    aria-label="Cari"
+                />
             </form>
 
             {customers.data.length === 0 ? (
@@ -48,9 +53,16 @@ export default function CustomerIndex({ customers, q }: { customers: Paginated<C
                         }
                     >
                         {customers.data.map((customer) => (
-                            <Link key={customer.id} href={`/customers/${customer.id}`} className={listRowClass(COLUMNS, 'hover:bg-accent')} data-customer-row>
+                            <Link
+                                key={customer.id}
+                                href={`/customers/${customer.id}`}
+                                className={listRowClass(COLUMNS, 'hover:bg-accent')}
+                                data-customer-row
+                            >
                                 <div className="font-semibold">{customer.display_name}</div>
-                                <small className="text-muted-foreground xl:text-sm">{customer.phone || 'Tanpa nomor HP'}</small>
+                                <small className="text-muted-foreground xl:text-sm">
+                                    {customer.phone || 'Tanpa nomor HP'}
+                                </small>
                             </Link>
                         ))}
                     </ResponsiveList>

@@ -22,7 +22,9 @@ test('input transaksi terlewat saat offline lalu terkirim saat online', async ({
     await page.getByLabel('Status bayar baris 1').selectOption('unpaid');
     await page.getByRole('button', { name: 'Simpan semua' }).click();
 
-    await expect(page.getByText('1 nota tersimpan di HP. Nomor transaksi dibuat saat terhubung ke internet.')).toBeVisible();
+    await expect(
+        page.getByText('1 nota tersimpan di HP. Nomor transaksi dibuat saat terhubung ke internet.'),
+    ).toBeVisible();
     await expect(page.getByLabel('Barang baris 1')).toHaveValue('');
     await expect(page.locator('[data-sync-status]')).toContainText('1 menunggu dikirim');
 

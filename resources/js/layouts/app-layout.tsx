@@ -1,6 +1,20 @@
 import { Link, router, usePage } from '@inertiajs/react';
 import { useEffect, useState, type ReactNode } from 'react';
-import { ChartColumn, ChevronLeft, ClipboardList, House, LogOut, Menu, Package, Plus, ReceiptText, Tags, Users, WifiOff, type LucideIcon } from 'lucide-react';
+import {
+    ChartColumn,
+    ChevronLeft,
+    ClipboardList,
+    House,
+    LogOut,
+    Menu,
+    Package,
+    Plus,
+    ReceiptText,
+    Tags,
+    Users,
+    WifiOff,
+    type LucideIcon,
+} from 'lucide-react';
 import { FlashMessages } from '@/components/flash-messages';
 import { ProblemsAlert } from '@/components/problems-alert';
 import { OfflineBanner } from '@/components/offline-banner';
@@ -46,7 +60,17 @@ function logout() {
 // - iOS (Human Interface Guidelines): label 10px, ikon 24px, menu aktif hanya ditebalkan. Tombol Catat ada di navbar atas.
 // Tinggi menu bawah ditambah jarak aman garis bawah iPhone (env(safe-area-inset-bottom)).
 // Selama keyboard terbuka (varian keyboard:, tugas 67) menu bawah dan tombol melayang disembunyikan.
-function PhoneNav({ url, open, setOpen, showFab }: { url: string; open: boolean; setOpen: (open: boolean) => void; showFab: boolean }) {
+function PhoneNav({
+    url,
+    open,
+    setOpen,
+    showFab,
+}: {
+    url: string;
+    open: boolean;
+    setOpen: (open: boolean) => void;
+    showFab: boolean;
+}) {
     const item = (entry: MenuItem) => {
         const Icon = entry.icon;
         const active = isActive(url, entry.href);
@@ -59,7 +83,12 @@ function PhoneNav({ url, open, setOpen, showFab }: { url: string; open: boolean;
                 )}
                 aria-current={active ? 'page' : undefined}
             >
-                <span className={cn('flex h-8 w-14 items-center justify-center rounded-full ios:h-7 ios:w-auto', active && 'bg-primary/10 ios:bg-transparent')}>
+                <span
+                    className={cn(
+                        'flex h-8 w-14 items-center justify-center rounded-full ios:h-7 ios:w-auto',
+                        active && 'bg-primary/10 ios:bg-transparent',
+                    )}
+                >
                     <Icon className="size-5 ios:size-6" />
                 </span>
                 {entry.label}
@@ -69,7 +98,13 @@ function PhoneNav({ url, open, setOpen, showFab }: { url: string; open: boolean;
 
     return (
         <>
-            {open && <div className="fixed inset-0 z-30 bg-black/30 md:hidden" onClick={() => setOpen(false)} aria-hidden="true" />}
+            {open && (
+                <div
+                    className="fixed inset-0 z-30 bg-black/30 md:hidden"
+                    onClick={() => setOpen(false)}
+                    aria-hidden="true"
+                />
+            )}
             <div
                 id="mainNav"
                 className={cn(
@@ -82,7 +117,11 @@ function PhoneNav({ url, open, setOpen, showFab }: { url: string; open: boolean;
                         const Icon = entry.icon;
                         return (
                             <li key={entry.href}>
-                                <Link href={entry.href} className="flex min-h-12 items-center gap-3 rounded-md px-3 hover:bg-accent" onClick={() => setOpen(false)}>
+                                <Link
+                                    href={entry.href}
+                                    className="flex min-h-12 items-center gap-3 rounded-md px-3 hover:bg-accent"
+                                    onClick={() => setOpen(false)}
+                                >
                                     <Icon className="size-5 text-muted-foreground" />
                                     {entry.label}
                                 </Link>
@@ -96,7 +135,11 @@ function PhoneNav({ url, open, setOpen, showFab }: { url: string; open: boolean;
                         </a>
                     </li>
                     <li className="border-t pt-1">
-                        <button type="button" className="flex min-h-12 w-full items-center gap-3 rounded-md px-3 text-left hover:bg-accent" onClick={logout}>
+                        <button
+                            type="button"
+                            className="flex min-h-12 w-full items-center gap-3 rounded-md px-3 text-left hover:bg-accent"
+                            onClick={logout}
+                        >
                             <LogOut className="size-5 text-muted-foreground" />
                             Keluar
                         </button>
@@ -131,7 +174,12 @@ function PhoneNav({ url, open, setOpen, showFab }: { url: string; open: boolean;
                     aria-label="Buka menu"
                     onClick={() => setOpen(!open)}
                 >
-                    <span className={cn('flex h-8 w-14 items-center justify-center rounded-full ios:h-7 ios:w-auto', open && 'bg-primary/10 ios:bg-transparent')}>
+                    <span
+                        className={cn(
+                            'flex h-8 w-14 items-center justify-center rounded-full ios:h-7 ios:w-auto',
+                            open && 'bg-primary/10 ios:bg-transparent',
+                        )}
+                    >
                         <Menu className="size-5 ios:size-6" />
                     </span>
                     Lainnya
@@ -146,7 +194,9 @@ function TabletRail({ url }: { url: string }) {
     const linkClass = (active: boolean) =>
         cn(
             'flex w-16 flex-col items-center gap-1 rounded-lg py-2 text-[11px]',
-            active ? 'bg-primary-foreground/15 font-semibold text-primary-foreground' : 'text-primary-foreground/70 hover:text-primary-foreground',
+            active
+                ? 'bg-primary-foreground/15 font-semibold text-primary-foreground'
+                : 'text-primary-foreground/70 hover:text-primary-foreground',
         );
 
     return (
@@ -165,7 +215,12 @@ function TabletRail({ url }: { url: string }) {
                 const Icon = entry.icon;
                 const active = isActive(url, entry.href);
                 return (
-                    <Link key={entry.href} href={entry.href} className={linkClass(active)} aria-current={active ? 'page' : undefined}>
+                    <Link
+                        key={entry.href}
+                        href={entry.href}
+                        className={linkClass(active)}
+                        aria-current={active ? 'page' : undefined}
+                    >
                         <Icon className="size-5" />
                         {entry.label}
                     </Link>
@@ -189,13 +244,22 @@ function LaptopSidebar({ url, appName }: { url: string; appName: string }) {
         cn(
             'flex items-center gap-3 rounded-md px-3 py-2 text-sm',
             sub && 'pl-11 text-[13px]',
-            active ? 'bg-accent font-semibold text-foreground' : 'text-muted-foreground hover:bg-accent hover:text-foreground',
+            active
+                ? 'bg-accent font-semibold text-foreground'
+                : 'text-muted-foreground hover:bg-accent hover:text-foreground',
         );
     const link = (entry: MenuItem, sub = false) => {
         const Icon = entry.icon;
-        const active = sub ? url.split('?')[0] === entry.href : isActive(url, entry.href) && !isActive(url, extra.bulk.href) && !isActive(url, extra.bulkPrice.href);
+        const active = sub
+            ? url.split('?')[0] === entry.href
+            : isActive(url, entry.href) && !isActive(url, extra.bulk.href) && !isActive(url, extra.bulkPrice.href);
         return (
-            <Link key={entry.href} href={entry.href} className={linkClass(active, sub)} aria-current={active ? 'page' : undefined}>
+            <Link
+                key={entry.href}
+                href={entry.href}
+                className={linkClass(active, sub)}
+                aria-current={active ? 'page' : undefined}
+            >
                 {!sub && <Icon className="size-4" />}
                 {entry.label}
             </Link>
@@ -263,11 +327,14 @@ export default function AppLayout({ children }: { children: ReactNode }) {
 
             {/* --bottom-nav-h: tinggi menu bawah HP termasuk jarak aman iPhone, dipakai bagian yang menempel di bawah layar (tugas 63, 66).
                 Nol selama keyboard terbuka, karena menu bawah disembunyikan (tugas 67). */}
-            <div className="[--bottom-nav-h:calc(4rem+env(safe-area-inset-bottom))] keyboard:[--bottom-nav-h:0px] md:pl-[calc(5rem+env(safe-area-inset-left))] md:[--bottom-nav-h:0px] xl:pl-60">
+            <div className="[--bottom-nav-h:calc(4rem+env(safe-area-inset-bottom))] md:pl-[calc(5rem+env(safe-area-inset-left))] md:[--bottom-nav-h:0px] xl:pl-60 keyboard:[--bottom-nav-h:0px]">
                 <nav className="navbar sticky top-0 z-20 bg-primary pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] text-primary-foreground max-md:pl-[env(safe-area-inset-left)] md:border-b md:bg-background md:text-foreground">
                     <div className="flex h-14 items-center gap-2 px-3 md:h-12 md:px-6 xl:px-8">
                         {back && (
-                            <Link href={back} className="-ml-2 flex min-h-11 items-center gap-0.5 rounded-md pr-2 text-base font-medium md:min-h-9 md:text-sm">
+                            <Link
+                                href={back}
+                                className="-ml-2 flex min-h-11 items-center gap-0.5 rounded-md pr-2 text-base font-medium md:min-h-9 md:text-sm"
+                            >
                                 <ChevronLeft className="size-6 md:size-5" />
                                 Kembali
                             </Link>
@@ -292,7 +359,8 @@ export default function AppLayout({ children }: { children: ReactNode }) {
                     className={cn(
                         'mx-auto w-full max-w-7xl px-3 pt-3 pb-[calc(6rem+env(safe-area-inset-bottom))] md:px-6 md:pt-5 md:pb-8 xl:px-8',
                         // Ruang tambahan agar isi paling bawah tidak tertutup tombol melayang.
-                        showFab && 'pb-[calc(9.5rem+env(safe-area-inset-bottom))] max-md:ios:pb-[calc(6rem+env(safe-area-inset-bottom))]',
+                        showFab &&
+                            'pb-[calc(9.5rem+env(safe-area-inset-bottom))] max-md:ios:pb-[calc(6rem+env(safe-area-inset-bottom))]',
                     )}
                 >
                     <FlashMessages />

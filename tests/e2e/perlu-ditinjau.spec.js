@@ -1,7 +1,11 @@
 import { test, expect } from '@playwright/test';
 
 // Tugas 58: perubahan offline yang kalah konflik masuk daftar "Perlu ditinjau".
-test('ubah transaksi offline yang sudah dibayar dari perangkat lain menjadi konflik', async ({ page, context, browser }) => {
+test('ubah transaksi offline yang sudah dibayar dari perangkat lain menjadi konflik', async ({
+    page,
+    context,
+    browser,
+}) => {
     const name = `Konflik ${Date.now()}`;
 
     // Transaksi belum bayar dibuat online.
@@ -17,7 +21,9 @@ test('ubah transaksi offline yang sudah dibayar dari perangkat lain menjadi konf
     await page.evaluate(async () => {
         await navigator.serviceWorker.ready;
         if (!navigator.serviceWorker.controller) {
-            await new Promise((resolve) => navigator.serviceWorker.addEventListener('controllerchange', resolve, { once: true }));
+            await new Promise((resolve) =>
+                navigator.serviceWorker.addEventListener('controllerchange', resolve, { once: true }),
+            );
         }
     });
     await expect(page.locator('[data-sync-status="idle"]')).toBeVisible();

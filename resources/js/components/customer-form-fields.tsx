@@ -36,7 +36,12 @@ export function CustomerFormFields({
                     required
                 />
             </Field>
-            <Field id="phone" label="Nomor HP" error={errors.phone} hint="Contoh: 0812-3456-7890. Disimpan dalam format 62812...">
+            <Field
+                id="phone"
+                label="Nomor HP"
+                error={errors.phone}
+                hint="Contoh: 0812-3456-7890. Disimpan dalam format 62812..."
+            >
                 <Input
                     id="phone"
                     type="tel"
@@ -62,7 +67,11 @@ export function CustomerFormFields({
                 error={errors.sale_type}
                 hint="Otomatis dipilih di form transaksi saat pelanggan ini dipilih. Tetap bisa diganti per nota."
             >
-                <NativeSelect id="sale_type" value={data.sale_type} onChange={(e) => setData('sale_type', e.target.value)}>
+                <NativeSelect
+                    id="sale_type"
+                    value={data.sale_type}
+                    onChange={(e) => setData('sale_type', e.target.value)}
+                >
                     {saleTypes.map((type) => (
                         <option key={type.value} value={type.value}>
                             {type.label}
@@ -71,7 +80,12 @@ export function CustomerFormFields({
                 </NativeSelect>
             </Field>
             <Field id="note" label="Catatan" error={errors.note}>
-                <Input id="note" value={data.note} onChange={(e) => setData('note', e.target.value)} aria-invalid={!!errors.note} />
+                <Input
+                    id="note"
+                    value={data.note}
+                    onChange={(e) => setData('note', e.target.value)}
+                    aria-invalid={!!errors.note}
+                />
             </Field>
         </>
     );

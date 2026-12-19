@@ -1,6 +1,14 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 import { normalizeTags } from '@/lib/catalog-save';
-import { formatRupiahTyping, parseQuantity, parseRupiah, quantity, quantityInput, rupiah, thousands } from '@/lib/format';
+import {
+    formatRupiahTyping,
+    parseQuantity,
+    parseRupiah,
+    quantity,
+    quantityInput,
+    rupiah,
+    thousands,
+} from '@/lib/format';
 import { MAX_PRICE, MAX_QUANTITY } from '@/lib/limits';
 import { normalizePhone } from '@/lib/phone';
 import { matchProducts } from '@/lib/search';
@@ -47,7 +55,13 @@ describe('sama dengan versi PHP', () => {
 
     it('cari barang', () => {
         for (const { names, term, result } of parity.search) {
-            expect(matchProducts(names.map((name) => ({ name })), term).map((p) => p.name), term).toEqual(result);
+            expect(
+                matchProducts(
+                    names.map((name) => ({ name })),
+                    term,
+                ).map((p) => p.name),
+                term,
+            ).toEqual(result);
         }
     });
 });

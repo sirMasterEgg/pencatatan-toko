@@ -39,8 +39,6 @@ class ReactPagesCheckTest extends TestCase
             $this->get($url)->assertOk()->assertSee('data-page="app"', false);
         }
 
-
-
         auth()->logout();
         $this->get('/login')->assertOk()->assertSee('data-page="app"', false);
     }

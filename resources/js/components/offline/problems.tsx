@@ -14,11 +14,23 @@ function openTarget(summary: ProblemSummary, nav: OfflineNav): void {
     }
 
     if (summary.entity === 'transaction') {
-        nav.go(summary.rejectedCreate ? { name: 'transaction-edit', uuid: summary.entityUuid } : { name: 'transaction', uuid: summary.entityUuid });
+        nav.go(
+            summary.rejectedCreate
+                ? { name: 'transaction-edit', uuid: summary.entityUuid }
+                : { name: 'transaction', uuid: summary.entityUuid },
+        );
     } else if (summary.entity === 'product') {
-        nav.go(summary.rejectedCreate ? { name: 'product-form', uuid: summary.entityUuid } : { name: 'product', uuid: summary.entityUuid });
+        nav.go(
+            summary.rejectedCreate
+                ? { name: 'product-form', uuid: summary.entityUuid }
+                : { name: 'product', uuid: summary.entityUuid },
+        );
     } else if (summary.entity === 'customer') {
-        nav.go(summary.rejectedCreate ? { name: 'customer-form', uuid: summary.entityUuid } : { name: 'customer', uuid: summary.entityUuid });
+        nav.go(
+            summary.rejectedCreate
+                ? { name: 'customer-form', uuid: summary.entityUuid }
+                : { name: 'customer', uuid: summary.entityUuid },
+        );
     }
 }
 
@@ -34,7 +46,8 @@ export function ProblemList({ nav }: { nav: OfflineNav }) {
         <>
             <h2 className="mb-2 text-xl font-semibold">Perlu ditinjau</h2>
             <p className="mb-3 text-sm text-muted-foreground">
-                Perubahan dari HP ini yang ditolak server atau sudah diubah dari perangkat lain lebih dulu. Data di server tidak ikut berubah.
+                Perubahan dari HP ini yang ditolak server atau sudah diubah dari perangkat lain lebih dulu. Data di
+                server tidak ikut berubah.
             </p>
             {problems.length === 0 ? (
                 <p className="text-muted-foreground">Tidak ada yang perlu ditinjau.</p>
@@ -48,7 +61,9 @@ export function ProblemList({ nav }: { nav: OfflineNav }) {
                                 <CardContent className="grid gap-2">
                                     <div className="flex flex-wrap items-center justify-between gap-2">
                                         <span className="font-semibold">{summary.title}</span>
-                                        <Badge variant={problem.status === 'conflict' ? 'warning' : 'destructive'}>{summary.status}</Badge>
+                                        <Badge variant={problem.status === 'conflict' ? 'warning' : 'destructive'}>
+                                            {summary.status}
+                                        </Badge>
                                     </div>
                                     <p>{summary.message}</p>
                                     {summary.details.length > 0 && (
@@ -58,10 +73,17 @@ export function ProblemList({ nav }: { nav: OfflineNav }) {
                                             ))}
                                         </ul>
                                     )}
-                                    <p className="text-xs text-muted-foreground">Dicatat {localDateLabel(problem.created_at)}</p>
+                                    <p className="text-xs text-muted-foreground">
+                                        Dicatat {localDateLabel(problem.created_at)}
+                                    </p>
                                     <div className="flex flex-wrap gap-2">
                                         {summary.entityUuid && summary.entity && (
-                                            <Button type="button" size="sm" variant="outline" onClick={() => openTarget(summary, nav)}>
+                                            <Button
+                                                type="button"
+                                                size="sm"
+                                                variant="outline"
+                                                onClick={() => openTarget(summary, nav)}
+                                            >
                                                 {summary.rejectedCreate ? 'Perbaiki' : 'Lihat data'}
                                             </Button>
                                         )}
@@ -72,7 +94,11 @@ export function ProblemList({ nav }: { nav: OfflineNav }) {
                                                 variant="outline"
                                                 className="text-destructive"
                                                 onClick={() => {
-                                                    if (window.confirm('Buang data ini dari HP? Data ini belum pernah tersimpan di server.')) {
+                                                    if (
+                                                        window.confirm(
+                                                            'Buang data ini dari HP? Data ini belum pernah tersimpan di server.',
+                                                        )
+                                                    ) {
                                                         void discardRejected(db, summary);
                                                     }
                                                 }}
@@ -80,7 +106,12 @@ export function ProblemList({ nav }: { nav: OfflineNav }) {
                                                 Buang dari HP
                                             </Button>
                                         )}
-                                        <Button type="button" size="sm" variant="ghost" onClick={() => void dismissProblem(db, summary.id)}>
+                                        <Button
+                                            type="button"
+                                            size="sm"
+                                            variant="ghost"
+                                            onClick={() => void dismissProblem(db, summary.id)}
+                                        >
                                             Tutup
                                         </Button>
                                     </div>

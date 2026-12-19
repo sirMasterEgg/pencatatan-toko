@@ -27,7 +27,11 @@ function PaymentForm({ transaction, paymentStatuses }: { transaction: Transactio
     return (
         <form onSubmit={submit} className="mb-4 grid gap-2">
             <Field id="payment_status" label="Status bayar">
-                <NativeSelect id="payment_status" value={form.data.payment_status} onChange={(e) => form.setData('payment_status', e.target.value)}>
+                <NativeSelect
+                    id="payment_status"
+                    value={form.data.payment_status}
+                    onChange={(e) => form.setData('payment_status', e.target.value)}
+                >
                     {paymentStatuses.map((status) => (
                         <option key={status.value} value={status.value}>
                             {status.label}
@@ -68,7 +72,12 @@ function CancelForm({ transaction }: { transaction: TransactionDetail }) {
 
     return (
         <form onSubmit={submit} className="grid gap-2">
-            <Input value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Alasan pembatalan (opsional)" aria-label="Alasan pembatalan" />
+            <Input
+                value={reason}
+                onChange={(e) => setReason(e.target.value)}
+                placeholder="Alasan pembatalan (opsional)"
+                aria-label="Alasan pembatalan"
+            />
             <Button type="submit" variant="destructive">
                 Batalkan transaksi
             </Button>
@@ -77,7 +86,13 @@ function CancelForm({ transaction }: { transaction: TransactionDetail }) {
 }
 
 // Detail transaksi (tugas 08, 15, 18, 26, 35; React sejak tugas 49).
-export default function TransactionShow({ transaction, paymentStatuses }: { transaction: TransactionDetail; paymentStatuses: Option[] }) {
+export default function TransactionShow({
+    transaction,
+    paymentStatuses,
+}: {
+    transaction: TransactionDetail;
+    paymentStatuses: Option[];
+}) {
     const { errors } = usePage<SharedProps>().props;
     const cancelled = transaction.status === 'cancelled';
     const draft = transaction.status === 'draft';
@@ -106,7 +121,9 @@ export default function TransactionShow({ transaction, paymentStatuses }: { tran
                 </Alert>
             )}
             {transaction.archived && (
-                <Alert className="mb-3">Diarsipkan pada {transaction.archived_at}. Transaksi ini tidak tampil di daftar transaksi.</Alert>
+                <Alert className="mb-3">
+                    Diarsipkan pada {transaction.archived_at}. Transaksi ini tidak tampil di daftar transaksi.
+                </Alert>
             )}
             {errorMessages.length > 0 && (
                 <Alert variant="destructive" className="mb-3">
@@ -129,7 +146,10 @@ export default function TransactionShow({ transaction, paymentStatuses }: { tran
                             <dd>{transaction.status_label}</dd>
                             <dt className="font-medium">Status bayar</dt>
                             <dd>
-                                <PaymentBadge status={transaction.payment_status} label={transaction.payment_status_label} />
+                                <PaymentBadge
+                                    status={transaction.payment_status}
+                                    label={transaction.payment_status_label}
+                                />
                             </dd>
                             {transaction.payment_status === 'partial' && (
                                 <>
@@ -150,7 +170,11 @@ export default function TransactionShow({ transaction, paymentStatuses }: { tran
                                         <Link href={`/customers/${transaction.customer.id}`} className="underline">
                                             {transaction.customer.display_name}
                                         </Link>
-                                        {transaction.customer.phone && <div className="text-sm text-muted-foreground">{transaction.customer.phone}</div>}
+                                        {transaction.customer.phone && (
+                                            <div className="text-sm text-muted-foreground">
+                                                {transaction.customer.phone}
+                                            </div>
+                                        )}
                                     </>
                                 ) : (
                                     'Pembeli umum'
@@ -180,12 +204,17 @@ export default function TransactionShow({ transaction, paymentStatuses }: { tran
                                     <Badge variant="warning">Barang baru</Badge>
                                 ) : item.customer_price !== null ? (
                                     <small className="text-muted-foreground">
-                                        Harga pelanggan: {rupiah(item.customer_price)} · Harga umum: {rupiah(item.list_price)}
+                                        Harga pelanggan: {rupiah(item.customer_price)} · Harga umum:{' '}
+                                        {rupiah(item.list_price)}
                                     </small>
                                 ) : item.list_price !== item.unit_price ? (
-                                    <small className="text-muted-foreground">Harga daftar: {rupiah(item.list_price)}</small>
+                                    <small className="text-muted-foreground">
+                                        Harga daftar: {rupiah(item.list_price)}
+                                    </small>
                                 ) : null}
-                                {item.discount > 0 && <div className="text-sm text-muted-foreground">Diskon: {rupiah(item.discount)}</div>}
+                                {item.discount > 0 && (
+                                    <div className="text-sm text-muted-foreground">Diskon: {rupiah(item.discount)}</div>
+                                )}
                             </div>
                             <div className="font-semibold">{rupiah(item.subtotal)}</div>
                         </li>
@@ -215,17 +244,28 @@ export default function TransactionShow({ transaction, paymentStatuses }: { tran
                             </Button>
                         ) : (
                             <>
-                                <Button type="button" variant="outline" className="w-full" onClick={() => router.post(`/transactions/${transaction.id}/archive`)}>
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    className="w-full"
+                                    onClick={() => router.post(`/transactions/${transaction.id}/archive`)}
+                                >
                                     Arsipkan
                                 </Button>
                                 <p className="mt-2 text-sm text-muted-foreground">
-                                    Transaksi yang diarsipkan tidak tampil di daftar transaksi. Lihat lagi lewat status "Arsip".
+                                    Transaksi yang diarsipkan tidak tampil di daftar transaksi. Lihat lagi lewat status
+                                    "Arsip".
                                 </p>
                             </>
                         ))}
 
                     {draft ? (
-                        <Button type="button" variant="outline" className="w-full text-destructive" onClick={destroyDraft}>
+                        <Button
+                            type="button"
+                            variant="outline"
+                            className="w-full text-destructive"
+                            onClick={destroyDraft}
+                        >
                             Hapus draf
                         </Button>
                     ) : (

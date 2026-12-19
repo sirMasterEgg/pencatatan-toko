@@ -3,9 +3,9 @@
 namespace App\Services;
 
 use App\Enums\ProductStatus;
-use App\Models\Tag;
 use App\Models\Product;
 use App\Models\ProductPrice;
+use App\Models\Tag;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Facades\DB;
 

@@ -3,16 +3,14 @@
 namespace Tests\Feature;
 
 use App\Enums\SaleType;
-
 use App\Models\Customer;
 use App\Models\Product;
 use App\Models\ProductPrice;
-use App\Models\Transaction;
 use App\Models\User;
 use App\Services\TransactionService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Validation\ValidationException;
 use Inertia\Testing\AssertableInertia as Assert;
-
 use Tests\TestCase;
 
 class SaleTypeTest extends TestCase
@@ -66,7 +64,7 @@ class SaleTypeTest extends TestCase
 
     public function test_invalid_sale_type_is_rejected(): void
     {
-        $this->expectException(\Illuminate\Validation\ValidationException::class);
+        $this->expectException(ValidationException::class);
         app(TransactionService::class)->create($this->data(['sale_type' => 'grosir']));
     }
 

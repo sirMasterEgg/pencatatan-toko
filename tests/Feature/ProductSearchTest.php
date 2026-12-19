@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Enums\ProductStatus;
 use App\Models\Product;
 use App\Models\ProductPrice;
 use App\Models\User;

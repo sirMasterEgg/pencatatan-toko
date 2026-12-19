@@ -2,9 +2,9 @@
 
 namespace Tests\Feature;
 
+use App\Enums\TransactionStatus;
 use App\Models\Customer;
 use App\Models\Product;
-use App\Models\ProductPrice;
 use App\Models\SyncDeletion;
 use App\Models\Transaction;
 use App\Models\User;
@@ -152,7 +152,7 @@ class SyncPullTest extends TestCase
             'payment_status' => 'unpaid',
             'customer' => null,
             'items' => [['product_id' => $gula->id, 'quantity' => 1, 'unit_price' => 18000]],
-        ], \App\Enums\TransactionStatus::Draft);
+        ], TransactionStatus::Draft);
 
         // Baris yang berubah pada detik yang sama dengan cursor ikut terkirim lagi (aman), jadi beri jeda.
         $this->travel(5)->seconds();

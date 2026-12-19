@@ -142,7 +142,11 @@ export function matchProducts<T extends Searchable>(items: T[], term: string, in
  * Hasil cari barang di form transaksi (tugas 23 dan 28): paling banyak 20 barang menurut urutan matchProducts,
  * lalu dikelompokkan per satuan (urutan satuan dari pengaturan) dan urut nama di dalam kelompok.
  */
-export function productSearchResults<T extends Searchable & { unit: string }>(items: T[], term: string, units: string[]): T[] {
+export function productSearchResults<T extends Searchable & { unit: string }>(
+    items: T[],
+    term: string,
+    units: string[],
+): T[] {
     const order = (unit: string) => {
         const index = units.indexOf(unit);
 

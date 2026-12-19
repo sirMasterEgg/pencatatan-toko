@@ -56,7 +56,8 @@ export default function BulkPricePreview({
             <h1 className="mb-3 text-2xl font-semibold">Pratinjau perubahan harga</h1>
 
             <Alert className="mb-3">
-                Harga jual {change(sellChange)}. {costChange === null ? 'Harga modal tetap.' : `Harga modal ${change(costChange)}.`} Berlaku mulai{' '}
+                Harga jual {change(sellChange)}.{' '}
+                {costChange === null ? 'Harga modal tetap.' : `Harga modal ${change(costChange)}.`} Berlaku mulai{' '}
                 {effectiveFrom}.
             </Alert>
 
@@ -75,7 +76,9 @@ export default function BulkPricePreview({
                             </div>
                         )}
                         {row.customer_price_count > 0 && (
-                            <div className="text-sm text-muted-foreground">Harga pelanggan ikut berubah: {row.customer_price_count} pelanggan</div>
+                            <div className="text-sm text-muted-foreground">
+                                Harga pelanggan ikut berubah: {row.customer_price_count} pelanggan
+                            </div>
                         )}
                     </li>
                 ))}

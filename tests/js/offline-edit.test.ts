@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vite-plus/test';
 import { saveCustomer, saveProduct } from '@/lib/catalog-save';
 import { LocalDatabase } from '@/lib/db';
 import { enqueue, SyncEngine, type Http, type PullResponse, type PushResult } from '@/lib/sync';
@@ -21,9 +21,26 @@ beforeEach(async () => {
     await db.open();
 });
 
-const row = (patch: Partial<FormRow>): FormRow => ({ ...emptyRow(), mode: 'existing', product_uuid: 'gula', name: 'GULA', unit: 'kg', list_price: 18000, unit_price: '18.000', ...patch });
+const row = (patch: Partial<FormRow>): FormRow => ({
+    ...emptyRow(),
+    mode: 'existing',
+    product_uuid: 'gula',
+    name: 'GULA',
+    unit: 'kg',
+    list_price: 18000,
+    unit_price: '18.000',
+    ...patch,
+});
 const form = (patch: Partial<FormState> = {}): FormState => ({ ...emptyForm(), ...patch });
-const productInput = { name: 'teh', unit: 'pcs', tags: [], code: '', sell_price: '5.000', cost_price: '', status: 'active' };
+const productInput = {
+    name: 'teh',
+    unit: 'pcs',
+    tags: [],
+    code: '',
+    sell_price: '5.000',
+    cost_price: '',
+    status: 'active',
+};
 const customerInput = { name: 'bu sari', phone: '0812-1', address: '', sale_type: 'retail', note: '' };
 const ops = async () => (await db.outbox.orderBy('seq').toArray()) as unknown as Op[];
 const reopen = async (uuid: string) => formFromTransaction(db, (await db.transactions.get(uuid))!);
@@ -36,12 +53,25 @@ function fakeServer() {
 
     const http: Http = {
         async get<T>() {
-            return { cursor: 'c', full: false, products: [], product_prices: [], customers: [], customer_prices: [], transactions: [], deleted: [] } satisfies PullResponse as T;
+            return {
+                cursor: 'c',
+                full: false,
+                products: [],
+                product_prices: [],
+                customers: [],
+                customer_prices: [],
+                transactions: [],
+                deleted: [],
+            } satisfies PullResponse as T;
         },
         async post<T>(_url: string, body: unknown) {
             const results = (body as { operations: Op[] }).operations.map((op) => {
                 if (!answered.has(op.id)) {
-                    const record = { ...op.payload, id: 1, version: ((customers.get(op.payload.uuid)?.version as number) ?? 0) + 1 };
+                    const record = {
+                        ...op.payload,
+                        id: 1,
+                        version: ((customers.get(op.payload.uuid)?.version as number) ?? 0) + 1,
+                    };
                     customers.set(op.payload.uuid, record);
                     answered.set(op.id, { id: op.id, status: 'applied', entity: 'customers', record });
                 }
@@ -61,7 +91,17 @@ function fakeServer() {
 
 describe('transaksi offline diubah sebelum terkirim', () => {
     it('transaksi dengan barang dan pelanggan lama: isian terbaru yang terkirim, satu operasi', async () => {
-        await db.products.put({ uuid: 'gula', id: 1, name: 'GULA', unit: 'kg', code: null, status: 'active', tags: [], version: 1, created_at: null });
+        await db.products.put({
+            uuid: 'gula',
+            id: 1,
+            name: 'GULA',
+            unit: 'kg',
+            code: null,
+            status: 'active',
+            tags: [],
+            version: 1,
+            created_at: null,
+        });
         const state = form({ items: [row({}), emptyRow()] });
         await saveLocal(db, state, 'confirmed');
 
@@ -76,7 +116,19 @@ describe('transaksi offline diubah sebelum terkirim', () => {
     });
 
     it('barang baru dari nota itu tetap ikut dikirim setelah nota diubah', async () => {
-        const state = form({ items: [row({ mode: 'new', product_uuid: 'p-baru', name: 'KOPI', unit: 'pak', list_price: null, unit_price: '2.000' }), emptyRow()] });
+        const state = form({
+            items: [
+                row({
+                    mode: 'new',
+                    product_uuid: 'p-baru',
+                    name: 'KOPI',
+                    unit: 'pak',
+                    list_price: null,
+                    unit_price: '2.000',
+                }),
+                emptyRow(),
+            ],
+        });
         await saveLocal(db, state, 'confirmed');
 
         const edited = await reopen(state.uuid);
@@ -85,17 +137,30 @@ describe('transaksi offline diubah sebelum terkirim', () => {
 
         // Nama dan satuan barang baru harus ada di salah satu operasi. Kalau tidak, server menjawab "Barang tidak ditemukan."
         const sent = await ops();
-        expect(sent.some((op) => op.payload.uuid === 'p-baru' || op.payload.data?.items.some((item: Payload) => item.new_product?.uuid === 'p-baru'))).toBe(true);
+        expect(
+            sent.some(
+                (op) =>
+                    op.payload.uuid === 'p-baru' ||
+                    op.payload.data?.items.some((item: Payload) => item.new_product?.uuid === 'p-baru'),
+            ),
+        ).toBe(true);
     });
 
     it('pelanggan baru dari nota itu tetap ikut dikirim setelah nota diubah', async () => {
-        const state = form({ customerMode: 'new', customerUuid: 'c-baru', customerName: 'Bu Sari', items: [row({}), emptyRow()] });
+        const state = form({
+            customerMode: 'new',
+            customerUuid: 'c-baru',
+            customerName: 'Bu Sari',
+            items: [row({}), emptyRow()],
+        });
         await saveLocal(db, state, 'confirmed');
         await saveLocal(db, { ...(await reopen(state.uuid)), note: 'ubah' }, 'confirmed');
 
         // Tanpa nama, server menjawab "Pelanggan tidak ditemukan."
         const sent = await ops();
-        expect(sent.some((op) => (op.payload.uuid === 'c-baru' && op.payload.name) || op.payload.data?.customer?.name)).toBe(true);
+        expect(
+            sent.some((op) => (op.payload.uuid === 'c-baru' && op.payload.name) || op.payload.data?.customer?.name),
+        ).toBe(true);
     });
 
     it('barang yang dibuat belakangan dikirim sebelum transaksi yang memakainya', async () => {

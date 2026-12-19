@@ -2,8 +2,19 @@ import { Head } from '@inertiajs/react';
 import { ArrowLeft, WifiOff } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
 import { BulkTransactionsForm } from '@/components/bulk-transactions-form';
-import { LocalCustomerDetail, LocalCustomerForm, LocalCustomerList, LocalProductDetail, LocalProductForm, LocalProductList } from '@/components/offline/local-catalog';
-import { LocalTransactionDetail, LocalTransactionEdit, LocalTransactionList } from '@/components/offline/local-transactions';
+import {
+    LocalCustomerDetail,
+    LocalCustomerForm,
+    LocalCustomerList,
+    LocalProductDetail,
+    LocalProductForm,
+    LocalProductList,
+} from '@/components/offline/local-catalog';
+import {
+    LocalTransactionDetail,
+    LocalTransactionEdit,
+    LocalTransactionList,
+} from '@/components/offline/local-transactions';
 import type { OfflineNav, OfflineView } from '@/components/offline/offline-nav';
 import { ProblemList } from '@/components/offline/problems';
 import { SyncStatus } from '@/components/sync-status';
@@ -34,7 +45,9 @@ export default function Offline({ appName }: { appName: string }) {
     const online = useOnline();
     // /offline?view=problems membuka langsung daftar "Perlu ditinjau" (tugas 58).
     const [stack, setStack] = useState<OfflineView[]>(() =>
-        new URLSearchParams(window.location.search).get('view') === 'problems' ? [{ name: 'home' }, { name: 'problems' }] : [{ name: 'home' }],
+        new URLSearchParams(window.location.search).get('view') === 'problems'
+            ? [{ name: 'home' }, { name: 'problems' }]
+            : [{ name: 'home' }],
     );
     const [config, setConfig] = useState<Settings>({ units: [], decimal_units: [] });
     const counts = useLiveQuery(
@@ -117,7 +130,9 @@ export default function Offline({ appName }: { appName: string }) {
                         <CardContent className="grid gap-3">
                             <div className="flex items-center gap-2">
                                 <WifiOff className="size-5" />
-                                <h1 className="text-xl font-semibold">{online ? 'Koneksi kembali' : 'Sedang offline'}</h1>
+                                <h1 className="text-xl font-semibold">
+                                    {online ? 'Koneksi kembali' : 'Sedang offline'}
+                                </h1>
                             </div>
                             <p className="text-muted-foreground">
                                 {online

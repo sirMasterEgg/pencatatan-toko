@@ -62,7 +62,10 @@ test('harga pelanggan: dipakai di form transaksi dan bisa diperbarui dari nota',
     // Barang dipilih dulu, lalu pelanggan: harga ikut berubah ke harga pelanggan.
     await page.goto('/transactions/create');
     await page.getByPlaceholder('Ketik nama barang').fill(product);
-    await page.getByRole('button', { name: new RegExp(product, 'i') }).first().click();
+    await page
+        .getByRole('button', { name: new RegExp(product, 'i') })
+        .first()
+        .click();
     await expect(page.getByLabel('Harga satuan')).toHaveValue('20.000');
 
     await page.getByPlaceholder(/Cari nama atau nomor HP/).fill(customer);

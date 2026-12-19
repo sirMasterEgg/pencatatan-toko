@@ -10,7 +10,8 @@ const screens = [
 
 // Lebar isi halaman dibandingkan dengan lebar layar yang benar-benar terlihat (visualViewport).
 // innerWidth tidak dipakai: di emulasi HP nilainya ikut melebar jika isi halaman melebar.
-const overflow = (page) => page.evaluate(() => document.documentElement.scrollWidth > Math.ceil(window.visualViewport.width));
+const overflow = (page) =>
+    page.evaluate(() => document.documentElement.scrollWidth > Math.ceil(window.visualViewport.width));
 
 for (const screen of screens) {
     test(`tampilan ${screen.name} rapi di semua halaman`, async ({ page }) => {
@@ -28,7 +29,10 @@ for (const screen of screens) {
         await page.getByRole('button', { name: 'Simpan', exact: true }).click();
         await page.waitForURL(/\/products$/);
         await page.goto(`/products?q=${encodeURIComponent(`Barang Layar ${suffix}`)}`);
-        await page.getByRole('link', { name: new RegExp(`BARANG LAYAR ${suffix}`, 'i') }).first().click();
+        await page
+            .getByRole('link', { name: new RegExp(`BARANG LAYAR ${suffix}`, 'i') })
+            .first()
+            .click();
         await page.waitForURL(/\/products\/\d+$/);
         const productUrl = new URL(page.url()).pathname;
 
@@ -37,7 +41,10 @@ for (const screen of screens) {
         await page.getByRole('button', { name: 'Simpan', exact: true }).click();
         await page.waitForURL(/\/customers$/);
         await page.goto(`/customers?q=${encodeURIComponent(suffix)}`);
-        await page.getByRole('link', { name: new RegExp(`PELANGGAN LAYAR ${suffix}`, 'i') }).first().click();
+        await page
+            .getByRole('link', { name: new RegExp(`PELANGGAN LAYAR ${suffix}`, 'i') })
+            .first()
+            .click();
         await page.waitForURL(/\/customers\/\d+$/);
         const customerUrl = new URL(page.url()).pathname;
 
@@ -45,7 +52,10 @@ for (const screen of screens) {
         await page.goto('/transactions/create');
         await expect(page.getByRole('button', { name: 'Simpan transaksi' })).toBeInViewport();
         await page.getByPlaceholder('Ketik nama barang').fill(`Barang Layar ${suffix}`);
-        await page.getByRole('button', { name: new RegExp(`Barang Layar ${suffix}`, 'i') }).first().click();
+        await page
+            .getByRole('button', { name: new RegExp(`Barang Layar ${suffix}`, 'i') })
+            .first()
+            .click();
         await expect(page.locator('[data-form-total]')).toHaveText('Rp7.000');
         await expect(page.getByRole('button', { name: 'Simpan transaksi' })).toBeInViewport();
         await page.getByRole('button', { name: 'Simpan transaksi' }).click();
@@ -89,7 +99,10 @@ for (const screen of screens) {
             await expect(page.locator('.navbar-brand')).toBeHidden();
             await side.getByRole('link', { name: 'Barang', exact: true }).click();
             await expect(page).toHaveURL(/\/products$/);
-            await expect(side.getByRole('link', { name: 'Barang', exact: true })).toHaveAttribute('aria-current', 'page');
+            await expect(side.getByRole('link', { name: 'Barang', exact: true })).toHaveAttribute(
+                'aria-current',
+                'page',
+            );
         }
         if (screen.name === 'laptop') {
             // Sidebar laptop punya submenu dan tombol Transaksi baru.

@@ -30,12 +30,22 @@ export default function CustomerCreate({ saleTypes }: { saleTypes: Option[] }) {
             <Card className="md:max-w-2xl">
                 <CardContent>
                     <form onSubmit={submit} className="grid gap-4">
-                        <CustomerFormFields data={form.data} setData={form.setData} errors={form.errors} saleTypes={saleTypes} />
+                        <CustomerFormFields
+                            data={form.data}
+                            setData={form.setData}
+                            errors={form.errors}
+                            saleTypes={saleTypes}
+                        />
                         <div className="grid gap-2">
                             <Button type="submit" disabled={form.processing}>
                                 Simpan
                             </Button>
-                            <Button type="button" variant="outline" disabled={form.processing} onClick={() => save('add_another')}>
+                            <Button
+                                type="button"
+                                variant="outline"
+                                disabled={form.processing}
+                                onClick={() => save('add_another')}
+                            >
                                 Simpan dan tambah lagi
                             </Button>
                         </div>

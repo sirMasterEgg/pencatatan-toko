@@ -326,7 +326,7 @@ class SyncService
     {
         try {
             return $value ? Carbon::parse($value)->setTimezone(config('app.timezone')) : now();
-        } catch (\Throwable) {
+        } catch (Throwable) {
             throw ValidationException::withMessages(['effective_from' => 'Waktu dari perangkat tidak valid.']);
         }
     }

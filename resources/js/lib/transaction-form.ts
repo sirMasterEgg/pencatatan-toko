@@ -143,7 +143,13 @@ export function needsPriceChoice(row: FormRow): boolean {
     const typed = parseRupiah(row.unit_price);
     const reference = row.customer_price ?? row.list_price;
 
-    return row.mode === 'existing' && row.list_price !== null && typed !== null && !Number.isNaN(typed) && typed !== reference;
+    return (
+        row.mode === 'existing' &&
+        row.list_price !== null &&
+        typed !== null &&
+        !Number.isNaN(typed) &&
+        typed !== reference
+    );
 }
 
 /**
@@ -174,7 +180,9 @@ export function applyCustomerPrices(state: FormState, customerPrices: Record<str
 
 /** "+ Pelanggan baru": teks berupa angka masuk ke Nomor HP, selain itu ke Nama. */
 export function newCustomerFromSearch(search: string): { customerName: string; customerPhone: string } {
-    return /^[\d\s+-]+$/.test(search) ? { customerName: '', customerPhone: search } : { customerName: search, customerPhone: '' };
+    return /^[\d\s+-]+$/.test(search)
+        ? { customerName: '', customerPhone: search }
+        : { customerName: search, customerPhone: '' };
 }
 
 /** Baris yang akan disimpan: semua kecuali baris kosong. */
@@ -284,7 +292,12 @@ export function operationData(state: FormState, savedAt: Date = new Date()): Rec
             state.customerMode === 'existing'
                 ? { uuid: state.customerUuid }
                 : state.customerMode === 'new'
-                  ? { uuid: state.customerUuid, name: state.customerName, phone: state.customerPhone, address: state.customerAddress }
+                  ? {
+                        uuid: state.customerUuid,
+                        name: state.customerName,
+                        phone: state.customerPhone,
+                        address: state.customerAddress,
+                    }
                   : null,
         items: filledRows(state.items).map((row) => {
             const base = {
@@ -295,7 +308,15 @@ export function operationData(state: FormState, savedAt: Date = new Date()): Rec
 
             return row.mode === 'existing'
                 ? { ...base, product_uuid: row.product_uuid, price_mode: row.price_mode }
-                : { ...base, new_product: { uuid: row.product_uuid, name: row.name, unit: row.unit, cost_price: parseRupiah(row.cost_price) } };
+                : {
+                      ...base,
+                      new_product: {
+                          uuid: row.product_uuid,
+                          name: row.name,
+                          unit: row.unit,
+                          cost_price: parseRupiah(row.cost_price),
+                      },
+                  };
         }),
     };
 }

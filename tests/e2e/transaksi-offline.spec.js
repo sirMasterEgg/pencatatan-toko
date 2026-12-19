@@ -20,7 +20,10 @@ test('transaksi dicatat saat offline lalu terkirim saat online', async ({ page, 
 
     // Cari barang bekerja dari database lokal.
     await page.getByPlaceholder('Ketik nama barang').fill(String(suffix));
-    await page.getByRole('button', { name: new RegExp(name, 'i') }).first().click();
+    await page
+        .getByRole('button', { name: new RegExp(name, 'i') })
+        .first()
+        .click();
     await expect(page.getByLabel('Harga satuan')).toHaveValue('3.000');
     await page.getByLabel('Jumlah').fill('4');
     await page.getByLabel('Status bayar').selectOption('unpaid');

@@ -24,7 +24,11 @@ export default function TransactionEdit({ transaction }: { transaction: LocalTra
         <AppLayout>
             <Head title={`Ubah ${transaction.number}`} />
             <h1 className="mb-3 text-2xl font-semibold">{title}</h1>
-            {form ? <TransactionForm key={form.uuid} initial={form} /> : <p className="text-muted-foreground">Memuat...</p>}
+            {form ? (
+                <TransactionForm key={form.uuid} initial={form} />
+            ) : (
+                <p className="text-muted-foreground">Memuat...</p>
+            )}
         </AppLayout>
     );
 }

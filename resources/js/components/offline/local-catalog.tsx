@@ -22,14 +22,23 @@ import type { LocalCustomer, LocalProduct, LocalProductPrice } from '@/types/loc
 import { localDateLabel } from './local-transactions';
 import type { OfflineNav } from './offline-nav';
 
-const STATUS_LABELS = { active: 'Aktif', needs_review: 'Perlu dirapikan', merged: 'Digabung', inactive: 'Nonaktif' } as const;
+const STATUS_LABELS = {
+    active: 'Aktif',
+    needs_review: 'Perlu dirapikan',
+    merged: 'Digabung',
+    inactive: 'Nonaktif',
+} as const;
 const SALE_TYPES = [
     { value: 'retail', label: 'Eceran' },
     { value: 'wholesale', label: 'Grosir' },
 ];
 
 function usePending(): Set<string> {
-    return useLiveQuery(async () => new Set((await db.outbox.toArray()).map((op) => op.entity_uuid)), [], new Set<string>());
+    return useLiveQuery(
+        async () => new Set((await db.outbox.toArray()).map((op) => op.entity_uuid)),
+        [],
+        new Set<string>(),
+    );
 }
 
 // ------------------------------------------------------------------ barang
@@ -37,10 +46,17 @@ function usePending(): Set<string> {
 /** Daftar barang di perangkat, dengan cari tahan salah ketik (nama dan kode). */
 export function LocalProductList({ nav }: { nav: OfflineNav }) {
     const [search, setSearch] = useState('');
-    const products = useLiveQuery(() => db.products.where('status').notEqual('merged').toArray(), [], [] as LocalProduct[]);
+    const products = useLiveQuery(
+        () => db.products.where('status').notEqual('merged').toArray(),
+        [],
+        [] as LocalProduct[],
+    );
     const prices = useLiveQuery(() => db.productPrices.toArray(), [], [] as LocalProductPrice[]);
     const pending = usePending();
-    const shown = search.trim() === '' ? [...products].sort((a, b) => (a.name < b.name ? -1 : 1)) : matchProducts(products, search, true);
+    const shown =
+        search.trim() === ''
+            ? [...products].sort((a, b) => (a.name < b.name ? -1 : 1))
+            : matchProducts(products, search, true);
 
     return (
         <>
@@ -50,7 +66,13 @@ export function LocalProductList({ nav }: { nav: OfflineNav }) {
                     Tambah barang
                 </Button>
             </div>
-            <Input className="mb-3" placeholder="Cari nama atau kode" aria-label="Cari" value={search} onChange={(e) => setSearch(e.target.value)} />
+            <Input
+                className="mb-3"
+                placeholder="Cari nama atau kode"
+                aria-label="Cari"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+            />
             <div className="divide-y rounded-xl border bg-card">
                 {shown.slice(0, 100).map((product) => {
                     const price = priceAt(prices.filter((row) => row.product_uuid === product.uuid));
@@ -66,7 +88,11 @@ export function LocalProductList({ nav }: { nav: OfflineNav }) {
                             <div>
                                 <div className="font-semibold">{product.name}</div>
                                 <small className="text-muted-foreground">{product.unit}</small>
-                                {pending.has(product.uuid) && <Badge variant="outline" className="ml-2">Menunggu dikirim</Badge>}
+                                {pending.has(product.uuid) && (
+                                    <Badge variant="outline" className="ml-2">
+                                        Menunggu dikirim
+                                    </Badge>
+                                )}
                             </div>
                             <div className="text-right">
                                 <div>{price ? rupiah(price.sell_price) : '-'}</div>
@@ -83,7 +109,11 @@ export function LocalProductList({ nav }: { nav: OfflineNav }) {
 /** Detail barang: riwayat harga dan "Tambah harga baru". */
 export function LocalProductDetail({ uuid, nav }: { uuid: string; nav: OfflineNav }) {
     const product = useLiveQuery(() => db.products.get(uuid), [uuid], undefined as LocalProduct | undefined);
-    const prices = useLiveQuery(() => db.productPrices.where('product_uuid').equals(uuid).toArray(), [uuid], [] as LocalProductPrice[]);
+    const prices = useLiveQuery(
+        () => db.productPrices.where('product_uuid').equals(uuid).toArray(),
+        [uuid],
+        [] as LocalProductPrice[],
+    );
     const current = priceAt(prices);
     const [form, setForm] = useState({ sell_price: '', cost_price: '', note: '' });
     const [errors, setErrors] = useState<FieldErrors>({});
@@ -115,7 +145,12 @@ export function LocalProductDetail({ uuid, nav }: { uuid: string; nav: OfflineNa
                     <h2 className="text-xl font-semibold">{product.name}</h2>
                     <ProductStatusBadge status={product.status} label={STATUS_LABELS[product.status]} />
                 </div>
-                <Button type="button" variant="outline" size="sm" onClick={() => nav.go({ name: 'product-form', uuid })}>
+                <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => nav.go({ name: 'product-form', uuid })}
+                >
                     Ubah
                 </Button>
             </div>
@@ -139,13 +174,26 @@ export function LocalProductDetail({ uuid, nav }: { uuid: string; nav: OfflineNa
                     {saved && <p className="mb-2 text-sm">Harga baru tersimpan di HP.</p>}
                     <form onSubmit={submit} className="grid gap-3">
                         <Field id="sell_price" label="Harga jual" error={errors.sell_price}>
-                            <RupiahInput id="sell_price" value={form.sell_price} onValueChange={(v) => setForm({ ...form, sell_price: v })} required />
+                            <RupiahInput
+                                id="sell_price"
+                                value={form.sell_price}
+                                onValueChange={(v) => setForm({ ...form, sell_price: v })}
+                                required
+                            />
                         </Field>
                         <Field id="cost_price" label="Harga modal" error={errors.cost_price}>
-                            <RupiahInput id="cost_price" value={form.cost_price} onValueChange={(v) => setForm({ ...form, cost_price: v })} />
+                            <RupiahInput
+                                id="cost_price"
+                                value={form.cost_price}
+                                onValueChange={(v) => setForm({ ...form, cost_price: v })}
+                            />
                         </Field>
                         <Field id="note" label="Catatan">
-                            <Input id="note" value={form.note} onChange={(e) => setForm({ ...form, note: e.target.value })} />
+                            <Input
+                                id="note"
+                                value={form.note}
+                                onChange={(e) => setForm({ ...form, note: e.target.value })}
+                            />
                         </Field>
                         <Button type="submit">Simpan harga</Button>
                     </form>
@@ -177,10 +225,30 @@ export function LocalProductDetail({ uuid, nav }: { uuid: string; nav: OfflineNa
 }
 
 /** Tambah barang (uuid null) atau ubah barang. */
-export function LocalProductForm({ uuid, settings, nav }: { uuid: string | null; settings: Settings; nav: OfflineNav }) {
+export function LocalProductForm({
+    uuid,
+    settings,
+    nav,
+}: {
+    uuid: string | null;
+    settings: Settings;
+    nav: OfflineNav;
+}) {
     const [current, setCurrent] = useState<LocalProduct | null | undefined>(uuid ? undefined : null);
-    const tagOptions = useLiveQuery(async () => [...new Set((await db.products.toArray()).flatMap((p) => p.tags))].sort(), [], [] as string[]);
-    const [data, setData] = useState<ProductFormData>({ name: '', unit: '', tags: [], code: '', sell_price: '', cost_price: '', status: 'active' });
+    const tagOptions = useLiveQuery(
+        async () => [...new Set((await db.products.toArray()).flatMap((p) => p.tags))].sort(),
+        [],
+        [] as string[],
+    );
+    const [data, setData] = useState<ProductFormData>({
+        name: '',
+        unit: '',
+        tags: [],
+        code: '',
+        sell_price: '',
+        cost_price: '',
+        status: 'active',
+    });
     const [tagDraft, setTagDraft] = useState('');
     const [errors, setErrors] = useState<FieldErrors>({});
 
@@ -189,7 +257,15 @@ export function LocalProductForm({ uuid, settings, nav }: { uuid: string | null;
             void db.products.get(uuid).then((product) => {
                 setCurrent(product ?? null);
                 if (product) {
-                    setData({ name: product.name, unit: product.unit, tags: product.tags, code: product.code ?? '', sell_price: '', cost_price: '', status: product.status === 'inactive' ? 'inactive' : 'active' });
+                    setData({
+                        name: product.name,
+                        unit: product.unit,
+                        tags: product.tags,
+                        code: product.code ?? '',
+                        sell_price: '',
+                        cost_price: '',
+                        status: product.status === 'inactive' ? 'inactive' : 'active',
+                    });
                 }
             });
         }
@@ -201,7 +277,12 @@ export function LocalProductForm({ uuid, settings, nav }: { uuid: string | null;
 
     async function submit(event: FormEvent) {
         event.preventDefault();
-        const result = await saveProduct(db, { ...data, tags: withDraft(data.tags, tagDraft) }, settings.units, current ?? null);
+        const result = await saveProduct(
+            db,
+            { ...data, tags: withDraft(data.tags, tagDraft) },
+            settings.units,
+            current ?? null,
+        );
         setErrors(result.errors);
 
         if (Object.keys(result.errors).length === 0) {
@@ -243,7 +324,12 @@ export function LocalCustomerList({ nav }: { nav: OfflineNav }) {
     const pending = usePending();
     const text = search.trim().toLowerCase();
     const phone = normalizePhone(search);
-    const shown = text === '' ? customers : customers.filter((c) => c.name.toLowerCase().includes(text) || (phone !== null && (c.phone ?? '').includes(phone)));
+    const shown =
+        text === ''
+            ? customers
+            : customers.filter(
+                  (c) => c.name.toLowerCase().includes(text) || (phone !== null && (c.phone ?? '').includes(phone)),
+              );
 
     return (
         <>
@@ -253,7 +339,13 @@ export function LocalCustomerList({ nav }: { nav: OfflineNav }) {
                     Tambah pelanggan
                 </Button>
             </div>
-            <Input className="mb-3" placeholder="Cari nama atau nomor HP" aria-label="Cari" value={search} onChange={(e) => setSearch(e.target.value)} />
+            <Input
+                className="mb-3"
+                placeholder="Cari nama atau nomor HP"
+                aria-label="Cari"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+            />
             <div className="divide-y rounded-xl border bg-card">
                 {shown.slice(0, 100).map((customer) => (
                     <button
@@ -265,7 +357,11 @@ export function LocalCustomerList({ nav }: { nav: OfflineNav }) {
                     >
                         <div className="font-semibold">{customerDisplayName(customer)}</div>
                         <small className="text-muted-foreground">{customer.phone || 'Tanpa nomor HP'}</small>
-                        {pending.has(customer.uuid) && <Badge variant="outline" className="ml-2">Menunggu dikirim</Badge>}
+                        {pending.has(customer.uuid) && (
+                            <Badge variant="outline" className="ml-2">
+                                Menunggu dikirim
+                            </Badge>
+                        )}
                     </button>
                 ))}
             </div>
@@ -277,7 +373,11 @@ export function LocalCustomerList({ nav }: { nav: OfflineNav }) {
 export function LocalCustomerDetail({ uuid, nav }: { uuid: string; nav: OfflineNav }) {
     const customer = useLiveQuery(() => db.customers.get(uuid), [uuid], undefined as LocalCustomer | undefined);
     const prices = useLiveQuery(() => db.customerPrices.where('customer_uuid').equals(uuid).toArray(), [uuid], []);
-    const products = useLiveQuery(() => db.products.where('status').anyOf('active', 'needs_review').sortBy('name'), [], [] as LocalProduct[]);
+    const products = useLiveQuery(
+        () => db.products.where('status').anyOf('active', 'needs_review').sortBy('name'),
+        [],
+        [] as LocalProduct[],
+    );
     const [form, setForm] = useState({ product_uuid: '', sell_price: '', note: '' });
     const [errors, setErrors] = useState<FieldErrors>({});
 
@@ -286,7 +386,10 @@ export function LocalCustomerDetail({ uuid, nav }: { uuid: string; nav: OfflineN
     }
 
     const special = products
-        .map((product) => ({ product, price: customerPriceAt(prices.filter((row) => row.product_uuid === product.uuid)) }))
+        .map((product) => ({
+            product,
+            price: customerPriceAt(prices.filter((row) => row.product_uuid === product.uuid)),
+        }))
         .filter((row) => row.price !== null);
 
     async function submit(event: FormEvent) {
@@ -298,7 +401,10 @@ export function LocalCustomerDetail({ uuid, nav }: { uuid: string; nav: OfflineN
             return;
         }
 
-        const found = await setCustomerPrice(db, uuid, form.product_uuid, { sell_price: form.sell_price, note: form.note });
+        const found = await setCustomerPrice(db, uuid, form.product_uuid, {
+            sell_price: form.sell_price,
+            note: form.note,
+        });
         setErrors(found);
 
         if (Object.keys(found).length === 0) {
@@ -316,7 +422,12 @@ export function LocalCustomerDetail({ uuid, nav }: { uuid: string; nav: OfflineN
         <>
             <div className="mb-3 flex items-start justify-between gap-2">
                 <h2 className="text-xl font-semibold">{customerDisplayName(customer)}</h2>
-                <Button type="button" variant="outline" size="sm" onClick={() => nav.go({ name: 'customer-form', uuid })}>
+                <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => nav.go({ name: 'customer-form', uuid })}
+                >
                     Ubah
                 </Button>
             </div>
@@ -340,13 +451,23 @@ export function LocalCustomerDetail({ uuid, nav }: { uuid: string; nav: OfflineN
                     ) : (
                         <ul className="divide-y rounded-md border">
                             {special.map(({ product, price }) => (
-                                <li key={product.uuid} className="flex items-center justify-between gap-2 p-2" data-special-price>
+                                <li
+                                    key={product.uuid}
+                                    className="flex items-center justify-between gap-2 p-2"
+                                    data-special-price
+                                >
                                     <span>
                                         {product.name} <small className="text-muted-foreground">({product.unit})</small>
                                     </span>
                                     <span className="text-right">
                                         <span className="block font-semibold">{rupiah(price)}</span>
-                                        <Button type="button" variant="link" size="sm" className="h-auto p-0 text-destructive" onClick={() => void stop(product.uuid)}>
+                                        <Button
+                                            type="button"
+                                            variant="link"
+                                            size="sm"
+                                            className="h-auto p-0 text-destructive"
+                                            onClick={() => void stop(product.uuid)}
+                                        >
                                             Hentikan
                                         </Button>
                                     </span>
@@ -356,7 +477,11 @@ export function LocalCustomerDetail({ uuid, nav }: { uuid: string; nav: OfflineN
                     )}
                     <form onSubmit={submit} className="grid gap-3">
                         <Field id="product_uuid" label="Barang" error={errors.product_uuid}>
-                            <NativeSelect id="product_uuid" value={form.product_uuid} onChange={(e) => setForm({ ...form, product_uuid: e.target.value })}>
+                            <NativeSelect
+                                id="product_uuid"
+                                value={form.product_uuid}
+                                onChange={(e) => setForm({ ...form, product_uuid: e.target.value })}
+                            >
                                 <option value="">Pilih barang</option>
                                 {products.map((product) => (
                                     <option key={product.uuid} value={product.uuid}>
@@ -366,10 +491,18 @@ export function LocalCustomerDetail({ uuid, nav }: { uuid: string; nav: OfflineN
                             </NativeSelect>
                         </Field>
                         <Field id="special_sell_price" label="Harga pelanggan" error={errors.sell_price}>
-                            <RupiahInput id="special_sell_price" value={form.sell_price} onValueChange={(v) => setForm({ ...form, sell_price: v })} />
+                            <RupiahInput
+                                id="special_sell_price"
+                                value={form.sell_price}
+                                onValueChange={(v) => setForm({ ...form, sell_price: v })}
+                            />
                         </Field>
                         <Field id="special_note" label="Catatan">
-                            <Input id="special_note" value={form.note} onChange={(e) => setForm({ ...form, note: e.target.value })} />
+                            <Input
+                                id="special_note"
+                                value={form.note}
+                                onChange={(e) => setForm({ ...form, note: e.target.value })}
+                            />
                         </Field>
                         <Button type="submit">Simpan harga khusus</Button>
                     </form>
@@ -382,7 +515,13 @@ export function LocalCustomerDetail({ uuid, nav }: { uuid: string; nav: OfflineN
 /** Tambah pelanggan (uuid null) atau ubah pelanggan. */
 export function LocalCustomerForm({ uuid, nav }: { uuid: string | null; nav: OfflineNav }) {
     const [current, setCurrent] = useState<LocalCustomer | null | undefined>(uuid ? undefined : null);
-    const [data, setData] = useState<CustomerFormData>({ name: '', phone: '', address: '', sale_type: 'retail', note: '' });
+    const [data, setData] = useState<CustomerFormData>({
+        name: '',
+        phone: '',
+        address: '',
+        sale_type: 'retail',
+        note: '',
+    });
     const [errors, setErrors] = useState<FieldErrors>({});
 
     useEffect(() => {
@@ -390,7 +529,13 @@ export function LocalCustomerForm({ uuid, nav }: { uuid: string | null; nav: Off
             void db.customers.get(uuid).then((customer) => {
                 setCurrent(customer ?? null);
                 if (customer) {
-                    setData({ name: customer.name, phone: customer.phone ?? '', address: customer.address ?? '', sale_type: customer.sale_type, note: customer.note ?? '' });
+                    setData({
+                        name: customer.name,
+                        phone: customer.phone ?? '',
+                        address: customer.address ?? '',
+                        sale_type: customer.sale_type,
+                        note: customer.note ?? '',
+                    });
                 }
             });
         }
@@ -416,7 +561,12 @@ export function LocalCustomerForm({ uuid, nav }: { uuid: string | null; nav: Off
             <Card>
                 <CardContent>
                     <form onSubmit={submit} className="grid gap-4">
-                        <CustomerFormFields data={data} setData={(key, value) => setData((d) => ({ ...d, [key]: value }))} errors={errors} saleTypes={SALE_TYPES} />
+                        <CustomerFormFields
+                            data={data}
+                            setData={(key, value) => setData((d) => ({ ...d, [key]: value }))}
+                            errors={errors}
+                            saleTypes={SALE_TYPES}
+                        />
                         <Button type="submit">Simpan</Button>
                     </form>
                 </CardContent>

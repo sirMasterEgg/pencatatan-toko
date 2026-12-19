@@ -11,13 +11,15 @@ Status: **tahap 1, migrasi ke React, offline-first, dan tiga tampilan selesai** 
 - PWA (bisa dipasang di HP) dengan service worker dari `vite-plugin-pwa`
 - Database lokal di browser (IndexedDB lewat Dexie) untuk bekerja offline, disinkronkan lewat `/sync/pull` dan `/sync/push`
 - SQLite di server (bisa diganti MySQL lewat `.env`)
-- PHPUnit untuk tes unit dan feature, Vitest untuk tes TypeScript, Playwright untuk tes e2e
+- Vite+ (`vp`) untuk dev server, build, tes TypeScript (Vitest), format (Oxfmt), dan lint (Oxlint)
+- PHPUnit untuk tes unit dan feature, Playwright untuk tes e2e
+- Pint (gaya kode PHP) dan PHPStan/Larastan level 7 (pemeriksaan tipe PHP)
 
 ## Kebutuhan
 
 - PHP 8.3 atau lebih baru
 - Composer
-- Node.js 22 atau lebih baru
+- Node.js 22.18 atau lebih baru (syarat Vite+)
 
 ## Cara memasang
 
@@ -50,9 +52,16 @@ Buka `http://127.0.0.1:8000` dan masuk dengan email dan kata sandi pemilik. Untu
 
 ```bash
 php artisan test              # PHPUnit: tes unit dan feature
-npm run test:unit             # Vitest: tes TypeScript (database lokal, sinkron, form)
+npm run test:unit             # Vitest lewat vp test: tes TypeScript (database lokal, sinkron, form)
 npm run typecheck             # pemeriksaan TypeScript
+npm run check                 # vp check: format dan lint TypeScript (npm run check:fix untuk merapikan)
+composer lint                 # Pint: rapikan gaya kode PHP (composer lint:check hanya memeriksa)
+composer types:check          # PHPStan level 7
+composer test                 # Pint, PHPStan, lalu php artisan test
+composer ci:check             # semua pemeriksaan di atas, sama seperti GitHub Actions
 ```
+
+Kesalahan PHPStan yang sudah ada sebelum PHPStan dipasang dicatat di `phpstan-baseline.neon`. Kode baru tetap diperiksa di level 7. Setelah memperbaiki kesalahan lama, buat ulang baseline dengan `vendor/bin/phpstan analyse --memory-limit=1G --generate-baseline`.
 
 Beberapa tes PHPUnit lama membuat transaksi "1 jam lalu" lalu memeriksa laporan "hari ini". Tes itu gagal jika dijalankan antara pukul 00.00 dan 01.00 WIB. Jalankan ulang di luar jam itu.
 

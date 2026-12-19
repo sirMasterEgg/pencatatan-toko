@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Enums\TransactionStatus;
 use App\Models\Customer;
 use App\Models\CustomerPrice;
 use App\Models\Product;
@@ -12,8 +11,8 @@ use App\Models\User;
 use App\Services\CustomerPriceService;
 use App\Services\TransactionService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Inertia\Testing\AssertableInertia as Assert;
 use Illuminate\Validation\ValidationException;
+use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
 class CustomerPriceTransactionTest extends TestCase

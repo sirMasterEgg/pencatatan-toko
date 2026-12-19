@@ -57,7 +57,11 @@ export default function TransactionIndex({
 
             <Card className="mb-3">
                 <CardContent>
-                    <form key={JSON.stringify(filters)} onSubmit={submit} className="grid grid-cols-2 items-end gap-2 md:grid-cols-4 xl:grid-cols-6">
+                    <form
+                        key={JSON.stringify(filters)}
+                        onSubmit={submit}
+                        className="grid grid-cols-2 items-end gap-2 md:grid-cols-4 xl:grid-cols-6"
+                    >
                         <Input
                             className="col-span-2 md:col-span-4 xl:col-span-2"
                             value={values.q}
@@ -66,12 +70,21 @@ export default function TransactionIndex({
                             aria-label="Cari"
                         />
                         <Field id="from" label="Dari">
-                            <Input id="from" type="date" value={values.from} onChange={(e) => set('from', e.target.value)} />
+                            <Input
+                                id="from"
+                                type="date"
+                                value={values.from}
+                                onChange={(e) => set('from', e.target.value)}
+                            />
                         </Field>
                         <Field id="to" label="Sampai">
                             <Input id="to" type="date" value={values.to} onChange={(e) => set('to', e.target.value)} />
                         </Field>
-                        <NativeSelect value={values.status} onChange={(e) => set('status', e.target.value)} aria-label="Status">
+                        <NativeSelect
+                            value={values.status}
+                            onChange={(e) => set('status', e.target.value)}
+                            aria-label="Status"
+                        >
                             <option value="">Semua status</option>
                             {statuses.map((status) => (
                                 <option key={status.value} value={status.value}>
@@ -79,7 +92,11 @@ export default function TransactionIndex({
                                 </option>
                             ))}
                         </NativeSelect>
-                        <NativeSelect value={values.payment_status} onChange={(e) => set('payment_status', e.target.value)} aria-label="Status bayar">
+                        <NativeSelect
+                            value={values.payment_status}
+                            onChange={(e) => set('payment_status', e.target.value)}
+                            aria-label="Status bayar"
+                        >
                             <option value="">Semua status bayar</option>
                             {paymentStatuses.map((status) => (
                                 <option key={status.value} value={status.value}>
@@ -126,23 +143,43 @@ export default function TransactionIndex({
                                     data-transaction-row
                                 >
                                     <div className="flex justify-between xl:contents">
-                                        <span className="font-semibold xl:col-start-1 xl:row-start-1">{transaction.number}</span>
-                                        <span className={cn('xl:col-start-5 xl:row-start-1 xl:text-right xl:font-semibold', cancelled && 'line-through')}>
+                                        <span className="font-semibold xl:col-start-1 xl:row-start-1">
+                                            {transaction.number}
+                                        </span>
+                                        <span
+                                            className={cn(
+                                                'xl:col-start-5 xl:row-start-1 xl:text-right xl:font-semibold',
+                                                cancelled && 'line-through',
+                                            )}
+                                        >
                                             {rupiah(transaction.total)}
                                         </span>
                                     </div>
                                     <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground xl:contents">
-                                        <span className="xl:col-start-2 xl:row-start-1">{transaction.transacted_at}</span>
+                                        <span className="xl:col-start-2 xl:row-start-1">
+                                            {transaction.transacted_at}
+                                        </span>
                                         <span className="xl:col-start-3 xl:row-start-1 xl:truncate xl:text-foreground">
                                             {transaction.customer_name ?? 'Pembeli umum'}
                                         </span>
                                         <span className="flex flex-wrap items-center gap-2 xl:col-start-4 xl:row-start-1">
                                             {transaction.archived && <Badge className="bg-foreground">Arsip</Badge>}
-                                            {cancelled && <Badge variant="destructive">{transaction.status_label}</Badge>}
-                                            {transaction.status === 'draft' && <Badge variant="secondary">{transaction.status_label}</Badge>}
-                                            {transaction.sale_type === 'wholesale' && <Badge variant="outline">{transaction.sale_type_label}</Badge>}
-                                            <PaymentBadge status={transaction.payment_status} label={transaction.payment_status_label} />
-                                            {transaction.payment_status === 'partial' && !cancelled && <span>Kurang {rupiah(transaction.remaining)}</span>}
+                                            {cancelled && (
+                                                <Badge variant="destructive">{transaction.status_label}</Badge>
+                                            )}
+                                            {transaction.status === 'draft' && (
+                                                <Badge variant="secondary">{transaction.status_label}</Badge>
+                                            )}
+                                            {transaction.sale_type === 'wholesale' && (
+                                                <Badge variant="outline">{transaction.sale_type_label}</Badge>
+                                            )}
+                                            <PaymentBadge
+                                                status={transaction.payment_status}
+                                                label={transaction.payment_status_label}
+                                            />
+                                            {transaction.payment_status === 'partial' && !cancelled && (
+                                                <span>Kurang {rupiah(transaction.remaining)}</span>
+                                            )}
                                         </span>
                                     </div>
                                 </Link>
