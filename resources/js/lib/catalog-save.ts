@@ -128,10 +128,11 @@ export async function saveProduct(db: LocalDatabase, input: ProductInput, units:
             });
         } else {
             const status = current.status === 'needs_review' ? current.status : (input.status as LocalProduct['status']);
-            await db.products.put({ ...current, name: normalizeText(input.name), unit: input.unit, code, tags, status });
+            const id = (await db.products.get(uuid))?.id ?? current.id; // terisi jika sinkron selesai saat form terbuka (tugas 70)
+            await db.products.put({ ...current, id, name: normalizeText(input.name), unit: input.unit, code, tags, status });
 
             // Barang yang belum dikenal server (ditolak, tugas 58) dikirim lagi sebagai barang baru, dengan harga dari HP (tugas 69).
-            if (current.id === null && !(await creationQueued(db, uuid))) {
+            if (id === null && !(await creationQueued(db, uuid))) {
                 const price = priceAt(await db.productPrices.where('product_uuid').equals(uuid).toArray());
                 await enqueue(db, 'product.create', uuid, {
                     uuid, name: input.name, unit: input.unit, tags, code,
@@ -205,9 +206,10 @@ export async function saveCustomer(db: LocalDatabase, input: CustomerInput, curr
     const payload = { uuid, name: input.name, phone: input.phone, address: input.address, note: input.note, sale_type: record.sale_type };
 
     await db.transaction('rw', [db.customers, db.outbox], async () => {
+        record.id = (await db.customers.get(uuid))?.id ?? record.id; // terisi jika sinkron selesai saat form terbuka (tugas 70)
         await db.customers.put(record);
         // Pelanggan yang belum dikenal server (ditolak, tugas 58) dikirim lagi sebagai pelanggan baru (tugas 69).
-        const create = current === null || (current.id === null && !(await creationQueued(db, uuid)));
+        const create = current === null || (record.id === null && !(await creationQueued(db, uuid)));
         await enqueue(db, create ? 'customer.create' : 'customer.update', uuid, create ? payload : { ...payload, base_version: current.version });
     });
 

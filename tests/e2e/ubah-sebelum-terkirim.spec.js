@@ -105,8 +105,37 @@ test('barang baru yang ditolak karena kode kembar bisa diperbaiki', async ({ pag
     await expect(page.locator('[data-product-row]').filter({ hasText: `KODE HP ${stamp}` })).toContainText('Rp7.000');
 });
 
-test('BUG 3: draf yang diubah lalu dihapus saat offline ikut terhapus di server', async ({ page, context }) => {
-    test.fail();
+// Tugas 70 (dulu BUG 4): server sudah menyimpan nota, tetapi jawabannya tidak sampai ke HP. Ubahan sesudahnya dulu hilang diam-diam.
+test('nota yang diubah setelah jawaban server hilang di jalan tetap terkirim', async ({ page, context }) => {
+    const name = `Hilang ${Date.now()}`;
+    await page.goto('/offline');
+    await expect(page.locator('[data-sync-status="idle"]')).toContainText('Tersinkron');
+    let dropped = 0;
+    await context.route('**/sync/push', async (route) => {
+        await route.fetch();
+        dropped++;
+        await route.abort();
+    });
+    await saleWithNewProduct(page, name);
+    expect(dropped).toBeGreaterThan(0);
+
+    await page.getByRole('button', { name: 'Menu offline' }).click();
+    await page.getByRole('button', { name: /^Transaksi di HP/ }).click();
+    await page.locator('[data-local-transaction]').filter({ hasText: 'Nomor menyusul' }).first().click();
+    await page.getByRole('button', { name: 'Ubah transaksi' }).click();
+    await page.getByLabel('Jumlah').fill('3');
+    await context.unroute('**/sync/push');
+    await page.getByRole('button', { name: 'Simpan perubahan' }).click();
+    await page.waitForURL(/\/transactions\/\d+$/);
+
+    await page.reload();
+    await expect(page.getByText(name.toUpperCase())).toBeVisible();
+    await expect(page.getByText('Rp15.000').first()).toBeVisible();
+    await expect(page.locator('[data-problems-alert]')).toHaveCount(0);
+});
+
+// Tugas 70 (dulu BUG 3): hapusnya bentrok dengan ubahan dari HP yang sama, jadi drafnya tetap ada di server.
+test('draf yang diubah lalu dihapus saat offline ikut terhapus di server', async ({ page, context }) => {
     const name = `Draf ${Date.now()}`;
     await page.goto('/transactions/create');
     await page.getByPlaceholder('Ketik nama barang').fill(name);

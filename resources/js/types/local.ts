@@ -93,6 +93,8 @@ export type OutboxOperation = {
     entity_uuid: string; // data yang diubah operasi ini
     payload: Record<string, unknown>;
     created_at: string;
+    /** Sudah pernah dikirim (tugas 70): server mungkin sudah memprosesnya, jadi isinya tidak boleh diubah lagi. */
+    sent?: boolean;
 };
 
 /** Operasi yang ditolak server atau kalah konflik, untuk ditinjau pemilik (tugas 58). */

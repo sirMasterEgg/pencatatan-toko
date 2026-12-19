@@ -142,7 +142,8 @@ export async function saveLocal(db: LocalDatabase, state: FormState, status: Sav
 
         const payload = { uuid: state.uuid, status, input_source: 'form', data: await embedUnsent(db, data) };
 
-        if (state.editing) {
+        // Form yang dibuka sebelum transaksinya diterima server tetap dianggap mengubah, bukan membuat lagi (tugas 70).
+        if (state.editing || (snapshot.transaction?.id ?? null) !== null) {
             await enqueue(db, 'transaction.update', state.uuid, { ...payload, base_version: state.baseVersion });
         } else {
             await enqueue(db, 'transaction.create', state.uuid, payload);

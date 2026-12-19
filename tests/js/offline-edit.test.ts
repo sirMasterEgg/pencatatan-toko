@@ -113,7 +113,7 @@ describe('transaksi offline diubah sebelum terkirim', () => {
         expect(types.indexOf('product.create')).toBeLessThan(types.indexOf('transaction.create'));
     });
 
-    it.fails('BUG 3: ubah lalu hapus draf yang sudah ada di server tidak boleh bentrok dengan dirinya sendiri', async () => {
+    it('ubah lalu hapus draf yang sudah ada di server tidak boleh bentrok dengan dirinya sendiri', async () => {
         await enqueue(db, 'transaction.update', 't1', { uuid: 't1', status: 'draft', base_version: 2, data: {} });
         await enqueue(db, 'transaction.delete_draft', 't1', { uuid: 't1', base_version: 2 });
 
@@ -123,7 +123,7 @@ describe('transaksi offline diubah sebelum terkirim', () => {
 });
 
 describe('ubahan saat sinkron sedang berjalan', () => {
-    it.fails('BUG 4a: ubahan yang dibuat selama permintaan berjalan tetap terkirim', async () => {
+    it('ubahan yang dibuat selama permintaan berjalan tetap terkirim', async () => {
         const server = fakeServer();
         const engine = new SyncEngine(db, server.http);
         const { uuid } = await saveCustomer(db, customerInput, null);
@@ -137,7 +137,7 @@ describe('ubahan saat sinkron sedang berjalan', () => {
         expect(server.customers.get(uuid)?.name).toBe('bu sari baru');
     });
 
-    it.fails('BUG 4b: ubahan setelah jawaban server hilang di jalan tetap terkirim', async () => {
+    it('ubahan setelah jawaban server hilang di jalan tetap terkirim', async () => {
         const server = fakeServer();
         const engine = new SyncEngine(db, server.http);
         const { uuid } = await saveCustomer(db, customerInput, null);

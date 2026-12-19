@@ -117,11 +117,36 @@ const UPDATE_OF_CREATE: Partial<Record<OperationType, OperationType>> = {
     'customer.update': 'customer.create',
 };
 
+const CREATE_OF_UPDATE = Object.fromEntries(Object.entries(UPDATE_OF_CREATE).map(([update, create]) => [create, update])) as Partial<Record<OperationType, OperationType>>;
+
+/** Operasi yang membawa isi data itu sendiri, bukan tambahan seperti harga. */
+const isContent = (op: OutboxOperation) => /\.(create|update|delete_draft)$/.test(op.type);
+
+// Versi yang dihasilkan perubahan dari HP ini sendiri: "<uuid>:<versi sebelum>" => versi sesudah. Cukup di memori,
+// karena hanya dipakai form yang sedang terbuka saat sinkron berjalan (tugas 70).
+const ownVersions = new WeakMap<LocalDatabase, Map<string, number>>();
+
+function rememberOwnVersion(db: LocalDatabase, uuid: string, from: number, to: number): void {
+    const versions = ownVersions.get(db) ?? new Map<string, number>();
+    ownVersions.set(db, versions.set(`${uuid}:${from}`, to));
+}
+
+/** base_version form yang dibuka sebelum sinkron, diteruskan melewati perubahan dari HP ini saja. Perubahan perangkat lain tetap konflik. */
+function ownBase(db: LocalDatabase, uuid: string, base: number): number {
+    const next = ownVersions.get(db)?.get(`${uuid}:${base}`);
+
+    return next === undefined || next <= base ? base : ownBase(db, uuid, next);
+}
+
 /**
  * Catat satu perubahan di outbox. Agar konflik tidak muncul karena perubahan dari perangkat ini sendiri:
  * - Ubah data yang pembuatannya belum terkirim: isian digabung ke operasi pembuatan itu.
  * - Ubah data yang perubahannya belum terkirim: isian operasi lama diganti, base_version lama tetap dipakai.
  * - Hapus draf yang pembuatannya belum terkirim: operasi pembuatan dibuang, tidak ada yang dikirim.
+ * - Hapus draf yang perubahannya belum terkirim: perubahan itu dibuang, cukup hapusnya yang dikirim (tugas 70).
+ *
+ * Operasi yang sudah pernah dikirim tidak diubah lagi (tugas 70). Server mengenali id-nya dan mengabaikan isian baru,
+ * jadi perubahan berikutnya menjadi operasi susulan. base_version-nya dibetulkan saat jawaban operasi pertama datang.
  */
 export async function enqueue(
     db: LocalDatabase,
@@ -131,7 +156,19 @@ export async function enqueue(
     id: string = newId(), // id operasi; harga lokal memakai kunci "l:<id operasi>" (tugas 57)
 ): Promise<void> {
     await db.transaction('rw', db.outbox, async () => {
-        const pending = await db.outbox.where('entity_uuid').equals(entityUuid).toArray();
+        const queued = await db.outbox.where('entity_uuid').equals(entityUuid).sortBy('seq');
+        const pending = queued.filter((op) => !op.sent);
+
+        // Pembuatannya sudah dikirim tetapi jawabannya belum ada: isian baru dikirim sebagai ubahan.
+        if (CREATE_OF_UPDATE[type] && queued.some((op) => op.sent && op.type === type)) {
+            type = CREATE_OF_UPDATE[type]!;
+            payload = { ...payload, base_version: 1 };
+        }
+
+        if (typeof payload.base_version === 'number') {
+            payload = { ...payload, base_version: ownBase(db, entityUuid, payload.base_version) };
+        }
+
         const create = pending.find((op) => op.type === UPDATE_OF_CREATE[type] || (type === 'transaction.delete_draft' && op.type === 'transaction.create'));
 
         if (type === 'transaction.delete_draft' && create) {
@@ -157,11 +194,14 @@ export async function enqueue(
             return;
         }
 
-        const sameUpdate = pending.find((op) => op.type === type && type.endsWith('.update'));
+        const update = pending.find((op) => op.type.endsWith('.update'));
 
-        if (sameUpdate) {
-            await db.outbox.update(sameUpdate.seq!, {
-                payload: { ...sameUpdate.payload, ...payload, base_version: sameUpdate.payload.base_version },
+        if (update && type === 'transaction.delete_draft') {
+            await db.outbox.delete(update.seq!);
+            payload = { ...payload, base_version: update.payload.base_version };
+        } else if (update && update.type === type) {
+            await db.outbox.update(update.seq!, {
+                payload: { ...update.payload, ...payload, base_version: update.payload.base_version },
             });
 
             return;
@@ -313,6 +353,25 @@ async function applyRecord(db: LocalDatabase, op: OutboxOperation, result: PushR
     }
 }
 
+/** Operasi susulan: ubahan atau hapus untuk data yang sama, dicatat setelah operasi ini dikirim (tugas 70). */
+async function followUpOf(db: LocalDatabase, entityUuid: string): Promise<OutboxOperation | undefined> {
+    return (await db.outbox.where('entity_uuid').equals(entityUuid).sortBy('seq')).find(isContent);
+}
+
+/** Operasi ini diterima, tetapi data di HP sudah lebih baru: cukup catat id, nomor, dan versi dari server. */
+async function rebaseFollowUp(db: LocalDatabase, followUp: OutboxOperation, result: PushResult): Promise<void> {
+    const { id, number, version } = result.record as { id: number; number?: string; version: number };
+    await db.outbox.update(followUp.seq!, { payload: { ...followUp.payload, base_version: version } });
+
+    if (result.entity === 'transactions') {
+        await db.transactions.update(followUp.entity_uuid, { id, number, version });
+    } else if (result.entity === 'products') {
+        await db.products.update(followUp.entity_uuid, { id, version });
+    } else if (result.entity === 'customers') {
+        await db.customers.update(followUp.entity_uuid, { id, version });
+    }
+}
+
 /** Terapkan jawaban /sync/push: data dari server disimpan, operasi dibuang dari outbox. */
 export async function applyPushResults(db: LocalDatabase, operations: OutboxOperation[], results: PushResult[]): Promise<void> {
     const byId = new Map(operations.map((op) => [op.id, op]));
@@ -329,10 +388,39 @@ export async function applyPushResults(db: LocalDatabase, operations: OutboxOper
 
             if (result.status === 'applied') {
                 await applyAliases(db, result.aliases ?? {});
-                await applyRecord(db, op, result);
+
+                if (isContent(op) && result.record) {
+                    rememberOwnVersion(db, String(result.record.uuid ?? op.entity_uuid), Number(op.payload.base_version ?? 1), Number(result.record.version));
+                }
+
+                const followUp = isContent(op) && result.record ? await followUpOf(db, String(result.record.uuid ?? op.entity_uuid)) : undefined;
+
+                if (followUp) {
+                    await rebaseFollowUp(db, followUp, result);
+                } else {
+                    await applyRecord(db, op, result);
+                }
+
                 // Data yang tadinya ditolak sudah diperbaiki dan diterima: kartunya di "Perlu ditinjau" ditutup (tugas 69).
                 await db.problems.filter((row) => row.status === 'rejected' && row.type === op.type && op.type.endsWith('.create') && row.payload.uuid === op.payload.uuid).delete();
             } else {
+                const followUp = isContent(op) ? await followUpOf(db, op.entity_uuid) : undefined;
+
+                if (followUp) {
+                    // Isiannya sudah diganti operasi susulan, jadi yang ini tidak perlu ditinjau (tugas 70).
+                    // Pembuatan yang ditolak: susulannya dikirim sebagai pembuatan. Hapus draf: tidak ada yang perlu dihapus.
+                    if (op.type.endsWith('.create')) {
+                        if (followUp.type === 'transaction.delete_draft') {
+                            await db.outbox.delete(followUp.seq!);
+                        } else {
+                            const { base_version: _ignored, ...rest } = followUp.payload;
+                            await db.outbox.update(followUp.seq!, { type: op.type, payload: { ...op.payload, ...rest } });
+                        }
+                    }
+
+                    continue;
+                }
+
                 // Konflik: data server menggantikan data lokal. Ditolak: data lokal dibiarkan.
                 if (result.status === 'conflict') {
                     await applyRecord(db, op, result);
@@ -420,9 +508,36 @@ export class SyncEngine {
         }
     }
 
+    /**
+     * Operasi berikutnya yang dikirim, ditandai sent sebelum dikirim (tugas 70). Operasi susulan menunggu kiriman
+     * berikutnya, karena base_version-nya baru diketahui dari jawaban operasi sebelumnya untuk data yang sama.
+     */
+    private async nextBatch(): Promise<OutboxOperation[]> {
+        return this.db.transaction('rw', this.db.outbox, async () => {
+            const batch: OutboxOperation[] = [];
+            const seen = new Set<string>();
+
+            for (const op of sendOrder(await this.db.outbox.orderBy('seq').toArray()).slice(0, PUSH_BATCH)) {
+                if (isContent(op) && seen.has(op.entity_uuid)) {
+                    break;
+                }
+
+                if (isContent(op)) {
+                    seen.add(op.entity_uuid);
+                }
+
+                batch.push(op);
+            }
+
+            await this.db.outbox.where('seq').anyOf(batch.map((op) => op.seq!)).modify({ sent: true });
+
+            return batch;
+        });
+    }
+
     private async push(): Promise<void> {
         for (;;) {
-            const operations = sendOrder(await this.db.outbox.orderBy('seq').toArray()).slice(0, PUSH_BATCH);
+            const operations = await this.nextBatch();
 
             if (operations.length === 0) {
                 return;
