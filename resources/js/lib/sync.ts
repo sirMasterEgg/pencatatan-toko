@@ -5,6 +5,7 @@
 // - Selama sebuah data masih punya operasi di outbox, data server untuk uuid itu tidak menimpa data lokal.
 // - Hasil "conflict" dan "rejected" dari server dipindah ke tabel problems untuk ditinjau (tugas 58).
 import type { LocalDatabase } from '@/lib/db';
+import { sendOrder } from '@/lib/unsent';
 import type {
     LocalCustomer,
     LocalCustomerPrice,
@@ -242,6 +243,10 @@ export async function applyPull(db: LocalDatabase, data: PullResponse, now = new
 /** uuid perangkat diganti uuid server di semua data lokal dan di outbox (barang atau pelanggan kembar). */
 async function applyAliases(db: LocalDatabase, aliases: Record<string, string>): Promise<void> {
     for (const [from, to] of Object.entries(aliases)) {
+        if (from === to) {
+            continue; // Bukan barang kembar, hanya barang ini sendiri. Jangan dihapus dari HP.
+        }
+
         // Harga awal barang baru dari perangkat (tugas 57) tidak dipakai: barang lama punya harganya sendiri.
         await db.productPrices.where('key').startsWith(`l:p:${from}`).delete();
         await db.products.delete(from);
@@ -325,6 +330,8 @@ export async function applyPushResults(db: LocalDatabase, operations: OutboxOper
             if (result.status === 'applied') {
                 await applyAliases(db, result.aliases ?? {});
                 await applyRecord(db, op, result);
+                // Data yang tadinya ditolak sudah diperbaiki dan diterima: kartunya di "Perlu ditinjau" ditutup (tugas 69).
+                await db.problems.filter((row) => row.status === 'rejected' && row.type === op.type && op.type.endsWith('.create') && row.payload.uuid === op.payload.uuid).delete();
             } else {
                 // Konflik: data server menggantikan data lokal. Ditolak: data lokal dibiarkan.
                 if (result.status === 'conflict') {
@@ -415,7 +422,7 @@ export class SyncEngine {
 
     private async push(): Promise<void> {
         for (;;) {
-            const operations = await this.db.outbox.orderBy('seq').limit(PUSH_BATCH).toArray();
+            const operations = sendOrder(await this.db.outbox.orderBy('seq').toArray()).slice(0, PUSH_BATCH);
 
             if (operations.length === 0) {
                 return;

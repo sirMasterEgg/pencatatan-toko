@@ -44,8 +44,8 @@ test('transaksi offline dengan barang baru terkirim jika tidak diubah lagi', asy
     await expect(page.locator('[data-product-row]').filter({ hasText: name.toUpperCase() })).toContainText('Rp5.000');
 });
 
-test('BUG 1: transaksi offline dengan barang baru tetap terkirim setelah jumlahnya diubah', async ({ page, context }) => {
-    test.fail();
+// Tugas 69 (dulu BUG 1): nama barang baru hilang saat nota diubah, lalu server menolak "Barang tidak ditemukan."
+test('transaksi offline dengan barang baru tetap terkirim setelah jumlahnya diubah', async ({ page, context }) => {
     const name = `Diubah ${Date.now()}`;
     await goOffline(page, context);
     await saleWithNewProduct(page, name);
@@ -61,6 +61,48 @@ test('BUG 1: transaksi offline dengan barang baru tetap terkirim setelah jumlahn
 
     await page.goto(`/products?q=${encodeURIComponent(name)}`);
     await expect(page.locator('[data-product-row]').filter({ hasText: name.toUpperCase() })).toContainText('Rp5.000');
+});
+
+// Tugas 69 (dulu BUG 5): "Perbaiki" mengirim ulang barang yang ditolak sebagai barang baru.
+test('barang baru yang ditolak karena kode kembar bisa diperbaiki', async ({ page, context, browser }) => {
+    const stamp = Date.now();
+    await goOffline(page, context);
+    await page.getByRole('button', { name: /^Barang/ }).click();
+    await page.getByRole('button', { name: 'Tambah barang' }).click();
+    await page.getByLabel('Nama').fill(`Kode HP ${stamp}`);
+    await page.getByLabel('Satuan').selectOption('pcs');
+    await page.getByLabel('Harga jual').fill('7000');
+    await page.getByLabel('Kode').fill(`K${stamp}`);
+    await page.getByRole('button', { name: 'Simpan', exact: true }).click();
+    await expect(page.getByRole('heading', { name: `KODE HP ${stamp}` })).toBeVisible();
+
+    // Sementara itu, perangkat lain memakai kode yang sama.
+    const other = await browser.newContext({ storageState: 'tests/e2e/.auth/owner.json' });
+    const otherPage = await other.newPage();
+    await otherPage.goto('/products/create');
+    await otherPage.getByLabel('Nama').fill(`Kode Laptop ${stamp}`);
+    await otherPage.getByLabel('Satuan').selectOption('pcs');
+    await otherPage.getByLabel('Harga jual').fill('1000');
+    await otherPage.getByLabel('Kode').fill(`K${stamp}`);
+    await otherPage.getByRole('button', { name: 'Simpan', exact: true }).click();
+    await otherPage.waitForURL(/\/products$/);
+    await other.close();
+
+    await goOnlineAndSync(page, context);
+    await page.goto('/offline?view=problems');
+    const card = page.locator('[data-problem]').filter({ hasText: 'Barang baru' });
+    await expect(card).toContainText('Ditolak server');
+    await card.getByRole('button', { name: 'Perbaiki' }).click();
+    await page.getByLabel('Kode').fill(`K${stamp}B`);
+    await page.getByRole('button', { name: 'Simpan', exact: true }).click();
+    await expect(page.getByRole('heading', { name: `KODE HP ${stamp}` })).toBeVisible();
+    await page.locator('[data-sync-status]').click();
+    await expect(page.locator('[data-sync-status="idle"]')).toContainText('Tersinkron');
+
+    await page.goto('/offline?view=problems');
+    await expect(page.getByText('Tidak ada yang perlu ditinjau.')).toBeVisible();
+    await page.goto(`/products?q=${stamp}`);
+    await expect(page.locator('[data-product-row]').filter({ hasText: `KODE HP ${stamp}` })).toContainText('Rp7.000');
 });
 
 test('BUG 3: draf yang diubah lalu dihapus saat offline ikut terhapus di server', async ({ page, context }) => {

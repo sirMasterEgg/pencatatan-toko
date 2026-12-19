@@ -405,12 +405,17 @@ class SyncService
                 $row['product_id'] = $product->id;
             } elseif (! empty($item['new_product']['uuid'])) {
                 $new = $item['new_product'];
-                $same = isset($new['name'], $new['unit']) ? $this->products->findByNameAndUnit($new['name'], $new['unit']) : null;
+                // Barang ini sudah dibuat operasi sebelumnya (tugas 69), atau barang dengan nama dan satuan yang sama
+                // sudah dibuat perangkat lain.
+                $same = $this->findProduct($new['uuid'])
+                    ?? (isset($new['name'], $new['unit']) ? $this->products->findByNameAndUnit($new['name'], $new['unit']) : null);
 
                 if ($same) {
-                    // Barang dengan nama dan satuan yang sama sudah dibuat perangkat lain.
-                    $this->alias('products', $new['uuid'], $same->uuid);
-                    $aliases[$new['uuid']] = $same->uuid;
+                    if ($same->uuid !== $new['uuid']) {
+                        $this->alias('products', $new['uuid'], $same->uuid);
+                        $aliases[$new['uuid']] = $same->uuid;
+                    }
+
                     $row['product_id'] = $same->id;
                 } else {
                     $row['new_product'] = [

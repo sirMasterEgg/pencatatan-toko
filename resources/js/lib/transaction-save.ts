@@ -11,6 +11,7 @@ import { enqueue, type SyncEngine } from '@/lib/sync';
 import { parseQuantity, parseRupiah } from '@/lib/format';
 import { normalizePhone } from '@/lib/phone';
 import { filledRows, operationData, rowSubtotal, total, type FormErrors, type FormState } from '@/lib/transaction-form';
+import { embedUnsent } from '@/lib/unsent';
 import type { LocalCustomer, LocalProduct, LocalTransaction } from '@/types/local';
 
 export type SaveStatus = 'confirmed' | 'draft';
@@ -139,7 +140,7 @@ export async function saveLocal(db: LocalDatabase, state: FormState, status: Sav
             })),
         });
 
-        const payload = { uuid: state.uuid, status, input_source: 'form', data };
+        const payload = { uuid: state.uuid, status, input_source: 'form', data: await embedUnsent(db, data) };
 
         if (state.editing) {
             await enqueue(db, 'transaction.update', state.uuid, { ...payload, base_version: state.baseVersion });

@@ -3,6 +3,7 @@ import type { LocalDatabase } from '@/lib/db';
 import { parseQuantity, parseRupiah, thousands } from '@/lib/format';
 import { customerPriceAt, priceOnDate } from '@/lib/local-queries';
 import { enqueue, type SyncEngine } from '@/lib/sync';
+import { embedUnsent } from '@/lib/unsent';
 import {
     errorTarget,
     headerIndexFor,
@@ -130,7 +131,7 @@ export async function submitBulk(
         const sum = rows.reduce((total, row) => total + rowSubtotal(row), 0);
         const header = rows[0];
 
-        await db.transaction('rw', [db.transactions, db.outbox], async () => {
+        await db.transaction('rw', [db.transactions, db.products, db.productPrices, db.customers, db.outbox], async () => {
             await db.transactions.put({
                 uuid,
                 id: null,
@@ -157,7 +158,7 @@ export async function submitBulk(
                     subtotal: rowSubtotal(row),
                 })),
             });
-            await enqueue(db, 'transaction.create', uuid, { uuid, status: 'confirmed', input_source: 'bulk', data });
+            await enqueue(db, 'transaction.create', uuid, { uuid, status: 'confirmed', input_source: 'bulk', data: await embedUnsent(db, data) });
         });
         sent.push({ uuid, rows });
     }

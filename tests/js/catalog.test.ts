@@ -87,7 +87,7 @@ describe('pelanggan', () => {
         expect(dup.errors).toEqual({ phone: 'Nomor HP ini sudah dipakai pelanggan lain.' });
 
         await db.outbox.clear();
-        await db.customers.update(uuid, { version: 7 });
+        await db.customers.update(uuid, { id: 5, version: 7 });
         await saveCustomer(db, { name: 'bu sari', phone: '0812-1', address: '', sale_type: 'retail', note: 'baru' }, (await db.customers.get(uuid))!);
         const [op] = await db.outbox.toArray();
         expect(op).toMatchObject({ type: 'customer.update' });

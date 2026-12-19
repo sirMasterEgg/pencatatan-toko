@@ -5,6 +5,7 @@ import { enqueue, SyncEngine, type Http, type PullResponse, type PushResult } fr
 import { emptyForm, emptyRow, type FormRow, type FormState } from '@/lib/transaction-form';
 import { formFromTransaction } from '@/lib/transaction-load';
 import { saveLocal } from '@/lib/transaction-save';
+import { sendOrder } from '@/lib/unsent';
 
 // Perubahan beruntun di perangkat sebelum operasi pertamanya selesai terkirim.
 //
@@ -76,7 +77,7 @@ describe('transaksi offline diubah sebelum terkirim', () => {
         expect(sent[0].payload.data.items[0]).toMatchObject({ product_uuid: 'gula', quantity: '3' });
     });
 
-    it.fails('BUG 1a: barang baru dari nota itu tetap ikut dikirim setelah nota diubah', async () => {
+    it('barang baru dari nota itu tetap ikut dikirim setelah nota diubah', async () => {
         const state = form({ items: [row({ mode: 'new', product_uuid: 'p-baru', name: 'KOPI', unit: 'pak', list_price: null, unit_price: '2.000' }), emptyRow()] });
         await saveLocal(db, state, 'confirmed');
 
@@ -89,7 +90,7 @@ describe('transaksi offline diubah sebelum terkirim', () => {
         expect(sent.some((op) => op.payload.uuid === 'p-baru' || op.payload.data?.items.some((item: Payload) => item.new_product?.uuid === 'p-baru'))).toBe(true);
     });
 
-    it.fails('BUG 1b: pelanggan baru dari nota itu tetap ikut dikirim setelah nota diubah', async () => {
+    it('pelanggan baru dari nota itu tetap ikut dikirim setelah nota diubah', async () => {
         const state = form({ customerMode: 'new', customerUuid: 'c-baru', customerName: 'Bu Sari', items: [row({}), emptyRow()] });
         await saveLocal(db, state, 'confirmed');
         await saveLocal(db, { ...(await reopen(state.uuid)), note: 'ubah' }, 'confirmed');
@@ -99,7 +100,7 @@ describe('transaksi offline diubah sebelum terkirim', () => {
         expect(sent.some((op) => (op.payload.uuid === 'c-baru' && op.payload.name) || op.payload.data?.customer?.name)).toBe(true);
     });
 
-    it.fails('BUG 2: barang yang dibuat belakangan dikirim sebelum transaksi yang memakainya', async () => {
+    it('barang yang dibuat belakangan dikirim sebelum transaksi yang memakainya', async () => {
         const state = form({ items: [row({}), emptyRow()] });
         await saveLocal(db, state, 'draft');
         const { uuid } = await saveProduct(db, productInput, ['pcs'], null);
@@ -108,7 +109,7 @@ describe('transaksi offline diubah sebelum terkirim', () => {
         edited.items.splice(1, 0, row({ product_uuid: uuid, name: 'TEH', unit: 'pcs', unit_price: '5.000' }));
         await saveLocal(db, edited, 'draft');
 
-        const types = (await ops()).map((op) => op.type);
+        const types = sendOrder(await db.outbox.orderBy('seq').toArray()).map((op) => op.type);
         expect(types.indexOf('product.create')).toBeLessThan(types.indexOf('transaction.create'));
     });
 
@@ -171,7 +172,7 @@ describe('ubahan saat sinkron sedang berjalan', () => {
 });
 
 describe('memperbaiki data baru yang ditolak server ("Perbaiki" di Perlu ditinjau)', () => {
-    it.fails('BUG 5a: barang yang ditolak dikirim lagi sebagai barang baru', async () => {
+    it('barang yang ditolak dikirim lagi sebagai barang baru', async () => {
         const { uuid } = await saveProduct(db, { ...productInput, code: 'A1' }, ['pcs'], null);
         await db.outbox.clear(); // ditolak server (kode sudah dipakai): operasinya pindah ke problems, barangnya tetap di HP
         await saveProduct(db, { ...productInput, code: 'A2' }, ['pcs'], (await db.products.get(uuid))!);
@@ -179,7 +180,7 @@ describe('memperbaiki data baru yang ditolak server ("Perbaiki" di Perlu ditinja
         expect((await ops()).map((op) => op.type)).toEqual(['product.create']);
     });
 
-    it.fails('BUG 5b: pelanggan yang ditolak dikirim lagi sebagai pelanggan baru', async () => {
+    it('pelanggan yang ditolak dikirim lagi sebagai pelanggan baru', async () => {
         const { uuid } = await saveCustomer(db, customerInput, null);
         await db.outbox.clear();
         await saveCustomer(db, { ...customerInput, phone: '0813-1' }, (await db.customers.get(uuid))!);
