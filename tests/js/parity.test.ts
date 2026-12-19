@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { normalizeTags } from '@/lib/catalog-save';
 import { formatRupiahTyping, parseQuantity, parseRupiah, quantity, quantityInput, rupiah, thousands } from '@/lib/format';
+import { MAX_PRICE, MAX_QUANTITY } from '@/lib/limits';
 import { normalizePhone } from '@/lib/phone';
 import { matchProducts } from '@/lib/search';
 import { calculateSubtotal } from '@/lib/transaction-form';
@@ -32,6 +33,10 @@ describe('sama dengan versi PHP', () => {
         for (const [input, expected] of cases as Cases) {
             expect(parse(input), JSON.stringify(input)).toEqual(expected === 'invalid' ? Number.NaN : expected);
         }
+    });
+
+    it('batas jumlah dan harga', () => {
+        expect({ quantity: MAX_QUANTITY, price: MAX_PRICE }).toEqual(parity.limits);
     });
 
     it('subtotal', () => {

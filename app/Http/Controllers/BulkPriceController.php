@@ -107,8 +107,8 @@ class BulkPriceController extends Controller
             'product_ids' => ['required', 'array', 'min:1'],
             'product_ids.*' => ['integer', 'distinct', 'exists:products,id'],
             'direction' => ['required', 'in:up,down'],
-            'sell_amount' => ['required', 'integer', 'min:1'],
-            'cost_amount' => ['nullable', 'integer', 'min:1'],
+            'sell_amount' => ['required', 'integer', 'min:1', 'max:'.config('shop.max_price')],
+            'cost_amount' => ['nullable', 'integer', 'min:1', 'max:'.config('shop.max_price')],
             'effective_from' => ['required', 'date'],
             'include_customer_prices' => ['boolean'],
         ], [

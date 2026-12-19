@@ -2,6 +2,7 @@
 // Modul ini tidak menyentuh database: hanya keadaan form, hitungan, validasi, dan isian untuk sinkron.
 // Pesan galat sama dengan TransactionService::validate di server, agar hasilnya sama saat online atau offline.
 import { parseQuantity, parseRupiah, thousands } from '@/lib/format';
+import { MAX_PRICE, MAX_QUANTITY, priceTooHigh, QUANTITY_TOO_HIGH } from '@/lib/limits';
 
 export type PriceMode = 'this_only' | 'new_price' | 'customer_price';
 
@@ -223,6 +224,8 @@ export function validateForm(state: FormState, decimalUnits: string[], now: Date
             errors[`items.${i}.quantity`] = 'Kolom jumlah harus berupa angka.';
         } else if (quantity <= 0) {
             errors[`items.${i}.quantity`] = 'Kolom jumlah harus lebih dari 0.';
+        } else if (quantity > MAX_QUANTITY) {
+            errors[`items.${i}.quantity`] = QUANTITY_TOO_HIGH;
         } else if (/\.\d{4,}$/.test(String(row.quantity).replace(',', '.'))) {
             errors[`items.${i}.quantity`] = 'Jumlah paling banyak 3 angka di belakang koma.';
         } else if (!decimalUnits.includes(row.unit) && !Number.isInteger(quantity)) {
@@ -234,6 +237,12 @@ export function validateForm(state: FormState, decimalUnits: string[], now: Date
             errors[`items.${i}.unit_price`] = 'Kolom harga satuan wajib diisi.';
         } else if (Number.isNaN(unitPrice)) {
             errors[`items.${i}.unit_price`] = 'Kolom harga satuan harus berupa bilangan bulat.';
+        } else if (unitPrice > MAX_PRICE) {
+            errors[`items.${i}.unit_price`] = priceTooHigh('harga satuan');
+        }
+
+        if (row.mode === 'new' && (parseRupiah(row.cost_price) ?? 0) > MAX_PRICE) {
+            errors[`items.${i}.new_product.cost_price`] = priceTooHigh('harga modal');
         }
 
         const discount = parseRupiah(row.discount);

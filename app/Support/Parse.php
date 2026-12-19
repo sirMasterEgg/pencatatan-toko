@@ -30,6 +30,7 @@ class Parse
      *
      * "15.000" menjadi 15000, "15000" menjadi 15000, kosong menjadi null.
      * Isian yang bukan angka dikembalikan apa adanya agar ditolak validasi.
+     * Angka yang tidak muat di integer menjadi PHP_INT_MAX, agar ditolak batas harga (tugas 68).
      */
     public static function rupiah(mixed $value): mixed
     {
@@ -43,6 +44,10 @@ class Parse
             return null;
         }
 
-        return ctype_digit($text) ? (int) $text : $value;
+        if (! ctype_digit($text)) {
+            return $value;
+        }
+
+        return strlen(ltrim($text, '0')) > 18 ? PHP_INT_MAX : (int) $text;
     }
 }

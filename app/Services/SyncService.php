@@ -19,12 +19,14 @@ use App\Support\Parse;
 use App\Support\Phone;
 use Carbon\Carbon;
 use Carbon\CarbonInterface;
+use Illuminate\Database\DeadlockException;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use InvalidArgumentException;
+use Throwable;
 
 /**
  * Sinkronisasi antara server dan database lokal di perangkat (tugas 51).
@@ -205,7 +207,8 @@ class SyncService
      * - applied: berhasil. 'record' berisi data terbaru dari server.
      * - conflict: data di server sudah berubah sejak perangkat terakhir sinkron (version beda),
      *   atau transaksi sudah tidak bisa diubah. 'record' berisi data server saat ini.
-     * - rejected: isian tidak lolos validasi. 'errors' berisi pesan galatnya.
+     * - rejected: isian tidak lolos validasi. 'errors' berisi pesan galatnya. Galat tak terduga juga menjadi rejected
+     *   (tugas 68), agar satu operasi tidak menahan operasi lain di antrean perangkat.
      * Operasi dengan id yang sudah pernah diproses tidak diproses lagi; jawaban lamanya dikembalikan.
      *
      * @param  array<int, array{id: string, type: string, payload: array}>  $operations
@@ -223,16 +226,19 @@ class SyncService
                 continue;
             }
 
-            $result = ['id' => $operation['id'], ...$this->apply($operation['type'], $operation['payload'] ?? [])];
+            // Perubahan data dan catatan operasinya disimpan bersama: tidak ada operasi yang tersimpan tanpa jawaban.
+            $results[] = DB::transaction(function () use ($operation) {
+                $result = ['id' => $operation['id'], ...$this->apply($operation['type'], $operation['payload'] ?? [])];
 
-            SyncOperation::create([
-                'op_id' => $operation['id'],
-                'type' => $operation['type'],
-                'status' => $result['status'],
-                'response' => $result,
-            ]);
+                SyncOperation::create([
+                    'op_id' => $operation['id'],
+                    'type' => $operation['type'],
+                    'status' => $result['status'],
+                    'response' => $result,
+                ]);
 
-            $results[] = $result;
+                return $result;
+            });
         }
 
         return $results;
@@ -258,6 +264,13 @@ class SyncService
             return ['status' => 'rejected', 'message' => collect($e->errors())->flatten()->first(), 'errors' => $e->errors()];
         } catch (InvalidArgumentException $e) {
             return ['status' => 'rejected', 'message' => $e->getMessage(), 'errors' => []];
+        } catch (DeadlockException $e) {
+            // Database sedang terkunci: gangguan sesaat, bukan salah isian. Perangkat mengirim ulang di sinkron berikutnya.
+            throw $e;
+        } catch (Throwable $e) {
+            report($e);
+
+            return ['status' => 'rejected', 'message' => 'Server gagal memproses perubahan ini. Periksa isiannya, lalu simpan lagi.', 'errors' => []];
         }
     }
 
@@ -513,8 +526,8 @@ class SyncService
 
         $data = Validator::make($payload, [
             ...self::productRules(),
-            'sell_price' => ['required', 'integer', 'min:0'],
-            'cost_price' => ['nullable', 'integer', 'min:0'],
+            'sell_price' => ['required', 'integer', 'min:0', 'max:'.config('shop.max_price')],
+            'cost_price' => ['nullable', 'integer', 'min:0', 'max:'.config('shop.max_price')],
         ], self::TAG_MESSAGES)->validate();
 
         $same = $this->products->findByNameAndUnit($data['name'], $data['unit']);
@@ -598,8 +611,8 @@ class SyncService
         $payload['cost_price'] = Parse::rupiah($payload['cost_price'] ?? null);
 
         $data = Validator::make($payload, [
-            'sell_price' => ['required', 'integer', 'min:0'],
-            'cost_price' => ['nullable', 'integer', 'min:0'],
+            'sell_price' => ['required', 'integer', 'min:0', 'max:'.config('shop.max_price')],
+            'cost_price' => ['nullable', 'integer', 'min:0', 'max:'.config('shop.max_price')],
             'note' => ['nullable', 'string', 'max:255'],
         ])->validate();
 
@@ -698,7 +711,7 @@ class SyncService
         $payload['sell_price'] = Parse::rupiah($payload['sell_price'] ?? null);
 
         $data = Validator::make($payload, [
-            'sell_price' => ['required', 'integer', 'min:0'],
+            'sell_price' => ['required', 'integer', 'min:0', 'max:'.config('shop.max_price')],
             'note' => ['nullable', 'string', 'max:255'],
         ], [], ['sell_price' => 'harga pelanggan'])->validate();
 

@@ -181,9 +181,11 @@ return [
     */
 
     'custom' => [
-        'attribute-name' => [
-            'rule-name' => 'custom-message',
-        ],
+        // Batas harga (tugas 68). Angkanya sama dengan config('shop.max_price').
+        'sell_price' => ['max' => 'Kolom :attribute tidak boleh lebih dari Rp999.999.999.'],
+        'cost_price' => ['max' => 'Kolom :attribute tidak boleh lebih dari Rp999.999.999.'],
+        'sell_amount' => ['max' => 'Kolom :attribute tidak boleh lebih dari Rp999.999.999.'],
+        'cost_amount' => ['max' => 'Kolom :attribute tidak boleh lebih dari Rp999.999.999.'],
     ],
 
     /*

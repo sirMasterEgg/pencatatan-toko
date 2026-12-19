@@ -18,8 +18,8 @@ class ProductPriceController extends Controller
         ]);
 
         $data = $request->validate([
-            'sell_price' => ['required', 'integer', 'min:0'],
-            'cost_price' => ['nullable', 'integer', 'min:0'],
+            'sell_price' => ['required', 'integer', 'min:0', 'max:'.config('shop.max_price')],
+            'cost_price' => ['nullable', 'integer', 'min:0', 'max:'.config('shop.max_price')],
             'note' => ['nullable', 'string', 'max:255'],
         ]);
 

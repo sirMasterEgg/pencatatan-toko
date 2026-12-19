@@ -58,11 +58,13 @@ class BulkPriceService
     }
 
     /**
-     * Lempar ValidationException jika ada harga yang akan menjadi di bawah Rp0.
+     * Lempar ValidationException jika ada harga yang akan menjadi di bawah Rp0 atau melebihi batas harga (tugas 68).
      */
     public function assertValid(array $rows): void
     {
         $errors = [];
+        $max = config('shop.max_price');
+        $tooHigh = 'akan melebihi '.Format::rupiah($max).'.';
 
         foreach ($rows as $row) {
             $name = $row['product']->name;
@@ -73,9 +75,19 @@ class BulkPriceService
             if ($row['new_cost'] !== null && $row['new_cost'] < 0) {
                 $errors[] = "Harga modal {$name} akan menjadi di bawah Rp0.";
             }
+            if ($row['new_sell'] > $max) {
+                $errors[] = "Harga jual {$name} {$tooHigh}";
+            }
+            if ($row['new_cost'] > $max) {
+                $errors[] = "Harga modal {$name} {$tooHigh}";
+            }
             foreach ($row['customer_prices'] as $price) {
                 if ($price['new'] < 0) {
                     $errors[] = "Harga pelanggan {$name} akan menjadi di bawah Rp0.";
+                    break;
+                }
+                if ($price['new'] > $max) {
+                    $errors[] = "Harga pelanggan {$name} {$tooHigh}";
                     break;
                 }
             }

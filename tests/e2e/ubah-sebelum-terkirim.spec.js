@@ -94,8 +94,8 @@ test('BUG 3: draf yang diubah lalu dihapus saat offline ikut terhapus di server'
     expect((await page.request.get(url)).status()).toBe(404);
 });
 
-test('BUG 6: satu transaksi yang membuat server galat 500 tidak menahan transaksi berikutnya', async ({ page }) => {
-    test.fail();
+// Tugas 68 (dulu BUG 6): barcode di kolom Jumlah membuat server galat 500 dan menahan semua transaksi berikutnya.
+test('barcode di kolom Jumlah ditolak di form dan transaksi berikutnya tetap terkirim', async ({ page }) => {
     const name = `Macet ${Date.now()}`;
     await page.goto('/products/create');
     await page.getByLabel('Nama').fill(name);
@@ -112,12 +112,12 @@ test('BUG 6: satu transaksi yang membuat server galat 500 tidak menahan transaks
     };
     await page.goto('/transactions/create');
     await expect(page.locator('[data-sync-status="idle"]')).toBeVisible();
-    await sell('8991234567890'); // barcode terketik di kolom Jumlah: total melebihi bilangan bulat 64-bit
-    await expect(page.locator('form [role="alert"]').first()).toBeVisible();
+    await sell('8991234567890');
+    await expect(page.getByText('Kolom jumlah tidak boleh lebih dari 999.999.')).toBeVisible();
 
-    await page.goto('/transactions/create');
-    await sell('1');
-    await page.waitForURL(/\/transactions\/\d+$/, { timeout: 8000 });
+    await page.getByLabel('Jumlah').fill('1');
+    await page.getByRole('button', { name: 'Simpan transaksi' }).click();
+    await page.waitForURL(/\/transactions\/\d+$/);
 });
 
 test('BUG 7: transaksi terbaru yang belum terkirim tampil paling atas di Transaksi di HP', async ({ page, context }) => {

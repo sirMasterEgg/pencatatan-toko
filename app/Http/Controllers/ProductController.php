@@ -253,8 +253,8 @@ class ProductController extends Controller
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'unit' => ['required', Rule::in(config('shop.units'))],
-            'sell_price' => ['required', 'integer', 'min:0'],
-            'cost_price' => ['nullable', 'integer', 'min:0'],
+            'sell_price' => ['required', 'integer', 'min:0', 'max:'.config('shop.max_price')],
+            'cost_price' => ['nullable', 'integer', 'min:0', 'max:'.config('shop.max_price')],
             'tags' => ['nullable', 'array', 'max:10'],
             'tags.*' => ['nullable', 'string', 'max:50'],
             'code' => ['nullable', 'string', 'max:255', 'unique:products,code'],

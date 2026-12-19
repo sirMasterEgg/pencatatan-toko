@@ -9,6 +9,7 @@ use App\Enums\SaleType;
 use App\Enums\TransactionStatus;
 use App\Models\Product;
 use App\Models\Transaction;
+use App\Support\Format;
 use App\Support\Parse;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -392,9 +393,9 @@ class TransactionService
             'items.*.new_product' => ['nullable', 'array'],
             'items.*.new_product.name' => ['required_without:items.*.product_id', 'nullable', 'string', 'max:255'],
             'items.*.new_product.unit' => ['required_without:items.*.product_id', 'nullable', Rule::in(config('shop.units'))],
-            'items.*.new_product.cost_price' => ['nullable', 'integer', 'min:0'],
-            'items.*.quantity' => ['required', 'numeric', 'gt:0', 'decimal:0,3'],
-            'items.*.unit_price' => ['required', 'integer', 'min:0'],
+            'items.*.new_product.cost_price' => ['nullable', 'integer', 'min:0', 'max:'.config('shop.max_price')],
+            'items.*.quantity' => ['required', 'numeric', 'gt:0', 'max:'.config('shop.max_quantity'), 'decimal:0,3'],
+            'items.*.unit_price' => ['required', 'integer', 'min:0', 'max:'.config('shop.max_price')],
             'items.*.discount' => ['nullable', 'integer', 'min:0'],
             'items.*.price_mode' => ['nullable', Rule::in(['this_only', 'new_price', 'customer_price'])],
         ];
@@ -404,6 +405,9 @@ class TransactionService
             'items.min' => 'Transaksi harus punya minimal satu barang.',
             'transacted_at.before_or_equal' => 'Tanggal transaksi tidak boleh di masa depan.',
             'items.*.quantity.decimal' => 'Jumlah paling banyak 3 angka di belakang koma.',
+            'items.*.quantity.max' => 'Kolom jumlah tidak boleh lebih dari '.Format::quantity(config('shop.max_quantity')).'.',
+            'items.*.unit_price.max' => 'Kolom harga satuan tidak boleh lebih dari '.Format::rupiah(config('shop.max_price')).'.',
+            'items.*.new_product.cost_price.max' => 'Kolom harga modal tidak boleh lebih dari '.Format::rupiah(config('shop.max_price')).'.',
         ];
 
         $attributes = [

@@ -65,6 +65,11 @@ class ParityTest extends TestCase
         }
     }
 
+    public function test_limits(): void
+    {
+        $this->assertSame(self::cases('limits'), ['quantity' => config('shop.max_quantity'), 'price' => config('shop.max_price')]);
+    }
+
     public function test_subtotal(): void
     {
         foreach (self::cases('subtotal') as [$quantity, $price, $discount, $expected]) {

@@ -4,6 +4,7 @@
 // Satu baris = satu barang. Baris dengan nomor nota yang sama menjadi satu transaksi. Baris pertama
 // sebuah nomor nota adalah "baris kepala": tanggal, pelanggan, jenis penjualan, dan status bayar nota diambil dari sana.
 import { parseQuantity, parseRupiah } from '@/lib/format';
+import { MAX_PRICE, MAX_QUANTITY, priceTooHigh, QUANTITY_TOO_HIGH } from '@/lib/limits';
 import { calculateSubtotal, localDateTime } from '@/lib/transaction-form';
 
 export const MAX_ROWS = 100;
@@ -279,6 +280,8 @@ export function validateNota(rows: BulkRow[], decimalUnits: string[], now: Date 
             add(row, 'quantity', 'Kolom jumlah harus berupa angka.');
         } else if (quantity <= 0) {
             add(row, 'quantity', 'Kolom jumlah harus lebih dari 0.');
+        } else if (quantity > MAX_QUANTITY) {
+            add(row, 'quantity', QUANTITY_TOO_HIGH);
         } else if (/\.\d{4,}$/.test(row.quantity.replace(',', '.'))) {
             add(row, 'quantity', 'Jumlah paling banyak 3 angka di belakang koma.');
         } else if (!decimalUnits.includes(row.unit) && !Number.isInteger(quantity)) {
@@ -290,6 +293,8 @@ export function validateNota(rows: BulkRow[], decimalUnits: string[], now: Date 
             add(row, 'unit_price', 'Kolom harga satuan wajib diisi.');
         } else if (Number.isNaN(price)) {
             add(row, 'unit_price', 'Kolom harga satuan harus berupa bilangan bulat.');
+        } else if (price > MAX_PRICE) {
+            add(row, 'unit_price', priceTooHigh('harga satuan'));
         }
     });
 

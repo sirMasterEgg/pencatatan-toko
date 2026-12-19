@@ -3,6 +3,7 @@
 // (ProductController, CustomerController, CustomerPriceController); server tetap memvalidasi ulang.
 import type { LocalDatabase } from '@/lib/db';
 import { parseRupiah } from '@/lib/format';
+import { MAX_PRICE, priceTooHigh } from '@/lib/limits';
 import { normalizePhone } from '@/lib/phone';
 import { enqueue, newId } from '@/lib/sync';
 import type { LocalCustomer, LocalProduct } from '@/types/local';
@@ -60,11 +61,15 @@ async function validateProduct(db: LocalDatabase, input: ProductInput, units: st
             errors.sell_price = 'Kolom harga jual wajib diisi.';
         } else if (Number.isNaN(sell)) {
             errors.sell_price = 'Kolom harga jual harus berupa bilangan bulat.';
+        } else if (sell > MAX_PRICE) {
+            errors.sell_price = priceTooHigh('harga jual');
         }
 
         const cost = parseRupiah(input.cost_price);
         if (cost !== null && Number.isNaN(cost)) {
             errors.cost_price = 'Kolom harga modal harus berupa bilangan bulat.';
+        } else if (cost !== null && cost > MAX_PRICE) {
+            errors.cost_price = priceTooHigh('harga modal');
         }
     }
 
@@ -138,7 +143,9 @@ export async function addProductPrice(db: LocalDatabase, productUuid: string, in
 
     if (sell === null) return { sell_price: 'Kolom harga jual wajib diisi.' };
     if (Number.isNaN(sell)) return { sell_price: 'Kolom harga jual harus berupa bilangan bulat.' };
+    if (sell > MAX_PRICE) return { sell_price: priceTooHigh('harga jual') };
     if (cost !== null && Number.isNaN(cost)) return { cost_price: 'Kolom harga modal harus berupa bilangan bulat.' };
+    if (cost !== null && cost > MAX_PRICE) return { cost_price: priceTooHigh('harga modal') };
 
     const id = newId();
     const note = input.note.trim() === '' ? null : input.note.trim();
@@ -204,6 +211,7 @@ export async function setCustomerPrice(
 
     if (!stop && sell === null) return { sell_price: 'Kolom harga pelanggan wajib diisi.' };
     if (!stop && Number.isNaN(sell)) return { sell_price: 'Kolom harga pelanggan harus berupa bilangan bulat.' };
+    if (sell !== null && sell > MAX_PRICE) return { sell_price: priceTooHigh('harga pelanggan') };
 
     const id = newId();
     const note = stop ? 'Harga khusus dihentikan' : input.note.trim() === '' ? null : input.note.trim();
