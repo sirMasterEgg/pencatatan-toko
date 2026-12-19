@@ -1,4 +1,4 @@
-# Paket Instruksi: Aplikasi Pencatatan Barang dan Transaksi (Tahap 1, Migrasi React, Offline-First, dan Tiga Tampilan)
+# Paket Instruksi: Aplikasi Pencatatan Barang dan Transaksi (Tahap 1, Migrasi React, Offline-First, Tiga Tampilan, dan Empat Tampilan sesuai Desain)
 
 File ini untuk Anda (pemilik proyek), bukan untuk model AI. Isinya cara memakai file instruksi lain di folder ini.
 
@@ -71,6 +71,7 @@ File ini untuk Anda (pemilik proyek), bukan untuk model AI. Isinya cara memakai 
 | `59-bersih-bersih.md` | Copot Livewire, Bootstrap, dan Blade lama | Model AI |
 | `60-pemeriksaan-akhir-offline.md` | Pemeriksaan akhir migrasi dan offline-first | Model AI |
 | `00c-aturan-tampilan-tiga-layar.md` | Aturan tambahan tiga tampilan (HP, tablet, laptop), dibaca di tugas 61 sampai 67 | Model AI |
+| `00d-aturan-empat-tampilan.md` | Aturan tambahan empat tampilan sesuai desain (HP Android, HP iPhone, tablet, laptop), dibaca di tugas 72 sampai 75 setelah `00c` | Model AI |
 | `61-tata-letak-tiga-layar.md` | Navigasi per perangkat: menu bawah HP, rail tablet, sidebar laptop | Model AI |
 | `62-beranda-laporan-tiga-layar.md` | Beranda dan laporan harian dua kolom di tablet dan laptop | Model AI |
 | `63-form-transaksi-tiga-layar.md` | Form transaksi dengan kolom kanan menempel, total menempel di HP | Model AI |
@@ -82,12 +83,16 @@ File ini untuk Anda (pemilik proyek), bukan untuk model AI. Isinya cara memakai 
 | `69-barang-dan-pelanggan-belum-terkirim.md` | Perbaikan: nota offline dengan barang atau pelanggan baru yang diubah sebelum terkirim, urutan kirim, dan "Perbaiki" | Model AI |
 | `70-ubahan-saat-sinkron.md` | Perbaikan: ubahan yang dibuat saat sinkron berjalan tidak hilang, draf yang diubah lalu dihapus | Model AI |
 | `71-urutan-transaksi-di-hp.md` | Perbaikan: urutan "Transaksi di HP" dan pemeriksaan akhir | Model AI |
+| `72-warna-biru-dan-sudut.md` | Warna utama biru, tombol pil di Android, sudut kartu dan lencana | Model AI |
+| `73-navigasi-terang-dan-form-layar-penuh.md` | Navbar HP, rail tablet, dan halaman offline terang; menu aktif biru muda; form transaksi layar penuh di HP | Model AI |
+| `74-gaya-iphone.md` | Judul besar 34px, latar abu iOS, kartu tanpa garis, lembar "Lainnya" bergaya action sheet | Model AI |
+| `75-pemeriksaan-empat-tampilan.md` | Tes akhir empat tampilan, README proyek, pemeriksaan manual | Model AI |
 
 ## Cara pakai
 
 1. Salin folder ini ke dalam proyek, misalnya ke `docs/instruksi/`.
 2. Pindahkan `CLAUDE.md` ke akar proyek jika Anda memakai Claude Code. File itu ringkasan `00-aturan-umum.md` dan mengandaikan file tugas berada di `docs/instruksi/`. Untuk alat lain yang membaca file aturan otomatis, salin isinya ke file yang sesuai, misalnya `AGENTS.md`.
-3. Kerjakan tugas berurutan dari 01 sampai 71. Satu tugas satu sesi percakapan baru. Tugas 01 sampai 10 membangun tahap 1. Tugas 11 sampai 42 adalah perbaikan setelah tahap 1 selesai. Tugas 43 sampai 60 adalah migrasi ke React dan offline-first (lihat `00b-aturan-react-offline.md`). Tugas 61 sampai 65 membuat tiga tampilan untuk HP, tablet, dan laptop, dan tugas 66 sampai 67 menyesuaikan tampilan HP dengan panduan Android dan iOS serta keyboard (lihat `00c-aturan-tampilan-tiga-layar.md`). Tugas 68 sampai 71 memperbaiki tujuh bug yang ditemukan saat pemeriksaan, hampir semuanya di mode offline dan sinkronisasi.
+3. Kerjakan tugas berurutan dari 01 sampai 75. Satu tugas satu sesi percakapan baru. Tugas 01 sampai 10 membangun tahap 1. Tugas 11 sampai 42 adalah perbaikan setelah tahap 1 selesai. Tugas 43 sampai 60 adalah migrasi ke React dan offline-first (lihat `00b-aturan-react-offline.md`). Tugas 61 sampai 65 membuat tiga tampilan untuk HP, tablet, dan laptop, dan tugas 66 sampai 67 menyesuaikan tampilan HP dengan panduan Android dan iOS serta keyboard (lihat `00c-aturan-tampilan-tiga-layar.md`). Tugas 68 sampai 71 memperbaiki tujuh bug yang ditemukan saat pemeriksaan, hampir semuanya di mode offline dan sinkronisasi. Tugas 72 sampai 75 menyelaraskan rupa aplikasi dengan desain empat tampilan (lihat `00d-aturan-empat-tampilan.md`).
 4. Di awal setiap sesi, berikan perintah seperti ini:
 
    ```
@@ -144,6 +149,12 @@ File ini untuk Anda (pemilik proyek), bukan untuk model AI. Isinya cara memakai 
 - Tugas 70 paling berisiko di rangkaian ini, karena mengubah `enqueue()` dan mesin sinkron. Pertimbangkan model yang lebih kuat, dan periksa bahwa tes "perubahan dari perangkat lain tetap konflik" ada dan lulus.
 - Selama tugas 68 sampai 70, beberapa tes e2e masih bertanda ✘ tetapi dihitung lulus (`test.fail()`). Yang dilihat adalah baris jumlah di akhir. Setelah tugas 71 tidak boleh ada lagi.
 - Tugas 68 sampai 71 tidak memuat migrasi database, di server maupun di HP.
+- Mulai tugas 72, perintah awal sesi menjadi: "Baca docs/instruksi/00-aturan-umum.md, docs/instruksi/00b-aturan-react-offline.md, docs/instruksi/00c-aturan-tampilan-tiga-layar.md, dan docs/instruksi/00d-aturan-empat-tampilan.md, lalu kerjakan docs/instruksi/NN-....md."
+- Tugas 72 sampai 75 sudah diuji sebelum ditulis: setiap file tugas diterapkan berurutan mulai dari keadaan setelah tugas 71, lalu semua tes dijalankan. Setelah tugas 75: 377 tes PHPUnit, 131 tes Vitest, dan 100 tes e2e (termasuk `setup`) lulus, `npm run typecheck` bersih, `npm run check` tanpa galat. Kode di file tugas diambil dari hasil uji itu.
+- Acuan rupa tugas 72 sampai 75 adalah artifact desain "Catatan Toko: 4 tampilan perangkat" (artboard HP Android, HP iPhone, tablet, laptop). Bedanya dengan file tugas: judul halaman Android tetap 24px (desain 28px), dan tablet tetap memakai detail transaksi dua kolom dari tugas 64 (desain menggambar daftar dan detail berdampingan). File tugas yang berlaku.
+- Tugas 73 paling berisiko di rangkaian ini, karena mengubah `app-layout.tsx` dan menyembunyikan menu bawah di form transaksi HP. Dua baris di `keyboard-dan-sentuh.spec.js` memang diminta diubah dari `toBeVisible()` menjadi `toBeHidden()`; itu bukan pelemahan tes.
+- Tugas 72 sampai 75 hanya mengubah tampilan. Jika model mengusulkan perubahan di `app/`, `routes/`, `database/`, atau halaman di `resources/js/pages/` (selain `offline.tsx`), tolak.
+- Saat merapikan format, model hanya boleh menjalankan `npx vp fmt <file>` untuk file yang diubah. `npm run check:fix` untuk seluruh proyek ikut mengubah file lain.
 - Beberapa tes PHPUnit lama (sebelum tugas 43) bergantung pada jam dan bisa gagal jika dijalankan antara pukul 00:00 dan 01:00 WIB. Itu bukan kesalahan tugas baru; jalankan ulang di jam lain. Tes baru sudah memakai waktu tetap.
 
 ## Keputusan yang sudah diambil
@@ -196,6 +207,10 @@ File ini untuk Anda (pemilik proyek), bukan untuk model AI. Isinya cara memakai 
 | Harga yang diubah offline | Berlaku sejak waktu di perangkat |
 | Data di perangkat | Semua barang, harga, tag, pelanggan, harga khusus. Transaksi 90 hari terakhir ditambah semua yang belum lunas dan semua draf |
 | Hosting | Server/VPS dengan HTTPS |
+| Warna (sejak tugas 72) | Biru `#1D4ED8`, abu kebiruan untuk teks dan garis. Tanpa mode gelap |
+| Rupa per platform (sejak tugas 72) | Android: tombol pil, menu aktif berlatar pil biru muda. iPhone: judul besar 34px, latar abu iOS, kartu tanpa garis, menu aktif biru, lembar "Lainnya" bergaya action sheet dengan "Batal" (tugas 72 sampai 74) |
+| Navbar dan rail (sejak tugas 73) | Terang di semua ukuran |
+| Form transaksi di HP (sejak tugas 73) | Layar penuh tanpa menu bawah, tombol Kembali di navbar, panel simpan menempel di tepi bawah layar |
 | Batas angka | Jumlah paling banyak 999.999 per baris, harga paling banyak Rp999.999.999. Lebih dari itu ditolak di form dan di server (tugas 68) |
 | Galat server saat sinkron | Operasi yang galat masuk "Perlu ditinjau", operasi lain tetap jalan. Tidak dicoba ulang otomatis, kecuali database sedang terkunci (tugas 68) |
 | Panduan Android dan iOS | Tombol Catat melayang di kanan bawah (Android) atau `+` di navbar (iOS). Menu bawah Beranda, Transaksi, Barang, Pelanggan, Lainnya. Tombol "Kembali" di navbar. Saat keyboard terbuka, menu bawah disembunyikan dan panel simpan diringkas. Kolom dan tombol 44px di HP. Mode gelap belum (tugas 66 dan 67) |

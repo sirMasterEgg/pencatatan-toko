@@ -4,10 +4,11 @@ Aplikasi pencatatan penjualan untuk satu toko kecil, dipakai pemilik lewat HP. P
 
 ## Cara kerja di proyek ini
 
-- Pekerjaan dibagi menjadi file tugas di `docs/instruksi/`, bernomor `01` sampai `71`. Kerjakan satu file tugas dalam satu waktu, sesuai urutan.
+- Pekerjaan dibagi menjadi file tugas di `docs/instruksi/`, bernomor `01` sampai `75`. Kerjakan satu file tugas dalam satu waktu, sesuai urutan.
 - Sebelum mengerjakan tugas, baca `docs/instruksi/00-aturan-umum.md`. File itu memuat kamus istilah lengkap dan daftar semua rute.
 - Untuk tugas 43 sampai 60 (migrasi ke Inertia + React + TypeScript + Tailwind/shadcn, PWA, dan offline-first), baca juga `docs/instruksi/00b-aturan-react-offline.md`. Jika bertentangan dengan file ini atau `00-aturan-umum.md`, `00b` yang berlaku.
 - Untuk tugas 61 sampai 71 (tiga tampilan: HP, tablet, laptop; panduan Android/iOS dan keyboard), baca juga `docs/instruksi/00c-aturan-tampilan-tiga-layar.md` setelah `00b`. Jika bertentangan, `00c` yang berlaku.
+- Untuk tugas 72 sampai 75 (empat tampilan sesuai desain: warna biru, navigasi terang, gaya iPhone), baca juga `docs/instruksi/00d-aturan-empat-tampilan.md` setelah `00c`. Jika bertentangan, `00d` yang berlaku.
 - Kerjakan persis yang tertulis di file tugas. Jangan menambah fitur, paket, tabel, atau kolom.
 - Jika instruksi tidak bisa dijalankan atau saling bertentangan, berhenti dan laporkan. Jangan mengarang jalan keluar.
 - Setelah selesai, jalankan semua perintah di bagian "Kriteria selesai" pada file tugas, lalu tulis laporan sesuai format di bawah.
@@ -150,6 +151,14 @@ Livewire 4:
 - Urutan kirim dihitung `sendOrder()`. Jangan mengubah `seq` di antrean.
 - Jangan mengubah operasi bertanda `sent`. Semua penggabungan hanya lewat `enqueue()`.
 - Urutkan transaksi lokal dengan `recentTransactions()`, bukan `orderBy('transacted_at')`, karena format waktunya campuran.
+
+## Sejak tugas 72 (ringkas, lengkapnya di `00d`)
+
+- Warna utama biru (`--primary`). Varian CSS `android:` ditambah di samping `ios:`. Tombol: pil di Android, `rounded-xl` di iOS, `rounded-lg` di laptop.
+- Navbar HP, rail tablet, dan navbar halaman offline terang. Menu aktif berlatar `bg-secondary` (biru muda), di iOS berwarna `text-primary`.
+- Form transaksi (`isFullScreenForm()` di `lib/navigation.ts`) tampil layar penuh di HP: menu bawah disembunyikan dan `--bottom-nav-h` bernilai `0px`.
+- Judul besar iOS dari satu aturan CSS di akhir `tailwind.css` untuk `[data-app-main] h1`. Jangan mengubah judul di setiap halaman.
+- Rapikan format hanya file yang diubah: `npx vp fmt <file>`.
 
 ## Batas tanggung jawab kelas
 
