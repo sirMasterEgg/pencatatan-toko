@@ -26,7 +26,7 @@ class PwaTest extends TestCase
     {
         $this->get('/login')
             ->assertSee('<link rel="manifest" href="/manifest.webmanifest">', false)
-            ->assertSee('<meta name="theme-color" content="#171717">', false);
+            ->assertSee('<meta name="theme-color" content="#f8fafc">', false);
 
         $this->actingAs(User::factory()->create())
             ->get('/transactions/bulk')

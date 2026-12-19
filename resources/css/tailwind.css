@@ -1,4 +1,4 @@
-/* Gaya halaman React (sejak tugas 43): Tailwind CSS v4 dengan tema shadcn/ui (warna netral). */
+/* Gaya halaman React (sejak tugas 43): Tailwind CSS v4 dengan tema shadcn/ui. Warna utama biru sejak tugas 72. */
 @import 'tailwindcss';
 @import 'tw-animate-css';
 
@@ -10,31 +10,34 @@
 /* Gaya khusus iPhone dan iPad (tugas 66). Atribut data-platform dipasang lib/platform.ts. */
 @custom-variant ios (&:where([data-platform="ios"] *));
 
+/* Gaya khusus Android (tugas 72), misalnya tombol berbentuk pil ala Material 3. */
+@custom-variant android (&:where([data-platform="android"] *));
+
 /* Keyboard HP sedang terbuka (tugas 67). Atribut data-keyboard dipasang lib/keyboard.ts. */
 @custom-variant keyboard (&:where([data-keyboard="open"] *));
 
 :root {
-    --radius: 0.625rem;
+    --radius: 0.75rem;
     --background: oklch(1 0 0);
-    --foreground: oklch(0.145 0 0);
+    --foreground: oklch(0.208 0.042 265.755);
     --card: oklch(1 0 0);
-    --card-foreground: oklch(0.145 0 0);
+    --card-foreground: oklch(0.208 0.042 265.755);
     --popover: oklch(1 0 0);
-    --popover-foreground: oklch(0.145 0 0);
-    --primary: oklch(0.205 0 0);
-    --primary-foreground: oklch(0.985 0 0);
-    --secondary: oklch(0.97 0 0);
-    --secondary-foreground: oklch(0.205 0 0);
-    --muted: oklch(0.97 0 0);
-    --muted-foreground: oklch(0.556 0 0);
-    --accent: oklch(0.97 0 0);
-    --accent-foreground: oklch(0.205 0 0);
-    --destructive: oklch(0.577 0.245 27.325);
+    --popover-foreground: oklch(0.208 0.042 265.755);
+    --primary: oklch(0.488 0.243 264.376);
+    --primary-foreground: oklch(1 0 0);
+    --secondary: oklch(0.932 0.032 255.585);
+    --secondary-foreground: oklch(0.379 0.146 265.522);
+    --muted: oklch(0.968 0.007 247.896);
+    --muted-foreground: oklch(0.446 0.043 257.281);
+    --accent: oklch(0.97 0.014 254.604);
+    --accent-foreground: oklch(0.379 0.146 265.522);
+    --destructive: oklch(0.505 0.213 27.518);
     --success: oklch(0.527 0.154 150.069);
     --warning: oklch(0.769 0.188 70.08);
-    --border: oklch(0.922 0 0);
-    --input: oklch(0.922 0 0);
-    --ring: oklch(0.708 0 0);
+    --border: oklch(0.929 0.013 255.508);
+    --input: oklch(0.869 0.022 252.894);
+    --ring: oklch(0.623 0.214 259.815);
 }
 
 @theme inline {
@@ -67,5 +70,17 @@
 @layer base {
     * {
         @apply border-border outline-ring/50;
+    }
+}
+
+/* Judul besar iOS di HP (tugas 74): judul halaman 34px tebal, seperti aplikasi bawaan iPhone.
+   Ditulis di luar @layer agar menimpa kelas text-2xl di setiap halaman tanpa mengubah file halaman.
+   data-app-main hanya ada di <main> milik AppLayout, jadi halaman offline dan login tidak terpengaruh. */
+@media (width < 48rem) {
+    [data-platform='ios'] [data-app-main] h1 {
+        font-size: 2.125rem;
+        line-height: 2.5625rem;
+        font-weight: 700;
+        letter-spacing: -0.02em;
     }
 }

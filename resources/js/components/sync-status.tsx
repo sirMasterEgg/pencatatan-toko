@@ -29,7 +29,7 @@ export function SyncStatus() {
     return (
         <button
             type="button"
-            className="flex items-center gap-1 rounded-md px-2 py-1 text-xs text-primary-foreground/80 hover:text-primary-foreground md:text-muted-foreground md:hover:text-foreground"
+            className="flex items-center gap-1 rounded-md px-2 py-1 text-xs text-muted-foreground hover:text-foreground"
             title={status.error ?? undefined}
             onClick={() => void syncEngine.syncNow()}
             data-sync-status={status.state}

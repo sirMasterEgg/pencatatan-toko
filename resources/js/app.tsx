@@ -28,7 +28,7 @@ createInertiaApp({
     setup({ el, App, props }) {
         createRoot(el).render(<App {...props} />);
     },
-    progress: { color: '#0f172a' },
+    progress: { color: '#1d4ed8' },
 });
 
 // Service worker untuk PWA dan halaman offline (tugas 52). Hanya di hasil build, bukan saat npm run dev.

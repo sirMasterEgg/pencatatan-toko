@@ -8,8 +8,9 @@ const KEYBOARD = 330;
 test('keyboard terbuka: menu bawah disembunyikan dan panel simpan diringkas', async ({ page }) => {
     const size = page.viewportSize();
     await page.goto('/transactions/create');
+    // Sejak tugas 73 form transaksi di HP tampil layar penuh: menu bawah tidak tampil, juga saat keyboard tertutup.
     const bottom = page.getByRole('navigation', { name: 'Menu bawah' });
-    await expect(bottom).toBeVisible();
+    await expect(bottom).toBeHidden();
     await expect(page.getByRole('button', { name: 'Simpan draf' })).toBeVisible();
 
     // Fokus ke kolom cari barang, lalu "keyboard" muncul.
@@ -38,7 +39,7 @@ test('keyboard terbuka: menu bawah disembunyikan dan panel simpan diringkas', as
     // Keyboard ditutup (tombol kembali Android) tetapi kolom masih aktif: semua tampil lagi.
     await page.setViewportSize(size);
     await expect(page.locator('html')).not.toHaveAttribute('data-keyboard', 'open');
-    await expect(bottom).toBeVisible();
+    await expect(bottom).toBeHidden();
     await expect(page.getByRole('button', { name: 'Simpan draf' })).toBeVisible();
 
     // Kolom pilihan (select) tidak memunculkan keyboard ketik, jadi tidak dianggap keyboard.

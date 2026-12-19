@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vite-plus/test';
-import { backTarget } from '@/lib/navigation';
+import { backTarget, isFullScreenForm } from '@/lib/navigation';
 import { detectPlatform } from '@/lib/platform';
 
 describe('detectPlatform (tugas 66)', () => {
@@ -47,5 +47,21 @@ describe('backTarget (tugas 66)', () => {
 
     it('/reports bukan halaman, jadi kembali ke beranda', () => {
         expect(backTarget('/reports/weekly')).toBe('/');
+    });
+});
+
+// Tugas 73: form transaksi tampil layar penuh di HP (tanpa menu bawah).
+describe('isFullScreenForm', () => {
+    it('transaksi baru, ubah transaksi, dan input transaksi terlewat', () => {
+        expect(isFullScreenForm('/transactions/create')).toBe(true);
+        expect(isFullScreenForm('/transactions/12/edit')).toBe(true);
+        expect(isFullScreenForm('/transactions/bulk?draft=1')).toBe(true);
+        expect(isFullScreenForm('/transactions/create/')).toBe(true);
+    });
+
+    it('halaman lain tetap memakai menu bawah', () => {
+        for (const url of ['/', '/transactions', '/transactions/12', '/products/create', '/customers/3/edit']) {
+            expect(isFullScreenForm(url)).toBe(false);
+        }
     });
 });
