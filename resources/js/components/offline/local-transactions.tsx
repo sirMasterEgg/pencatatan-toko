@@ -7,7 +7,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { useLiveQuery } from '@/hooks/use-live-query';
 import { db } from '@/lib/db';
 import { quantity, rupiah } from '@/lib/format';
-import { customerDisplayName } from '@/lib/local-queries';
+import { customerDisplayName, recentTransactions } from '@/lib/local-queries';
 import { enqueue } from '@/lib/sync';
 import type { FormState } from '@/lib/transaction-form';
 import { formFromTransaction } from '@/lib/transaction-load';
@@ -33,7 +33,7 @@ function usePendingUuids(): Set<string> {
 
 /** Daftar transaksi yang tersimpan di perangkat (tugas 57), terbaru di atas. */
 export function LocalTransactionList({ nav }: { nav: OfflineNav }) {
-    const transactions = useLiveQuery(() => db.transactions.orderBy('transacted_at').reverse().limit(100).toArray(), [], [] as LocalTransaction[]);
+    const transactions = useLiveQuery(() => recentTransactions(db), [], [] as LocalTransaction[]);
     const customers = useLiveQuery(async () => new Map((await db.customers.toArray()).map((c) => [c.uuid, customerDisplayName(c)])), [], new Map<string, string>());
     const pending = usePendingUuids();
 

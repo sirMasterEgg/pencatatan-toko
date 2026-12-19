@@ -2,7 +2,7 @@
 import type { LocalDatabase } from '@/lib/db';
 import { normalizePhone } from '@/lib/phone';
 import { productSearchResults } from '@/lib/search';
-import type { LocalCustomer, LocalCustomerPrice, LocalProduct, LocalProductPrice } from '@/types/local';
+import type { LocalCustomer, LocalCustomerPrice, LocalProduct, LocalProductPrice, LocalTransaction } from '@/types/local';
 
 export type Settings = { units: string[]; decimal_units: string[] };
 
@@ -80,6 +80,16 @@ export async function currentCustomerPrice(db: LocalDatabase, customerUuid: stri
     const rows = await db.customerPrices.where('customer_uuid').equals(customerUuid).filter((row) => row.product_uuid === productUuid).toArray();
 
     return customerPriceAt(rows, at);
+}
+
+/**
+ * Transaksi di perangkat, terbaru di atas (tugas 71). Diurutkan menurut waktunya, bukan teksnya: transaksi dari server
+ * memakai "+07:00" dan yang dicatat di HP memakai "Z", jadi urutan teks (orderBy Dexie) salah sampai 7 jam.
+ */
+export async function recentTransactions(db: LocalDatabase, limit = 100): Promise<LocalTransaction[]> {
+    const all = await db.transactions.toArray();
+
+    return all.sort((a, b) => Date.parse(b.transacted_at) - Date.parse(a.transacted_at)).slice(0, limit);
 }
 
 /** "NAMA - ALAMAT", atau "NAMA" jika alamat kosong. Padanan Customer::displayName(). */

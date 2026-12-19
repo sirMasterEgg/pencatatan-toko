@@ -1,8 +1,7 @@
 import { test, expect } from '@playwright/test';
 
 // Data yang dibuat offline lalu diubah lagi sebelum sempat terkirim ke server.
-// test.fail() menandai BUG yang sudah dipastikan (lihat tests/js/offline-edit.test.ts). Isi tes adalah perilaku yang
-// BENAR; setelah bug diperbaiki Playwright melaporkan tes itu "expected to fail", lalu hapus baris test.fail().
+// Semuanya pernah gagal dan diperbaiki di tugas 68 sampai 71 (lihat juga tests/js/offline-edit.test.ts).
 
 async function goOffline(page, context) {
     await page.goto('/');
@@ -191,8 +190,8 @@ test('barcode di kolom Jumlah ditolak di form dan transaksi berikutnya tetap ter
     await page.waitForURL(/\/transactions\/\d+$/);
 });
 
-test('BUG 7: transaksi terbaru yang belum terkirim tampil paling atas di Transaksi di HP', async ({ page, context }) => {
-    test.fail();
+// Tugas 71 (dulu BUG 7): waktu "Z" dan "+07:00" dulu diurutkan sebagai teks.
+test('transaksi terbaru yang belum terkirim tampil paling atas di Transaksi di HP', async ({ page, context }) => {
     const name = `Urut ${Date.now()}`;
     await page.goto('/transactions/create');
     await page.getByPlaceholder('Ketik nama barang').fill(name);

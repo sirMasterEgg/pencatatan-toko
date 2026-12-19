@@ -2,7 +2,7 @@
 
 Aplikasi pencatatan penjualan untuk satu toko kecil, dipakai pemilik lewat HP. Prinsipnya transaction-first: pemilik langsung mencatat transaksi, dan barang serta harga yang belum ada dibuat di layar transaksi yang sama.
 
-Status: **tahap 1, migrasi ke React, dan offline-first selesai** (Tugas 01 sampai 60 di `docs/instruksi/`).
+Status: **tahap 1, migrasi ke React, offline-first, dan tiga tampilan selesai** (Tugas 01 sampai 71 di `docs/instruksi/`).
 
 ## Tech stack
 
@@ -101,6 +101,7 @@ Tes e2e berjalan dengan satu worker dan emulasi layar HP, karena semua tes berba
 - **Peringatan belum lunas**: laporan harian dan beranda menampilkan peringatan berisi semua transaksi yang belum bayar atau baru dibayar sebagian, dari tanggal berapa pun, beserta total piutangnya. Yang terlama tampil paling atas
 - **PWA dan mode offline**: aplikasi bisa dipasang di layar utama HP. Tanpa internet, "mode offline" tetap bisa mencatat transaksi, input transaksi terlewat, barang, pelanggan, dan harga. Semua tersimpan di HP dan dikirim otomatis saat online. Status sinkron tampil di navbar
 - **Beberapa perangkat**: data disinkronkan antara HP dan laptop. Jika data yang sama diubah di dua perangkat saat offline, yang pertama sinkron yang dipakai, dan perubahan lainnya masuk daftar "Perlu ditinjau"
+- **Batas angka**: jumlah paling banyak 999.999 dan harga paling banyak Rp999.999.999, agar barcode yang terketik di kolom Jumlah langsung ditolak
 - **Tiga tampilan**: HP memakai menu bawah dengan tombol "Catat" di tengah. Tablet memakai rail ikon di kiri, dengan form transaksi dua kolom yang total dan tombol simpannya selalu terlihat (untuk kasir). Laptop memakai sidebar dengan submenu, daftar berbentuk tabel, dan filter barang di kolom kiri (untuk merapikan barang, harga, dan laporan)
 
 ## Belum ada

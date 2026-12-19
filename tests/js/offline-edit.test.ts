@@ -8,9 +8,7 @@ import { saveLocal } from '@/lib/transaction-save';
 import { sendOrder } from '@/lib/unsent';
 
 // Perubahan beruntun di perangkat sebelum operasi pertamanya selesai terkirim.
-//
-// Tes bertanda it.fails mencatat BUG yang sudah dipastikan: isinya perilaku yang BENAR, dan sekarang gagal.
-// Setelah bug diperbaiki, Vitest akan melaporkan tes itu; ganti it.fails menjadi it.
+// Semuanya pernah gagal dan diperbaiki di tugas 69 dan 70.
 
 type Payload = Record<string, any>;
 type Op = { id: string; type: string; payload: Payload };
