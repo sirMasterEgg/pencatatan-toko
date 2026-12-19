@@ -8,8 +8,9 @@ import { defineConfig, lazyPlugins } from 'vite-plus';
 // Halaman cadangan saat offline (tugas 52). Dibangun Vite ke public/build/resources/offline.html.
 const OFFLINE_PAGE = '/build/resources/offline.html';
 
-export default defineConfig({
-    plugins: lazyPlugins(() => [
+// Plugin aplikasi untuk vp dev dan vp build.
+function appPlugins() {
+    return [
         laravel({
             // tailwind.css + app.tsx: semua halaman React. offline.html: cangkang halaman offline (tugas 52).
             input: ['resources/css/tailwind.css', 'resources/js/app.tsx', 'resources/offline.html'],
@@ -37,14 +38,20 @@ export default defineConfig({
                 navigateFallback: null,
                 runtimeCaching: [
                     {
-                        urlPattern: ({ request }) => request.mode === 'navigate',
-                        handler: 'NetworkOnly',
+                        urlPattern: ({ request }: { request: Request }) => request.mode === 'navigate',
+                        handler: 'NetworkOnly' as const,
                         options: { precacheFallback: { fallbackURL: OFFLINE_PAGE } },
                     },
                 ],
             },
         }),
-    ]),
+    ];
+}
+
+export default defineConfig({
+    // Tes unit (vp test) tidak memuat plugin aplikasi, sama seperti vitest.config.ts dulu.
+    // Plugin Laravel menolak berjalan di dev server saat CI=true, dan vp test memakai dev server.
+    plugins: lazyPlugins(() => (process.env.VITEST ? [] : appPlugins())),
     resolve: {
         alias: {
             '@': fileURLToPath(new URL('./resources/js', import.meta.url)),
