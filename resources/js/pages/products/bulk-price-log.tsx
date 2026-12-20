@@ -1,6 +1,7 @@
-import { Head, Link } from '@inertiajs/react';
+import { Head, Link, router } from '@inertiajs/react';
 import AppLayout from '@/layouts/app-layout';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { rupiah } from '@/lib/format';
 import { groupChange, statusVariant, type BulkPriceLog } from '@/lib/bulk-price-log';
@@ -16,10 +17,27 @@ export type BulkPriceLogItem = {
     old_cost: number | null;
     new_cost: number | null;
     customer_price_count: number;
+    cancelled_at: string | null;
+    cancel_note: string | null;
+    cancel_blocker: string | null;
 };
 
-// Detail log ubah harga massal: barang per kelompok, harga lama → baru (tugas 78).
+// Detail log ubah harga massal: barang per kelompok, harga lama → baru (tugas 78), dan pembatalan (tugas 79).
 export default function BulkPriceLogShow({ log, items }: { log: BulkPriceLog; items: BulkPriceLogItem[] }) {
+    const cancellable = items.filter((item) => item.cancelled_at === null && item.cancel_blocker === null).length;
+
+    function cancelAll() {
+        if (window.confirm('Batalkan semua perubahan harga di log ini?')) {
+            router.post(`/products/bulk-price/logs/${log.id}/cancel`, {}, { preserveScroll: true });
+        }
+    }
+
+    function cancelItem(item: BulkPriceLogItem) {
+        if (window.confirm('Batalkan perubahan harga barang ini?')) {
+            router.post(`/products/bulk-price/logs/${log.id}/items/${item.id}/cancel`, {}, { preserveScroll: true });
+        }
+    }
+
     return (
         <AppLayout>
             <Head title={`Log ubah harga massal #${log.id}`} />
@@ -40,6 +58,18 @@ export default function BulkPriceLogShow({ log, items }: { log: BulkPriceLog; it
                         <dt className="font-medium">Jumlah barang</dt>
                         <dd>{log.product_count}</dd>
                     </dl>
+                    {cancellable > 0 && (
+                        <div className="mt-3 grid gap-2 border-t pt-3">
+                            <p className="text-sm text-muted-foreground">
+                                {log.status === 'scheduled'
+                                    ? 'Perubahan ini belum berlaku. Membatalkan akan menghapus jadwal harganya.'
+                                    : 'Membatalkan akan mengembalikan harga sebelum perubahan, mulai sekarang.'}
+                            </p>
+                            <Button type="button" variant="outline" className="text-destructive" onClick={cancelAll}>
+                                Batalkan semua ({cancellable} barang)
+                            </Button>
+                        </div>
+                    )}
                 </CardContent>
             </Card>
 
@@ -70,6 +100,26 @@ export default function BulkPriceLogShow({ log, items }: { log: BulkPriceLog; it
                                         <div className="text-sm text-muted-foreground">
                                             Harga pelanggan ikut berubah: {item.customer_price_count} pelanggan
                                         </div>
+                                    )}
+                                    {item.cancelled_at !== null ? (
+                                        <div className="mt-1 flex flex-wrap items-center gap-2 text-sm">
+                                            <Badge variant="destructive">Dibatalkan</Badge>
+                                            <span className="text-muted-foreground">
+                                                {item.cancelled_at}. {item.cancel_note}
+                                            </span>
+                                        </div>
+                                    ) : item.cancel_blocker === null ? (
+                                        <Button
+                                            type="button"
+                                            variant="link"
+                                            size="sm"
+                                            className="h-auto p-0 text-destructive"
+                                            onClick={() => cancelItem(item)}
+                                        >
+                                            Batalkan
+                                        </Button>
+                                    ) : (
+                                        <div className="mt-1 text-sm text-muted-foreground">{item.cancel_blocker}</div>
                                     )}
                                 </li>
                             ))}

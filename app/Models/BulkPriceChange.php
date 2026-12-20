@@ -35,16 +35,25 @@ class BulkPriceChange extends Model
     }
 
     /**
-     * Status yang dihitung, tidak disimpan: scheduled (belum berlaku) atau active.
+     * Status yang dihitung, tidak disimpan (tugas 78 dan 79). Butuh relasi items sudah dimuat.
+     * cancelled, partially_cancelled, scheduled, atau active.
      */
     public function status(): string
     {
+        $cancelled = $this->items->whereNotNull('cancelled_at')->count();
+
+        if ($cancelled > 0) {
+            return $cancelled === $this->items->count() ? 'cancelled' : 'partially_cancelled';
+        }
+
         return $this->effective_from->isFuture() ? 'scheduled' : 'active';
     }
 
     public function statusLabel(): string
     {
         return match ($this->status()) {
+            'cancelled' => 'Dibatalkan',
+            'partially_cancelled' => 'Sebagian dibatalkan',
             'scheduled' => 'Terjadwal',
             default => 'Berlaku',
         };

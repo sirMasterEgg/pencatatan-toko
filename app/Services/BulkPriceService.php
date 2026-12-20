@@ -3,8 +3,11 @@
 namespace App\Services;
 
 use App\Models\BulkPriceChange;
+use App\Models\BulkPriceChangeItem;
+use App\Models\CustomerPrice;
 use App\Models\Product;
 use App\Models\ProductPrice;
+use App\Models\SyncDeletion;
 use App\Support\Format;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Facades\DB;
@@ -12,6 +15,8 @@ use Illuminate\Validation\ValidationException;
 
 class BulkPriceService
 {
+    public const CHANGED_AGAIN = 'Harga barang ini sudah diubah lagi setelah perubahan massal.';
+
     public function __construct(
         private ProductService $products,
         private CustomerPriceService $customerPrices,
@@ -136,6 +141,65 @@ class BulkPriceService
     }
 
     /**
+     * Alasan satu barang di log tidak bisa dibatalkan, atau null jika bisa (tugas 79).
+     */
+    public function cancelBlocker(BulkPriceChangeItem $item): ?string
+    {
+        if ($item->cancelled_at !== null) {
+            return 'Perubahan harga barang ini sudah dibatalkan.';
+        }
+
+        return $this->latestPriceId($item->product_id) === $item->product_price_id ? null : self::CHANGED_AGAIN;
+    }
+
+    /**
+     * Batalkan satu barang. Lempar ValidationException (kunci "cancel") jika tidak bisa.
+     */
+    public function cancelItem(BulkPriceChangeItem $item): void
+    {
+        DB::transaction(function () use ($item) {
+            $blocker = $this->cancelBlocker($item);
+
+            if ($blocker !== null) {
+                throw ValidationException::withMessages(['cancel' => $blocker]);
+            }
+
+            $this->cancelRow($item);
+        });
+    }
+
+    /**
+     * Batalkan semua barang yang bisa dibatalkan di satu log, dalam satu DB::transaction.
+     *
+     * @return array{cancelled: int, skipped: array<int, string>}
+     */
+    public function cancelAll(BulkPriceChange $change): array
+    {
+        return DB::transaction(function () use ($change) {
+            $cancelled = 0;
+            $skipped = [];
+
+            $items = $change->items()->with('product')->whereNull('cancelled_at')->orderBy('group_number')->orderBy('id')->get();
+
+            foreach ($items as $item) {
+                $item->setRelation('bulkPriceChange', $change);
+                $blocker = $this->cancelBlocker($item);
+
+                if ($blocker !== null) {
+                    $skipped[] = "{$item->product->name}: {$blocker}";
+
+                    continue;
+                }
+
+                $this->cancelRow($item);
+                $cancelled++;
+            }
+
+            return ['cancelled' => $cancelled, 'skipped' => $skipped];
+        });
+    }
+
+    /**
      * Baris pratinjau untuk satu kelompok, urut nama barang.
      *
      * @param  array{product_ids: array<int>, sell_change: ?int, cost_change: ?int}  $group
@@ -205,6 +269,80 @@ class BulkPriceService
         throw ValidationException::withMessages([
             'product_ids' => $names->map(fn (string $name) => "{$name} dipilih di lebih dari satu kelompok.")->all(),
         ]);
+    }
+
+    /**
+     * Belum berlaku: hapus baris yang dibuat log (pengecualian aturan bisnis 2) dan catat di sync_deletions.
+     * Sudah berlaku: kembalikan harga sebelum perubahan dengan baris baru, berlaku sekarang.
+     */
+    private function cancelRow(BulkPriceChangeItem $item): void
+    {
+        $change = $item->bulkPriceChange;
+
+        if ($change->effective_from->isFuture()) {
+            // Model ProductPrice dan CustomerPrice menolak delete(), jadi dihapus lewat query builder. Hanya di sini.
+            DB::table('product_prices')->where('id', $item->product_price_id)->delete();
+            $this->recordDeletion('product_prices', $item->product_price_id);
+
+            foreach ($item->customer_prices as $entry) {
+                DB::table('customer_prices')->where('id', $entry['customer_price_id'])->delete();
+                $this->recordDeletion('customer_prices', (int) $entry['customer_price_id']);
+            }
+
+            $item->update(['cancelled_at' => now(), 'cancel_note' => 'Jadwal perubahan dihapus.']);
+
+            return;
+        }
+
+        $note = "Pembatalan perubahan harga massal #{$change->id}";
+        $this->products->addPrice($item->product, $item->old_sell, $item->old_cost, $note);
+
+        foreach ($item->customer_prices as $entry) {
+            $customerId = (int) $entry['customer_id'];
+
+            if ($this->latestCustomerPriceId($customerId, $item->product_id) === (int) $entry['customer_price_id']) {
+                $this->customerPrices->set($customerId, $item->product_id, (int) $entry['old'], $note);
+            }
+        }
+
+        $item->update(['cancelled_at' => now(), 'cancel_note' => 'Dikembalikan ke harga sebelum perubahan.']);
+    }
+
+    /**
+     * Id baris harga umum terakhir satu barang (termasuk yang terjadwal).
+     */
+    private function latestPriceId(int $productId): ?int
+    {
+        $id = ProductPrice::query()
+            ->where('product_id', $productId)
+            ->orderByDesc('effective_from')
+            ->orderByDesc('id')
+            ->value('id');
+
+        return $id === null ? null : (int) $id;
+    }
+
+    /**
+     * Id baris harga pelanggan terakhir untuk satu pelanggan dan satu barang (termasuk yang terjadwal).
+     */
+    private function latestCustomerPriceId(int $customerId, int $productId): ?int
+    {
+        $id = CustomerPrice::query()
+            ->where('customer_id', $customerId)
+            ->where('product_id', $productId)
+            ->orderByDesc('effective_from')
+            ->orderByDesc('id')
+            ->value('id');
+
+        return $id === null ? null : (int) $id;
+    }
+
+    /**
+     * Baris harga yang dihapus dikirim ke perangkat lewat /sync/pull. Kolom uuid berisi id baris.
+     */
+    private function recordDeletion(string $entity, int $id): void
+    {
+        SyncDeletion::create(['entity' => $entity, 'uuid' => (string) $id, 'deleted_at' => now()]);
     }
 
     /**

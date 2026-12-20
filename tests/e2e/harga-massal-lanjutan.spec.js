@@ -115,3 +115,41 @@ test('harga massal: log tersimpan dan bisa dibuka (tugas 78)', async ({ page }) 
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
     expect(overflow).toBe(false);
 });
+
+test('harga massal: batalkan dari detail log (tugas 79)', async ({ page }) => {
+    const suffix = Date.now();
+    await newProduct(page, `Batal Satu ${suffix}`, '5000');
+    await newProduct(page, `Batal Dua ${suffix}`, '6000');
+
+    await page.goto(`/products/bulk-price?q=${suffix}`);
+    await page.getByLabel(/Pilih semua \(2\)/).check();
+    await page.getByLabel('Perubahan harga jual').fill('1000');
+    await page.getByRole('button', { name: 'Lihat pratinjau' }).click();
+    await page.getByRole('button', { name: 'Simpan perubahan harga (2 barang)' }).click();
+    await page.waitForURL(/\/products$/);
+
+    await page.goto('/products/bulk-price/logs');
+    await page.locator('[data-bulk-price-log]').first().click();
+    await expect(page.getByRole('heading', { name: /Log ubah harga massal #\d+/ })).toBeVisible();
+
+    // Batalkan satu barang.
+    const satu = page.locator('[data-log-item]').filter({ hasText: `BATAL SATU ${suffix}` });
+    page.once('dialog', (dialog) => {
+        expect(dialog.message()).toBe('Batalkan perubahan harga barang ini?');
+        void dialog.accept();
+    });
+    await satu.getByRole('button', { name: 'Batalkan' }).click();
+    await expect(page.getByText(`Perubahan harga BATAL SATU ${suffix} dibatalkan.`)).toBeVisible();
+    await expect(satu.getByText('Dibatalkan', { exact: true })).toBeVisible();
+    await expect(page.getByText('Sebagian dibatalkan')).toBeVisible();
+
+    // Batalkan sisanya.
+    page.once('dialog', (dialog) => void dialog.accept());
+    await page.getByRole('button', { name: 'Batalkan semua (1 barang)' }).click();
+    await expect(page.getByText('1 barang dibatalkan.')).toBeVisible();
+    await expect(page.getByRole('button', { name: /Batalkan semua/ })).toHaveCount(0);
+
+    await page.goto(`/products?q=${suffix}`);
+    await expect(page.getByText('Rp5.000')).toBeVisible();
+    await expect(page.getByText('Rp6.000')).toBeVisible();
+});

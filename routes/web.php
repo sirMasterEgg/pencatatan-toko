@@ -53,6 +53,8 @@ Route::middleware('auth')->group(function () {
     Route::post('/products/bulk-price', [BulkPriceController::class, 'store'])->name('products.bulk-price.store');
     Route::get('/products/bulk-price/logs', [BulkPriceLogController::class, 'index'])->name('products.bulk-price.logs.index');
     Route::get('/products/bulk-price/logs/{bulkPriceChange}', [BulkPriceLogController::class, 'show'])->name('products.bulk-price.logs.show');
+    Route::post('/products/bulk-price/logs/{bulkPriceChange}/cancel', [BulkPriceLogController::class, 'cancel'])->name('products.bulk-price.logs.cancel');
+    Route::post('/products/bulk-price/logs/{bulkPriceChange}/items/{bulkPriceChangeItem}/cancel', [BulkPriceLogController::class, 'cancelItem'])->name('products.bulk-price.logs.items.cancel');
 
     Route::post('/products/bulk-action', [ProductController::class, 'bulkAction'])->name('products.bulk-action');
     Route::resource('products', ProductController::class)->except(['destroy']);

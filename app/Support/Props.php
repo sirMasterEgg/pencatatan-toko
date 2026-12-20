@@ -320,6 +320,8 @@ class Props
             'old_cost' => $item->old_cost,
             'new_cost' => $item->new_cost,
             'customer_price_count' => count($item->customer_prices),
+            'cancelled_at' => $item->cancelled_at?->format('d/m/Y H:i'),
+            'cancel_note' => $item->cancel_note,
         ];
     }
 }

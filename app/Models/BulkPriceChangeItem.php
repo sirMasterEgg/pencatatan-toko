@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 #[Fillable([
     'bulk_price_change_id', 'product_id', 'group_number', 'sell_change', 'cost_change',
     'old_sell', 'new_sell', 'old_cost', 'new_cost', 'product_price_id', 'customer_prices',
+    'cancelled_at', 'cancel_note',
 ])]
 class BulkPriceChangeItem extends Model
 {
@@ -33,6 +34,7 @@ class BulkPriceChangeItem extends Model
             'new_cost' => 'integer',
             'product_price_id' => 'integer',
             'customer_prices' => 'array',
+            'cancelled_at' => 'datetime',
         ];
     }
 

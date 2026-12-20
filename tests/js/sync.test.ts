@@ -132,6 +132,49 @@ describe('applyPull', () => {
         expect(await db.transactions.count()).toBe(0);
     });
 
+    it('baris harga yang dihapus server ikut terhapus (tugas 79)', async () => {
+        await db.productPrices.put({
+            key: 's:7',
+            id: 7,
+            product_uuid: 'p',
+            sell_price: 5000,
+            cost_price: null,
+            effective_from: '2027-01-01T08:00:00+07:00',
+            note: null,
+        });
+        await db.productPrices.put({
+            key: 's:8',
+            id: 8,
+            product_uuid: 'p',
+            sell_price: 4000,
+            cost_price: null,
+            effective_from: '2026-12-01T08:00:00+07:00',
+            note: null,
+        });
+        await db.customerPrices.put({
+            key: 's:3',
+            id: 3,
+            customer_uuid: 'c',
+            product_uuid: 'p',
+            sell_price: 4500,
+            effective_from: '2027-01-01T08:00:00+07:00',
+            note: null,
+        });
+
+        await applyPull(
+            db,
+            pull({
+                deleted: [
+                    { entity: 'product_prices', uuid: '7' },
+                    { entity: 'customer_prices', uuid: '3' },
+                ],
+            }),
+        );
+
+        expect(await db.productPrices.toCollection().primaryKeys()).toEqual(['s:8']);
+        expect(await db.customerPrices.count()).toBe(0);
+    });
+
     it('membuang transaksi lunas lebih dari 90 hari dan arsip, menyimpan yang belum lunas', async () => {
         const old = new Date(Date.now() - 120 * 86400_000).toISOString();
 
