@@ -1,5 +1,5 @@
 import { Head, useForm, usePage } from '@inertiajs/react';
-import { useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent } from 'react';
 import AppLayout from '@/layouts/app-layout';
 import { Field } from '@/components/field';
 import { RupiahInput } from '@/components/rupiah-input';
@@ -16,44 +16,259 @@ import { cn } from '@/lib/utils';
 import type { SharedProps } from '@/types';
 
 type BulkPriceProduct = { id: number; name: string; unit: string; sell_price: number; filter_text: string };
+type GroupData = { product_ids: number[]; direction: string; sell_amount: string; cost_amount: string };
 
 const words = (text: string) => text.toLowerCase().split(/\s+/).filter(Boolean);
+const emptyGroup = (): GroupData => ({ product_ids: [], direction: 'up', sell_amount: '', cost_amount: '' });
 
-// Ubah harga massal: pilih barang (tugas 19 dan 31, React sejak tugas 47).
-// Pencarian menyaring daftar di browser, jadi centang tidak hilang. "Pilih semua" hanya untuk barang yang tampil.
-export default function BulkPrice({ products, q, now }: { products: BulkPriceProduct[]; q: string; now: string }) {
-    const { errors } = usePage<SharedProps>().props;
-    const [search, setSearch] = useState(q);
+// Satu kelompok: kolom cari, daftar barang, arah, dan angka perubahan (tugas 77).
+// Pencarian menyaring daftar di browser, jadi centang tidak hilang (tugas 31). "Pilih semua" hanya untuk barang yang tampil
+// dan belum dipilih di kelompok lain.
+function GroupCard({
+    index,
+    group,
+    products,
+    owner,
+    initialSearch,
+    errors,
+    canRemove,
+    onChange,
+    onRemove,
+}: {
+    index: number;
+    group: GroupData;
+    products: BulkPriceProduct[];
+    owner: Map<number, number>;
+    initialSearch: string;
+    errors: Record<string, string>;
+    canRemove: boolean;
+    onChange: (changes: Partial<GroupData>) => void;
+    onRemove: () => void;
+}) {
+    const [search, setSearch] = useState(initialSearch);
     const [onlySelected, setOnlySelected] = useState(false);
-    const form = useForm({
-        product_ids: [] as number[],
-        direction: 'up',
-        sell_amount: '',
-        cost_amount: '',
-        effective_from: now,
-        include_customer_prices: true,
-    });
+    const number = index + 1;
+    const id = (name: string) => `group-${number}-${name}`;
+    const error = (name: string) => errors[`groups.${index}.${name}`];
 
-    const selected = new Set(form.data.product_ids);
+    const selected = new Set(group.product_ids);
+    const takenBy = (productId: number) => {
+        const other = owner.get(productId);
+
+        return other === undefined || other === index ? null : other + 1;
+    };
     const terms = words(search);
     const visible = products.filter(
         (product) =>
             terms.every((term) => product.filter_text.includes(term)) && (!onlySelected || selected.has(product.id)),
     );
     const visibleIds = visible.map((product) => product.id);
-    const checkedVisible = visibleIds.filter((id) => selected.has(id)).length;
-    const allVisibleChecked = visibleIds.length > 0 && checkedVisible === visibleIds.length;
+    const selectableIds = visibleIds.filter((productId) => takenBy(productId) === null);
+    const checkedVisible = selectableIds.filter((productId) => selected.has(productId)).length;
+    const allVisibleChecked = selectableIds.length > 0 && checkedVisible === selectableIds.length;
 
-    function toggle(id: number) {
-        form.setData(
-            'product_ids',
-            selected.has(id) ? form.data.product_ids.filter((x) => x !== id) : [...form.data.product_ids, id],
-        );
+    function toggle(productId: number) {
+        onChange({
+            product_ids: selected.has(productId)
+                ? group.product_ids.filter((x) => x !== productId)
+                : [...group.product_ids, productId],
+        });
     }
 
     function toggleVisible() {
-        const others = form.data.product_ids.filter((id) => !visibleIds.includes(id));
-        form.setData('product_ids', allVisibleChecked ? others : [...others, ...visibleIds]);
+        const others = group.product_ids.filter((productId) => !selectableIds.includes(productId));
+        onChange({ product_ids: allVisibleChecked ? others : [...others, ...selectableIds] });
+    }
+
+    return (
+        <Card className="mb-3" data-group={number}>
+            <CardContent>
+                <div className="mb-3 flex items-center justify-between gap-2">
+                    <h2 className="font-semibold">Kelompok {number}</h2>
+                    {canRemove && (
+                        <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            className="text-destructive"
+                            onClick={onRemove}
+                        >
+                            Hapus kelompok
+                        </Button>
+                    )}
+                </div>
+                {error('product_ids') && (
+                    <Alert variant="destructive" className="mb-3">
+                        {error('product_ids')}
+                    </Alert>
+                )}
+
+                {/* Tablet dan laptop: daftar barang di kiri, isian perubahan di kanan. */}
+                <div className="md:grid md:grid-cols-[minmax(0,1fr)_16rem] md:items-start md:gap-x-4 xl:grid-cols-[minmax(0,1fr)_19rem] xl:gap-x-6">
+                    <div className="mb-3">
+                        <Input
+                            type="search"
+                            className="mb-3"
+                            placeholder="Cari nama atau kode"
+                            aria-label="Cari"
+                            autoComplete="off"
+                            value={search}
+                            onChange={(e) => setSearch(e.target.value)}
+                            // Enter di kolom cari tidak mengirim form pratinjau.
+                            onKeyDown={(e) => {
+                                if (e.key === 'Enter') e.preventDefault();
+                            }}
+                        />
+                        <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                            <div className="flex items-center gap-2">
+                                <Checkbox
+                                    id={id('check-all')}
+                                    checked={allVisibleChecked}
+                                    ref={(el) => {
+                                        if (el) el.indeterminate = checkedVisible > 0 && !allVisibleChecked;
+                                    }}
+                                    onChange={toggleVisible}
+                                />
+                                <Label htmlFor={id('check-all')} className="font-semibold">
+                                    Pilih semua ({selectableIds.length})
+                                </Label>
+                            </div>
+                            <Badge data-selected-count>{selected.size} barang dipilih</Badge>
+                        </div>
+                        <div className="mb-2 flex items-center gap-2">
+                            <Checkbox
+                                id={id('only-selected')}
+                                role="switch"
+                                checked={onlySelected}
+                                onChange={(e) => setOnlySelected(e.target.checked)}
+                            />
+                            <Label htmlFor={id('only-selected')}>Tampilkan hanya yang dipilih</Label>
+                        </div>
+                        <div className="max-h-[60vh] divide-y overflow-y-auto rounded-md border">
+                            {products.map((product) => {
+                                const other = takenBy(product.id);
+
+                                return (
+                                    <label
+                                        key={product.id}
+                                        className={cn(
+                                            'flex items-start gap-2 p-2',
+                                            !visibleIds.includes(product.id) && 'hidden',
+                                            other !== null && 'opacity-50',
+                                        )}
+                                    >
+                                        <Checkbox
+                                            className="mt-1"
+                                            name="product_ids[]"
+                                            value={product.id}
+                                            checked={selected.has(product.id)}
+                                            disabled={other !== null}
+                                            onChange={() => toggle(product.id)}
+                                        />
+                                        <span className="flex-1">
+                                            <span className="font-semibold">{product.name}</span>{' '}
+                                            <small className="text-muted-foreground">({product.unit})</small>
+                                            {other !== null && (
+                                                <small className="ml-1 text-muted-foreground">Kelompok {other}</small>
+                                            )}
+                                        </span>
+                                        <span>{rupiah(product.sell_price)}</span>
+                                    </label>
+                                );
+                            })}
+                        </div>
+                        {visible.length === 0 && (
+                            <p className="mt-2 text-muted-foreground">Tidak ada barang yang cocok.</p>
+                        )}
+                    </div>
+
+                    <div className="grid gap-3">
+                        <Field id={id('direction')} label="Arah perubahan" error={error('direction')}>
+                            <NativeSelect
+                                id={id('direction')}
+                                value={group.direction}
+                                onChange={(e) => onChange({ direction: e.target.value })}
+                            >
+                                <option value="up">Naik</option>
+                                <option value="down">Turun</option>
+                            </NativeSelect>
+                        </Field>
+                        <Field
+                            id={id('sell_amount')}
+                            label="Perubahan harga jual"
+                            error={error('sell_amount')}
+                            hint="Kosongkan jika harga jual tetap."
+                        >
+                            <RupiahInput
+                                id={id('sell_amount')}
+                                value={group.sell_amount}
+                                onValueChange={(value) => onChange({ sell_amount: value })}
+                                aria-invalid={!!error('sell_amount')}
+                            />
+                        </Field>
+                        <Field
+                            id={id('cost_amount')}
+                            label="Perubahan harga modal"
+                            error={error('cost_amount')}
+                            hint="Kosongkan jika harga modal tetap."
+                        >
+                            <RupiahInput
+                                id={id('cost_amount')}
+                                value={group.cost_amount}
+                                onValueChange={(value) => onChange({ cost_amount: value })}
+                            />
+                        </Field>
+                    </div>
+                </div>
+            </CardContent>
+        </Card>
+    );
+}
+
+// Ubah harga massal: pilih barang per kelompok (tugas 19, 31, 76, 77; React sejak tugas 47).
+export default function BulkPrice({
+    products,
+    q,
+    now,
+    maxGroups,
+}: {
+    products: BulkPriceProduct[];
+    q: string;
+    now: string;
+    maxGroups: number;
+}) {
+    const { errors } = usePage<SharedProps>().props;
+    const form = useForm({
+        groups: [emptyGroup()],
+        effective_from: now,
+        include_customer_prices: true,
+    });
+    // Kunci tetap per kartu, agar isi kolom cari tidak pindah ke kartu lain saat satu kelompok dihapus.
+    const nextKey = useRef(2);
+    const [keys, setKeys] = useState([1]);
+
+    // Barang mana dipilih di kelompok mana (indeks mulai 0).
+    const owner = new Map<number, number>();
+    form.data.groups.forEach((group, index) => group.product_ids.forEach((productId) => owner.set(productId, index)));
+
+    function updateGroup(index: number, changes: Partial<GroupData>) {
+        form.setData(
+            'groups',
+            form.data.groups.map((group, i) => (i === index ? { ...group, ...changes } : group)),
+        );
+    }
+
+    function addGroup() {
+        form.setData('groups', [...form.data.groups, emptyGroup()]);
+        setKeys([...keys, nextKey.current++]);
+    }
+
+    function removeGroup(index: number) {
+        form.setData(
+            'groups',
+            form.data.groups.filter((_, i) => i !== index),
+        );
+        setKeys(keys.filter((_, i) => i !== index));
     }
 
     function submit(event: FormEvent) {
@@ -61,8 +276,8 @@ export default function BulkPrice({ products, q, now }: { products: BulkPricePro
         form.post('/products/bulk-price/preview');
     }
 
-    const productErrors = Object.entries(errors)
-        .filter(([key]) => key === 'product_ids' || key.startsWith('product_ids.'))
+    const pageErrors = Object.entries(errors)
+        .filter(([key]) => key === 'groups' || key === 'product_ids' || key.startsWith('product_ids.'))
         .map(([, message]) => message);
 
     return (
@@ -70,9 +285,9 @@ export default function BulkPrice({ products, q, now }: { products: BulkPricePro
             <Head title="Ubah harga massal" />
             <h1 className="mb-3 text-2xl font-semibold">Ubah harga massal</h1>
 
-            {productErrors.length > 0 && (
+            {pageErrors.length > 0 && (
                 <Alert variant="destructive" className="mb-3">
-                    {productErrors.map((message) => (
+                    {pageErrors.map((message) => (
                         <div key={message}>{message}</div>
                     ))}
                 </Alert>
@@ -81,141 +296,57 @@ export default function BulkPrice({ products, q, now }: { products: BulkPricePro
             {products.length === 0 ? (
                 <p className="text-muted-foreground">Belum ada barang yang punya harga.</p>
             ) : (
-                <>
-                    {/* Di luar form: Enter di kolom cari tidak mengirim form pratinjau. */}
-                    <Input
-                        type="search"
-                        className="mb-3 md:max-w-md"
-                        placeholder="Cari nama atau kode"
-                        aria-label="Cari"
-                        autoComplete="off"
-                        value={search}
-                        onChange={(e) => setSearch(e.target.value)}
-                    />
+                <form onSubmit={submit}>
+                    {form.data.groups.map((group, index) => (
+                        <GroupCard
+                            key={keys[index]}
+                            index={index}
+                            group={group}
+                            products={products}
+                            owner={owner}
+                            initialSearch={keys[index] === 1 ? q : ''}
+                            errors={errors}
+                            canRemove={form.data.groups.length > 1}
+                            onChange={(changes) => updateGroup(index, changes)}
+                            onRemove={() => removeGroup(index)}
+                        />
+                    ))}
 
-                    {/* Tablet dan laptop (tugas 64): daftar barang di kiri, isian perubahan menempel di kanan. */}
-                    <form
-                        onSubmit={submit}
-                        className="md:grid md:grid-cols-[minmax(0,1fr)_18rem] md:items-start md:gap-x-4 xl:grid-cols-[minmax(0,1fr)_21rem] xl:gap-x-6"
+                    <Button
+                        type="button"
+                        variant="outline"
+                        className="mb-3 w-full md:w-auto"
+                        onClick={addGroup}
+                        disabled={form.data.groups.length >= maxGroups}
                     >
-                        <Card className="mb-3">
-                            <CardContent>
-                                <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-                                    <div className="flex items-center gap-2">
-                                        <Checkbox
-                                            id="check-all"
-                                            checked={allVisibleChecked}
-                                            ref={(el) => {
-                                                if (el) el.indeterminate = checkedVisible > 0 && !allVisibleChecked;
-                                            }}
-                                            onChange={toggleVisible}
-                                        />
-                                        <Label htmlFor="check-all" className="font-semibold">
-                                            Pilih semua ({visible.length})
-                                        </Label>
-                                    </div>
-                                    <Badge data-selected-count>{selected.size} barang dipilih</Badge>
-                                </div>
-                                <div className="mb-2 flex items-center gap-2">
-                                    <Checkbox
-                                        id="only-selected"
-                                        role="switch"
-                                        checked={onlySelected}
-                                        onChange={(e) => setOnlySelected(e.target.checked)}
-                                    />
-                                    <Label htmlFor="only-selected">Tampilkan hanya yang dipilih</Label>
-                                </div>
-                                <div className="divide-y rounded-md border">
-                                    {products.map((product) => (
-                                        <label
-                                            key={product.id}
-                                            className={cn(
-                                                'flex items-start gap-2 p-2',
-                                                !visibleIds.includes(product.id) && 'hidden',
-                                            )}
-                                        >
-                                            <Checkbox
-                                                className="mt-1"
-                                                name="product_ids[]"
-                                                value={product.id}
-                                                checked={selected.has(product.id)}
-                                                onChange={() => toggle(product.id)}
-                                            />
-                                            <span className="flex-1">
-                                                <span className="font-semibold">{product.name}</span>{' '}
-                                                <small className="text-muted-foreground">({product.unit})</small>
-                                            </span>
-                                            <span>{rupiah(product.sell_price)}</span>
-                                        </label>
-                                    ))}
-                                </div>
-                                {visible.length === 0 && (
-                                    <p className="mt-2 text-muted-foreground">Tidak ada barang yang cocok.</p>
-                                )}
-                            </CardContent>
-                        </Card>
+                        + Tambah kelompok
+                    </Button>
 
-                        <Card className="mb-3 md:sticky md:top-16">
-                            <CardContent className="grid gap-3">
-                                <Field id="direction" label="Arah perubahan" error={form.errors.direction}>
-                                    <NativeSelect
-                                        id="direction"
-                                        value={form.data.direction}
-                                        onChange={(e) => form.setData('direction', e.target.value)}
-                                    >
-                                        <option value="up">Naik</option>
-                                        <option value="down">Turun</option>
-                                    </NativeSelect>
-                                </Field>
-                                <Field
-                                    id="sell_amount"
-                                    label="Perubahan harga jual"
-                                    error={form.errors.sell_amount}
-                                    hint="Kosongkan jika harga jual tetap."
-                                >
-                                    <RupiahInput
-                                        id="sell_amount"
-                                        value={form.data.sell_amount}
-                                        onValueChange={(value) => form.setData('sell_amount', value)}
-                                        aria-invalid={!!form.errors.sell_amount}
-                                    />
-                                </Field>
-                                <Field
-                                    id="cost_amount"
-                                    label="Perubahan harga modal"
-                                    error={form.errors.cost_amount}
-                                    hint="Kosongkan jika harga modal tetap."
-                                >
-                                    <RupiahInput
-                                        id="cost_amount"
-                                        value={form.data.cost_amount}
-                                        onValueChange={(value) => form.setData('cost_amount', value)}
-                                    />
-                                </Field>
-                                <Field id="effective_from" label="Berlaku mulai" error={form.errors.effective_from}>
-                                    <Input
-                                        id="effective_from"
-                                        type="datetime-local"
-                                        value={form.data.effective_from}
-                                        onChange={(e) => form.setData('effective_from', e.target.value)}
-                                        required
-                                    />
-                                </Field>
-                                <div className="flex items-center gap-2">
-                                    <Checkbox
-                                        id="include_customer_prices"
-                                        checked={form.data.include_customer_prices}
-                                        onChange={(e) => form.setData('include_customer_prices', e.target.checked)}
-                                    />
-                                    <Label htmlFor="include_customer_prices">Ubah juga harga pelanggan</Label>
-                                </div>
-                                <Button type="submit" disabled={form.processing}>
-                                    Lihat pratinjau
-                                </Button>
-                            </CardContent>
-                        </Card>
-                    </form>
-                </>
+                    <Card className="mb-3">
+                        <CardContent className="grid gap-3 md:grid-cols-[minmax(0,1fr)_auto] md:items-end">
+                            <Field id="effective_from" label="Berlaku mulai" error={form.errors.effective_from}>
+                                <Input
+                                    id="effective_from"
+                                    type="datetime-local"
+                                    value={form.data.effective_from}
+                                    onChange={(e) => form.setData('effective_from', e.target.value)}
+                                    required
+                                />
+                            </Field>
+                            <div className="flex items-center gap-2 md:h-9">
+                                <Checkbox
+                                    id="include_customer_prices"
+                                    checked={form.data.include_customer_prices}
+                                    onChange={(e) => form.setData('include_customer_prices', e.target.checked)}
+                                />
+                                <Label htmlFor="include_customer_prices">Ubah juga harga pelanggan</Label>
+                            </div>
+                            <Button type="submit" disabled={form.processing} className="md:col-span-2">
+                                Lihat pratinjau
+                            </Button>
+                        </CardContent>
+                    </Card>
+                </form>
             )}
         </AppLayout>
     );

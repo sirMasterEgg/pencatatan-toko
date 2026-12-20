@@ -35,3 +35,57 @@ test('harga massal: harga jual kosong, hanya harga modal yang berubah (tugas 76)
     await page.waitForURL(/\/products$/);
     await expect(page.getByText('Harga 1 barang berhasil diubah.')).toBeVisible();
 });
+
+test('harga massal: dua kelompok dengan angka berbeda (tugas 77)', async ({ page }) => {
+    const suffix = Date.now();
+    await newProduct(page, `Grup Minyak ${suffix}`, '18000');
+    await newProduct(page, `Grup Gula ${suffix}`, '16000');
+
+    await page.goto('/products/bulk-price');
+    const first = page.locator('[data-group="1"]');
+    await first.getByPlaceholder('Cari nama atau kode').fill(`minyak ${suffix}`);
+    await first.getByLabel(new RegExp(`Grup Minyak ${suffix}`, 'i')).check();
+    await first.getByLabel('Perubahan harga jual').fill('1000');
+
+    await page.getByRole('button', { name: '+ Tambah kelompok' }).click();
+    const second = page.locator('[data-group="2"]');
+    await expect(second.getByRole('heading', { name: 'Kelompok 2' })).toBeVisible();
+
+    // Barang yang sudah di kelompok 1 tidak bisa dicentang di kelompok 2.
+    await second.getByPlaceholder('Cari nama atau kode').fill(String(suffix));
+    await expect(second.getByLabel(new RegExp(`Grup Minyak ${suffix}`, 'i'))).toBeDisabled();
+    await expect(second.getByText('Kelompok 1', { exact: true })).toBeVisible();
+    await expect(second.getByLabel(/Pilih semua \(1\)/)).toBeVisible();
+
+    await second.getByLabel(new RegExp(`Grup Gula ${suffix}`, 'i')).check();
+    await second.getByLabel('Perubahan harga jual').fill('500');
+
+    // Enter di kolom cari tidak mengirim form.
+    await second.getByPlaceholder('Cari nama atau kode').press('Enter');
+    await expect(page.getByRole('heading', { name: 'Ubah harga massal' })).toBeVisible();
+
+    await page.getByRole('button', { name: 'Lihat pratinjau' }).click();
+    await expect(page.getByRole('heading', { name: 'Pratinjau perubahan harga' })).toBeVisible();
+    await expect(page.locator('[data-preview-group="1"]')).toContainText('Harga jual naik Rp1.000.');
+    await expect(page.locator('[data-preview-group="1"]')).toContainText('Rp19.000');
+    await expect(page.locator('[data-preview-group="2"]')).toContainText('Harga jual naik Rp500.');
+    await expect(page.locator('[data-preview-group="2"]')).toContainText('Rp16.500');
+
+    await page.getByRole('button', { name: 'Simpan perubahan harga (2 barang)' }).click();
+    await page.waitForURL(/\/products$/);
+    await expect(page.getByText('Harga 2 barang berhasil diubah.')).toBeVisible();
+
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+    expect(overflow).toBe(false);
+});
+
+test('harga massal: hapus kelompok (tugas 77)', async ({ page }) => {
+    await newProduct(page, `Hapus Grup ${Date.now()}`, '1000');
+    await page.goto('/products/bulk-price');
+    await expect(page.getByRole('button', { name: 'Hapus kelompok' })).toHaveCount(0);
+    await page.getByRole('button', { name: '+ Tambah kelompok' }).click();
+    await expect(page.getByRole('button', { name: 'Hapus kelompok' })).toHaveCount(2);
+    await page.locator('[data-group="2"]').getByRole('button', { name: 'Hapus kelompok' }).click();
+    await expect(page.locator('[data-group="2"]')).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Hapus kelompok' })).toHaveCount(0);
+});

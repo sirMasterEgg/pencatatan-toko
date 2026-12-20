@@ -26,15 +26,18 @@ class BulkPricePageTest extends TestCase
         ProductPrice::factory()->for($gula)->create(['sell_price' => 18000, 'cost_price' => null, 'effective_from' => now()->subDay()]);
 
         $input = $this->post('/products/bulk-price/preview', [
-            'product_ids' => [(string) $gula->id],
-            'direction' => 'down',
-            'sell_amount' => '2.000',
-            'cost_amount' => '',
+            'groups' => [[
+                'product_ids' => [(string) $gula->id],
+                'direction' => 'down',
+                'sell_amount' => '2.000',
+                'cost_amount' => '',
+            ]],
             'effective_from' => now()->format('Y-m-d\TH:i'),
             'include_customer_prices' => false,
         ])->assertOk()->inertiaProps('input');
 
-        $this->assertSame('', $input['cost_amount']);
+        $this->assertSame('', $input['groups'][0]['cost_amount']);
+        $this->assertSame([$gula->id], $input['groups'][0]['product_ids']);
         $this->assertFalse($input['include_customer_prices']);
 
         // Halaman pratinjau mengirim ulang "input" persis seperti yang diterimanya.
@@ -61,9 +64,7 @@ class BulkPricePageTest extends TestCase
         $future = now()->addDays(2)->setTime(8, 0);
 
         $this->post('/products/bulk-price/preview', [
-            'product_ids' => [$gula->id],
-            'direction' => 'up',
-            'sell_amount' => '500',
+            'groups' => [['product_ids' => [$gula->id], 'direction' => 'up', 'sell_amount' => '500']],
             'effective_from' => $future->format('Y-m-d\TH:i'),
         ])->assertInertia(fn (Assert $page) => $page->where('effectiveFrom', $future->format('d/m/Y H:i')));
     }

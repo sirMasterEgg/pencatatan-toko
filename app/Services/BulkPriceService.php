@@ -17,49 +17,21 @@ class BulkPriceService
     ) {}
 
     /**
-     * Hitung harga lama dan baru untuk setiap barang terpilih, tanpa menyimpan apa pun.
+     * Hitung harga lama dan baru untuk setiap kelompok, tanpa menyimpan apa pun (tugas 77).
      * Barang yang tidak aktif, belum punya harga, atau harganya tidak berubah dilewati.
-     * $sellChange null berarti harga jual tetap dan harga pelanggan tidak ikut berubah (tugas 76).
+     * sell_change null berarti harga jual tetap dan harga pelanggan tidak ikut berubah (tugas 76).
      *
-     * @param  array<int>  $productIds
-     * @return array<int, array{product: Product, old_sell: int, new_sell: int, old_cost: ?int, new_cost: ?int, customer_prices: array<int, array{old: int, new: int}>}>
+     * @param  array<int, array{product_ids: array<int>, sell_change: ?int, cost_change: ?int}>  $groups
+     * @return array<int, array{group: int, sell_change: ?int, cost_change: ?int, product: Product, old_sell: int, new_sell: int, old_cost: ?int, new_cost: ?int, customer_prices: array<int, array{old: int, new: int}>}>
      */
-    public function preview(array $productIds, ?int $sellChange, ?int $costChange, CarbonInterface $effectiveFrom, bool $includeCustomerPrices): array
+    public function preview(array $groups, CarbonInterface $effectiveFrom, bool $includeCustomerPrices): array
     {
+        $this->assertDistinct($groups);
         $effectiveFrom = $this->notInPast($effectiveFrom);
         $rows = [];
 
-        $products = Product::selectable()->whereKey($productIds)->orderBy('name')->get();
-
-        foreach ($products as $product) {
-            $base = $this->priceAt($product, $effectiveFrom);
-
-            if ($base === null) {
-                continue;
-            }
-
-            $newSell = $sellChange === null ? $base->sell_price : $base->sell_price + $sellChange;
-            $newCost = $base->cost_price === null || $costChange === null ? $base->cost_price : $base->cost_price + $costChange;
-
-            if ($newSell === $base->sell_price && $newCost === $base->cost_price) {
-                continue;
-            }
-
-            $customerPrices = [];
-            if ($includeCustomerPrices && $sellChange !== null) {
-                foreach ($this->customerPrices->activeForProduct($product->id, $effectiveFrom) as $customerId => $price) {
-                    $customerPrices[$customerId] = ['old' => $price, 'new' => $price + $sellChange];
-                }
-            }
-
-            $rows[] = [
-                'product' => $product,
-                'old_sell' => $base->sell_price,
-                'new_sell' => $newSell,
-                'old_cost' => $base->cost_price,
-                'new_cost' => $newCost,
-                'customer_prices' => $customerPrices,
-            ];
+        foreach (array_values($groups) as $index => $group) {
+            $rows = [...$rows, ...$this->rowsFor($index + 1, $group, $effectiveFrom, $includeCustomerPrices)];
         }
 
         return $rows;
@@ -107,18 +79,19 @@ class BulkPriceService
     }
 
     /**
-     * Simpan perubahan harga. Mengembalikan jumlah barang yang harganya diubah.
+     * Simpan perubahan harga semua kelompok sekaligus. Mengembalikan jumlah barang yang harganya diubah.
+     *
+     * @param  array<int, array{product_ids: array<int>, sell_change: ?int, cost_change: ?int}>  $groups
      */
-    public function apply(array $productIds, ?int $sellChange, ?int $costChange, CarbonInterface $effectiveFrom, bool $includeCustomerPrices): int
+    public function apply(array $groups, CarbonInterface $effectiveFrom, bool $includeCustomerPrices): int
     {
         $effectiveFrom = $this->notInPast($effectiveFrom);
-        $rows = $this->preview($productIds, $sellChange, $costChange, $effectiveFrom, $includeCustomerPrices);
+        $rows = $this->preview($groups, $effectiveFrom, $includeCustomerPrices);
         $this->assertValid($rows);
 
-        $note = $this->note($sellChange, $costChange);
-
-        DB::transaction(function () use ($rows, $note, $effectiveFrom) {
+        DB::transaction(function () use ($rows, $effectiveFrom) {
             foreach ($rows as $row) {
+                $note = $this->note($row['sell_change'], $row['cost_change']);
                 $this->products->addPrice($row['product'], $row['new_sell'], $row['new_cost'], $note, null, $effectiveFrom);
 
                 foreach ($row['customer_prices'] as $customerId => $price) {
@@ -128,6 +101,78 @@ class BulkPriceService
         });
 
         return count($rows);
+    }
+
+    /**
+     * Baris pratinjau untuk satu kelompok, urut nama barang.
+     *
+     * @param  array{product_ids: array<int>, sell_change: ?int, cost_change: ?int}  $group
+     * @return array<int, array{group: int, sell_change: ?int, cost_change: ?int, product: Product, old_sell: int, new_sell: int, old_cost: ?int, new_cost: ?int, customer_prices: array<int, array{old: int, new: int}>}>
+     */
+    private function rowsFor(int $number, array $group, CarbonInterface $effectiveFrom, bool $includeCustomerPrices): array
+    {
+        $sellChange = $group['sell_change'];
+        $costChange = $group['cost_change'];
+        $rows = [];
+
+        $products = Product::selectable()->whereKey($group['product_ids'])->orderBy('name')->get();
+
+        foreach ($products as $product) {
+            $base = $this->priceAt($product, $effectiveFrom);
+
+            if ($base === null) {
+                continue;
+            }
+
+            $newSell = $sellChange === null ? $base->sell_price : $base->sell_price + $sellChange;
+            $newCost = $base->cost_price === null || $costChange === null ? $base->cost_price : $base->cost_price + $costChange;
+
+            if ($newSell === $base->sell_price && $newCost === $base->cost_price) {
+                continue;
+            }
+
+            $customerPrices = [];
+            if ($includeCustomerPrices && $sellChange !== null) {
+                foreach ($this->customerPrices->activeForProduct($product->id, $effectiveFrom) as $customerId => $price) {
+                    $customerPrices[$customerId] = ['old' => $price, 'new' => $price + $sellChange];
+                }
+            }
+
+            $rows[] = [
+                'group' => $number,
+                'sell_change' => $sellChange,
+                'cost_change' => $costChange,
+                'product' => $product,
+                'old_sell' => $base->sell_price,
+                'new_sell' => $newSell,
+                'old_cost' => $base->cost_price,
+                'new_cost' => $newCost,
+                'customer_prices' => $customerPrices,
+            ];
+        }
+
+        return $rows;
+    }
+
+    /**
+     * Satu barang hanya boleh ada di satu kelompok (tugas 77).
+     *
+     * @param  array<int, array{product_ids: array<int>, sell_change: ?int, cost_change: ?int}>  $groups
+     */
+    private function assertDistinct(array $groups): void
+    {
+        $ids = array_merge(...array_map(fn (array $group) => $group['product_ids'], array_values($groups)));
+        $duplicates = array_keys(array_filter(array_count_values($ids), fn (int $count) => $count > 1));
+
+        if ($duplicates === []) {
+            return;
+        }
+
+        $names = Product::whereKey($duplicates)->orderBy('name')->pluck('name');
+
+        throw ValidationException::withMessages([
+            'product_ids' => $names->map(fn (string $name) => "{$name} dipilih di lebih dari satu kelompok.")->all(),
+        ]);
     }
 
     /**
