@@ -204,7 +204,8 @@ class CustomerPriceTest extends TestCase
                 ->where('priceHistory.0.product_name', 'GULA')
                 ->where('priceHistory.0.sell_price', 17000)
                 ->where('priceHistory.0.note', 'Langganan')
-                ->where('selectableProducts.0.id', $gula->id));
+                ->where('selectableProducts.0.id', $gula->id)
+                ->has('selectableProducts.0.code'));
     }
 
     public function test_customer_page_without_special_price(): void

@@ -10,7 +10,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
-import { NativeSelect } from '@/components/ui/native-select';
+import { ProductPicker } from '@/components/product-picker';
 import { useLiveQuery } from '@/hooks/use-live-query';
 import { addProductPrice, saveCustomer, saveProduct, setCustomerPrice, type FieldErrors } from '@/lib/catalog-save';
 import { db } from '@/lib/db';
@@ -477,18 +477,18 @@ export function LocalCustomerDetail({ uuid, nav }: { uuid: string; nav: OfflineN
                     )}
                     <form onSubmit={submit} className="grid gap-3">
                         <Field id="product_uuid" label="Barang" error={errors.product_uuid}>
-                            <NativeSelect
+                            <ProductPicker
                                 id="product_uuid"
+                                products={products.map((product) => ({
+                                    key: product.uuid,
+                                    name: product.name,
+                                    unit: product.unit,
+                                    code: product.code,
+                                }))}
                                 value={form.product_uuid}
-                                onChange={(e) => setForm({ ...form, product_uuid: e.target.value })}
-                            >
-                                <option value="">Pilih barang</option>
-                                {products.map((product) => (
-                                    <option key={product.uuid} value={product.uuid}>
-                                        {product.name} ({product.unit})
-                                    </option>
-                                ))}
-                            </NativeSelect>
+                                onChange={(key) => setForm({ ...form, product_uuid: key })}
+                                invalid={!!errors.product_uuid}
+                            />
                         </Field>
                         <Field id="special_sell_price" label="Harga pelanggan" error={errors.sell_price}>
                             <RupiahInput

@@ -275,6 +275,11 @@ export async function applyPull(db: LocalDatabase, data: PullResponse, now = new
                     await db.customers.delete(row.uuid);
                 } else if (row.entity === 'products') {
                     await db.products.delete(row.uuid);
+                } else if (row.entity === 'product_prices') {
+                    // Harga terjadwal yang dibatalkan di server (tugas 79). uuid berisi id baris server.
+                    await db.productPrices.delete(`s:${row.uuid}`);
+                } else if (row.entity === 'customer_prices') {
+                    await db.customerPrices.delete(`s:${row.uuid}`);
                 }
             }
 

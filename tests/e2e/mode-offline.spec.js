@@ -44,7 +44,8 @@ test('mode offline: tambah barang, pelanggan, dan transaksi tanpa internet', asy
     await page.getByLabel('Nomor HP').fill('0899-' + String(suffix).slice(-7));
     await page.getByRole('button', { name: 'Simpan', exact: true }).click();
     await expect(page.getByRole('heading', { name: customer.toUpperCase() })).toBeVisible();
-    await page.getByLabel('Barang', { exact: true }).selectOption({ label: `${product.toUpperCase()} (pcs)` });
+    await page.getByLabel('Barang', { exact: true }).fill(product);
+    await page.getByRole('button', { name: `${product.toUpperCase()} (pcs)`, exact: true }).click();
     await page.getByLabel('Harga pelanggan').fill('6500');
     await page.getByRole('button', { name: 'Simpan harga khusus' }).click();
     await expect(page.locator('[data-special-price]')).toHaveCount(1);

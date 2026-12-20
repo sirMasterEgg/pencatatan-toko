@@ -4,6 +4,8 @@ namespace App\Support;
 
 use App\Enums\PaymentStatus;
 use App\Enums\SaleType;
+use App\Models\BulkPriceChange;
+use App\Models\BulkPriceChangeItem;
 use App\Models\Customer;
 use App\Models\CustomerPrice;
 use App\Models\Product;
@@ -277,5 +279,53 @@ class Props
     public static function paymentStatuses(): array
     {
         return collect(PaymentStatus::cases())->map(fn (PaymentStatus $status) => ['value' => $status->value, 'label' => $status->label()])->all();
+    }
+
+    /**
+     * Ringkasan satu log ubah harga massal (tugas 78). Butuh relasi items sudah dimuat.
+     *
+     * @return array<string, mixed>
+     */
+    public static function bulkPriceChange(BulkPriceChange $change): array
+    {
+        return [
+            'id' => $change->id,
+            'created_at' => $change->created_at?->format('d/m/Y H:i'),
+            'effective_from' => $change->effective_from->format('d/m/Y H:i'),
+            'include_customer_prices' => $change->include_customer_prices,
+            'product_count' => $change->product_count,
+            'status' => $change->status(),
+            'status_label' => $change->statusLabel(),
+            'groups' => $change->items->groupBy('group_number')->sortKeys()
+                ->map(fn ($items, $number) => [
+                    'number' => (int) $number,
+                    'sell_change' => $items->first()->sell_change,
+                    'cost_change' => $items->first()->cost_change,
+                    'count' => $items->count(),
+                ])->values()->all(),
+        ];
+    }
+
+    /**
+     * Satu barang di detail log ubah harga massal (tugas 78). Butuh relasi product sudah dimuat.
+     *
+     * @return array<string, mixed>
+     */
+    public static function bulkPriceChangeItem(BulkPriceChangeItem $item): array
+    {
+        return [
+            'id' => $item->id,
+            'group' => $item->group_number,
+            'product_id' => $item->product_id,
+            'name' => $item->product->name,
+            'unit' => $item->product->unit,
+            'old_sell' => $item->old_sell,
+            'new_sell' => $item->new_sell,
+            'old_cost' => $item->old_cost,
+            'new_cost' => $item->new_cost,
+            'customer_price_count' => count($item->customer_prices),
+            'cancelled_at' => $item->cancelled_at?->format('d/m/Y H:i'),
+            'cancel_note' => $item->cancel_note,
+        ];
     }
 }

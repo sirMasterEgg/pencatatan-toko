@@ -105,9 +105,7 @@ class LimitsAndServerErrorTest extends TestCase
     public function test_bulk_price_change_cannot_pass_the_limit(): void
     {
         $this->post('/products/bulk-price', [
-            'product_ids' => [$this->gula->id],
-            'direction' => 'up',
-            'sell_amount' => '999.999.999',
+            'groups' => [['product_ids' => [$this->gula->id], 'direction' => 'up', 'sell_amount' => '999.999.999']],
             'effective_from' => now()->format('Y-m-d\TH:i'),
         ])->assertSessionHasErrors(['product_ids' => 'Harga jual GULA akan melebihi Rp999.999.999.']);
 

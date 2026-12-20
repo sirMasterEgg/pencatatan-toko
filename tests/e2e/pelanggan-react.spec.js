@@ -38,9 +38,8 @@ test('pelanggan React: tambah, cari, harga khusus, dan hentikan', async ({ page 
     await expect(page.getByText('Belum ada harga khusus.')).toBeVisible();
 
     // Harga khusus untuk barang tadi, lalu dihentikan.
-    await page
-        .getByLabel('Barang', { exact: true })
-        .selectOption({ label: `${product.toUpperCase()} (pcs) - Rp5.000` });
+    await page.getByLabel('Barang', { exact: true }).fill(product);
+    await page.getByRole('button', { name: `${product.toUpperCase()} (pcs) - Rp5.000` }).click();
     await page.getByLabel('Harga pelanggan').fill('4321');
     await expect(page.getByLabel('Harga pelanggan')).toHaveValue('4.321');
     await page.getByRole('button', { name: 'Simpan harga khusus' }).click();
