@@ -225,6 +225,10 @@ Semua rute selain login wajib memakai middleware `auth`.
 | GET | `/products/bulk-price` | `products.bulk-price.create` | 19 |
 | POST | `/products/bulk-price/preview` | `products.bulk-price.preview` | 19 |
 | POST | `/products/bulk-price` | `products.bulk-price.store` | 19 |
+| GET | `/products/bulk-price/logs` | `products.bulk-price.logs.index` | 78 |
+| GET | `/products/bulk-price/logs/{bulkPriceChange}` | `products.bulk-price.logs.show` | 78 |
+| POST | `/products/bulk-price/logs/{bulkPriceChange}/cancel` | `products.bulk-price.logs.cancel` | 79 |
+| POST | `/products/bulk-price/logs/{bulkPriceChange}/items/{bulkPriceChangeItem}/cancel` | `products.bulk-price.logs.items.cancel` | 79 |
 | GET | `/products/create` | `products.create` | 04 |
 | POST | `/products` | `products.store` | 04 |
 | GET | `/products/{product}` | `products.show` | 04 |
@@ -254,7 +258,7 @@ Semua rute selain login wajib memakai middleware `auth`.
 | POST | `/transactions/{transaction}/payment-status` | `transactions.payment-status` | 08 |
 | GET | `/reports/daily` | `reports.daily` | 09 |
 
-Rute `/transactions/create` dan `/transactions/bulk` harus didaftarkan sebelum `/transactions/{transaction}`. Rute `/products/bulk-price` dan `/products/bulk-action` harus didaftarkan sebelum `Route::resource('products', ...)`.
+Rute `/transactions/create` dan `/transactions/bulk` harus didaftarkan sebelum `/transactions/{transaction}`. Rute `/products/bulk-price` (termasuk `/products/bulk-price/logs...` sejak tugas 78) dan `/products/bulk-action` harus didaftarkan sebelum `Route::resource('products', ...)`.
 
 ## 10. Struktur folder
 

@@ -4,11 +4,12 @@ Aplikasi pencatatan penjualan untuk satu toko kecil, dipakai pemilik lewat HP. P
 
 ## Cara kerja di proyek ini
 
-- Pekerjaan dibagi menjadi file tugas di `docs/instruksi/`, bernomor `01` sampai `75`. Kerjakan satu file tugas dalam satu waktu, sesuai urutan.
+- Pekerjaan dibagi menjadi file tugas di `docs/instruksi/`, bernomor `01` sampai `80`. Kerjakan satu file tugas dalam satu waktu, sesuai urutan.
 - Sebelum mengerjakan tugas, baca `docs/instruksi/00-aturan-umum.md`. File itu memuat kamus istilah lengkap dan daftar semua rute.
 - Untuk tugas 43 sampai 60 (migrasi ke Inertia + React + TypeScript + Tailwind/shadcn, PWA, dan offline-first), baca juga `docs/instruksi/00b-aturan-react-offline.md`. Jika bertentangan dengan file ini atau `00-aturan-umum.md`, `00b` yang berlaku.
 - Untuk tugas 61 sampai 71 (tiga tampilan: HP, tablet, laptop; panduan Android/iOS dan keyboard), baca juga `docs/instruksi/00c-aturan-tampilan-tiga-layar.md` setelah `00b`. Jika bertentangan, `00c` yang berlaku.
 - Untuk tugas 72 sampai 75 (empat tampilan sesuai desain: warna biru, navigasi terang, gaya iPhone), baca juga `docs/instruksi/00d-aturan-empat-tampilan.md` setelah `00c`. Jika bertentangan, `00d` yang berlaku.
+- Untuk tugas 76 sampai 80 (ubah harga massal lanjutan: harga jual boleh kosong, kelompok, log, batalkan; cari barang di harga pelanggan), baca juga `docs/instruksi/00e-aturan-harga-massal-lanjutan.md` setelah `00d`. Jika bertentangan, `00e` yang berlaku.
 - Kerjakan persis yang tertulis di file tugas. Jangan menambah fitur, paket, tabel, atau kolom.
 - Jika instruksi tidak bisa dijalankan atau saling bertentangan, berhenti dan laporkan. Jangan mengarang jalan keluar.
 - Setelah selesai, jalankan semua perintah di bagian "Kriteria selesai" pada file tugas, lalu tulis laporan sesuai format di bawah.
@@ -92,7 +93,7 @@ Livewire 4:
 ## Aturan bisnis yang tidak boleh dilanggar
 
 1. Setiap item transaksi terhubung ke satu barang. Tidak ada item teks bebas.
-2. Harga adalah riwayat. Perubahan harga menambah baris di `product_prices` atau `customer_prices`. Baris lama tidak pernah diubah atau dihapus.
+2. Harga adalah riwayat. Perubahan harga menambah baris di `product_prices` atau `customer_prices`. Baris lama tidak pernah diubah atau dihapus. Pengecualian satu-satunya: pembatalan perubahan harga massal yang belum berlaku menghapus baris yang dibuat perubahan itu, lewat `BulkPriceService`, dan mencatatnya di `sync_deletions` (sejak tugas 79).
 3. Harga yang berlaku adalah baris dengan `effective_from` terbaru yang tidak melewati waktu sekarang (`Product::currentPrice`).
 4. Item transaksi menyimpan salinan `unit_price`, `list_price`, dan `unit`.
 5. Barang dari form transaksi berstatus `needs_review`. Barang dari halaman barang berstatus `active`.
@@ -105,7 +106,7 @@ Livewire 4:
 12. Jumlah desimal (maks 3 angka) hanya untuk satuan di `config('shop.decimal_units')`. Satuan lain bilangan bulat.
 13. Hanya draf yang boleh dihapus. Draf tidak masuk laporan.
 14. Urutan harga di nota: harga khusus per nota, lalu harga pelanggan, lalu harga umum. `list_price` = salinan harga umum, `customer_price` = salinan harga pelanggan.
-15. Ubah harga massal tidak berlaku mundur dan ditolak seluruhnya jika ada harga di bawah Rp0.
+15. Ubah harga massal tidak berlaku mundur dan ditolak seluruhnya jika ada harga di bawah Rp0. Per kelompok minimal salah satu dari perubahan harga jual atau harga modal diisi (tugas 76). Satu barang hanya di satu kelompok, paling banyak 10 kelompok. Satu kali simpan menjadi satu log `bulk_price_changes` (tugas 77 dan 78).
 16. `transactions.paid_amount`: Lunas = total, Belum bayar = 0, Sebagian = isian (lebih dari 0, kurang dari total). Piutang = total dikurangi `paid_amount`. Tidak ada tabel cicilan.
 17. Form transaksi baru memakai waktu otomatis (`$autoTime`): disimpan dengan `now()` saat simpan, kecuali tanggal diubah manual.
 18. Input transaksi terlewat (`/transactions/bulk`): `input_source` `bulk`, status `confirmed`, harga acuan pada tanggal transaksi, tanpa barang/pelanggan baru, tanpa menambah riwayat harga. Tiap nota disimpan sendiri: nota salah ditolak utuh, nota lain tetap tersimpan.
@@ -126,6 +127,7 @@ Livewire 4:
 33. Galat tak terduga saat memproses satu operasi sinkron menjadi `rejected` dan masuk "Perlu ditinjau". Operasi lain tetap diproses. Hanya `DeadlockException` yang dibiarkan 500 agar perangkat mengirim ulang (sejak tugas 68).
 34. Barang dan pelanggan yang belum dikenal server (`id` null di perangkat) selalu dikirim lengkap bersama transaksi yang memakainya, atau pembuatannya dikirim lebih dulu (sejak tugas 69).
 35. Operasi yang sudah pernah dikirim (`sent`) tidak diubah lagi. Ubahan berikutnya menjadi operasi susulan. Perangkat tidak boleh bentrok dengan perubahannya sendiri, dan perubahan perangkat lain tetap konflik (sejak tugas 70).
+36. Perubahan harga massal dibatalkan per barang hanya jika baris harganya masih baris terakhir barang itu. Yang belum berlaku dihapus, yang sudah berlaku dikembalikan dengan baris baru berisi harga lama (sejak tugas 79).
 
 ## Sejak tugas 43 (ringkas, lengkapnya di `00b`)
 
@@ -160,6 +162,13 @@ Livewire 4:
 - Judul besar iOS dari satu aturan CSS di akhir `tailwind.css` untuk `[data-app-main] h1`. Jangan mengubah judul di setiap halaman.
 - Rapikan format hanya file yang diubah: `npx vp fmt <file>`.
 
+## Sejak tugas 76 (ringkas, lengkapnya di `00e`)
+
+- Form ubah harga massal dikirim sebagai `groups[i][product_ids|direction|sell_amount|cost_amount]` ditambah `effective_from` dan `include_customer_prices`. `BulkPriceService::preview()`/`apply()` menerima `$groups`.
+- Log di `bulk_price_changes` dan `bulk_price_change_items` (id baris harga dan harga pelanggan yang dibuat disimpan di item). Jangan menambah kolom ke `product_prices` atau `customer_prices`.
+- `sync_deletions` juga berisi `product_prices` dan `customer_prices` (kolom `uuid` = id baris). `applyPull()` menghapus kunci `s:<id>`.
+- Pilih satu barang dengan kolom cari lewat `components/product-picker.tsx` (`matchProducts()`), bukan dropdown.
+
 ## Batas tanggung jawab kelas
 
 | Kelas | Satu-satunya tempat untuk |
@@ -171,7 +180,7 @@ Livewire 4:
 | `App\Services\CustomerPriceService` | membaca dan membuat `CustomerPrice` (harga pelanggan) |
 | `App\Services\DailyReportService` | angka laporan harian, barang terlaris (semua, eceran, grosir), dan daftar peringatan belum lunas (`outstanding`) |
 | `App\Services\ProductBulkService` | aksi massal di daftar barang (`apply`, `summary`) |
-| `App\Services\BulkPriceService` | menghitung dan menyimpan ubah harga massal, lewat `ProductService` dan `CustomerPriceService` |
+| `App\Services\BulkPriceService` | menghitung, menyimpan, mencatat log, dan membatalkan ubah harga massal, lewat `ProductService` dan `CustomerPriceService`. Satu-satunya tempat yang boleh menghapus baris harga (tugas 79) |
 | `App\Support\Format` | `number_format` |
 | `App\Support\Parse` | mengubah isian form (jumlah, uang) menjadi angka |
 | `App\Models\Transaction::isEditable()` | aturan kapan transaksi boleh diubah |
@@ -219,6 +228,7 @@ docs/instruksi/       file tugas
 | Jenis penjualan: Eceran / Grosir | `sale_type`: `retail` / `wholesale` |
 | Arsip | `archived_at` |
 | Draf input transaksi terlewat | `BulkTransactionDraft` / `bulk_transaction_drafts` |
+| Log ubah harga massal | `BulkPriceChange` / `bulk_price_changes`, per barang `BulkPriceChangeItem` / `bulk_price_change_items` |
 
 Kamus lengkap ada di `docs/instruksi/00-aturan-umum.md`.
 

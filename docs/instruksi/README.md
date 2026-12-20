@@ -1,4 +1,4 @@
-# Paket Instruksi: Aplikasi Pencatatan Barang dan Transaksi (Tahap 1, Migrasi React, Offline-First, Tiga Tampilan, dan Empat Tampilan sesuai Desain)
+# Paket Instruksi: Aplikasi Pencatatan Barang dan Transaksi (Tahap 1, Migrasi React, Offline-First, Tiga Tampilan, Empat Tampilan sesuai Desain, dan Ubah Harga Massal Lanjutan)
 
 File ini untuk Anda (pemilik proyek), bukan untuk model AI. Isinya cara memakai file instruksi lain di folder ini.
 
@@ -87,12 +87,18 @@ File ini untuk Anda (pemilik proyek), bukan untuk model AI. Isinya cara memakai 
 | `73-navigasi-terang-dan-form-layar-penuh.md` | Navbar HP, rail tablet, dan halaman offline terang; menu aktif biru muda; form transaksi layar penuh di HP | Model AI |
 | `74-gaya-iphone.md` | Judul besar 34px, latar abu iOS, kartu tanpa garis, lembar "Lainnya" bergaya action sheet | Model AI |
 | `75-pemeriksaan-empat-tampilan.md` | Tes akhir empat tampilan, README proyek, pemeriksaan manual | Model AI |
+| `00e-aturan-harga-massal-lanjutan.md` | Aturan tambahan tugas 76 sampai 80: keputusan ubah harga massal lanjutan dan cari barang di harga pelanggan, dibaca setelah `00d` | Model AI |
+| `76-harga-jual-boleh-kosong.md` | Perubahan harga jual di ubah harga massal boleh kosong (misalnya hanya harga modal) | Model AI |
+| `77-harga-massal-berkelompok.md` | Ubah harga massal beberapa kelompok sekaligus, angka berbeda per kelompok | Model AI |
+| `78-log-harga-massal.md` | Log ubah harga massal: tabel, halaman daftar, dan detail | Model AI |
+| `79-batalkan-harga-massal.md` | Batalkan perubahan harga massal dari detail log, seluruhnya atau per barang | Model AI |
+| `80-cari-barang-harga-pelanggan.md` | Kolom cari barang (bukan dropdown) di form harga pelanggan, termasuk mode offline | Model AI |
 
 ## Cara pakai
 
 1. Salin folder ini ke dalam proyek, misalnya ke `docs/instruksi/`.
 2. Pindahkan `CLAUDE.md` ke akar proyek jika Anda memakai Claude Code. File itu ringkasan `00-aturan-umum.md` dan mengandaikan file tugas berada di `docs/instruksi/`. Untuk alat lain yang membaca file aturan otomatis, salin isinya ke file yang sesuai, misalnya `AGENTS.md`.
-3. Kerjakan tugas berurutan dari 01 sampai 75. Satu tugas satu sesi percakapan baru. Tugas 01 sampai 10 membangun tahap 1. Tugas 11 sampai 42 adalah perbaikan setelah tahap 1 selesai. Tugas 43 sampai 60 adalah migrasi ke React dan offline-first (lihat `00b-aturan-react-offline.md`). Tugas 61 sampai 65 membuat tiga tampilan untuk HP, tablet, dan laptop, dan tugas 66 sampai 67 menyesuaikan tampilan HP dengan panduan Android dan iOS serta keyboard (lihat `00c-aturan-tampilan-tiga-layar.md`). Tugas 68 sampai 71 memperbaiki tujuh bug yang ditemukan saat pemeriksaan, hampir semuanya di mode offline dan sinkronisasi. Tugas 72 sampai 75 menyelaraskan rupa aplikasi dengan desain empat tampilan (lihat `00d-aturan-empat-tampilan.md`).
+3. Kerjakan tugas berurutan dari 01 sampai 80. Satu tugas satu sesi percakapan baru. Tugas 01 sampai 10 membangun tahap 1. Tugas 11 sampai 42 adalah perbaikan setelah tahap 1 selesai. Tugas 43 sampai 60 adalah migrasi ke React dan offline-first (lihat `00b-aturan-react-offline.md`). Tugas 61 sampai 65 membuat tiga tampilan untuk HP, tablet, dan laptop, dan tugas 66 sampai 67 menyesuaikan tampilan HP dengan panduan Android dan iOS serta keyboard (lihat `00c-aturan-tampilan-tiga-layar.md`). Tugas 68 sampai 71 memperbaiki tujuh bug yang ditemukan saat pemeriksaan, hampir semuanya di mode offline dan sinkronisasi. Tugas 72 sampai 75 menyelaraskan rupa aplikasi dengan desain empat tampilan (lihat `00d-aturan-empat-tampilan.md`). Tugas 76 sampai 80 menambah fitur ubah harga massal (harga jual boleh kosong, kelompok, log, batalkan) dan kolom cari barang di harga pelanggan (lihat `00e-aturan-harga-massal-lanjutan.md`).
 4. Di awal setiap sesi, berikan perintah seperti ini:
 
    ```
@@ -226,3 +232,10 @@ Input dari foto nota dan chat WhatsApp, saluran pemesanan selain Toko, harga ter
 - Tabel lampiran belum dibuat karena baru dipakai di tahap 2.
 - Ada satu tambahan: status bayar transaksi bisa diubah setelah transaksi dikonfirmasi, agar piutang bisa ditandai lunas.
 - Sejak tugas 15, isi transaksi juga bisa diubah selama belum dibayar, dan transaksi bisa disimpan sebagai draf.
+- Mulai tugas 76, perintah awal sesi menjadi: "Baca docs/instruksi/00-aturan-umum.md, docs/instruksi/00b-aturan-react-offline.md, docs/instruksi/00c-aturan-tampilan-tiga-layar.md, docs/instruksi/00d-aturan-empat-tampilan.md, dan docs/instruksi/00e-aturan-harga-massal-lanjutan.md, lalu kerjakan docs/instruksi/NN-....md."
+- Tugas 76 sampai 80 **belum** diuji dengan menjalankan seluruh tes sebelum ditulis (berbeda dengan tugas 27 sampai 75), karena versi PHP di lingkungan penulisan lebih lama dari yang dibutuhkan Laravel 13 di proyek ini. Yang sudah diperiksa: semua potongan "Ganti ... menjadi ..." cocok dengan kode saat ini, semua file PHP hasilnya lolos `php -l`, dan setelah kode TypeScript tugas 77 sampai 80 diterapkan, `npm run typecheck`, `npm run check` (0 galat, peringatan tetap 23), `npm run test:unit` (138 lulus), dan `npm run build` berhasil. Tes PHPUnit dan e2e belum dijalankan. Periksa laporan model dengan teliti, terutama bagian "menyimpang dari instruksi".
+- Jangan menukar urutan tugas 76 sampai 80. Tugas 77 mengubah kode tugas 76, tugas 78 memakai bentuk kelompok dari 77, dan tugas 79 memakai tabel log dari 78. Tugas 80 berdiri sendiri, tetapi tetap dikerjakan terakhir.
+- Tugas 77 dan 79 paling berisiko (bentuk kiriman form berubah; pembatalan menghapus baris harga terjadwal dan menyentuh `applyPull()` di HP). Pertimbangkan model yang lebih kuat untuk dua tugas ini.
+- Tugas 77 meminta beberapa tes lama diubah karena bentuk kiriman form berubah, dan tugas 80 mengganti baris pemilihan barang di tiga tes e2e. Semuanya disebut satu per satu di file tugasnya. Tes lama di luar daftar itu tetap tidak boleh diubah.
+- Tugas 78 dan 79 menambah tabel dan kolom baru (tanpa mengubah tabel lama). Tetap buat cadangan database sebelum menjalankan migrasinya pada data sungguhan.
+- Perubahan harga massal yang disimpan sebelum tugas 78 tidak punya log, jadi tidak bisa dibatalkan dari layar.
