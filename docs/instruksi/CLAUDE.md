@@ -4,9 +4,12 @@ Aplikasi pencatatan penjualan untuk satu toko kecil, dipakai pemilik lewat HP. P
 
 ## Cara kerja di proyek ini
 
-- Pekerjaan dibagi menjadi file tugas di `docs/instruksi/`, bernomor `01` sampai `60`. Kerjakan satu file tugas dalam satu waktu, sesuai urutan.
+- Pekerjaan dibagi menjadi file tugas di `docs/instruksi/`, bernomor `01` sampai `80`. Kerjakan satu file tugas dalam satu waktu, sesuai urutan.
 - Sebelum mengerjakan tugas, baca `docs/instruksi/00-aturan-umum.md`. File itu memuat kamus istilah lengkap dan daftar semua rute.
 - Untuk tugas 43 sampai 60 (migrasi ke Inertia + React + TypeScript + Tailwind/shadcn, PWA, dan offline-first), baca juga `docs/instruksi/00b-aturan-react-offline.md`. Jika bertentangan dengan file ini atau `00-aturan-umum.md`, `00b` yang berlaku.
+- Untuk tugas 61 sampai 71 (tiga tampilan: HP, tablet, laptop; panduan Android/iOS dan keyboard), baca juga `docs/instruksi/00c-aturan-tampilan-tiga-layar.md` setelah `00b`. Jika bertentangan, `00c` yang berlaku.
+- Untuk tugas 72 sampai 75 (empat tampilan sesuai desain: warna biru, navigasi terang, gaya iPhone), baca juga `docs/instruksi/00d-aturan-empat-tampilan.md` setelah `00c`. Jika bertentangan, `00d` yang berlaku.
+- Untuk tugas 76 sampai 80 (ubah harga massal lanjutan: harga jual boleh kosong, kelompok, log, batalkan; cari barang di harga pelanggan), baca juga `docs/instruksi/00e-aturan-harga-massal-lanjutan.md` setelah `00d`. Jika bertentangan, `00e` yang berlaku.
 - Kerjakan persis yang tertulis di file tugas. Jangan menambah fitur, paket, tabel, atau kolom.
 - Jika instruksi tidak bisa dijalankan atau saling bertentangan, berhenti dan laporkan. Jangan mengarang jalan keluar.
 - Setelah selesai, jalankan semua perintah di bagian "Kriteria selesai" pada file tugas, lalu tulis laporan sesuai format di bawah.
@@ -20,13 +23,23 @@ php artisan test --filter=NamaTes     # jalankan satu tes
 npm run build                         # bangun aset (wajib sebelum php artisan test)
 npm run test:e2e                      # tes e2e Playwright, perlu npm run build lebih dulu
 npm run typecheck                     # pemeriksaan TypeScript (sejak tugas 43)
-npm run test:unit                     # tes Vitest di tests/js (sejak tugas 53)
-npm run dev                           # mode pengembangan aset
+npm run test:unit                     # tes Vitest di tests/js lewat vp test (sejak tugas 53)
+npm run check                         # vp check: format (Oxfmt) dan lint (Oxlint), npm run check:fix untuk merapikan
+composer lint                         # rapikan gaya kode PHP dengan Pint (lint:check hanya memeriksa)
+composer types:check                  # PHPStan level 7, kesalahan lama di phpstan-baseline.neon
+npm run dev                           # mode pengembangan aset (vp dev)
 php artisan serve                     # jalankan aplikasi
 php artisan migrate:fresh --seed      # ulang database (OWNER_PASSWORD di .env harus terisi)
 php artisan route:list                # daftar rute
 php artisan make:livewire Nama --class  # SELALU pakai --class (hanya sampai tugas 42)
 ```
+
+## Sejak pindah ke Vite+
+
+- Konfigurasi Vite, Vitest, lint, dan format ada di satu file `vite.config.ts` (impor dari `vite-plus`). `vite.config.js` dan `vitest.config.ts` yang disebut file tugas lama sudah tidak ada.
+- Tes TypeScript mengimpor dari `vite-plus/test`, bukan `vitest`.
+- Komponen shadcn/ui di `resources/js/components/ui/` dikecualikan dari lint dan format. `components.json` dipakai `npx shadcn add`.
+- `public/hot` yang tertinggal setelah `npm run dev` dihentikan membuat halaman memuat aset dari dev server yang sudah mati (tes e2e gagal di halaman login). Hapus file itu.
 
 ## Tech stack
 
@@ -74,13 +87,13 @@ Livewire 4:
 - Nilai status memakai enum di `app/Enums`, masing-masing punya `label()`.
 - Controller tipis: validasi, panggil service atau model, kembalikan view atau redirect.
 - Semua view memakai `@extends('layouts.app')` dan `@section('content')`.
-- Tampilan dirancang untuk layar HP lebih dulu (lebar 375px).
+- Tampilan dirancang untuk layar HP lebih dulu (lebar 375px). Sejak tugas 61 ada tiga tampilan: HP (tanpa awalan), tablet (`md:`, 768px), laptop (`xl:`, 1280px). Lihat `00c`.
 - Jangan menulis SQL khusus satu database. Jangan memakai `whereDate` atau `DATE()`.
 
 ## Aturan bisnis yang tidak boleh dilanggar
 
 1. Setiap item transaksi terhubung ke satu barang. Tidak ada item teks bebas.
-2. Harga adalah riwayat. Perubahan harga menambah baris di `product_prices` atau `customer_prices`. Baris lama tidak pernah diubah atau dihapus.
+2. Harga adalah riwayat. Perubahan harga menambah baris di `product_prices` atau `customer_prices`. Baris lama tidak pernah diubah atau dihapus. Pengecualian satu-satunya: pembatalan perubahan harga massal yang belum berlaku menghapus baris yang dibuat perubahan itu, lewat `BulkPriceService`, dan mencatatnya di `sync_deletions` (sejak tugas 79).
 3. Harga yang berlaku adalah baris dengan `effective_from` terbaru yang tidak melewati waktu sekarang (`Product::currentPrice`).
 4. Item transaksi menyimpan salinan `unit_price`, `list_price`, dan `unit`.
 5. Barang dari form transaksi berstatus `needs_review`. Barang dari halaman barang berstatus `active`.
@@ -93,7 +106,7 @@ Livewire 4:
 12. Jumlah desimal (maks 3 angka) hanya untuk satuan di `config('shop.decimal_units')`. Satuan lain bilangan bulat.
 13. Hanya draf yang boleh dihapus. Draf tidak masuk laporan.
 14. Urutan harga di nota: harga khusus per nota, lalu harga pelanggan, lalu harga umum. `list_price` = salinan harga umum, `customer_price` = salinan harga pelanggan.
-15. Ubah harga massal tidak berlaku mundur dan ditolak seluruhnya jika ada harga di bawah Rp0.
+15. Ubah harga massal tidak berlaku mundur dan ditolak seluruhnya jika ada harga di bawah Rp0. Per kelompok minimal salah satu dari perubahan harga jual atau harga modal diisi (tugas 76). Satu barang hanya di satu kelompok, paling banyak 10 kelompok. Satu kali simpan menjadi satu log `bulk_price_changes` (tugas 77 dan 78).
 16. `transactions.paid_amount`: Lunas = total, Belum bayar = 0, Sebagian = isian (lebih dari 0, kurang dari total). Piutang = total dikurangi `paid_amount`. Tidak ada tabel cicilan.
 17. Form transaksi baru memakai waktu otomatis (`$autoTime`): disimpan dengan `now()` saat simpan, kecuali tanggal diubah manual.
 18. Input transaksi terlewat (`/transactions/bulk`): `input_source` `bulk`, status `confirmed`, harga acuan pada tanggal transaksi, tanpa barang/pelanggan baru, tanpa menambah riwayat harga. Tiap nota disimpan sendiri: nota salah ditolak utuh, nota lain tetap tersimpan.
@@ -110,6 +123,11 @@ Livewire 4:
 29. Operasi dari perangkat diproses sekali saja (`sync_operations`), berurutan, masing-masing dalam `DB::transaction` sendiri (sejak tugas 51).
 30. Perubahan dari perangkat membawa `base_version`. Versi berbeda, atau transaksi yang sudah tidak bisa diubah, menjadi konflik: yang pertama sinkron menang, data server tidak berubah (sejak tugas 51).
 31. Perubahan yang ditolak atau kalah konflik disimpan di tabel lokal `problems` dan tampil di "Perlu ditinjau" sampai ditutup (sejak tugas 58).
+32. Jumlah per baris paling banyak 999.999 dan harga paling banyak Rp999.999.999 (`config/shop.php`, `lib/limits.ts`). Angkanya sama di server dan perangkat (sejak tugas 68).
+33. Galat tak terduga saat memproses satu operasi sinkron menjadi `rejected` dan masuk "Perlu ditinjau". Operasi lain tetap diproses. Hanya `DeadlockException` yang dibiarkan 500 agar perangkat mengirim ulang (sejak tugas 68).
+34. Barang dan pelanggan yang belum dikenal server (`id` null di perangkat) selalu dikirim lengkap bersama transaksi yang memakainya, atau pembuatannya dikirim lebih dulu (sejak tugas 69).
+35. Operasi yang sudah pernah dikirim (`sent`) tidak diubah lagi. Ubahan berikutnya menjadi operasi susulan. Perangkat tidak boleh bentrok dengan perubahannya sendiri, dan perubahan perangkat lain tetap konflik (sejak tugas 70).
+36. Perubahan harga massal dibatalkan per barang hanya jika baris harganya masih baris terakhir barang itu. Yang belum berlaku dihapus, yang sudah berlaku dikembalikan dengan baris baru berisi harga lama (sejak tugas 79).
 
 ## Sejak tugas 43 (ringkas, lengkapnya di `00b`)
 
@@ -118,6 +136,38 @@ Livewire 4:
 - Form transaksi, input transaksi terlewat, dan mode offline (`/offline`) menulis ke database lokal Dexie dulu, mencatat operasi dengan `enqueue()` di `db.transaction` yang sama, lalu `syncEngine.syncNow()`. Jangan memanggil `/sync/push` sendiri.
 - Aturan yang ada di perangkat dan server harus sama persis (pencarian, harga berlaku, nomor HP, validasi form). Ubah keduanya bersamaan.
 - `App\Services\SyncService` adalah satu-satunya tempat menerjemahkan operasi sinkron ke service yang sudah ada. Rute JSON hanya `/sync/pull` dan `/sync/push`.
+
+## Sejak tugas 61 (ringkas, lengkapnya di `00c`)
+
+- Tiga tampilan hanya dengan kelas Tailwind: tanpa awalan untuk HP, `md:` untuk tablet, `xl:` untuk laptop. Jangan `sm:`, `lg:`, `2xl:`, `matchMedia`, atau `innerWidth`.
+- Navigasi di `AppLayout`: menu bawah di HP (tombol "Lainnya" tetap bernama "Buka menu" dan membuka `#mainNav`), rail di tablet, sidebar di laptop. `nav.navbar`, `.navbar-brand`, dan `SyncStatus` masing-masing hanya satu.
+- Urutan blok di HP tidak berubah. Dua kolom di tablet/laptop memakai `md:col-start-*`/`md:row-start-*`, `contents`, dan `order-*`.
+- Daftar memakai `ResponsiveList` dan `listRowClass()` dengan konstanta `COLUMNS`. Bagian yang menempel di bawah layar memakai `bottom-[var(--bottom-nav-h,0px)]`.
+- Isi, teks, props, rute, dan logika tidak berubah di tugas 61 sampai 67.
+- Sejak tugas 66: `<html data-platform>` dari `lib/platform.ts`, varian CSS `ios:`. Tombol Catat melayang (Android) atau di navbar (iOS), tombol "Kembali" dari `backTarget()`. Jarak aman layar dengan `env(safe-area-inset-*)`.
+- Sejak tugas 67: `<html data-keyboard="open">` dari `lib/keyboard.ts`, varian CSS `keyboard:`. Jangan menyembunyikan menu bawah hanya karena `:focus`. Kolom dan tombol 44px di HP.
+
+## Sejak tugas 68 (perbaikan sinkron)
+
+- Isian transaksi dilengkapi `embedUnsent()` (`lib/unsent.ts`) tepat sebelum `enqueue()`. Jangan mengirim `product_uuid` atau uuid pelanggan yang `id`-nya masih null tanpa itu.
+- Urutan kirim dihitung `sendOrder()`. Jangan mengubah `seq` di antrean.
+- Jangan mengubah operasi bertanda `sent`. Semua penggabungan hanya lewat `enqueue()`.
+- Urutkan transaksi lokal dengan `recentTransactions()`, bukan `orderBy('transacted_at')`, karena format waktunya campuran.
+
+## Sejak tugas 72 (ringkas, lengkapnya di `00d`)
+
+- Warna utama biru (`--primary`). Varian CSS `android:` ditambah di samping `ios:`. Tombol: pil di Android, `rounded-xl` di iOS, `rounded-lg` di laptop.
+- Navbar HP, rail tablet, dan navbar halaman offline terang. Menu aktif berlatar `bg-secondary` (biru muda), di iOS berwarna `text-primary`.
+- Form transaksi (`isFullScreenForm()` di `lib/navigation.ts`) tampil layar penuh di HP: menu bawah disembunyikan dan `--bottom-nav-h` bernilai `0px`.
+- Judul besar iOS dari satu aturan CSS di akhir `tailwind.css` untuk `[data-app-main] h1`. Jangan mengubah judul di setiap halaman.
+- Rapikan format hanya file yang diubah: `npx vp fmt <file>`.
+
+## Sejak tugas 76 (ringkas, lengkapnya di `00e`)
+
+- Form ubah harga massal dikirim sebagai `groups[i][product_ids|direction|sell_amount|cost_amount]` ditambah `effective_from` dan `include_customer_prices`. `BulkPriceService::preview()`/`apply()` menerima `$groups`.
+- Log di `bulk_price_changes` dan `bulk_price_change_items` (id baris harga dan harga pelanggan yang dibuat disimpan di item). Jangan menambah kolom ke `product_prices` atau `customer_prices`.
+- `sync_deletions` juga berisi `product_prices` dan `customer_prices` (kolom `uuid` = id baris). `applyPull()` menghapus kunci `s:<id>`.
+- Pilih satu barang dengan kolom cari lewat `components/product-picker.tsx` (`matchProducts()`), bukan dropdown.
 
 ## Batas tanggung jawab kelas
 
@@ -130,7 +180,7 @@ Livewire 4:
 | `App\Services\CustomerPriceService` | membaca dan membuat `CustomerPrice` (harga pelanggan) |
 | `App\Services\DailyReportService` | angka laporan harian, barang terlaris (semua, eceran, grosir), dan daftar peringatan belum lunas (`outstanding`) |
 | `App\Services\ProductBulkService` | aksi massal di daftar barang (`apply`, `summary`) |
-| `App\Services\BulkPriceService` | menghitung dan menyimpan ubah harga massal, lewat `ProductService` dan `CustomerPriceService` |
+| `App\Services\BulkPriceService` | menghitung, menyimpan, mencatat log, dan membatalkan ubah harga massal, lewat `ProductService` dan `CustomerPriceService`. Satu-satunya tempat yang boleh menghapus baris harga (tugas 79) |
 | `App\Support\Format` | `number_format` |
 | `App\Support\Parse` | mengubah isian form (jumlah, uang) menjadi angka |
 | `App\Models\Transaction::isEditable()` | aturan kapan transaksi boleh diubah |
@@ -178,6 +228,7 @@ docs/instruksi/       file tugas
 | Jenis penjualan: Eceran / Grosir | `sale_type`: `retail` / `wholesale` |
 | Arsip | `archived_at` |
 | Draf input transaksi terlewat | `BulkTransactionDraft` / `bulk_transaction_drafts` |
+| Log ubah harga massal | `BulkPriceChange` / `bulk_price_changes`, per barang `BulkPriceChangeItem` / `bulk_price_change_items` |
 
 Kamus lengkap ada di `docs/instruksi/00-aturan-umum.md`.
 

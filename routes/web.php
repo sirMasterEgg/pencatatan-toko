@@ -2,12 +2,14 @@
 
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\BulkPriceController;
+use App\Http\Controllers\BulkPriceLogController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\CustomerPriceController;
 use App\Http\Controllers\DailyReportController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProductPriceController;
+use App\Http\Controllers\SyncController;
 use App\Http\Controllers\TransactionController;
 use Illuminate\Support\Facades\Route;
 
@@ -20,6 +22,13 @@ Route::middleware('guest')->group(function () {
 
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
+
+    // Halaman offline (tugas 52). Saat offline, service worker menampilkan salinan halaman ini.
+    Route::inertia('/offline', 'offline')->name('offline');
+
+    // Sinkronisasi database lokal di perangkat (tugas 51).
+    Route::get('/sync/pull', [SyncController::class, 'pull'])->name('sync.pull');
+    Route::post('/sync/push', [SyncController::class, 'push'])->name('sync.push');
 
     Route::get('/', DashboardController::class)->name('dashboard');
     Route::get('/reports/daily', DailyReportController::class)->name('reports.daily');
@@ -42,6 +51,10 @@ Route::middleware('auth')->group(function () {
     Route::get('/products/bulk-price', [BulkPriceController::class, 'create'])->name('products.bulk-price.create');
     Route::post('/products/bulk-price/preview', [BulkPriceController::class, 'preview'])->name('products.bulk-price.preview');
     Route::post('/products/bulk-price', [BulkPriceController::class, 'store'])->name('products.bulk-price.store');
+    Route::get('/products/bulk-price/logs', [BulkPriceLogController::class, 'index'])->name('products.bulk-price.logs.index');
+    Route::get('/products/bulk-price/logs/{bulkPriceChange}', [BulkPriceLogController::class, 'show'])->name('products.bulk-price.logs.show');
+    Route::post('/products/bulk-price/logs/{bulkPriceChange}/cancel', [BulkPriceLogController::class, 'cancel'])->name('products.bulk-price.logs.cancel');
+    Route::post('/products/bulk-price/logs/{bulkPriceChange}/items/{bulkPriceChangeItem}/cancel', [BulkPriceLogController::class, 'cancelItem'])->name('products.bulk-price.logs.items.cancel');
 
     Route::post('/products/bulk-action', [ProductController::class, 'bulkAction'])->name('products.bulk-action');
     Route::resource('products', ProductController::class)->except(['destroy']);

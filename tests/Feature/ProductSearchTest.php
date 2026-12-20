@@ -2,14 +2,11 @@
 
 namespace Tests\Feature;
 
-use App\Enums\ProductStatus;
-use App\Livewire\TransactionForm;
 use App\Models\Product;
 use App\Models\ProductPrice;
 use App\Models\User;
 use App\Services\ProductSearchService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Livewire\Livewire;
 use Tests\TestCase;
 
 class ProductSearchTest extends TestCase
@@ -124,16 +121,6 @@ class ProductSearchTest extends TestCase
 
         $this->assertSame([], $this->names('   '));
         $this->assertSame([], $this->names('-'));
-    }
-
-    public function test_transaction_form_search_tolerates_typo_and_skips_inactive(): void
-    {
-        $this->product('GULA PASIR', 'kg');
-        $this->product('GULA BATU', 'pak', ['status' => ProductStatus::Inactive]);
-
-        $results = Livewire::test(TransactionForm::class)->set('items.0.search', 'gual')->get('items.0.results');
-
-        $this->assertSame(['GULA PASIR'], array_column($results, 'name'));
     }
 
     public function test_product_list_search_tolerates_typo_and_matches_code(): void

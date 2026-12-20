@@ -19,8 +19,13 @@ test('laporan: barang terlaris dipisah eceran dan grosir', async ({ page }) => {
     await sell(page, grosir, 'wholesale', '9999000');
 
     await page.goto('/reports/daily');
-    const retailCard = page.locator('.card', { has: page.getByRole('heading', { name: 'Barang terlaris eceran' }) });
-    const wholesaleCard = page.locator('.card', { has: page.getByRole('heading', { name: 'Barang terlaris grosir' }) });
+    // Kartu shadcn/ui ditandai data-slot="card" (laporan React sejak tugas 44).
+    const retailCard = page.locator('[data-slot="card"]', {
+        has: page.getByRole('heading', { name: 'Barang terlaris eceran' }),
+    });
+    const wholesaleCard = page.locator('[data-slot="card"]', {
+        has: page.getByRole('heading', { name: 'Barang terlaris grosir' }),
+    });
 
     await expect(retailCard.getByText(eceran.toUpperCase())).toBeVisible();
     await expect(retailCard.getByText(grosir.toUpperCase())).toHaveCount(0);

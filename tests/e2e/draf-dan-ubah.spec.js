@@ -27,7 +27,8 @@ test('draf: simpan, ubah, lalu jadikan transaksi; kunci setelah dibayar', async 
     const draftUrl = await newDraft(page, `Draf ${Date.now()}`);
 
     await page.goto('/transactions?status=draft');
-    await expect(page.locator('.badge', { hasText: 'Draf' }).first()).toBeVisible();
+    // Daftar transaksi React (sejak tugas 49): lencana shadcn ditandai data-slot="badge".
+    await expect(page.locator('[data-transaction-row] [data-slot="badge"]', { hasText: 'Draf' }).first()).toBeVisible();
 
     await page.goto(draftUrl);
     await page.getByRole('link', { name: 'Ubah transaksi' }).click();

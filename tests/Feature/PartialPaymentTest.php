@@ -4,7 +4,6 @@ namespace Tests\Feature;
 
 use App\Enums\PaymentStatus;
 use App\Enums\TransactionStatus;
-use App\Livewire\TransactionForm;
 use App\Models\Product;
 use App\Models\ProductPrice;
 use App\Models\Transaction;
@@ -13,7 +12,7 @@ use App\Services\DailyReportService;
 use App\Services\TransactionService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Validation\ValidationException;
-use Livewire\Livewire;
+use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
 class PartialPaymentTest extends TestCase
@@ -27,6 +26,8 @@ class PartialPaymentTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        // Dikunci siang: antara 00.00-01.00 WIB, now()->subHour() jatuh di hari kemarin.
+        $this->travelTo(now()->setTime(12, 0));
         $this->actingAs(User::factory()->create());
         $this->service = app(TransactionService::class);
 
@@ -158,11 +159,10 @@ class PartialPaymentTest extends TestCase
         $this->assertSame(30000, $transaction->fresh()->paid_amount);
         $this->get("/transactions/{$transaction->id}")
             ->assertOk()
-            ->assertSee('Dibayar')
-            ->assertSee('Rp30.000')
-            ->assertSee('Kurang')
-            ->assertSee('Rp70.000')
-            ->assertSee('value="30.000"', false);
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('transaction.payment_status', 'partial')
+                ->where('transaction.paid_amount', 30000)
+                ->where('transaction.remaining', 70000));
     }
 
     public function test_payment_status_route_rejects_partial_without_amount(): void
@@ -180,53 +180,10 @@ class PartialPaymentTest extends TestCase
     {
         $this->service->create($this->data('partial', 40000));
 
-        $this->get('/transactions')->assertOk()->assertSee('Kurang Rp60.000');
+        $this->get('/transactions')->assertOk()->assertInertia(fn (Assert $page) => $page
+            ->where('transactions.data.0.payment_status', 'partial')
+            ->where('transactions.data.0.remaining', 60000));
     }
 
     // --- Form
-
-    public function test_form_shows_amount_field_only_for_partial_and_computes_remaining(): void
-    {
-        Livewire::test(TransactionForm::class)
-            ->call('selectProduct', 0, $this->gula->id)
-            ->set('items.0.quantity', '5')
-            ->assertDontSee('Nominal dibayar')
-            ->set('paymentStatus', 'partial')
-            ->assertSee('Nominal dibayar')
-            ->set('paidAmount', '40.000')
-            ->assertSee('Kurang: <strong>Rp60.000</strong>', false);
-    }
-
-    public function test_form_saves_partial_amount(): void
-    {
-        Livewire::test(TransactionForm::class)
-            ->call('selectProduct', 0, $this->gula->id)
-            ->set('items.0.quantity', '5')
-            ->set('paymentStatus', 'partial')
-            ->set('paidAmount', '40.000')
-            ->call('save')
-            ->assertHasNoErrors();
-
-        $this->assertSame(40000, Transaction::firstOrFail()->paid_amount);
-    }
-
-    public function test_form_shows_error_when_partial_amount_missing(): void
-    {
-        Livewire::test(TransactionForm::class)
-            ->call('selectProduct', 0, $this->gula->id)
-            ->set('paymentStatus', 'partial')
-            ->call('save')
-            ->assertHasErrors('paid_amount');
-
-        $this->assertSame(0, Transaction::count());
-    }
-
-    public function test_edit_mode_loads_partial_amount_of_draft(): void
-    {
-        $draft = $this->service->create($this->data('partial', 40000), TransactionStatus::Draft);
-
-        Livewire::test(TransactionForm::class, ['transaction' => $draft])
-            ->assertSet('paymentStatus', 'partial')
-            ->assertSet('paidAmount', '40.000');
-    }
 }

@@ -2,8 +2,8 @@
 
 namespace Database\Factories;
 
-use App\Models\ProductPrice;
 use App\Models\Product;
+use App\Models\ProductPrice;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**

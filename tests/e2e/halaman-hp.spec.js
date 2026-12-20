@@ -39,16 +39,29 @@ test('semua halaman rapi di lebar 375px', async ({ page }) => {
 
     await page.goto('/transactions/create');
     await page.getByPlaceholder('Ketik nama barang').fill(`Barang HP ${suffix}`);
-    await page.getByRole('button', { name: new RegExp(`Barang HP ${suffix}`, 'i') }).first().click();
+    await page
+        .getByRole('button', { name: new RegExp(`Barang HP ${suffix}`, 'i') })
+        .first()
+        .click();
     await page.getByRole('button', { name: 'Simpan transaksi' }).click();
     await page.waitForURL(/\/transactions\/\d+$/);
     const transactionUrl = page.url();
     expect(await overflow(), 'gulir mendatar di detail transaksi').toBe(false);
 
     for (const url of [
-        '/', '/products', '/products/create', productUrl, productUrl + '/edit',
-        '/customers', '/customers/create', customerUrl, customerUrl + '/edit',
-        '/transactions/create', '/transactions', transactionUrl, '/reports/daily',
+        '/',
+        '/products',
+        '/products/create',
+        productUrl,
+        productUrl + '/edit',
+        '/customers',
+        '/customers/create',
+        customerUrl,
+        customerUrl + '/edit',
+        '/transactions/create',
+        '/transactions',
+        transactionUrl,
+        '/reports/daily',
     ]) {
         await check(url);
     }

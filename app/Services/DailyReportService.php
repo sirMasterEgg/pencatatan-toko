@@ -10,6 +10,7 @@ use App\Models\Product;
 use App\Models\Transaction;
 use App\Models\TransactionItem;
 use Carbon\CarbonInterface;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 class DailyReportService
@@ -19,7 +20,7 @@ class DailyReportService
      * untuk peringatan di laporan harian dan beranda (tugas 36).
      * 'transactions' berisi paling banyak $limit transaksi, yang terlama lebih dulu.
      *
-     * @return array{count: int, total: int, transactions: \Illuminate\Support\Collection<int, Transaction>}
+     * @return array{count: int, total: int, transactions: Collection<int, Transaction>}
      */
     public function outstanding(int $limit = 10): array
     {

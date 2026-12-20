@@ -1,0 +1,147 @@
+// Tipe data bersama halaman React (tugas 43).
+
+export type SharedProps = {
+    appName: string;
+    shop?: { units: string[]; decimal_units: string[] }; // tidak ada di cangkang halaman offline
+    auth: { user: { id: number; name: string } | null };
+    flash: { success: string | null; error: string | null };
+    errors: Record<string, string>;
+};
+
+/** Pilihan untuk <select>: nilai yang dikirim dan label di layar. */
+export type Option = { value: string; label: string };
+
+/** Hasil paginate() Laravel yang dikirim ke React. */
+export type Paginated<T> = {
+    data: T[];
+    current_page: number;
+    last_page: number;
+    total: number;
+    prev_page_url: string | null;
+    next_page_url: string | null;
+};
+
+/** Ringkasan transaksi dari App\Support\Props::transactionSummary() (tugas 44). */
+export type TransactionSummary = {
+    id: number;
+    number: string;
+    total: number;
+    remaining: number;
+    date: string;
+    time: string;
+    customer_name: string | null;
+    payment_status: 'paid' | 'partial' | 'unpaid';
+    payment_status_label: string;
+};
+
+/** Satu baris barang terlaris dari DailyReportService (tugas 37). */
+export type TopProduct = {
+    product_id: number;
+    name: string;
+    unit: string;
+    quantity: number;
+    revenue: number;
+};
+
+/** Hasil App\Support\Props::dailyReport() (tugas 44). */
+export type DailyReport = {
+    date: string;
+    date_label: string;
+    revenue: number;
+    transaction_count: number;
+    average: number;
+    unpaid_total: number;
+    unpaid_count: number;
+    cancelled_count: number;
+    new_products_count: number;
+    top_products_retail: TopProduct[];
+    top_products_wholesale: TopProduct[];
+    transactions: TransactionSummary[];
+};
+
+/** Hasil App\Support\Props::outstanding() (tugas 44). */
+export type Outstanding = {
+    count: number;
+    total: number;
+    transactions: TransactionSummary[];
+};
+
+/** Satu baris daftar barang dari App\Support\Props::productRow() (tugas 45). */
+export type ProductRow = {
+    id: number;
+    name: string;
+    unit: string;
+    status: 'active' | 'needs_review' | 'merged' | 'inactive';
+    status_label: string;
+    sell_price: number | null;
+    tags: string[];
+    sold_quantity: number | null;
+};
+
+/** Barang dari App\Support\Props::product() (tugas 46). */
+export type Product = {
+    id: number;
+    name: string;
+    unit: string;
+    code: string | null;
+    status: 'active' | 'needs_review' | 'merged' | 'inactive';
+    status_label: string;
+    tags: string[];
+    sell_price: number | null;
+    cost_price: number | null;
+};
+
+/** Pelanggan dari App\Support\Props::customer() (tugas 48). */
+export type Customer = {
+    id: number;
+    name: string;
+    display_name: string;
+    phone: string | null;
+    address: string | null;
+    note: string | null;
+    sale_type: 'retail' | 'wholesale';
+    sale_type_label: string;
+};
+
+/** Satu baris daftar transaksi dari App\Support\Props::transactionRow() (tugas 49). */
+export type TransactionRow = {
+    id: number;
+    number: string;
+    total: number;
+    remaining: number;
+    transacted_at: string;
+    customer_name: string | null;
+    status: 'draft' | 'confirmed' | 'cancelled';
+    status_label: string;
+    payment_status: 'paid' | 'partial' | 'unpaid';
+    payment_status_label: string;
+    sale_type: 'retail' | 'wholesale';
+    sale_type_label: string;
+    archived: boolean;
+};
+
+/** Item transaksi di halaman detail (tugas 49). */
+export type TransactionItemDetail = {
+    id: number;
+    product_id: number;
+    product_name: string;
+    quantity: number;
+    unit: string;
+    unit_price: number;
+    list_price: number | null;
+    customer_price: number | null;
+    discount: number;
+    subtotal: number;
+};
+
+/** Detail transaksi dari App\Support\Props::transactionDetail() (tugas 49). */
+export type TransactionDetail = TransactionRow & {
+    paid_amount: number;
+    note: string | null;
+    customer: { id: number; display_name: string; phone: string | null } | null;
+    cancelled_at: string | null;
+    cancel_reason: string | null;
+    archived_at: string | null;
+    editable: boolean;
+    items: TransactionItemDetail[];
+};

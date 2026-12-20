@@ -15,6 +15,11 @@
 /auth.json
 /node_modules
 /public/build
+# Hasil build PWA (tugas 52)
+/public/sw.js
+/public/sw.js.map
+/public/workbox-*.js
+/public/workbox-*.js.map
 /public/fonts-manifest.dev.json
 /public/hot
 /public/storage
@@ -27,5 +32,7 @@ Homestead.yaml
 Thumbs.db
 /test-results
 /playwright-report
+# Laporan Vitest 5 (vp test)
+/.vitest
 database/e2e.sqlite
 tests/e2e/.auth/

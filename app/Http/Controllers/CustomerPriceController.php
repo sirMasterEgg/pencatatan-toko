@@ -18,7 +18,7 @@ class CustomerPriceController extends Controller
 
         $data = $request->validate([
             'product_id' => ['required', 'integer', 'exists:products,id'],
-            'sell_price' => ['required', 'integer', 'min:0'],
+            'sell_price' => ['required', 'integer', 'min:0', 'max:'.config('shop.max_price')],
             'note' => ['nullable', 'string', 'max:255'],
         ], [], [
             'product_id' => 'barang',

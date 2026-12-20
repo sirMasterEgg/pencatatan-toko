@@ -2,13 +2,14 @@
 
 namespace Tests\Feature;
 
-use App\Models\Tag;
 use App\Models\Product;
+use App\Models\Tag;
 use App\Models\User;
 use App\Services\ProductService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
 /**
@@ -107,24 +108,22 @@ class ProductTagTest extends TestCase
         $product = $this->storeProduct(['tags' => ['Sembako']]);
         $this->storeProduct(['name' => 'Teh', 'unit' => 'pak', 'tags' => ['Minuman']]);
 
+        // Form barang React (sejak tugas 46): saran tag dan chip terisi dikirim sebagai props.
         $this->get('/products/create')
             ->assertOk()
-            ->assertSee('data-chip-input="tags[]"', false)
-            ->assertSee('<option value="Minuman"></option>', false)
-            ->assertSee('<option value="Sembako"></option>', false);
+            ->assertInertia(fn (Assert $page) => $page->component('products/create')->where('tagOptions', ['Minuman', 'Sembako']));
 
         $this->get('/products/'.$product->id.'/edit')
             ->assertOk()
-            ->assertSee('<input type="hidden" name="tags[]" value="Sembako">', false)
-            ->assertSee('Hapus tag Sembako');
+            ->assertInertia(fn (Assert $page) => $page->component('products/edit')->where('product.tags', ['Sembako']));
     }
 
     public function test_detail_and_list_show_tag_chips(): void
     {
         $product = $this->storeProduct(['tags' => ['Sembako', 'Dapur']]);
 
-        $this->get('/products/'.$product->id)->assertOk()->assertSeeInOrder(['Tag', 'Dapur', 'Sembako']);
-        $this->get('/products')->assertOk()->assertSee('rounded-pill text-bg-light border fw-normal">Sembako', false);
+        $this->get('/products/'.$product->id)->assertOk()->assertInertia(fn (Assert $page) => $page->where('product.tags', ['Dapur', 'Sembako']));
+        $this->get('/products')->assertOk()->assertInertia(fn (Assert $page) => $page->where('products.data.0.tags', ['Dapur', 'Sembako']));
     }
 
     public function test_old_category_column_ends_up_as_tags(): void

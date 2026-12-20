@@ -9,7 +9,9 @@ async function newItemRow(page, row, name, price) {
     await page.getByLabel('Harga jual').nth(row).fill(price);
 }
 
-test('jumlah dan diskon: kosong saat difokus pertama kali, kembali ke bawaan jika ditinggal kosong', async ({ page }) => {
+test('jumlah dan diskon: kosong saat difokus pertama kali, kembali ke bawaan jika ditinggal kosong', async ({
+    page,
+}) => {
     const suffix = Date.now();
 
     await page.goto('/transactions/create');

@@ -4,18 +4,25 @@ namespace App\Http\Controllers;
 
 use App\Enums\PaymentStatus;
 use App\Enums\TransactionStatus;
+use App\Models\BulkTransactionDraft;
+use App\Models\Customer;
+use App\Models\Product;
 use App\Models\Transaction;
+use App\Services\SyncService;
 use App\Services\TransactionService;
 use App\Support\Parse;
+use App\Support\Props;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
-use Illuminate\View\View;
+use Inertia\Inertia;
+use Inertia\Response;
 
 class TransactionController extends Controller
 {
-    public function index(Request $request): View
+    public function index(Request $request): Response
     {
         $query = Transaction::query()->with('customer');
 
@@ -50,41 +57,100 @@ class TransactionController extends Controller
             $query->where('payment_status', $paymentStatus);
         }
 
-        return view('transactions.index', [
-            'transactions' => $query->orderByDesc('transacted_at')->orderByDesc('id')->paginate(20)->withQueryString(),
-            'statuses' => TransactionStatus::cases(),
-            'paymentStatuses' => PaymentStatus::cases(),
+        $statuses = collect(TransactionStatus::cases())
+            ->map(fn (TransactionStatus $status) => ['value' => $status->value, 'label' => $status->label()])
+            ->push(['value' => 'archived', 'label' => 'Arsip']);
+
+        return Inertia::render('transactions/index', [
+            'transactions' => Props::paginated(
+                $query->orderByDesc('transacted_at')->orderByDesc('id')->paginate(20)->withQueryString(),
+                fn (Transaction $transaction) => Props::transactionRow($transaction),
+            ),
+            'filters' => [
+                'q' => $q,
+                'from' => (string) $request->query('from', ''),
+                'to' => (string) $request->query('to', ''),
+                'status' => (string) $request->query('status', ''),
+                'payment_status' => (string) $request->query('payment_status', ''),
+            ],
+            'statuses' => $statuses->all(),
+            'paymentStatuses' => Props::paymentStatuses(),
         ]);
     }
 
-    public function create(): View
+    public function create(): Response
     {
-        return view('transactions.create');
+        // Form transaksi React yang menyimpan ke database lokal lalu sinkron (tugas 55).
+        return Inertia::render('transactions/create');
     }
 
-    public function bulk(): View
+    public function bulk(): Response
     {
-        return view('transactions.bulk');
+        // Input transaksi terlewat React; draf disimpan di perangkat (tugas 56).
+        return Inertia::render('transactions/bulk', ['legacyDraft' => self::legacyBulkDraft()]);
     }
 
-    public function show(Transaction $transaction): View
+    /**
+     * Draf lama dari server (tabel bulk_transaction_drafts, tugas 39) dalam bentuk draf perangkat.
+     * Perangkat memakainya sekali jika belum punya draf sendiri (tugas 56).
+     */
+    private static function legacyBulkDraft(): ?array
+    {
+        $draft = BulkTransactionDraft::current();
+
+        if ($draft === null) {
+            return null;
+        }
+
+        $products = Product::query()->whereIn('id', array_filter(array_column($draft->rows, 'product_id')))->pluck('uuid', 'id');
+        $customers = Customer::query()->whereIn('id', array_filter(array_column($draft->rows, 'customer_id')))->pluck('uuid', 'id');
+
+        return [
+            'saved_at' => $draft->updated_at->toIso8601String(),
+            'state' => [
+                'defaultPaymentStatus' => $draft->default_payment_status === 'unpaid' ? 'unpaid' : 'paid',
+                'rows' => array_map(fn (array $row) => [
+                    'key' => (string) Str::uuid(),
+                    'nota' => (string) ($row['nota'] ?? '1'),
+                    'date' => (string) ($row['date'] ?? ''),
+                    'customer_uuid' => $customers[$row['customer_id'] ?? 0] ?? null,
+                    'customer_label' => isset($customers[$row['customer_id'] ?? 0]) ? (string) ($row['customer_label'] ?? '') : '',
+                    'customer_search' => (string) ($row['customer_search'] ?? ''),
+                    'sale_type' => ($row['sale_type'] ?? 'retail') === 'wholesale' ? 'wholesale' : 'retail',
+                    'payment_status' => ($row['payment_status'] ?? 'paid') === 'unpaid' ? 'unpaid' : 'paid',
+                    'product_search' => (string) ($row['product_search'] ?? ''),
+                    'product_uuid' => $products[$row['product_id'] ?? 0] ?? null,
+                    'name' => (string) ($row['name'] ?? ''),
+                    'unit' => (string) ($row['unit'] ?? ''),
+                    'quantity' => (string) ($row['quantity'] ?? '1'),
+                    'unit_price' => (string) ($row['unit_price'] ?? ''),
+                    'reference_price' => $row['reference_price'] ?? null,
+                ], $draft->rows),
+            ],
+        ];
+    }
+
+    public function show(Transaction $transaction): Response
     {
         $transaction->load('items.product', 'customer');
 
-        return view('transactions.show', [
-            'transaction' => $transaction,
-            'paymentStatuses' => PaymentStatus::cases(),
+        return Inertia::render('transactions/show', [
+            'transaction' => Props::transactionDetail($transaction),
+            'paymentStatuses' => Props::paymentStatuses(),
         ]);
     }
 
-    public function edit(Transaction $transaction): View|RedirectResponse
+    public function edit(Transaction $transaction): Response|RedirectResponse
     {
         if (! $transaction->isEditable()) {
             return redirect()->route('transactions.show', $transaction)
                 ->with('error', 'Transaksi ini tidak bisa diubah karena sudah dibayar atau dibatalkan.');
         }
 
-        return view('transactions.edit', ['transaction' => $transaction]);
+        // Bentuknya sama dengan /sync/pull: form membaca dan menyimpan lewat database lokal (tugas 55).
+        return Inertia::render('transactions/edit', [
+            'transaction' => SyncService::transactionRecord($transaction->load('items.product', 'customer')),
+        ]);
     }
 
     public function destroy(Transaction $transaction, TransactionService $service): RedirectResponse

@@ -1,0 +1,126 @@
+import { ChipInput } from '@/components/chip-input';
+import { Field } from '@/components/field';
+import { RupiahInput } from '@/components/rupiah-input';
+import { Input } from '@/components/ui/input';
+import { NativeSelect } from '@/components/ui/native-select';
+
+export type ProductFormData = {
+    name: string;
+    unit: string;
+    tags: string[];
+    code: string;
+    sell_price: string;
+    cost_price: string;
+    status: string;
+};
+
+// Isian form tambah dan ubah barang (padanan products/_form.blade.php, React sejak tugas 46).
+// Harga jual dan harga modal hanya tampil saat menambah. Status hanya saat mengubah barang yang bukan "Perlu dirapikan".
+export function ProductFormFields({
+    data,
+    setData,
+    errors,
+    units,
+    tagOptions,
+    tagDraft,
+    setTagDraft,
+    mode,
+    showStatus = false,
+}: {
+    data: ProductFormData;
+    setData: <K extends keyof ProductFormData>(key: K, value: ProductFormData[K]) => void;
+    errors: Partial<Record<string, string>>;
+    units: string[];
+    tagOptions: string[];
+    tagDraft: string;
+    setTagDraft: (draft: string) => void;
+    mode: 'create' | 'edit';
+    showStatus?: boolean;
+}) {
+    const tagError = errors.tags ?? Object.entries(errors).find(([key]) => key.startsWith('tags.'))?.[1];
+
+    return (
+        <>
+            <Field id="name" label="Nama" error={errors.name}>
+                <Input
+                    id="name"
+                    className="uppercase"
+                    autoCapitalize="characters"
+                    value={data.name}
+                    onChange={(e) => setData('name', e.target.value)}
+                    aria-invalid={!!errors.name}
+                    required
+                />
+            </Field>
+            <Field id="unit" label="Satuan" error={errors.unit}>
+                <NativeSelect
+                    id="unit"
+                    value={data.unit}
+                    onChange={(e) => setData('unit', e.target.value)}
+                    aria-invalid={!!errors.unit}
+                    required
+                >
+                    <option value="">Pilih satuan</option>
+                    {units.map((unit) => (
+                        <option key={unit} value={unit}>
+                            {unit}
+                        </option>
+                    ))}
+                </NativeSelect>
+            </Field>
+            <Field
+                id="tag-input"
+                label="Tag"
+                error={tagError}
+                hint="Bisa lebih dari satu. Tekan Enter atau koma setelah mengetik satu tag."
+            >
+                <ChipInput
+                    id="tag-input"
+                    tags={data.tags}
+                    onTagsChange={(tags) => setData('tags', tags)}
+                    draft={tagDraft}
+                    onDraftChange={setTagDraft}
+                    options={tagOptions}
+                    invalid={!!tagError}
+                />
+            </Field>
+            <Field id="code" label="Kode" error={errors.code}>
+                <Input
+                    id="code"
+                    value={data.code}
+                    onChange={(e) => setData('code', e.target.value)}
+                    aria-invalid={!!errors.code}
+                />
+            </Field>
+            {mode === 'create' && (
+                <>
+                    <Field id="sell_price" label="Harga jual" error={errors.sell_price}>
+                        <RupiahInput
+                            id="sell_price"
+                            value={data.sell_price}
+                            onValueChange={(value) => setData('sell_price', value)}
+                            aria-invalid={!!errors.sell_price}
+                            required
+                        />
+                    </Field>
+                    <Field id="cost_price" label="Harga modal" error={errors.cost_price}>
+                        <RupiahInput
+                            id="cost_price"
+                            value={data.cost_price}
+                            onValueChange={(value) => setData('cost_price', value)}
+                            aria-invalid={!!errors.cost_price}
+                        />
+                    </Field>
+                </>
+            )}
+            {showStatus && (
+                <Field id="status" label="Status" error={errors.status}>
+                    <NativeSelect id="status" value={data.status} onChange={(e) => setData('status', e.target.value)}>
+                        <option value="active">Aktif</option>
+                        <option value="inactive">Nonaktif</option>
+                    </NativeSelect>
+                </Field>
+            )}
+        </>
+    );
+}

@@ -9,6 +9,11 @@ return [
     // Satuan yang jumlahnya boleh desimal. Satuan lain wajib bilangan bulat.
     'decimal_units' => ['kg', 'gram', 'liter', 'meter'],
 
+    // Angka paling besar yang diterima (tugas 68), agar salah ketik seperti barcode di kolom Jumlah ditolak dengan pesan
+    // yang jelas. Harus sama dengan resources/js/lib/limits.ts dan pesan di lang/id/validation.php.
+    'max_quantity' => 999_999,
+    'max_price' => 999_999_999,
+
     'owner' => [
         'name' => env('OWNER_NAME', 'Pemilik Toko'),
         'email' => env('OWNER_EMAIL', 'pemilik@toko.test'),

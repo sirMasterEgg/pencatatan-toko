@@ -1,4 +1,4 @@
-# Paket Instruksi: Aplikasi Pencatatan Barang dan Transaksi (Tahap 1, Migrasi React, dan Offline-First)
+# Paket Instruksi: Aplikasi Pencatatan Barang dan Transaksi (Tahap 1, Migrasi React, Offline-First, Tiga Tampilan, Empat Tampilan sesuai Desain, dan Ubah Harga Massal Lanjutan)
 
 File ini untuk Anda (pemilik proyek), bukan untuk model AI. Isinya cara memakai file instruksi lain di folder ini.
 
@@ -70,12 +70,35 @@ File ini untuk Anda (pemilik proyek), bukan untuk model AI. Isinya cara memakai 
 | `58-perlu-ditinjau.md` | Daftar "Perlu ditinjau" untuk konflik dan penolakan | Model AI |
 | `59-bersih-bersih.md` | Copot Livewire, Bootstrap, dan Blade lama | Model AI |
 | `60-pemeriksaan-akhir-offline.md` | Pemeriksaan akhir migrasi dan offline-first | Model AI |
+| `00c-aturan-tampilan-tiga-layar.md` | Aturan tambahan tiga tampilan (HP, tablet, laptop), dibaca di tugas 61 sampai 67 | Model AI |
+| `00d-aturan-empat-tampilan.md` | Aturan tambahan empat tampilan sesuai desain (HP Android, HP iPhone, tablet, laptop), dibaca di tugas 72 sampai 75 setelah `00c` | Model AI |
+| `61-tata-letak-tiga-layar.md` | Navigasi per perangkat: menu bawah HP, rail tablet, sidebar laptop | Model AI |
+| `62-beranda-laporan-tiga-layar.md` | Beranda dan laporan harian dua kolom di tablet dan laptop | Model AI |
+| `63-form-transaksi-tiga-layar.md` | Form transaksi dengan kolom kanan menempel, total menempel di HP | Model AI |
+| `64-daftar-dan-detail-tiga-layar.md` | Daftar (kartu, dua kolom, tabel) dan halaman detail | Model AI |
+| `65-pemeriksaan-tiga-layar.md` | Tes e2e tiga ukuran layar dan pemeriksaan akhir | Model AI |
+| `66-panduan-android-ios.md` | Tampilan HP sesuai panduan Android dan iOS: tombol Catat per platform, tombol kembali, jarak aman iPhone | Model AI |
+| `67-keyboard-dan-ukuran-sentuh.md` | Menu bawah disembunyikan saat keyboard terbuka, ukuran sentuh 44px di HP | Model AI |
+| `68-batas-angka-dan-galat-server.md` | Perbaikan: batas jumlah dan harga, satu nota yang galat tidak menahan nota lain | Model AI |
+| `69-barang-dan-pelanggan-belum-terkirim.md` | Perbaikan: nota offline dengan barang atau pelanggan baru yang diubah sebelum terkirim, urutan kirim, dan "Perbaiki" | Model AI |
+| `70-ubahan-saat-sinkron.md` | Perbaikan: ubahan yang dibuat saat sinkron berjalan tidak hilang, draf yang diubah lalu dihapus | Model AI |
+| `71-urutan-transaksi-di-hp.md` | Perbaikan: urutan "Transaksi di HP" dan pemeriksaan akhir | Model AI |
+| `72-warna-biru-dan-sudut.md` | Warna utama biru, tombol pil di Android, sudut kartu dan lencana | Model AI |
+| `73-navigasi-terang-dan-form-layar-penuh.md` | Navbar HP, rail tablet, dan halaman offline terang; menu aktif biru muda; form transaksi layar penuh di HP | Model AI |
+| `74-gaya-iphone.md` | Judul besar 34px, latar abu iOS, kartu tanpa garis, lembar "Lainnya" bergaya action sheet | Model AI |
+| `75-pemeriksaan-empat-tampilan.md` | Tes akhir empat tampilan, README proyek, pemeriksaan manual | Model AI |
+| `00e-aturan-harga-massal-lanjutan.md` | Aturan tambahan tugas 76 sampai 80: keputusan ubah harga massal lanjutan dan cari barang di harga pelanggan, dibaca setelah `00d` | Model AI |
+| `76-harga-jual-boleh-kosong.md` | Perubahan harga jual di ubah harga massal boleh kosong (misalnya hanya harga modal) | Model AI |
+| `77-harga-massal-berkelompok.md` | Ubah harga massal beberapa kelompok sekaligus, angka berbeda per kelompok | Model AI |
+| `78-log-harga-massal.md` | Log ubah harga massal: tabel, halaman daftar, dan detail | Model AI |
+| `79-batalkan-harga-massal.md` | Batalkan perubahan harga massal dari detail log, seluruhnya atau per barang | Model AI |
+| `80-cari-barang-harga-pelanggan.md` | Kolom cari barang (bukan dropdown) di form harga pelanggan, termasuk mode offline | Model AI |
 
 ## Cara pakai
 
 1. Salin folder ini ke dalam proyek, misalnya ke `docs/instruksi/`.
 2. Pindahkan `CLAUDE.md` ke akar proyek jika Anda memakai Claude Code. File itu ringkasan `00-aturan-umum.md` dan mengandaikan file tugas berada di `docs/instruksi/`. Untuk alat lain yang membaca file aturan otomatis, salin isinya ke file yang sesuai, misalnya `AGENTS.md`.
-3. Kerjakan tugas berurutan dari 01 sampai 60. Satu tugas satu sesi percakapan baru. Tugas 01 sampai 10 membangun tahap 1. Tugas 11 sampai 42 adalah perbaikan setelah tahap 1 selesai. Tugas 43 sampai 60 adalah migrasi ke React dan offline-first (lihat `00b-aturan-react-offline.md`).
+3. Kerjakan tugas berurutan dari 01 sampai 80. Satu tugas satu sesi percakapan baru. Tugas 01 sampai 10 membangun tahap 1. Tugas 11 sampai 42 adalah perbaikan setelah tahap 1 selesai. Tugas 43 sampai 60 adalah migrasi ke React dan offline-first (lihat `00b-aturan-react-offline.md`). Tugas 61 sampai 65 membuat tiga tampilan untuk HP, tablet, dan laptop, dan tugas 66 sampai 67 menyesuaikan tampilan HP dengan panduan Android dan iOS serta keyboard (lihat `00c-aturan-tampilan-tiga-layar.md`). Tugas 68 sampai 71 memperbaiki tujuh bug yang ditemukan saat pemeriksaan, hampir semuanya di mode offline dan sinkronisasi. Tugas 72 sampai 75 menyelaraskan rupa aplikasi dengan desain empat tampilan (lihat `00d-aturan-empat-tampilan.md`). Tugas 76 sampai 80 menambah fitur ubah harga massal (harga jual boleh kosong, kelompok, log, batalkan) dan kolom cari barang di harga pelanggan (lihat `00e-aturan-harga-massal-lanjutan.md`).
 4. Di awal setiap sesi, berikan perintah seperti ini:
 
    ```
@@ -116,6 +139,28 @@ File ini untuk Anda (pemilik proyek), bukan untuk model AI. Isinya cara memakai 
 - Selama tugas 43 sampai 58 sebagian halaman masih Blade. Itu disengaja; jangan minta model memindah halaman di luar urutan.
 - Tugas 51 menambah kolom `uuid` dan `version` ke data lama. Buat cadangan database sebelum menjalankannya pada data sungguhan.
 - Service worker hanya jalan di HTTPS (atau `localhost`). Pasang di server dengan HTTPS sebelum mencoba mode offline di HP.
+- Mulai tugas 61, perintah awal sesi menjadi: "Baca docs/instruksi/00-aturan-umum.md, docs/instruksi/00b-aturan-react-offline.md, dan docs/instruksi/00c-aturan-tampilan-tiga-layar.md, lalu kerjakan docs/instruksi/NN-....md."
+- Tugas 61 sampai 65 sudah diuji sebelum ditulis, dengan urutan yang sama: setiap file tugas diterapkan lalu semua tes dijalankan. Setelah tugas 65: 350 tes PHPUnit, 73 tes Vitest, dan 74 tes e2e lulus, `npm run typecheck` bersih. Semua kode di file tugas diambil dari hasil uji itu.
+- Tugas 66 dan 67 juga sudah diuji dengan cara yang sama. Setelah tugas 67: 350 tes PHPUnit, 85 tes Vitest, dan 78 tes e2e lulus.
+- Tugas 66 dan 67 menambah dua modul kecil yang membaca perangkat (`lib/platform.ts`, `lib/keyboard.ts`). Keduanya hanya memasang atribut di `<html>`; tampilan tetap diatur CSS. Jika model mengusulkan pustaka deteksi perangkat atau membaca platform di komponen, tolak.
+- Saat pengujian tugas 67, `tampilan-tiga-layar.spec.js` (tampilan tablet) sekali gagal dalam empat kali menjalankan seluruh tes e2e, dan tidak terulang dalam 28 pengulangan tes tampilan berikutnya. Jika tes itu gagal sekali, jalankan ulang. Jika gagal lagi, minta model melaporkan pesan galatnya lengkap; jangan izinkan model mengubah atau melemahkan tesnya.
+- Tes otomatis memakai Chromium. Tampilan iPhone (jarak aman garis bawah, keyboard Safari) hanya bisa dipastikan di iPhone sungguhan. Lakukan pemeriksaan manual di tugas 66 dan 67 bila ada perangkatnya.
+- Tugas 61 sampai 65 hanya mengubah tampilan (file `.tsx`) dan menambah satu tes e2e. Tidak ada migrasi database, jadi tidak perlu cadangan database.
+- Tugas 63 dan 64 paling panjang karena memuat kode halaman lengkap. Tugas 63 meminta mengganti bagian akhir `transaction-form.tsx` mulai baris `return (`; periksa bahwa bagian di atasnya tidak ikut berubah (`git diff` hanya menunjukkan bagian akhir file). Jika model mulai menyingkat kode, pakai model yang lebih kuat untuk dua tugas ini.
+- Jika model mengusulkan `matchMedia`, hook ukuran layar, pustaka UI, atau dua salinan halaman untuk HP dan laptop, tolak. Keputusannya: satu halaman, disusun ulang hanya dengan kelas Tailwind `md:` dan `xl:`.
+- Tes e2e berjalan di emulasi HP. Tampilan tablet dan laptop diperiksa oleh `tampilan-tiga-layar.spec.js` (tugas 65) dan oleh pemeriksaan manual Anda.
+- Sebelum mulai tugas 68, simpan dulu tes pemeriksaan ke git (daftarnya di awal file tugas 68). Tugas 68 sampai 71 memakai dan mengubah tes itu.
+- Tugas 68 sampai 71 sudah diuji sebelum ditulis: setiap file tugas diterapkan berurutan ke salinan proyek yang bersih, lalu semua tes dijalankan. Setelah tugas 71: 377 tes PHPUnit, 129 tes Vitest, dan 85 tes e2e lulus, `npm run typecheck` bersih. Kode di file tugas sama persis dengan hasil uji itu.
+- Jangan menukar urutan tugas 68 sampai 71. Tugas 69, 70, dan 71 mengubah kode dari tugas sebelumnya.
+- Tugas 70 paling berisiko di rangkaian ini, karena mengubah `enqueue()` dan mesin sinkron. Pertimbangkan model yang lebih kuat, dan periksa bahwa tes "perubahan dari perangkat lain tetap konflik" ada dan lulus.
+- Selama tugas 68 sampai 70, beberapa tes e2e masih bertanda ✘ tetapi dihitung lulus (`test.fail()`). Yang dilihat adalah baris jumlah di akhir. Setelah tugas 71 tidak boleh ada lagi.
+- Tugas 68 sampai 71 tidak memuat migrasi database, di server maupun di HP.
+- Mulai tugas 72, perintah awal sesi menjadi: "Baca docs/instruksi/00-aturan-umum.md, docs/instruksi/00b-aturan-react-offline.md, docs/instruksi/00c-aturan-tampilan-tiga-layar.md, dan docs/instruksi/00d-aturan-empat-tampilan.md, lalu kerjakan docs/instruksi/NN-....md."
+- Tugas 72 sampai 75 sudah diuji sebelum ditulis: setiap file tugas diterapkan berurutan mulai dari keadaan setelah tugas 71, lalu semua tes dijalankan. Setelah tugas 75: 377 tes PHPUnit, 131 tes Vitest, dan 100 tes e2e (termasuk `setup`) lulus, `npm run typecheck` bersih, `npm run check` tanpa galat. Kode di file tugas diambil dari hasil uji itu.
+- Acuan rupa tugas 72 sampai 75 adalah artifact desain "Catatan Toko: 4 tampilan perangkat" (artboard HP Android, HP iPhone, tablet, laptop). Bedanya dengan file tugas: judul halaman Android tetap 24px (desain 28px), dan tablet tetap memakai detail transaksi dua kolom dari tugas 64 (desain menggambar daftar dan detail berdampingan). File tugas yang berlaku.
+- Tugas 73 paling berisiko di rangkaian ini, karena mengubah `app-layout.tsx` dan menyembunyikan menu bawah di form transaksi HP. Dua baris di `keyboard-dan-sentuh.spec.js` memang diminta diubah dari `toBeVisible()` menjadi `toBeHidden()`; itu bukan pelemahan tes.
+- Tugas 72 sampai 75 hanya mengubah tampilan. Jika model mengusulkan perubahan di `app/`, `routes/`, `database/`, atau halaman di `resources/js/pages/` (selain `offline.tsx`), tolak.
+- Saat merapikan format, model hanya boleh menjalankan `npx vp fmt <file>` untuk file yang diubah. `npm run check:fix` untuk seluruh proyek ikut mengubah file lain.
 - Beberapa tes PHPUnit lama (sebelum tugas 43) bergantung pada jam dan bisa gagal jika dijalankan antara pukul 00:00 dan 01:00 WIB. Itu bukan kesalahan tugas baru; jalankan ulang di jam lain. Tes baru sudah memakai waktu tetap.
 
 ## Keputusan yang sudah diambil
@@ -168,6 +213,14 @@ File ini untuk Anda (pemilik proyek), bukan untuk model AI. Isinya cara memakai 
 | Harga yang diubah offline | Berlaku sejak waktu di perangkat |
 | Data di perangkat | Semua barang, harga, tag, pelanggan, harga khusus. Transaksi 90 hari terakhir ditambah semua yang belum lunas dan semua draf |
 | Hosting | Server/VPS dengan HTTPS |
+| Warna (sejak tugas 72) | Biru `#1D4ED8`, abu kebiruan untuk teks dan garis. Tanpa mode gelap |
+| Rupa per platform (sejak tugas 72) | Android: tombol pil, menu aktif berlatar pil biru muda. iPhone: judul besar 34px, latar abu iOS, kartu tanpa garis, menu aktif biru, lembar "Lainnya" bergaya action sheet dengan "Batal" (tugas 72 sampai 74) |
+| Navbar dan rail (sejak tugas 73) | Terang di semua ukuran |
+| Form transaksi di HP (sejak tugas 73) | Layar penuh tanpa menu bawah, tombol Kembali di navbar, panel simpan menempel di tepi bawah layar |
+| Batas angka | Jumlah paling banyak 999.999 per baris, harga paling banyak Rp999.999.999. Lebih dari itu ditolak di form dan di server (tugas 68) |
+| Galat server saat sinkron | Operasi yang galat masuk "Perlu ditinjau", operasi lain tetap jalan. Tidak dicoba ulang otomatis, kecuali database sedang terkunci (tugas 68) |
+| Panduan Android dan iOS | Tombol Catat melayang di kanan bawah (Android) atau `+` di navbar (iOS). Menu bawah Beranda, Transaksi, Barang, Pelanggan, Lainnya. Tombol "Kembali" di navbar. Saat keyboard terbuka, menu bawah disembunyikan dan panel simpan diringkas. Kolom dan tombol 44px di HP. Mode gelap belum (tugas 66 dan 67) |
+| Tiga tampilan | HP di bawah 768px: menu bawah dengan tombol "Catat". Tablet 768px sampai 1279px: rail ikon di kiri, form transaksi dua kolom untuk kasir. Laptop 1280px ke atas: sidebar dengan submenu, daftar berbentuk tabel, untuk merapikan data. Tema, teks, dan data tidak berubah (tugas 61 sampai 65) |
 
 ## Yang sengaja belum dibuat
 
@@ -179,3 +232,10 @@ Input dari foto nota dan chat WhatsApp, saluran pemesanan selain Toko, harga ter
 - Tabel lampiran belum dibuat karena baru dipakai di tahap 2.
 - Ada satu tambahan: status bayar transaksi bisa diubah setelah transaksi dikonfirmasi, agar piutang bisa ditandai lunas.
 - Sejak tugas 15, isi transaksi juga bisa diubah selama belum dibayar, dan transaksi bisa disimpan sebagai draf.
+- Mulai tugas 76, perintah awal sesi menjadi: "Baca docs/instruksi/00-aturan-umum.md, docs/instruksi/00b-aturan-react-offline.md, docs/instruksi/00c-aturan-tampilan-tiga-layar.md, docs/instruksi/00d-aturan-empat-tampilan.md, dan docs/instruksi/00e-aturan-harga-massal-lanjutan.md, lalu kerjakan docs/instruksi/NN-....md."
+- Tugas 76 sampai 80 **belum** diuji dengan menjalankan seluruh tes sebelum ditulis (berbeda dengan tugas 27 sampai 75), karena versi PHP di lingkungan penulisan lebih lama dari yang dibutuhkan Laravel 13 di proyek ini. Yang sudah diperiksa: semua potongan "Ganti ... menjadi ..." cocok dengan kode saat ini, semua file PHP hasilnya lolos `php -l`, dan setelah kode TypeScript tugas 77 sampai 80 diterapkan, `npm run typecheck`, `npm run check` (0 galat, peringatan tetap 23), `npm run test:unit` (138 lulus), dan `npm run build` berhasil. Tes PHPUnit dan e2e belum dijalankan. Periksa laporan model dengan teliti, terutama bagian "menyimpang dari instruksi".
+- Jangan menukar urutan tugas 76 sampai 80. Tugas 77 mengubah kode tugas 76, tugas 78 memakai bentuk kelompok dari 77, dan tugas 79 memakai tabel log dari 78. Tugas 80 berdiri sendiri, tetapi tetap dikerjakan terakhir.
+- Tugas 77 dan 79 paling berisiko (bentuk kiriman form berubah; pembatalan menghapus baris harga terjadwal dan menyentuh `applyPull()` di HP). Pertimbangkan model yang lebih kuat untuk dua tugas ini.
+- Tugas 77 meminta beberapa tes lama diubah karena bentuk kiriman form berubah, dan tugas 80 mengganti baris pemilihan barang di tiga tes e2e. Semuanya disebut satu per satu di file tugasnya. Tes lama di luar daftar itu tetap tidak boleh diubah.
+- Tugas 78 dan 79 menambah tabel dan kolom baru (tanpa mengubah tabel lama). Tetap buat cadangan database sebelum menjalankan migrasinya pada data sungguhan.
+- Perubahan harga massal yang disimpan sebelum tugas 78 tidak punya log, jadi tidak bisa dibatalkan dari layar.

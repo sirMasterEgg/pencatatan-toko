@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="application-name" content="Catatan Toko">
+    <meta name="theme-color" content="#f8fafc">
+    <link rel="manifest" href="/manifest.webmanifest">
+    <title>Offline - Catatan Toko</title>
+    <link rel="stylesheet" href="/resources/css/tailwind.css">
+</head>
+<!--
+    Cangkang halaman offline (tugas 52). Disimpan service worker dan ditampilkan saat browser
+    tidak bisa menghubungi server. Isinya halaman React "offline" tanpa data dari server.
+-->
+<body class="bg-muted/40 text-foreground antialiased ios:bg-[#f2f2f7]">
+    <script data-page="app" type="application/json">{"component":"offline","props":{"errors":{},"appName":"Catatan Toko","auth":{"user":null},"flash":{"success":null,"error":null}},"url":"/offline","version":null}</script>
+    <div id="app"></div>
+    <script type="module" src="/resources/js/app.tsx"></script>
+</body>
+</html>

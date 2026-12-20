@@ -1,0 +1,1261 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$sell_price\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/BulkPriceController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\Product\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Http/Controllers/BulkPriceController.php
+
+		-
+			message: '#^Return type of call to method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\Product\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: method.unresolvableReturnType
+			count: 1
+			path: app/Http/Controllers/BulkPriceController.php
+
+		-
+			message: '#^Return type of call to method Illuminate\\Support\\Collection\<int,array\<string, mixed\>\>\:\:all\(\) contains unresolvable type\.$#'
+			identifier: method.unresolvableReturnType
+			count: 1
+			path: app/Http/Controllers/BulkPriceController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$sell_price\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/CustomerController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Relations\\HasMany\:\:notArchived\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/CustomerController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\CustomerController\:\:validated\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Controllers/CustomerController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\Product\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 2
+			path: app/Http/Controllers/CustomerController.php
+
+		-
+			message: '#^Parameter \#1 \$price of static method App\\Support\\Props\:\:customerPrice\(\) expects App\\Models\\CustomerPrice, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/CustomerController.php
+
+		-
+			message: '#^Return type of call to method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\Product\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: method.unresolvableReturnType
+			count: 2
+			path: app/Http/Controllers/CustomerController.php
+
+		-
+			message: '#^Return type of call to method Illuminate\\Support\\Collection\<int,array\<string, mixed\>\>\:\:all\(\) contains unresolvable type\.$#'
+			identifier: method.unresolvableReturnType
+			count: 2
+			path: app/Http/Controllers/CustomerController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\ProductController\:\:filterRules\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Controllers/ProductController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\ProductController\:\:filteredQuery\(\) has parameter \$validated with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Controllers/ProductController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\ProductController\:\:filteredQuery\(\) return type with generic class Illuminate\\Database\\Eloquent\\Builder does not specify its types\: TModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Http/Controllers/ProductController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\ProductController\:\:selectedTags\(\) has parameter \$validated with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Controllers/ProductController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\ProductController\:\:selectedTags\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Controllers/ProductController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\ProductController\:\:tagOptions\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Controllers/ProductController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) expects callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: array, Closure\(App\\Models\\ProductPrice\)\: array given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/ProductController.php
+
+		-
+			message: '#^Parameter \#1 \$products of method App\\Services\\ProductBulkService\:\:apply\(\) expects Illuminate\\Support\\Collection\<int, App\\Models\\Product\>, Illuminate\\Database\\Eloquent\\Collection\<int, Illuminate\\Database\\Eloquent\\Model\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/ProductController.php
+
+		-
+			message: '#^Property App\\Models\\Product\:\:\$status \(string\) does not accept App\\Enums\\ProductStatus\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: app/Http/Controllers/ProductController.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between string and App\\Enums\\ProductStatus\:\:NeedsReview will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: app/Http/Controllers/ProductController.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between string and App\\Enums\\ProductStatus\:\:NeedsReview will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: app/Http/Controllers/ProductController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\TransactionController\:\:legacyBulkDraft\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Controllers/TransactionController.php
+
+		-
+			message: '#^Parameter \#1 \$array \(array\{\}\) to function array_filter is empty, call has no effect\.$#'
+			identifier: arrayFilter.empty
+			count: 2
+			path: app/Http/Controllers/TransactionController.php
+
+		-
+			message: '#^Parameter \#1 \$array of function array_column expects array, string given\.$#'
+			identifier: argument.type
+			count: 2
+			path: app/Http/Controllers/TransactionController.php
+
+		-
+			message: '#^Parameter \#2 \$array of function array_map expects array, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/TransactionController.php
+
+		-
+			message: '#^Method App\\Models\\BulkTransactionDraft\:\:replaceWith\(\) has parameter \$rows with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Models/BulkTransactionDraft.php
+
+		-
+			message: '#^Method App\\Models\\Customer\:\:prices\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\HasMany does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/Customer.php
+
+		-
+			message: '#^Method App\\Models\\Customer\:\:transactions\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\HasMany does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/Customer.php
+
+		-
+			message: '#^Method App\\Models\\CustomerPrice\:\:customer\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/CustomerPrice.php
+
+		-
+			message: '#^Method App\\Models\\CustomerPrice\:\:product\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/CustomerPrice.php
+
+		-
+			message: '#^Method App\\Models\\Product\:\:currentPrice\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\HasOne does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/Product.php
+
+		-
+			message: '#^Method App\\Models\\Product\:\:items\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\HasMany does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/Product.php
+
+		-
+			message: '#^Method App\\Models\\Product\:\:prices\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\HasMany does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/Product.php
+
+		-
+			message: '#^Method App\\Models\\Product\:\:scopeSelectable\(\) has parameter \$query with generic class Illuminate\\Database\\Eloquent\\Builder but does not specify its types\: TModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/Product.php
+
+		-
+			message: '#^Method App\\Models\\Product\:\:tags\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsToMany does not specify its types\: TRelatedModel, TDeclaringModel, TPivotModel, TAccessor \(2\-4 required\)$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/Product.php
+
+		-
+			message: '#^Method App\\Models\\ProductPrice\:\:product\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/ProductPrice.php
+
+		-
+			message: '#^Method App\\Models\\Tag\:\:products\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsToMany does not specify its types\: TRelatedModel, TDeclaringModel, TPivotModel, TAccessor \(2\-4 required\)$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/Tag.php
+
+		-
+			message: '#^Method App\\Models\\Transaction\:\:customer\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/Transaction.php
+
+		-
+			message: '#^Method App\\Models\\Transaction\:\:items\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\HasMany does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/Transaction.php
+
+		-
+			message: '#^Method App\\Models\\Transaction\:\:scopeConfirmed\(\) has parameter \$query with generic class Illuminate\\Database\\Eloquent\\Builder but does not specify its types\: TModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/Transaction.php
+
+		-
+			message: '#^Method App\\Models\\Transaction\:\:scopeNotArchived\(\) has parameter \$query with generic class Illuminate\\Database\\Eloquent\\Builder but does not specify its types\: TModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/Transaction.php
+
+		-
+			message: '#^Result of && is always false\.$#'
+			identifier: booleanAnd.alwaysFalse
+			count: 1
+			path: app/Models/Transaction.php
+
+		-
+			message: '#^Result of \|\| is always false\.$#'
+			identifier: booleanOr.alwaysFalse
+			count: 1
+			path: app/Models/Transaction.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between string and App\\Enums\\PaymentStatus\:\:Unpaid will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: app/Models/Transaction.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between string and App\\Enums\\TransactionStatus\:\:Confirmed will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: app/Models/Transaction.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between string and App\\Enums\\TransactionStatus\:\:Draft will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: app/Models/Transaction.php
+
+		-
+			message: '#^Method App\\Models\\TransactionItem\:\:product\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/TransactionItem.php
+
+		-
+			message: '#^Method App\\Models\\TransactionItem\:\:transaction\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/TransactionItem.php
+
+		-
+			message: '#^Method App\\Services\\BulkPriceService\:\:assertValid\(\) has parameter \$rows with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/BulkPriceService.php
+
+		-
+			message: '#^Method App\\Services\\BulkPriceService\:\:priceAt\(\) should return App\\Models\\ProductPrice\|null but returns Illuminate\\Database\\Eloquent\\Model\|null\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Services/BulkPriceService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$sell_price\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/CustomerPriceService.php
+
+		-
+			message: '#^Method App\\Services\\CustomerPriceService\:\:activeForCustomer\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/CustomerPriceService.php
+
+		-
+			message: '#^Method App\\Services\\CustomerPriceService\:\:activeForProduct\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/CustomerPriceService.php
+
+		-
+			message: '#^Method App\\Services\\CustomerPriceService\:\:latestByKey\(\) has parameter \$query with generic class Illuminate\\Database\\Eloquent\\Builder but does not specify its types\: TModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Services/CustomerPriceService.php
+
+		-
+			message: '#^Method App\\Services\\CustomerPriceService\:\:latestByKey\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/CustomerPriceService.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\TransactionItem\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/DailyReportService.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\TransactionItem\:\:\$revenue\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/DailyReportService.php
+
+		-
+			message: '#^Method App\\Services\\DailyReportService\:\:forDate\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/DailyReportService.php
+
+		-
+			message: '#^Method App\\Services\\DailyReportService\:\:topProducts\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/DailyReportService.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\TransactionItem\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Services/DailyReportService.php
+
+		-
+			message: '#^Return type of call to method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\TransactionItem\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: method.unresolvableReturnType
+			count: 1
+			path: app/Services/DailyReportService.php
+
+		-
+			message: '#^Return type of call to method Illuminate\\Support\\Collection\<int,array\<string, mixed\>\>\:\:all\(\) contains unresolvable type\.$#'
+			identifier: method.unresolvableReturnType
+			count: 1
+			path: app/Services/DailyReportService.php
+
+		-
+			message: '#^Match expression does not handle remaining value\: string$#'
+			identifier: match.unhandled
+			count: 1
+			path: app/Services/ProductBulkService.php
+
+		-
+			message: '#^Method App\\Services\\ProductBulkService\:\:addTags\(\) has parameter \$tags with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/ProductBulkService.php
+
+		-
+			message: '#^Method App\\Services\\ProductBulkService\:\:removeTags\(\) has parameter \$tags with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/ProductBulkService.php
+
+		-
+			message: '#^Method App\\Services\\ProductBulkService\:\:summary\(\) has parameter \$result with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/ProductBulkService.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Support\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:filter\(\) expects \(callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: bool\)\|null, Closure\(App\\Models\\Tag\)\: bool given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/ProductBulkService.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between string and App\\Enums\\ProductStatus\:\:NeedsReview will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: app/Services/ProductBulkService.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between string and App\\Enums\\ProductStatus will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: app/Services/ProductBulkService.php
+
+		-
+			message: '#^Unreachable statement \- code above always terminates\.$#'
+			identifier: deadCode.unreachable
+			count: 1
+			path: app/Services/ProductBulkService.php
+
+		-
+			message: '#^Method App\\Services\\ProductSearchService\:\:matchingIds\(\) has parameter \$query with generic class Illuminate\\Database\\Eloquent\\Builder but does not specify its types\: TModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Services/ProductSearchService.php
+
+		-
+			message: '#^Method App\\Services\\ProductSearchService\:\:matchingIds\(\) should return list\<int\> but returns array\<int, mixed\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Services/ProductSearchService.php
+
+		-
+			message: '#^Method App\\Services\\ProductSearchService\:\:matchingIds\(\) should return list\<int\> but returns non\-empty\-array\<int, mixed\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Services/ProductSearchService.php
+
+		-
+			message: '#^Parameter \#1 \$array \(list\<non\-empty\-string\>\) of array_values is already a list, call has no effect\.$#'
+			identifier: arrayValues.list
+			count: 1
+			path: app/Services/ProductSearchService.php
+
+		-
+			message: '#^Method App\\Services\\ProductService\:\:addPrice\(\) should return App\\Models\\ProductPrice but returns Illuminate\\Database\\Eloquent\\Model\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Services/ProductService.php
+
+		-
+			message: '#^Method App\\Services\\ProductService\:\:create\(\) has parameter \$tags with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/ProductService.php
+
+		-
+			message: '#^Method App\\Services\\ProductService\:\:normalizeTags\(\) has parameter \$names with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/ProductService.php
+
+		-
+			message: '#^Method App\\Services\\ProductService\:\:syncTags\(\) has parameter \$names with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/ProductService.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Customer\:\:\$uuid\.$#'
+			identifier: property.notFound
+			count: 5
+			path: app/Services/SyncService.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Customer\:\:\$version\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Services/SyncService.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Product\:\:\$uuid\.$#'
+			identifier: property.notFound
+			count: 6
+			path: app/Services/SyncService.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Product\:\:\$version\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Services/SyncService.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Transaction\:\:\$uuid\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/SyncService.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Transaction\:\:\$version\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Services/SyncService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$uuid\.$#'
+			identifier: property.notFound
+			count: 5
+			path: app/Services/SyncService.php
+
+		-
+			message: '#^Cannot access property \$value on string\.$#'
+			identifier: property.nonObject
+			count: 5
+			path: app/Services/SyncService.php
+
+		-
+			message: '#^Cannot call method toIso8601String\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 3
+			path: app/Services/SyncService.php
+
+		-
+			message: '#^Method App\\Services\\SyncService\:\:addProductPrice\(\) has parameter \$payload with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/SyncService.php
+
+		-
+			message: '#^Method App\\Services\\SyncService\:\:addProductPrice\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/SyncService.php
+
+		-
+			message: '#^Method App\\Services\\SyncService\:\:applied\(\) has parameter \$aliases with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/SyncService.php
+
+		-
+			message: '#^Method App\\Services\\SyncService\:\:applied\(\) has parameter \$record with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/SyncService.php
+
+		-
+			message: '#^Method App\\Services\\SyncService\:\:applied\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/SyncService.php
+
+		-
+			message: '#^Method App\\Services\\SyncService\:\:apply\(\) has parameter \$payload with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/SyncService.php
+
+		-
+			message: '#^Method App\\Services\\SyncService\:\:apply\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/SyncService.php
+
+		-
+			message: '#^Method App\\Services\\SyncService\:\:conflict\(\) has parameter \$record with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/SyncService.php
+
+		-
+			message: '#^Method App\\Services\\SyncService\:\:conflict\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/SyncService.php
+
+		-
+			message: '#^Method App\\Services\\SyncService\:\:createCustomer\(\) has parameter \$payload with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/SyncService.php
+
+		-
+			message: '#^Method App\\Services\\SyncService\:\:createCustomer\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/SyncService.php
+
+		-
+			message: '#^Method App\\Services\\SyncService\:\:createProduct\(\) has parameter \$payload with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/SyncService.php
+
+		-
+			message: '#^Method App\\Services\\SyncService\:\:createProduct\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/SyncService.php
+
+		-
+			message: '#^Method App\\Services\\SyncService\:\:createTransaction\(\) has parameter \$payload with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/SyncService.php
+
+		-
+			message: '#^Method App\\Services\\SyncService\:\:createTransaction\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/SyncService.php
+
+		-
+			message: '#^Method App\\Services\\SyncService\:\:customerAndProduct\(\) has parameter \$payload with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/SyncService.php
+
+		-
+			message: '#^Method App\\Services\\SyncService\:\:customerAndProduct\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/SyncService.php
+
+		-
+			message: '#^Method App\\Services\\SyncService\:\:customerData\(\) has parameter \$payload with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/SyncService.php
+
+		-
+			message: '#^Method App\\Services\\SyncService\:\:customerData\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/SyncService.php
+
+		-
+			message: '#^Method App\\Services\\SyncService\:\:customerPriceRecord\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/SyncService.php
+
+		-
+			message: '#^Method App\\Services\\SyncService\:\:customerRecord\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/SyncService.php
+
+		-
+			message: '#^Method App\\Services\\SyncService\:\:deleteDraft\(\) has parameter \$payload with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/SyncService.php
+
+		-
+			message: '#^Method App\\Services\\SyncService\:\:deleteDraft\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/SyncService.php
+
+		-
+			message: '#^Method App\\Services\\SyncService\:\:productPriceRecord\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/SyncService.php
+
+		-
+			message: '#^Method App\\Services\\SyncService\:\:productRecord\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/SyncService.php
+
+		-
+			message: '#^Method App\\Services\\SyncService\:\:productRules\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/SyncService.php
+
+		-
+			message: '#^Method App\\Services\\SyncService\:\:pull\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/SyncService.php
+
+		-
+			message: '#^Method App\\Services\\SyncService\:\:push\(\) has parameter \$operations with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/SyncService.php
+
+		-
+			message: '#^Method App\\Services\\SyncService\:\:push\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/SyncService.php
+
+		-
+			message: '#^Method App\\Services\\SyncService\:\:requireUuid\(\) has parameter \$payload with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/SyncService.php
+
+		-
+			message: '#^Method App\\Services\\SyncService\:\:savableStatus\(\) has parameter \$payload with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/SyncService.php
+
+		-
+			message: '#^Method App\\Services\\SyncService\:\:setCustomerPrice\(\) has parameter \$payload with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/SyncService.php
+
+		-
+			message: '#^Method App\\Services\\SyncService\:\:setCustomerPrice\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/SyncService.php
+
+		-
+			message: '#^Method App\\Services\\SyncService\:\:stopCustomerPrice\(\) has parameter \$payload with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/SyncService.php
+
+		-
+			message: '#^Method App\\Services\\SyncService\:\:stopCustomerPrice\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/SyncService.php
+
+		-
+			message: '#^Method App\\Services\\SyncService\:\:transactionData\(\) has parameter \$aliases with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/SyncService.php
+
+		-
+			message: '#^Method App\\Services\\SyncService\:\:transactionData\(\) has parameter \$data with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/SyncService.php
+
+		-
+			message: '#^Method App\\Services\\SyncService\:\:transactionData\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/SyncService.php
+
+		-
+			message: '#^Method App\\Services\\SyncService\:\:transactionRecord\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/SyncService.php
+
+		-
+			message: '#^Method App\\Services\\SyncService\:\:updateCustomer\(\) has parameter \$payload with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/SyncService.php
+
+		-
+			message: '#^Method App\\Services\\SyncService\:\:updateCustomer\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/SyncService.php
+
+		-
+			message: '#^Method App\\Services\\SyncService\:\:updateProduct\(\) has parameter \$payload with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/SyncService.php
+
+		-
+			message: '#^Method App\\Services\\SyncService\:\:updateProduct\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/SyncService.php
+
+		-
+			message: '#^Method App\\Services\\SyncService\:\:updateTransaction\(\) has parameter \$payload with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/SyncService.php
+
+		-
+			message: '#^Method App\\Services\\SyncService\:\:updateTransaction\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/SyncService.php
+
+		-
+			message: '#^Offset ''payload'' on array\{id\: string, type\: string, payload\: array\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Services/SyncService.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Services/SyncService.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) expects callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: array, Closure\(App\\Models\\Customer\)\: array given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/SyncService.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) expects callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: array, Closure\(App\\Models\\CustomerPrice\)\: array given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/SyncService.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) expects callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: array, Closure\(App\\Models\\Product\)\: array given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/SyncService.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) expects callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: array, Closure\(App\\Models\\ProductPrice\)\: array given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/SyncService.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) expects callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: array\{product_uuid\: mixed, quantity\: float, unit\: string, unit_price\: int\<0, max\>, list_price\: int\<0, max\>\|null, customer_price\: int\<0, max\>\|null, discount\: int\<0, max\>, subtotal\: int\<0, max\>\}, Closure\(App\\Models\\TransactionItem\)\: array\{product_uuid\: mixed, quantity\: float, unit\: string, unit_price\: int\<0, max\>, list_price\: int\<0, max\>\|null, customer_price\: int\<0, max\>\|null, discount\: int\<0, max\>, subtotal\: int\<0, max\>\} given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/SyncService.php
+
+		-
+			message: '#^Property App\\Models\\Product\:\:\$status \(string\) does not accept App\\Enums\\ProductStatus\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: app/Services/SyncService.php
+
+		-
+			message: '#^Property App\\Services\\SyncService\:\:\$customers is never read, only written\.$#'
+			identifier: property.onlyWritten
+			count: 1
+			path: app/Services/SyncService.php
+
+		-
+			message: '#^Result of \|\| is always true\.$#'
+			identifier: booleanOr.alwaysTrue
+			count: 1
+			path: app/Services/SyncService.php
+
+		-
+			message: '#^Return type of call to method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: method.unresolvableReturnType
+			count: 1
+			path: app/Services/SyncService.php
+
+		-
+			message: '#^Return type of call to method Illuminate\\Support\\Collection\<int,array\<string, mixed\>\>\:\:all\(\) contains unresolvable type\.$#'
+			identifier: method.unresolvableReturnType
+			count: 1
+			path: app/Services/SyncService.php
+
+		-
+			message: '#^Return type of call to method Illuminate\\Support\\Collection\<int,array\<string, mixed\>\>\:\:values\(\) contains unresolvable type\.$#'
+			identifier: method.unresolvableReturnType
+			count: 1
+			path: app/Services/SyncService.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between string and App\\Enums\\ProductStatus\:\:NeedsReview will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: app/Services/SyncService.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between string and App\\Enums\\TransactionStatus\:\:Draft will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: app/Services/SyncService.php
+
+		-
+			message: '#^Unreachable statement \- code above always terminates\.$#'
+			identifier: deadCode.unreachable
+			count: 1
+			path: app/Services/SyncService.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Product\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\Product\>\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Services/TransactionService.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Product\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\Product\>\:\:\$status\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/TransactionService.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Product\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\Product\>\:\:\$unit\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Services/TransactionService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$cost_price\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/TransactionService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$sell_price\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/TransactionService.php
+
+		-
+			message: '#^Call to function in_array\(\) with arguments string, array\{App\\Enums\\ProductStatus\:\:Active, App\\Enums\\ProductStatus\:\:NeedsReview\} and true will always evaluate to false\.$#'
+			identifier: function.impossibleType
+			count: 2
+			path: app/Services/TransactionService.php
+
+		-
+			message: '#^Method App\\Services\\TransactionService\:\:create\(\) has parameter \$data with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/TransactionService.php
+
+		-
+			message: '#^Method App\\Services\\TransactionService\:\:createItems\(\) has parameter \$items with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/TransactionService.php
+
+		-
+			message: '#^Method App\\Services\\TransactionService\:\:normalize\(\) has parameter \$data with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/TransactionService.php
+
+		-
+			message: '#^Method App\\Services\\TransactionService\:\:normalize\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/TransactionService.php
+
+		-
+			message: '#^Method App\\Services\\TransactionService\:\:resolveCustomerId\(\) has parameter \$customer with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/TransactionService.php
+
+		-
+			message: '#^Method App\\Services\\TransactionService\:\:update\(\) has parameter \$data with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/TransactionService.php
+
+		-
+			message: '#^Method App\\Services\\TransactionService\:\:validate\(\) has parameter \$data with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/TransactionService.php
+
+		-
+			message: '#^Parameter \#1 \$product of method App\\Services\\TransactionService\:\:applyExistingProduct\(\) expects App\\Models\\Product, App\\Models\\Product\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\Product\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/TransactionService.php
+
+		-
+			message: '#^Parameter \#1 \$product of method App\\Services\\TransactionService\:\:assertSelectable\(\) expects App\\Models\\Product, App\\Models\\Product\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\Product\> given\.$#'
+			identifier: argument.type
+			count: 2
+			path: app/Services/TransactionService.php
+
+		-
+			message: '#^Parameter \#2 \$at of method App\\Services\\ProductService\:\:priceAt\(\) expects Carbon\\CarbonInterface, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/TransactionService.php
+
+		-
+			message: '#^Parameter \#2 \$product of method App\\Services\\TransactionService\:\:customerPriceFor\(\) expects App\\Models\\Product, App\\Models\\Product\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\Product\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/TransactionService.php
+
+		-
+			message: '#^Parameter \#2 \$saleType of method App\\Services\\TransactionService\:\:resolveCustomerId\(\) expects App\\Enums\\SaleType, App\\Enums\\SaleType\|string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/TransactionService.php
+
+		-
+			message: '#^Parameter \#3 \$at of method App\\Services\\CustomerPriceService\:\:priceAt\(\) expects Carbon\\CarbonInterface\|null, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/TransactionService.php
+
+		-
+			message: '#^Result of && is always false\.$#'
+			identifier: booleanAnd.alwaysFalse
+			count: 1
+			path: app/Services/TransactionService.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between string and App\\Enums\\TransactionStatus\:\:Cancelled will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: app/Services/TransactionService.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between string and App\\Enums\\TransactionStatus\:\:Confirmed will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 2
+			path: app/Services/TransactionService.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between string and App\\Enums\\TransactionStatus\:\:Draft will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: app/Services/TransactionService.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between string and App\\Enums\\TransactionStatus\:\:Confirmed will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: app/Services/TransactionService.php
+
+		-
+			message: '#^Unreachable statement \- code above always terminates\.$#'
+			identifier: deadCode.unreachable
+			count: 4
+			path: app/Services/TransactionService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$cost_price\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Support/Props.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Support/Props.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Support/Props.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$number\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Support/Props.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$phone\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Support/Props.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$sell_price\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Support/Props.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$transacted_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Support/Props.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:displayName\(\)\.$#'
+			identifier: method.notFound
+			count: 3
+			path: app/Support/Props.php
+
+		-
+			message: '#^Cannot access property \$value on string\.$#'
+			identifier: property.nonObject
+			count: 8
+			path: app/Support/Props.php
+
+		-
+			message: '#^Cannot call method format\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 8
+			path: app/Support/Props.php
+
+		-
+			message: '#^Cannot call method label\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 8
+			path: app/Support/Props.php
+
+		-
+			message: '#^Method App\\Support\\Props\:\:customer\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Support/Props.php
+
+		-
+			message: '#^Method App\\Support\\Props\:\:customerPrice\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Support/Props.php
+
+		-
+			message: '#^Method App\\Support\\Props\:\:customerTransaction\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Support/Props.php
+
+		-
+			message: '#^Method App\\Support\\Props\:\:dailyReport\(\) has parameter \$report with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Support/Props.php
+
+		-
+			message: '#^Method App\\Support\\Props\:\:dailyReport\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Support/Props.php
+
+		-
+			message: '#^Method App\\Support\\Props\:\:options\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Support/Props.php
+
+		-
+			message: '#^Method App\\Support\\Props\:\:outstanding\(\) has parameter \$outstanding with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Support/Props.php
+
+		-
+			message: '#^Method App\\Support\\Props\:\:outstanding\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Support/Props.php
+
+		-
+			message: '#^Method App\\Support\\Props\:\:paginated\(\) has parameter \$paginator with generic class Illuminate\\Pagination\\LengthAwarePaginator but does not specify its types\: TKey, TValue$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Support/Props.php
+
+		-
+			message: '#^Method App\\Support\\Props\:\:paginated\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Support/Props.php
+
+		-
+			message: '#^Method App\\Support\\Props\:\:paymentStatuses\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Support/Props.php
+
+		-
+			message: '#^Method App\\Support\\Props\:\:product\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Support/Props.php
+
+		-
+			message: '#^Method App\\Support\\Props\:\:productPrice\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Support/Props.php
+
+		-
+			message: '#^Method App\\Support\\Props\:\:productRow\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Support/Props.php
+
+		-
+			message: '#^Method App\\Support\\Props\:\:productSale\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Support/Props.php
+
+		-
+			message: '#^Method App\\Support\\Props\:\:saleTypes\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Support/Props.php
+
+		-
+			message: '#^Method App\\Support\\Props\:\:transactionDetail\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Support/Props.php
+
+		-
+			message: '#^Method App\\Support\\Props\:\:transactionRow\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Support/Props.php
+
+		-
+			message: '#^Method App\\Support\\Props\:\:transactionSummary\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Support/Props.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Support/Props.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) expects callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: array\{id\: int\<0, max\>, product_id\: int\<0, max\>, product_name\: mixed, quantity\: float, unit\: string, unit_price\: int\<0, max\>, list_price\: int\<0, max\>\|null, customer_price\: int\<0, max\>\|null, discount\: int\<0, max\>, subtotal\: int\<0, max\>\}, Closure\(App\\Models\\TransactionItem\)\: array\{id\: int\<0, max\>, product_id\: int\<0, max\>, product_name\: mixed, quantity\: float, unit\: string, unit_price\: int\<0, max\>, list_price\: int\<0, max\>\|null, customer_price\: int\<0, max\>\|null, discount\: int\<0, max\>, subtotal\: int\<0, max\>\} given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Support/Props.php
+
+		-
+			message: '#^Return type of call to method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: method.unresolvableReturnType
+			count: 1
+			path: app/Support/Props.php
+
+		-
+			message: '#^Return type of call to method Illuminate\\Support\\Collection\<int,array\<string, mixed\>\>\:\:all\(\) contains unresolvable type\.$#'
+			identifier: method.unresolvableReturnType
+			count: 1
+			path: app/Support/Props.php
+
+		-
+			message: '#^Return type of call to method Illuminate\\Support\\Collection\<int,array\<string, mixed\>\>\:\:values\(\) contains unresolvable type\.$#'
+			identifier: method.unresolvableReturnType
+			count: 1
+			path: app/Support/Props.php
+
+		-
+			message: '#^Parameter \#1 \$string of function rtrim expects string, bool\|string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: config/filesystems.php

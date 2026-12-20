@@ -1,0 +1,295 @@
+import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
+import { useState, type FormEvent } from 'react';
+import AppLayout from '@/layouts/app-layout';
+import { Field } from '@/components/field';
+import { PaymentBadge } from '@/components/payment-badge';
+import { RupiahInput } from '@/components/rupiah-input';
+import { Alert } from '@/components/ui/alert';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { NativeSelect } from '@/components/ui/native-select';
+import { quantity, rupiah, thousands } from '@/lib/format';
+import type { Option, SharedProps, TransactionDetail } from '@/types';
+
+function PaymentForm({ transaction, paymentStatuses }: { transaction: TransactionDetail; paymentStatuses: Option[] }) {
+    const form = useForm({
+        payment_status: transaction.payment_status as string,
+        paid_amount: transaction.payment_status === 'partial' ? thousands(transaction.paid_amount) : '',
+    });
+
+    function submit(event: FormEvent) {
+        event.preventDefault();
+        form.post(`/transactions/${transaction.id}/payment-status`, { preserveScroll: true });
+    }
+
+    return (
+        <form onSubmit={submit} className="mb-4 grid gap-2">
+            <Field id="payment_status" label="Status bayar">
+                <NativeSelect
+                    id="payment_status"
+                    value={form.data.payment_status}
+                    onChange={(e) => form.setData('payment_status', e.target.value)}
+                >
+                    {paymentStatuses.map((status) => (
+                        <option key={status.value} value={status.value}>
+                            {status.label}
+                        </option>
+                    ))}
+                </NativeSelect>
+            </Field>
+            <Field
+                id="paid_amount"
+                label="Nominal dibayar"
+                error={form.errors.paid_amount}
+                hint="Wajib diisi jika status bayar Sebagian. Isi total yang sudah dibayar sampai sekarang."
+            >
+                <RupiahInput
+                    id="paid_amount"
+                    value={form.data.paid_amount}
+                    onValueChange={(value) => form.setData('paid_amount', value)}
+                    aria-invalid={!!form.errors.paid_amount}
+                />
+            </Field>
+            <Button type="submit" variant="outline" disabled={form.processing}>
+                Simpan status bayar
+            </Button>
+        </form>
+    );
+}
+
+function CancelForm({ transaction }: { transaction: TransactionDetail }) {
+    const [reason, setReason] = useState('');
+
+    function submit(event: FormEvent) {
+        event.preventDefault();
+
+        if (window.confirm('Batalkan transaksi ini? Tindakan ini tidak bisa dibatalkan.')) {
+            router.post(`/transactions/${transaction.id}/cancel`, { reason }, { preserveScroll: true });
+        }
+    }
+
+    return (
+        <form onSubmit={submit} className="grid gap-2">
+            <Input
+                value={reason}
+                onChange={(e) => setReason(e.target.value)}
+                placeholder="Alasan pembatalan (opsional)"
+                aria-label="Alasan pembatalan"
+            />
+            <Button type="submit" variant="destructive">
+                Batalkan transaksi
+            </Button>
+        </form>
+    );
+}
+
+// Detail transaksi (tugas 08, 15, 18, 26, 35; React sejak tugas 49).
+export default function TransactionShow({
+    transaction,
+    paymentStatuses,
+}: {
+    transaction: TransactionDetail;
+    paymentStatuses: Option[];
+}) {
+    const { errors } = usePage<SharedProps>().props;
+    const cancelled = transaction.status === 'cancelled';
+    const draft = transaction.status === 'draft';
+    const errorMessages = Object.entries(errors)
+        .filter(([key]) => key !== 'paid_amount')
+        .map(([, message]) => message);
+
+    function destroyDraft() {
+        if (window.confirm('Hapus draf ini? Tindakan ini tidak bisa dibatalkan.')) {
+            router.delete(`/transactions/${transaction.id}`);
+        }
+    }
+
+    return (
+        <AppLayout>
+            <Head title={transaction.number} />
+            <h1 className="mb-3 text-2xl font-semibold">{transaction.number}</h1>
+
+            {draft && (
+                <Alert className="mb-3">Ini draf. Draf belum masuk laporan sampai disimpan sebagai transaksi.</Alert>
+            )}
+            {cancelled && (
+                <Alert variant="destructive" className="mb-3">
+                    Dibatalkan pada {transaction.cancelled_at}
+                    {transaction.cancel_reason ? `: ${transaction.cancel_reason}` : ''}
+                </Alert>
+            )}
+            {transaction.archived && (
+                <Alert className="mb-3">
+                    Diarsipkan pada {transaction.archived_at}. Transaksi ini tidak tampil di daftar transaksi.
+                </Alert>
+            )}
+            {errorMessages.length > 0 && (
+                <Alert variant="destructive" className="mb-3">
+                    {errorMessages.map((message) => (
+                        <div key={message}>{message}</div>
+                    ))}
+                </Alert>
+            )}
+
+            {/* Tablet dan laptop (tugas 64): daftar barang di kiri; data transaksi dan tombol aksi di kanan. */}
+            <div className="md:grid md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] md:grid-rows-[auto_1fr] md:items-start md:gap-x-4 xl:gap-x-6">
+                <Card className="mb-3 md:col-start-2 md:row-start-1">
+                    <CardContent>
+                        <dl className="grid grid-cols-[2fr_3fr] gap-y-2">
+                            <dt className="font-medium">Tanggal</dt>
+                            <dd>{transaction.transacted_at}</dd>
+                            <dt className="font-medium">Jenis penjualan</dt>
+                            <dd>{transaction.sale_type_label}</dd>
+                            <dt className="font-medium">Status</dt>
+                            <dd>{transaction.status_label}</dd>
+                            <dt className="font-medium">Status bayar</dt>
+                            <dd>
+                                <PaymentBadge
+                                    status={transaction.payment_status}
+                                    label={transaction.payment_status_label}
+                                />
+                            </dd>
+                            {transaction.payment_status === 'partial' && (
+                                <>
+                                    <dt className="font-medium">Dibayar</dt>
+                                    <dd>{rupiah(transaction.paid_amount)}</dd>
+                                </>
+                            )}
+                            {transaction.payment_status !== 'paid' && !cancelled && (
+                                <>
+                                    <dt className="font-medium">Kurang</dt>
+                                    <dd className="font-semibold text-destructive">{rupiah(transaction.remaining)}</dd>
+                                </>
+                            )}
+                            <dt className="font-medium">Pelanggan</dt>
+                            <dd>
+                                {transaction.customer ? (
+                                    <>
+                                        <Link href={`/customers/${transaction.customer.id}`} className="underline">
+                                            {transaction.customer.display_name}
+                                        </Link>
+                                        {transaction.customer.phone && (
+                                            <div className="text-sm text-muted-foreground">
+                                                {transaction.customer.phone}
+                                            </div>
+                                        )}
+                                    </>
+                                ) : (
+                                    'Pembeli umum'
+                                )}
+                            </dd>
+                            {transaction.note && (
+                                <>
+                                    <dt className="font-medium">Catatan</dt>
+                                    <dd>{transaction.note}</dd>
+                                </>
+                            )}
+                        </dl>
+                    </CardContent>
+                </Card>
+
+                <ul className="mb-3 divide-y rounded-xl border bg-card md:col-start-1 md:row-span-2 md:row-start-1">
+                    {transaction.items.map((item) => (
+                        <li key={item.id} className="flex justify-between gap-2 p-3" data-transaction-item>
+                            <div>
+                                <Link href={`/products/${item.product_id}`} className="font-semibold underline">
+                                    {item.product_name}
+                                </Link>
+                                <div>
+                                    {quantity(item.quantity)} {item.unit} × {rupiah(item.unit_price)}
+                                </div>
+                                {item.list_price === null ? (
+                                    <Badge variant="warning">Barang baru</Badge>
+                                ) : item.customer_price !== null ? (
+                                    <small className="text-muted-foreground">
+                                        Harga pelanggan: {rupiah(item.customer_price)} · Harga umum:{' '}
+                                        {rupiah(item.list_price)}
+                                    </small>
+                                ) : item.list_price !== item.unit_price ? (
+                                    <small className="text-muted-foreground">
+                                        Harga daftar: {rupiah(item.list_price)}
+                                    </small>
+                                ) : null}
+                                {item.discount > 0 && (
+                                    <div className="text-sm text-muted-foreground">Diskon: {rupiah(item.discount)}</div>
+                                )}
+                            </div>
+                            <div className="font-semibold">{rupiah(item.subtotal)}</div>
+                        </li>
+                    ))}
+                    <li className="flex justify-between p-3">
+                        <strong>Total</strong>
+                        <strong>{rupiah(transaction.total)}</strong>
+                    </li>
+                </ul>
+
+                <div className="md:col-start-2">
+                    {transaction.editable && (
+                        <Button asChild className="mb-3 w-full">
+                            <Link href={`/transactions/${transaction.id}/edit`}>Ubah transaksi</Link>
+                        </Button>
+                    )}
+
+                    {cancelled &&
+                        (transaction.archived ? (
+                            <Button
+                                type="button"
+                                variant="outline"
+                                className="w-full"
+                                onClick={() => router.post(`/transactions/${transaction.id}/unarchive`)}
+                            >
+                                Keluarkan dari arsip
+                            </Button>
+                        ) : (
+                            <>
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    className="w-full"
+                                    onClick={() => router.post(`/transactions/${transaction.id}/archive`)}
+                                >
+                                    Arsipkan
+                                </Button>
+                                <p className="mt-2 text-sm text-muted-foreground">
+                                    Transaksi yang diarsipkan tidak tampil di daftar transaksi. Lihat lagi lewat status
+                                    "Arsip".
+                                </p>
+                            </>
+                        ))}
+
+                    {draft ? (
+                        <Button
+                            type="button"
+                            variant="outline"
+                            className="w-full text-destructive"
+                            onClick={destroyDraft}
+                        >
+                            Hapus draf
+                        </Button>
+                    ) : (
+                        !cancelled && (
+                            <Card className="mb-3">
+                                <CardContent>
+                                    {/* key: isian kembali sesuai data terbaru setelah status bayar disimpan. */}
+                                    <PaymentForm
+                                        key={`${transaction.payment_status}-${transaction.paid_amount}`}
+                                        transaction={transaction}
+                                        paymentStatuses={paymentStatuses}
+                                    />
+                                    <CancelForm transaction={transaction} />
+                                    <p className="mt-2 text-sm text-muted-foreground">
+                                        {transaction.editable
+                                            ? 'Transaksi ini masih bisa diubah selama status bayarnya Belum bayar.'
+                                            : 'Transaksi yang sudah dibayar tidak bisa diubah. Untuk koreksi, ubah status bayar ke Belum bayar, atau batalkan lalu buat transaksi baru.'}
+                                    </p>
+                                </CardContent>
+                            </Card>
+                        )
+                    )}
+                </div>
+            </div>
+        </AppLayout>
+    );
+}

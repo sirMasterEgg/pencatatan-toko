@@ -31,7 +31,10 @@ test('peringatan belum lunas tampil di laporan dan beranda dari tanggal berapa p
     await expect(page.locator('[data-outstanding]').getByRole('link', { name: new RegExp(number) })).toBeVisible();
 
     // Setelah lunas, transaksi itu hilang dari peringatan.
-    await page.locator('[data-outstanding]').getByRole('link', { name: new RegExp(number) }).click();
+    await page
+        .locator('[data-outstanding]')
+        .getByRole('link', { name: new RegExp(number) })
+        .click();
     await page.getByLabel('Status bayar', { exact: true }).selectOption('paid');
     await page.getByRole('button', { name: 'Simpan status bayar' }).click();
     await page.goto('/reports/daily');

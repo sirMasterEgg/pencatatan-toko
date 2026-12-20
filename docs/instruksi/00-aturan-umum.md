@@ -3,6 +3,8 @@
 Baca file ini sampai habis sebelum mengerjakan file tugas mana pun. Aturan di sini berlaku untuk semua tugas.
 
 > **Tugas 43 dan sesudahnya:** setelah file ini, baca juga `00b-aturan-react-offline.md`. File itu mengubah sebagian aturan di sini (tech stack, paket, Tailwind, Livewire, mode offline) untuk migrasi ke Inertia + React dan offline-first. Jika bertentangan, `00b` yang berlaku.
+>
+> **Tugas 61 dan sesudahnya:** setelah `00b`, baca juga `00c-aturan-tampilan-tiga-layar.md` (tiga tampilan untuk HP, tablet, dan laptop). Jika bertentangan, `00c` yang berlaku.
 
 ## 1. Peran Anda
 
@@ -119,7 +121,7 @@ Livewire 4:
 - Daftar transaksi dan halaman pelanggan menyembunyikan transaksi arsip lewat scope `Transaction::notArchived()`. Arsip hanya tampil dengan filter status `archived` (sejak tugas 35).
 - Semua view memakai `@extends('layouts.app')` dan `@section('content')`.
 - Semua form `POST`, `PUT`, `DELETE` memakai `@csrf`.
-- Tampilan dirancang untuk layar HP lebih dulu. Pakai komponen Bootstrap: `card`, `list-group`, `table-responsive`, `btn`, `form-control`, `form-select`, `badge`, `alert`.
+- Tampilan dirancang untuk layar HP lebih dulu (sejak tugas 61 juga disusun ulang untuk tablet dan laptop, lihat `00c`). Pakai komponen Bootstrap: `card`, `list-group`, `table-responsive`, `btn`, `form-control`, `form-select`, `badge`, `alert`.
 - Jangan menulis SQL khusus satu database. Pakai query builder dan Eloquent.
 
 ## 7. Kamus istilah
@@ -223,6 +225,10 @@ Semua rute selain login wajib memakai middleware `auth`.
 | GET | `/products/bulk-price` | `products.bulk-price.create` | 19 |
 | POST | `/products/bulk-price/preview` | `products.bulk-price.preview` | 19 |
 | POST | `/products/bulk-price` | `products.bulk-price.store` | 19 |
+| GET | `/products/bulk-price/logs` | `products.bulk-price.logs.index` | 78 |
+| GET | `/products/bulk-price/logs/{bulkPriceChange}` | `products.bulk-price.logs.show` | 78 |
+| POST | `/products/bulk-price/logs/{bulkPriceChange}/cancel` | `products.bulk-price.logs.cancel` | 79 |
+| POST | `/products/bulk-price/logs/{bulkPriceChange}/items/{bulkPriceChangeItem}/cancel` | `products.bulk-price.logs.items.cancel` | 79 |
 | GET | `/products/create` | `products.create` | 04 |
 | POST | `/products` | `products.store` | 04 |
 | GET | `/products/{product}` | `products.show` | 04 |
@@ -252,7 +258,7 @@ Semua rute selain login wajib memakai middleware `auth`.
 | POST | `/transactions/{transaction}/payment-status` | `transactions.payment-status` | 08 |
 | GET | `/reports/daily` | `reports.daily` | 09 |
 
-Rute `/transactions/create` dan `/transactions/bulk` harus didaftarkan sebelum `/transactions/{transaction}`. Rute `/products/bulk-price` dan `/products/bulk-action` harus didaftarkan sebelum `Route::resource('products', ...)`.
+Rute `/transactions/create` dan `/transactions/bulk` harus didaftarkan sebelum `/transactions/{transaction}`. Rute `/products/bulk-price` (termasuk `/products/bulk-price/logs...` sejak tugas 78) dan `/products/bulk-action` harus didaftarkan sebelum `Route::resource('products', ...)`.
 
 ## 10. Struktur folder
 

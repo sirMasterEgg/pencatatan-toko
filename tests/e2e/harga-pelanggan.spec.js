@@ -31,7 +31,8 @@ test('harga pelanggan: atur dan hentikan harga khusus di halaman pelanggan', asy
     await newCustomer(page, `Bu Harga ${suffix}`);
 
     await expect(page.getByText('Belum ada harga khusus.')).toBeVisible();
-    await page.getByLabel('Barang').selectOption({ label: `${product.toUpperCase()} (kg) - Rp18.000` });
+    await page.getByLabel('Barang', { exact: true }).fill(product);
+    await page.getByRole('button', { name: `${product.toUpperCase()} (kg) - Rp18.000` }).click();
     await page.getByLabel('Harga pelanggan').pressSequentially('17000');
     await expect(page.getByLabel('Harga pelanggan')).toHaveValue('17.000');
     await page.getByRole('button', { name: 'Simpan harga khusus' }).click();
@@ -54,7 +55,8 @@ test('harga pelanggan: dipakai di form transaksi dan bisa diperbarui dari nota',
     const customer = `Pak Harga ${suffix}`;
     await newProduct(page, product, '20000');
     await newCustomer(page, customer);
-    await page.getByLabel('Barang').selectOption({ label: `${product.toUpperCase()} (kg) - Rp20.000` });
+    await page.getByLabel('Barang', { exact: true }).fill(product);
+    await page.getByRole('button', { name: `${product.toUpperCase()} (kg) - Rp20.000` }).click();
     await page.getByLabel('Harga pelanggan').fill('19000');
     await page.getByRole('button', { name: 'Simpan harga khusus' }).click();
     await expect(page.getByText('Harga khusus berhasil disimpan.')).toBeVisible();
@@ -62,7 +64,10 @@ test('harga pelanggan: dipakai di form transaksi dan bisa diperbarui dari nota',
     // Barang dipilih dulu, lalu pelanggan: harga ikut berubah ke harga pelanggan.
     await page.goto('/transactions/create');
     await page.getByPlaceholder('Ketik nama barang').fill(product);
-    await page.getByRole('button', { name: new RegExp(product, 'i') }).first().click();
+    await page
+        .getByRole('button', { name: new RegExp(product, 'i') })
+        .first()
+        .click();
     await expect(page.getByLabel('Harga satuan')).toHaveValue('20.000');
 
     await page.getByPlaceholder(/Cari nama atau nomor HP/).fill(customer);
