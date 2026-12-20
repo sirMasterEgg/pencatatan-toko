@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\BulkPriceChange;
 use App\Models\Product;
 use App\Models\ProductPrice;
 use App\Support\Format;
@@ -79,28 +80,59 @@ class BulkPriceService
     }
 
     /**
-     * Simpan perubahan harga semua kelompok sekaligus. Mengembalikan jumlah barang yang harganya diubah.
+     * Simpan perubahan harga semua kelompok sekaligus dan catat lognya (tugas 78).
      *
      * @param  array<int, array{product_ids: array<int>, sell_change: ?int, cost_change: ?int}>  $groups
      */
-    public function apply(array $groups, CarbonInterface $effectiveFrom, bool $includeCustomerPrices): int
+    public function apply(array $groups, CarbonInterface $effectiveFrom, bool $includeCustomerPrices): BulkPriceChange
     {
         $effectiveFrom = $this->notInPast($effectiveFrom);
         $rows = $this->preview($groups, $effectiveFrom, $includeCustomerPrices);
+
+        if ($rows === []) {
+            throw ValidationException::withMessages(['product_ids' => 'Tidak ada harga barang terpilih yang berubah.']);
+        }
+
         $this->assertValid($rows);
 
-        DB::transaction(function () use ($rows, $effectiveFrom) {
+        return DB::transaction(function () use ($rows, $effectiveFrom, $includeCustomerPrices) {
+            $log = BulkPriceChange::create([
+                'effective_from' => $effectiveFrom,
+                'include_customer_prices' => $includeCustomerPrices,
+                'product_count' => count($rows),
+            ]);
+
             foreach ($rows as $row) {
                 $note = $this->note($row['sell_change'], $row['cost_change']);
-                $this->products->addPrice($row['product'], $row['new_sell'], $row['new_cost'], $note, null, $effectiveFrom);
+                $price = $this->products->addPrice($row['product'], $row['new_sell'], $row['new_cost'], $note, null, $effectiveFrom);
 
-                foreach ($row['customer_prices'] as $customerId => $price) {
-                    $this->customerPrices->set($customerId, $row['product']->id, $price['new'], $note, null, $effectiveFrom);
+                $customerPrices = [];
+                foreach ($row['customer_prices'] as $customerId => $customerPrice) {
+                    $created = $this->customerPrices->set($customerId, $row['product']->id, $customerPrice['new'], $note, null, $effectiveFrom);
+                    $customerPrices[] = [
+                        'customer_id' => $customerId,
+                        'customer_price_id' => $created->id,
+                        'old' => $customerPrice['old'],
+                        'new' => $customerPrice['new'],
+                    ];
                 }
-            }
-        });
 
-        return count($rows);
+                $log->items()->create([
+                    'product_id' => $row['product']->id,
+                    'group_number' => $row['group'],
+                    'sell_change' => $row['sell_change'],
+                    'cost_change' => $row['cost_change'],
+                    'old_sell' => $row['old_sell'],
+                    'new_sell' => $row['new_sell'],
+                    'old_cost' => $row['old_cost'],
+                    'new_cost' => $row['new_cost'],
+                    'product_price_id' => $price->id,
+                    'customer_prices' => $customerPrices,
+                ]);
+            }
+
+            return $log;
+        });
     }
 
     /**

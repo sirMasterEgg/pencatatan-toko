@@ -89,3 +89,29 @@ test('harga massal: hapus kelompok (tugas 77)', async ({ page }) => {
     await expect(page.locator('[data-group="2"]')).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Hapus kelompok' })).toHaveCount(0);
 });
+
+test('harga massal: log tersimpan dan bisa dibuka (tugas 78)', async ({ page }) => {
+    const suffix = Date.now();
+    await newProduct(page, `Log Barang ${suffix}`, '7000');
+
+    await page.goto(`/products/bulk-price?q=${suffix}`);
+    await page.getByLabel(new RegExp(`Log Barang ${suffix}`, 'i')).check();
+    await page.getByLabel('Perubahan harga jual').fill('250');
+    await page.getByRole('button', { name: 'Lihat pratinjau' }).click();
+    await page.getByRole('button', { name: 'Simpan perubahan harga (1 barang)' }).click();
+    await page.waitForURL(/\/products$/);
+
+    await page.goto('/products/bulk-price');
+    await page.getByRole('link', { name: 'Log ubah harga massal' }).click();
+    await expect(page.getByRole('heading', { name: 'Log ubah harga massal' })).toBeVisible();
+    await page.locator('[data-bulk-price-log]').first().click();
+
+    await expect(page.getByRole('heading', { name: /Log ubah harga massal #\d+/ })).toBeVisible();
+    await expect(page.locator('[data-log-group="1"]')).toContainText('jual +Rp250, modal tetap');
+    await expect(page.locator('[data-log-item]').filter({ hasText: `LOG BARANG ${suffix}` })).toContainText(
+        'Harga jual: Rp7.000 → Rp7.250',
+    );
+
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+    expect(overflow).toBe(false);
+});

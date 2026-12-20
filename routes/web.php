@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\BulkPriceController;
+use App\Http\Controllers\BulkPriceLogController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\CustomerPriceController;
 use App\Http\Controllers\DailyReportController;
@@ -50,6 +51,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/products/bulk-price', [BulkPriceController::class, 'create'])->name('products.bulk-price.create');
     Route::post('/products/bulk-price/preview', [BulkPriceController::class, 'preview'])->name('products.bulk-price.preview');
     Route::post('/products/bulk-price', [BulkPriceController::class, 'store'])->name('products.bulk-price.store');
+    Route::get('/products/bulk-price/logs', [BulkPriceLogController::class, 'index'])->name('products.bulk-price.logs.index');
+    Route::get('/products/bulk-price/logs/{bulkPriceChange}', [BulkPriceLogController::class, 'show'])->name('products.bulk-price.logs.show');
 
     Route::post('/products/bulk-action', [ProductController::class, 'bulkAction'])->name('products.bulk-action');
     Route::resource('products', ProductController::class)->except(['destroy']);

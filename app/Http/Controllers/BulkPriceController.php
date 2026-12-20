@@ -91,11 +91,7 @@ class BulkPriceController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $input = $this->validated($request);
-        $count = $this->bulk->apply(...$input);
-
-        if ($count === 0) {
-            throw ValidationException::withMessages(['product_ids' => 'Tidak ada harga barang terpilih yang berubah.']);
-        }
+        $count = $this->bulk->apply(...$input)->product_count;
 
         $message = $input['effectiveFrom']->isFuture()
             ? "Harga {$count} barang akan berubah mulai {$input['effectiveFrom']->format('d/m/Y H:i')}."

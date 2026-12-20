@@ -1,4 +1,4 @@
-import { Head, useForm, usePage } from '@inertiajs/react';
+import { Head, Link, useForm, usePage } from '@inertiajs/react';
 import { useRef, useState, type FormEvent } from 'react';
 import AppLayout from '@/layouts/app-layout';
 import { Field } from '@/components/field';
@@ -283,7 +283,12 @@ export default function BulkPrice({
     return (
         <AppLayout>
             <Head title="Ubah harga massal" />
-            <h1 className="mb-3 text-2xl font-semibold">Ubah harga massal</h1>
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                <h1 className="text-2xl font-semibold">Ubah harga massal</h1>
+                <Button asChild variant="outline" size="sm">
+                    <Link href="/products/bulk-price/logs">Log ubah harga massal</Link>
+                </Button>
+            </div>
 
             {pageErrors.length > 0 && (
                 <Alert variant="destructive" className="mb-3">
