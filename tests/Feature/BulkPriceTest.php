@@ -269,4 +269,60 @@ class BulkPriceTest extends TestCase
 
         $this->assertSame(2, ProductPrice::count());
     }
+
+    // --- Harga jual boleh kosong (tugas 76)
+
+    public function test_both_amounts_empty_is_rejected(): void
+    {
+        $gula = $this->product('GULA', 18000, 15000);
+
+        $this->post('/products/bulk-price/preview', $this->form([$gula->id], ['sell_amount' => '', 'cost_amount' => '']))
+            ->assertSessionHasErrors(['sell_amount' => 'Isi perubahan harga jual atau perubahan harga modal.']);
+    }
+
+    public function test_preview_with_only_cost_change(): void
+    {
+        $gula = $this->product('GULA', 18000, 15000);
+        $kopi = $this->product('KOPI', 2000);
+
+        $this->post('/products/bulk-price/preview', $this->form([$gula->id, $kopi->id], ['sell_amount' => '', 'cost_amount' => '1.000']))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('sellChange', null)
+                ->where('costChange', 1000)
+                // KOPI belum punya harga modal, jadi tidak ada yang berubah dan dilewati.
+                ->has('rows', 1)
+                ->where('rows.0.name', 'GULA')
+                ->where('rows.0.new_sell', 18000)
+                ->where('rows.0.new_cost', 16000)
+                ->where('input.sell_amount', ''));
+    }
+
+    public function test_store_with_only_cost_change_keeps_sell_and_customer_prices(): void
+    {
+        $gula = $this->product('GULA', 18000, 15000);
+        $sari = Customer::factory()->create();
+        $prices = app(CustomerPriceService::class);
+        $prices->set($sari->id, $gula->id, 17000, effectiveFrom: now()->subDay());
+
+        $this->post('/products/bulk-price', $this->form([$gula->id], ['sell_amount' => '', 'cost_amount' => '500']))
+            ->assertSessionHas('success', 'Harga 1 barang berhasil diubah.');
+
+        $price = $gula->fresh()->currentPrice;
+        $this->assertSame(18000, $price->sell_price);
+        $this->assertSame(15500, $price->cost_price);
+        $this->assertSame('Perubahan harga massal modal +Rp500', $price->note);
+        $this->assertSame(17000, $prices->priceAt($sari->id, $gula->id));
+        $this->assertSame(1, CustomerPrice::count());
+    }
+
+    public function test_only_cost_change_without_cost_price_changes_nothing(): void
+    {
+        $kopi = $this->product('KOPI', 2000);
+
+        $this->post('/products/bulk-price', $this->form([$kopi->id], ['sell_amount' => '', 'cost_amount' => '500']))
+            ->assertSessionHasErrors(['product_ids' => 'Tidak ada harga barang terpilih yang berubah.']);
+
+        $this->assertSame(1, ProductPrice::count());
+    }
 }

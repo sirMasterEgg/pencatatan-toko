@@ -18,12 +18,13 @@ class BulkPriceService
 
     /**
      * Hitung harga lama dan baru untuk setiap barang terpilih, tanpa menyimpan apa pun.
-     * Barang yang tidak aktif atau belum punya harga dilewati.
+     * Barang yang tidak aktif, belum punya harga, atau harganya tidak berubah dilewati.
+     * $sellChange null berarti harga jual tetap dan harga pelanggan tidak ikut berubah (tugas 76).
      *
      * @param  array<int>  $productIds
      * @return array<int, array{product: Product, old_sell: int, new_sell: int, old_cost: ?int, new_cost: ?int, customer_prices: array<int, array{old: int, new: int}>}>
      */
-    public function preview(array $productIds, int $sellChange, ?int $costChange, CarbonInterface $effectiveFrom, bool $includeCustomerPrices): array
+    public function preview(array $productIds, ?int $sellChange, ?int $costChange, CarbonInterface $effectiveFrom, bool $includeCustomerPrices): array
     {
         $effectiveFrom = $this->notInPast($effectiveFrom);
         $rows = [];
@@ -37,8 +38,15 @@ class BulkPriceService
                 continue;
             }
 
+            $newSell = $sellChange === null ? $base->sell_price : $base->sell_price + $sellChange;
+            $newCost = $base->cost_price === null || $costChange === null ? $base->cost_price : $base->cost_price + $costChange;
+
+            if ($newSell === $base->sell_price && $newCost === $base->cost_price) {
+                continue;
+            }
+
             $customerPrices = [];
-            if ($includeCustomerPrices) {
+            if ($includeCustomerPrices && $sellChange !== null) {
                 foreach ($this->customerPrices->activeForProduct($product->id, $effectiveFrom) as $customerId => $price) {
                     $customerPrices[$customerId] = ['old' => $price, 'new' => $price + $sellChange];
                 }
@@ -47,9 +55,9 @@ class BulkPriceService
             $rows[] = [
                 'product' => $product,
                 'old_sell' => $base->sell_price,
-                'new_sell' => $base->sell_price + $sellChange,
+                'new_sell' => $newSell,
                 'old_cost' => $base->cost_price,
-                'new_cost' => $base->cost_price === null || $costChange === null ? $base->cost_price : $base->cost_price + $costChange,
+                'new_cost' => $newCost,
                 'customer_prices' => $customerPrices,
             ];
         }
@@ -101,14 +109,13 @@ class BulkPriceService
     /**
      * Simpan perubahan harga. Mengembalikan jumlah barang yang harganya diubah.
      */
-    public function apply(array $productIds, int $sellChange, ?int $costChange, CarbonInterface $effectiveFrom, bool $includeCustomerPrices): int
+    public function apply(array $productIds, ?int $sellChange, ?int $costChange, CarbonInterface $effectiveFrom, bool $includeCustomerPrices): int
     {
         $effectiveFrom = $this->notInPast($effectiveFrom);
         $rows = $this->preview($productIds, $sellChange, $costChange, $effectiveFrom, $includeCustomerPrices);
         $this->assertValid($rows);
 
-        $sign = $sellChange >= 0 ? '+' : '-';
-        $note = 'Perubahan harga massal '.$sign.Format::rupiah(abs($sellChange));
+        $note = $this->note($sellChange, $costChange);
 
         DB::transaction(function () use ($rows, $note, $effectiveFrom) {
             foreach ($rows as $row) {
@@ -121,6 +128,19 @@ class BulkPriceService
         });
 
         return count($rows);
+    }
+
+    /**
+     * Catatan di riwayat harga: "Perubahan harga massal +Rp500", atau "Perubahan harga massal modal +Rp500"
+     * jika harga jual tidak diubah (tugas 76).
+     */
+    private function note(?int $sellChange, ?int $costChange): string
+    {
+        $amount = fn (int $change) => ($change >= 0 ? '+' : '-').Format::rupiah(abs($change));
+
+        return $sellChange !== null
+            ? 'Perubahan harga massal '.$amount($sellChange)
+            : 'Perubahan harga massal modal '.$amount((int) $costChange);
     }
 
     /**

@@ -44,7 +44,7 @@ class BulkPriceController extends Controller
         $rows = $this->bulk->preview(...$input);
 
         if ($rows === []) {
-            throw ValidationException::withMessages(['product_ids' => 'Barang terpilih belum punya harga.']);
+            throw ValidationException::withMessages(['product_ids' => 'Tidak ada harga barang terpilih yang berubah.']);
         }
 
         $this->bulk->assertValid($rows);
@@ -66,7 +66,7 @@ class BulkPriceController extends Controller
             'input' => [
                 'product_ids' => $input['productIds'],
                 'direction' => $request->input('direction'),
-                'sell_amount' => (string) $request->input('sell_amount'),
+                'sell_amount' => (string) ($request->input('sell_amount') ?? ''),
                 'cost_amount' => (string) ($request->input('cost_amount') ?? ''),
                 'effective_from' => $request->input('effective_from'),
                 'include_customer_prices' => $input['includeCustomerPrices'],
@@ -83,7 +83,7 @@ class BulkPriceController extends Controller
         $count = $this->bulk->apply(...$input);
 
         if ($count === 0) {
-            throw ValidationException::withMessages(['product_ids' => 'Barang terpilih belum punya harga.']);
+            throw ValidationException::withMessages(['product_ids' => 'Tidak ada harga barang terpilih yang berubah.']);
         }
 
         $message = $input['effectiveFrom']->isFuture()
@@ -94,7 +94,7 @@ class BulkPriceController extends Controller
     }
 
     /**
-     * @return array{productIds: array<int>, sellChange: int, costChange: ?int, effectiveFrom: Carbon, includeCustomerPrices: bool}
+     * @return array{productIds: array<int>, sellChange: ?int, costChange: ?int, effectiveFrom: Carbon, includeCustomerPrices: bool}
      */
     private function validated(Request $request): array
     {
@@ -107,12 +107,14 @@ class BulkPriceController extends Controller
             'product_ids' => ['required', 'array', 'min:1'],
             'product_ids.*' => ['integer', 'distinct', 'exists:products,id'],
             'direction' => ['required', 'in:up,down'],
-            'sell_amount' => ['required', 'integer', 'min:1', 'max:'.config('shop.max_price')],
+            // Harga jual boleh kosong jika harga modal diisi (tugas 76).
+            'sell_amount' => ['nullable', 'required_without:cost_amount', 'integer', 'min:1', 'max:'.config('shop.max_price')],
             'cost_amount' => ['nullable', 'integer', 'min:1', 'max:'.config('shop.max_price')],
             'effective_from' => ['required', 'date'],
             'include_customer_prices' => ['boolean'],
         ], [
             'product_ids.required' => 'Pilih minimal satu barang.',
+            'sell_amount.required_without' => 'Isi perubahan harga jual atau perubahan harga modal.',
         ], [
             'sell_amount' => 'perubahan harga jual',
             'cost_amount' => 'perubahan harga modal',
@@ -123,7 +125,7 @@ class BulkPriceController extends Controller
 
         return [
             'productIds' => array_map('intval', $data['product_ids']),
-            'sellChange' => $sign * (int) $data['sell_amount'],
+            'sellChange' => isset($data['sell_amount']) ? $sign * (int) $data['sell_amount'] : null,
             'costChange' => isset($data['cost_amount']) ? $sign * (int) $data['cost_amount'] : null,
             'effectiveFrom' => Carbon::parse($data['effective_from']),
             'includeCustomerPrices' => (bool) ($data['include_customer_prices'] ?? false),

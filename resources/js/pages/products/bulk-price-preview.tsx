@@ -28,6 +28,7 @@ type Input = {
 const change = (amount: number) => `${amount >= 0 ? 'naik' : 'turun'} ${rupiah(Math.abs(amount))}`;
 
 // Pratinjau ubah harga massal (tugas 19, React sejak tugas 47). Belum ada yang tersimpan sampai tombol Simpan ditekan.
+// Harga jual boleh tidak diubah (tugas 76).
 export default function BulkPricePreview({
     rows,
     input,
@@ -37,7 +38,7 @@ export default function BulkPricePreview({
 }: {
     rows: Row[];
     input: Input;
-    sellChange: number;
+    sellChange: number | null;
     costChange: number | null;
     effectiveFrom: string;
 }) {
@@ -56,7 +57,7 @@ export default function BulkPricePreview({
             <h1 className="mb-3 text-2xl font-semibold">Pratinjau perubahan harga</h1>
 
             <Alert className="mb-3">
-                Harga jual {change(sellChange)}.{' '}
+                {sellChange === null ? 'Harga jual tetap.' : `Harga jual ${change(sellChange)}.`}{' '}
                 {costChange === null ? 'Harga modal tetap.' : `Harga modal ${change(costChange)}.`} Berlaku mulai{' '}
                 {effectiveFrom}.
             </Alert>

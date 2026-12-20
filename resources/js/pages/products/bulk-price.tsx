@@ -167,13 +167,17 @@ export default function BulkPrice({ products, q, now }: { products: BulkPricePro
                                         <option value="down">Turun</option>
                                     </NativeSelect>
                                 </Field>
-                                <Field id="sell_amount" label="Perubahan harga jual" error={form.errors.sell_amount}>
+                                <Field
+                                    id="sell_amount"
+                                    label="Perubahan harga jual"
+                                    error={form.errors.sell_amount}
+                                    hint="Kosongkan jika harga jual tetap."
+                                >
                                     <RupiahInput
                                         id="sell_amount"
                                         value={form.data.sell_amount}
                                         onValueChange={(value) => form.setData('sell_amount', value)}
                                         aria-invalid={!!form.errors.sell_amount}
-                                        required
                                     />
                                 </Field>
                                 <Field
