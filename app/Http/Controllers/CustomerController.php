@@ -84,6 +84,8 @@ class CustomerController extends Controller
                     'id' => $product->id,
                     'name' => $product->name,
                     'unit' => $product->unit,
+                    // Kode ikut dicari di kolom cari barang (tugas 80).
+                    'code' => $product->code,
                     'sell_price' => $product->currentPrice?->sell_price,
                 ])->all(),
             'priceHistory' => $customer->prices()->with('product')->latest('effective_from')->latest('id')->limit(20)->get()

@@ -7,7 +7,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
-import { NativeSelect } from '@/components/ui/native-select';
+import { ProductPicker } from '@/components/product-picker';
 import { rupiah } from '@/lib/format';
 import type { Customer } from '@/types';
 
@@ -18,7 +18,7 @@ type SpecialPrice = {
     general_price: number | null;
     customer_price: number;
 };
-type SelectableProduct = { id: number; name: string; unit: string; sell_price: number | null };
+type SelectableProduct = { id: number; name: string; unit: string; code: string | null; sell_price: number | null };
 type PriceHistoryRow = {
     id: number;
     effective_from: string;
@@ -56,21 +56,19 @@ function SpecialPriceForm({ customer, products }: { customer: Customer; products
     return (
         <form onSubmit={submit} className="grid gap-3">
             <Field id="product_id" label="Barang" error={form.errors.product_id}>
-                <NativeSelect
+                <ProductPicker
                     id="product_id"
+                    products={products.map((product) => ({
+                        key: String(product.id),
+                        name: product.name,
+                        unit: product.unit,
+                        code: product.code,
+                        sell_price: product.sell_price,
+                    }))}
                     value={form.data.product_id}
-                    onChange={(e) => form.setData('product_id', e.target.value)}
-                    aria-invalid={!!form.errors.product_id}
-                    required
-                >
-                    <option value="">Pilih barang</option>
-                    {products.map((product) => (
-                        <option key={product.id} value={product.id}>
-                            {product.name} ({product.unit})
-                            {product.sell_price === null ? '' : ` - ${rupiah(product.sell_price)}`}
-                        </option>
-                    ))}
-                </NativeSelect>
+                    onChange={(key) => form.setData('product_id', key)}
+                    invalid={!!form.errors.product_id}
+                />
             </Field>
             <Field id="special_sell_price" label="Harga pelanggan" error={form.errors.sell_price}>
                 <RupiahInput
