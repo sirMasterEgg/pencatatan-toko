@@ -5,9 +5,12 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
 
 /**
  * Satu kali simpan ubah harga massal (tugas 78).
+ *
+ * @property Carbon $effective_from
  */
 #[Fillable(['effective_from', 'include_customer_prices', 'product_count'])]
 class BulkPriceChange extends Model

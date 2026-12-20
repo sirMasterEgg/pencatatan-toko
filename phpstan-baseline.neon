@@ -295,12 +295,6 @@ parameters:
 			path: app/Models/TransactionItem.php
 
 		-
-			message: '#^Method App\\Services\\BulkPriceService\:\:apply\(\) has parameter \$productIds with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: app/Services/BulkPriceService.php
-
-		-
 			message: '#^Method App\\Services\\BulkPriceService\:\:assertValid\(\) has parameter \$rows with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1

@@ -10,6 +10,7 @@ use App\Models\ProductPrice;
 use App\Models\User;
 use App\Services\CustomerPriceService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Testing\TestResponse;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
@@ -32,7 +33,7 @@ class BulkPriceLogTest extends TestCase
         return $product;
     }
 
-    private function save(array $groups, array $extra = []): \Illuminate\Testing\TestResponse
+    private function save(array $groups, array $extra = []): TestResponse
     {
         return $this->post('/products/bulk-price', array_merge([
             'groups' => array_map(fn (array $group) => array_merge(['direction' => 'up', 'sell_amount' => '', 'cost_amount' => ''], $group), $groups),

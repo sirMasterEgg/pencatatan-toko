@@ -5,10 +5,13 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 
 /**
  * Satu barang di dalam log ubah harga massal (tugas 78).
- * customer_prices: [{customer_id, customer_price_id, old, new}, ...].
+ *
+ * @property array<int, array{customer_id: int, customer_price_id: int, old: int, new: int}> $customer_prices
+ * @property Carbon|null $cancelled_at
  */
 #[Fillable([
     'bulk_price_change_id', 'product_id', 'group_number', 'sell_change', 'cost_change',

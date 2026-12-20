@@ -283,6 +283,8 @@ class Props
 
     /**
      * Ringkasan satu log ubah harga massal (tugas 78). Butuh relasi items sudah dimuat.
+     *
+     * @return array<string, mixed>
      */
     public static function bulkPriceChange(BulkPriceChange $change): array
     {
@@ -306,6 +308,8 @@ class Props
 
     /**
      * Satu barang di detail log ubah harga massal (tugas 78). Butuh relasi product sudah dimuat.
+     *
+     * @return array<string, mixed>
      */
     public static function bulkPriceChangeItem(BulkPriceChangeItem $item): array
     {
