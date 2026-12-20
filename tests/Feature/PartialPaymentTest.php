@@ -26,6 +26,8 @@ class PartialPaymentTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        // Dikunci siang: antara 00.00-01.00 WIB, now()->subHour() jatuh di hari kemarin.
+        $this->travelTo(now()->setTime(12, 0));
         $this->actingAs(User::factory()->create());
         $this->service = app(TransactionService::class);
 
