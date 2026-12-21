@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { closeMobileMenu, rgbOf, sameColor } from './helpers.js';
+import { closeMobileMenu, overflowingElements, rgbOf, sameColor } from './helpers.js';
 
 // Tugas 95 sampai 102: komponen shadcn resmi apa adanya dan tema tweakcn "Modern Minimal".
 // Proyek e2e memakai Pixel 5 (Android, lebar 393px).
@@ -93,6 +93,31 @@ test.describe('Tugas 97: navigasi Sidebar resmi', () => {
             );
             await expect(page.getByRole('link', { name: 'Transaksi baru', exact: true }).first()).toBeVisible();
         });
+    });
+});
+
+test.describe('Tugas 101: Table resmi di HP kecil', () => {
+    test.use({ viewport: { width: 320, height: 568 } });
+
+    test('riwayat harga: tabel digulir di dalam wadahnya, judul kolom tetap tampil', async ({ page }) => {
+        const name = `Tabel Resmi ${Date.now()}`;
+        await page.goto('/products/create');
+        await page.getByLabel('Nama').fill(name);
+        await page.getByLabel('Satuan').selectOption('pcs');
+        await page.getByLabel('Harga jual').fill('12500');
+        await page.getByRole('button', { name: 'Simpan', exact: true }).click();
+        await page.waitForURL(/\/products$/);
+        await page.goto(`/products?q=${encodeURIComponent(name)}`);
+        await page.getByRole('link', { name: name.toUpperCase() }).click();
+        await page.waitForURL(/\/products\/\d+$/);
+
+        const table = page.locator('[data-slot="table"]').first();
+        await expect(table.getByRole('columnheader', { name: 'Harga jual' })).toBeVisible();
+        await expect(table.getByRole('cell', { name: 'Rp12.500', exact: true })).toBeVisible();
+        const container = page.locator('[data-slot="table-container"]').first();
+        expect(await container.evaluate((el) => getComputedStyle(el).overflowX)).toBe('auto');
+        await expect(page.locator('table[data-stack]')).toHaveCount(0);
+        expect(await overflowingElements(page)).toEqual([]);
     });
 });
 

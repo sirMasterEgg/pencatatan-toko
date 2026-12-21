@@ -202,25 +202,3 @@
         letter-spacing: var(--tracking-normal);
     }
 }
-
-/* Tabel bertumpuk di HP (tugas 90): <Table data-stack> dengan <TableCell data-label="...">.
-   Dihapus di tugas 100 (tabel resmi shadcn digulir ke samping di HP). */
-@media (width < 48rem) {
-    [data-slot='table'][data-stack] thead {
-        @apply sr-only;
-    }
-    [data-slot='table'][data-stack] tbody,
-    [data-slot='table'][data-stack] tr {
-        display: block;
-    }
-    [data-slot='table'][data-stack] tr {
-        @apply px-3 py-2;
-    }
-    [data-slot='table'][data-stack] td {
-        @apply flex items-start justify-between gap-3 px-0 py-1 text-right wrap-anywhere whitespace-normal;
-    }
-    [data-slot='table'][data-stack] td[data-label]::before {
-        content: attr(data-label) / '';
-        @apply shrink-0 text-left font-medium text-muted-foreground;
-    }
-}

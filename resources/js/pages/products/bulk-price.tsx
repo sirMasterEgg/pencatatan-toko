@@ -12,6 +12,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { FieldGroup, FieldLabel, Field as FieldRoot } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group';
+import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemMedia, ItemTitle } from '@/components/ui/item';
 import { NativeSelect } from '@/components/ui/native-select';
 import { Switch } from '@/components/ui/switch';
 import { rupiah } from '@/lib/format';
@@ -89,13 +90,7 @@ function GroupCard({
                 <div className="mb-3 flex items-center justify-between gap-2">
                     <h2 className="font-semibold">Kelompok {number}</h2>
                     {canRemove && (
-                        <Button
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            className="text-destructive"
-                            onClick={onRemove}
-                        >
+                        <Button type="button" variant="destructive" size="sm" onClick={onRemove}>
                             Hapus kelompok
                         </Button>
                     )}
@@ -143,39 +138,52 @@ function GroupCard({
                                 Tampilkan hanya yang dipilih
                             </FieldLabel>
                         </FieldRoot>
-                        <div className="max-h-[60vh] divide-y overflow-y-auto rounded-md border">
+                        {/* Sejak tugas 101: setiap barang satu Item resmi berupa label, agar mengetuk baris mencentang barang. */}
+                        <ItemGroup className="max-h-[60vh] overflow-y-auto rounded-md border">
                             {products.map((product) => {
                                 const other = takenBy(product.id);
 
                                 return (
-                                    <label
+                                    <Item
                                         key={product.id}
+                                        asChild
+                                        size="sm"
                                         className={cn(
-                                            'flex items-start gap-2 p-2',
+                                            'items-start',
                                             !visibleIds.includes(product.id) && 'hidden',
                                             other !== null && 'opacity-50',
                                         )}
                                     >
-                                        <Checkbox
-                                            className="mt-1"
-                                            name="product_ids[]"
-                                            value={product.id}
-                                            checked={selected.has(product.id)}
-                                            disabled={other !== null}
-                                            onCheckedChange={() => toggle(product.id)}
-                                        />
-                                        <span className="min-w-0 flex-1 wrap-anywhere">
-                                            <span className="font-semibold">{product.name}</span>{' '}
-                                            <small className="text-muted-foreground">({product.unit})</small>
-                                            {other !== null && (
-                                                <small className="ml-1 text-muted-foreground">Kelompok {other}</small>
-                                            )}
-                                        </span>
-                                        <span className="shrink-0">{rupiah(product.sell_price)}</span>
-                                    </label>
+                                        <label>
+                                            <ItemMedia>
+                                                <Checkbox
+                                                    name="product_ids[]"
+                                                    value={product.id}
+                                                    checked={selected.has(product.id)}
+                                                    disabled={other !== null}
+                                                    onCheckedChange={() => toggle(product.id)}
+                                                />
+                                            </ItemMedia>
+                                            <ItemContent className="min-w-0">
+                                                <ItemTitle className="wrap-anywhere">{product.name}</ItemTitle>
+                                                <ItemDescription>
+                                                    {product.unit}
+                                                    {other !== null && (
+                                                        <>
+                                                            {' · '}
+                                                            <span>Kelompok {other}</span>
+                                                        </>
+                                                    )}
+                                                </ItemDescription>
+                                            </ItemContent>
+                                            <ItemActions className="text-sm whitespace-nowrap">
+                                                {rupiah(product.sell_price)}
+                                            </ItemActions>
+                                        </label>
+                                    </Item>
                                 );
                             })}
-                        </div>
+                        </ItemGroup>
                         {visible.length === 0 && (
                             <p className="mt-2 text-muted-foreground">Tidak ada barang yang cocok.</p>
                         )}

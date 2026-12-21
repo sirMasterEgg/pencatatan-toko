@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { FieldGroup, Field as FieldRoot } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
+import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { NativeSelect } from '@/components/ui/native-select';
 import { quantity, rupiah, thousands } from '@/lib/format';
 import type { Option, SharedProps, TransactionDetail } from '@/types';
@@ -159,7 +160,7 @@ export default function TransactionShow({
             <div className="md:grid md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] md:grid-rows-[auto_1fr] md:items-start md:gap-x-4 xl:gap-x-6">
                 <Card className="mb-3 md:col-start-2 md:row-start-1">
                     <CardContent>
-                        <dl className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-x-3 gap-y-2 [&>dd]:wrap-anywhere">
+                        <dl className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-x-3 gap-y-2 text-sm [&>dd]:wrap-anywhere">
                             <dt className="font-medium">Tanggal</dt>
                             <dd>{transaction.transacted_at}</dd>
                             <dt className="font-medium">Jenis penjualan</dt>
@@ -212,40 +213,58 @@ export default function TransactionShow({
                     </CardContent>
                 </Card>
 
-                <ul className="mb-3 divide-y rounded-xl border bg-card md:col-start-1 md:row-span-2 md:row-start-1">
-                    {transaction.items.map((item) => (
-                        <li key={item.id} className="flex justify-between gap-2 p-3" data-transaction-item>
-                            <div className="min-w-0 wrap-anywhere">
-                                <Link href={`/products/${item.product_id}`} className="font-semibold underline">
-                                    {item.product_name}
-                                </Link>
-                                <div>
-                                    {quantity(item.quantity)} {item.unit} × {rupiah(item.unit_price)}
-                                </div>
-                                {item.list_price === null ? (
-                                    <StatusBadge variant="warning">Barang baru</StatusBadge>
-                                ) : item.customer_price !== null ? (
-                                    <small className="text-muted-foreground">
-                                        Harga pelanggan: {rupiah(item.customer_price)} · Harga umum:{' '}
-                                        {rupiah(item.list_price)}
-                                    </small>
-                                ) : item.list_price !== item.unit_price ? (
-                                    <small className="text-muted-foreground">
-                                        Harga daftar: {rupiah(item.list_price)}
-                                    </small>
-                                ) : null}
-                                {item.discount > 0 && (
-                                    <div className="text-sm text-muted-foreground">Diskon: {rupiah(item.discount)}</div>
-                                )}
-                            </div>
-                            <div className="shrink-0 text-right font-semibold">{rupiah(item.subtotal)}</div>
-                        </li>
-                    ))}
-                    <li className="flex justify-between gap-2 p-3">
-                        <strong>Total</strong>
-                        <strong className="text-right wrap-anywhere">{rupiah(transaction.total)}</strong>
-                    </li>
-                </ul>
+                {/* Isi nota (sejak tugas 101): Table resmi shadcn, digulir ke samping di HP jika nama barang panjang. */}
+                <div className="mb-3 rounded-md border md:col-start-1 md:row-span-2 md:row-start-1">
+                    <Table>
+                        <TableHeader>
+                            <TableRow>
+                                <TableHead>Barang</TableHead>
+                                <TableHead className="text-right">Jumlah</TableHead>
+                                <TableHead className="text-right">Harga</TableHead>
+                                <TableHead className="text-right">Subtotal</TableHead>
+                            </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                            {transaction.items.map((item) => (
+                                <TableRow key={item.id} data-transaction-item>
+                                    <TableCell>
+                                        <Link href={`/products/${item.product_id}`} className="font-medium underline">
+                                            {item.product_name}
+                                        </Link>
+                                        {item.list_price === null ? (
+                                            <div>
+                                                <StatusBadge variant="warning">Barang baru</StatusBadge>
+                                            </div>
+                                        ) : item.customer_price !== null ? (
+                                            <div className="text-muted-foreground">
+                                                Harga pelanggan: {rupiah(item.customer_price)} · Harga umum:{' '}
+                                                {rupiah(item.list_price)}
+                                            </div>
+                                        ) : item.list_price !== item.unit_price ? (
+                                            <div className="text-muted-foreground">
+                                                Harga daftar: {rupiah(item.list_price)}
+                                            </div>
+                                        ) : null}
+                                        {item.discount > 0 && (
+                                            <div className="text-muted-foreground">Diskon: {rupiah(item.discount)}</div>
+                                        )}
+                                    </TableCell>
+                                    <TableCell className="text-right">
+                                        {quantity(item.quantity)} {item.unit}
+                                    </TableCell>
+                                    <TableCell className="text-right">{rupiah(item.unit_price)}</TableCell>
+                                    <TableCell className="text-right font-medium">{rupiah(item.subtotal)}</TableCell>
+                                </TableRow>
+                            ))}
+                        </TableBody>
+                        <TableFooter>
+                            <TableRow>
+                                <TableCell colSpan={3}>Total</TableCell>
+                                <TableCell className="text-right">{rupiah(transaction.total)}</TableCell>
+                            </TableRow>
+                        </TableFooter>
+                    </Table>
+                </div>
 
                 <div className="md:col-start-2">
                     {transaction.editable && (
@@ -282,12 +301,7 @@ export default function TransactionShow({
                         ))}
 
                     {draft ? (
-                        <Button
-                            type="button"
-                            variant="outline"
-                            className="w-full text-destructive"
-                            onClick={destroyDraft}
-                        >
+                        <Button type="button" variant="destructive" className="w-full" onClick={destroyDraft}>
                             Hapus draf
                         </Button>
                     ) : (

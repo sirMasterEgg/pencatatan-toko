@@ -98,27 +98,7 @@ test.describe('Tugas 89: dialog konfirmasi', () => {
     });
 });
 
-test.describe('Tugas 90: tabel bertumpuk di HP', () => {
-    test.use(small);
-
-    test('riwayat harga: kartu berlabel di HP, tabel biasa di tablet', async ({ page }) => {
-        const name = await newProduct(page, `Tabel Tumpuk ${Date.now()}`, '12500');
-        await page.goto(`/products?q=${encodeURIComponent(name)}`);
-        await page.getByRole('link', { name }).click();
-        await page.waitForURL(/\/products\/\d+$/);
-
-        const table = page.locator('table[data-stack]').first();
-        await expect(table.locator('thead')).toHaveCSS('position', 'absolute');
-        const cell = table.getByRole('cell', { name: 'Rp12.500', exact: true });
-        await expect(cell).toBeVisible();
-        expect(await cell.evaluate((el) => getComputedStyle(el, '::before').content)).toContain('Harga jual');
-        expect(await overflowingElements(page)).toEqual([]);
-
-        await page.setViewportSize({ width: 1024, height: 768 });
-        await expect(table.getByRole('columnheader', { name: 'Harga jual' })).toBeVisible();
-        expect(await cell.evaluate((el) => getComputedStyle(el, '::before').content)).toBe('none');
-    });
-});
+// Tugas 90 (tabel bertumpuk data-stack) diganti Table resmi yang digulir ke samping di tugas 101: lihat shadcn-resmi.spec.js.
 
 test.describe('Tugas 91: hasil cari memakai Command', () => {
     test('barang dan pelanggan dipilih dari daftar pilihan (option)', async ({ page }) => {
