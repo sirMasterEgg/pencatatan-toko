@@ -1,0 +1,114 @@
+<?php
+
+namespace App\Services;
+
+use App\Enums\ProductStatus;
+use App\Models\Product;
+use App\Models\ProductCompletion;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\DB;
+
+/**
+ * Halaman sementara "Lengkapi data barang": menyodorkan satu barang yang datanya belum lengkap.
+ *
+ * Belum lengkap = berstatus "Perlu dirapikan", atau aktif tapi belum punya tag. Barang digabung dan nonaktif tidak ikut.
+ * Urutan: barang yang belum pernah disodorkan lebih dulu (urut nama), lalu barang yang dilewati atau punya draf,
+ * yang paling lama tidak disentuh lebih dulu. Jadi barang yang baru dilewati pindah ke paling belakang dan muncul lagi nanti.
+ */
+class ProductCompletionService
+{
+    public function __construct(private ProductService $products) {}
+
+    /**
+     * Barang yang datanya belum lengkap, tanpa urutan.
+     *
+     * @return Builder<Product>
+     */
+    public function incomplete(): Builder
+    {
+        return Product::query()
+            ->whereIn('status', [ProductStatus::NeedsReview, ProductStatus::Active])
+            ->where(fn (Builder $q) => $q
+                ->where('status', ProductStatus::NeedsReview)
+                ->orWhereDoesntHave('tags'));
+    }
+
+    /**
+     * Barang berikutnya yang disodorkan, atau null jika semua sudah lengkap.
+     */
+    public function next(): ?Product
+    {
+        return $this->incomplete()
+            ->select('products.*')
+            ->leftJoin('product_completions', 'product_completions.product_id', '=', 'products.id')
+            ->orderByRaw('CASE WHEN product_completions.id IS NULL THEN 0 ELSE 1 END')
+            ->orderBy('product_completions.updated_at')
+            ->orderBy('products.name')
+            ->orderBy('products.id')
+            ->with('currentPrice', 'tags', 'completion')
+            ->first();
+    }
+
+    /**
+     * Jumlah barang yang belum lengkap, berapa yang punya draf, dan berapa yang pernah dilewati.
+     *
+     * @return array{remaining: int, drafts: int, skipped: int}
+     */
+    public function counts(): array
+    {
+        return [
+            'remaining' => $this->incomplete()->count(),
+            'drafts' => $this->incomplete()->whereHas('completion', fn (Builder $q) => $q->whereNotNull('draft'))->count(),
+            'skipped' => $this->incomplete()->whereHas('completion', fn (Builder $q) => $q->whereNull('draft')->whereNotNull('skipped_at'))->count(),
+        ];
+    }
+
+    /**
+     * Lewati barang: pindah ke paling belakang. Draf yang sudah ada tetap disimpan.
+     */
+    public function skip(Product $product): void
+    {
+        $completion = ProductCompletion::firstOrNew(['product_id' => $product->id]);
+        $completion->skipped_at = now();
+        // updated_at dipakai untuk urutan, jadi selalu diperbarui walaupun tidak ada kolom lain yang berubah.
+        $completion->updated_at = now();
+        $completion->save();
+    }
+
+    /**
+     * Simpan isian sebagai draf tanpa mengubah barang. Barang pindah ke paling belakang.
+     *
+     * @param  array{name?: ?string, unit?: ?string, code?: ?string, tags?: ?array}  $data
+     */
+    public function saveDraft(Product $product, array $data): void
+    {
+        $completion = ProductCompletion::firstOrNew(['product_id' => $product->id]);
+        $completion->draft = [
+            'name' => (string) ($data['name'] ?? ''),
+            'unit' => (string) ($data['unit'] ?? ''),
+            'code' => (string) ($data['code'] ?? ''),
+            'tags' => ProductService::normalizeTags($data['tags'] ?? []),
+        ];
+        $completion->skipped_at = null;
+        $completion->updated_at = now();
+        $completion->save();
+    }
+
+    /**
+     * Simpan isian ke barang. Barang "Perlu dirapikan" menjadi aktif, lalu draf dan tanda dilewati dihapus.
+     *
+     * @param  array{name: string, unit: string, code?: ?string, tags?: ?array}  $data
+     */
+    public function complete(Product $product, array $data): void
+    {
+        DB::transaction(function () use ($product, $data) {
+            $this->products->updateDetails($product, $data);
+
+            if ($product->status === ProductStatus::NeedsReview) {
+                $product->update(['status' => ProductStatus::Active]);
+            }
+
+            ProductCompletion::query()->where('product_id', $product->id)->delete();
+        });
+    }
+}

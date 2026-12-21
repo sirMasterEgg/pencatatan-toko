@@ -43,6 +43,14 @@ class Product extends Model
         return $this->belongsToMany(Tag::class)->orderBy('tags.name');
     }
 
+    /**
+     * Keadaan di halaman "Lengkapi data barang" (dilewati atau draf), jika ada.
+     */
+    public function completion(): HasOne
+    {
+        return $this->hasOne(ProductCompletion::class);
+    }
+
     public function items(): HasMany
     {
         return $this->hasMany(TransactionItem::class);

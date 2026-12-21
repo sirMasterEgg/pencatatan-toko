@@ -8,6 +8,7 @@ use App\Models\ProductPrice;
 use App\Models\Tag;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class ProductService
 {
@@ -51,6 +52,47 @@ class ProductService
         }
 
         $product->tags()->sync($ids);
+    }
+
+    /**
+     * Ubah nama, satuan, kode, tag, dan status barang dari form ubah barang atau halaman lengkapi data.
+     * Satuan tidak bisa diubah jika barang sudah dipakai di transaksi. Nama dan satuan tidak boleh sama
+     * dengan barang lain. Status hanya diubah jika barang bukan "Perlu dirapikan".
+     *
+     * @param  array{name: string, unit: string, code?: ?string, tags?: ?array, status?: ?string}  $data
+     *
+     * @throws ValidationException
+     */
+    public function updateDetails(Product $product, array $data): void
+    {
+        $unitChanged = $data['unit'] !== $product->unit;
+        $nameChanged = mb_strtolower(trim($data['name'])) !== mb_strtolower($product->name);
+
+        if ($unitChanged && $product->items()->exists()) {
+            throw ValidationException::withMessages(['unit' => 'Satuan tidak bisa diubah karena barang sudah dipakai di transaksi.']);
+        }
+
+        if ($nameChanged || $unitChanged) {
+            $existing = $this->findByNameAndUnit($data['name'], $data['unit']);
+            if ($existing && $existing->id !== $product->id) {
+                throw ValidationException::withMessages(['name' => 'Barang dengan nama dan satuan ini sudah ada.']);
+            }
+        }
+
+        DB::transaction(function () use ($product, $data) {
+            $product->fill([
+                'name' => self::normalizeName($data['name']),
+                'unit' => $data['unit'],
+                'code' => $data['code'] ?? null,
+            ]);
+
+            if ($product->status !== ProductStatus::NeedsReview && ! empty($data['status'])) {
+                $product->status = ProductStatus::from($data['status']);
+            }
+
+            $product->save();
+            $this->syncTags($product, $data['tags'] ?? []);
+        });
     }
 
     public function findByNameAndUnit(string $name, string $unit): ?Product
