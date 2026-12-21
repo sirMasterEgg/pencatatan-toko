@@ -69,8 +69,16 @@ class TransactionService
         });
     }
 
-    public function update(Transaction $transaction, array $data, TransactionStatus $status): Transaction
+    /**
+     * $version: nomor versi transaksi saat form dibuka (tugas 81). Jika sudah berbeda, transaksi ini disimpan dari tempat lain
+     * sesudahnya dan perubahan ini ditolak. null: tanpa pemeriksaan versi.
+     */
+    public function update(Transaction $transaction, array $data, TransactionStatus $status, ?int $version = null): Transaction
     {
+        if ($version !== null && $version !== (int) $transaction->getAttribute('version')) {
+            throw ValidationException::withMessages(['status' => 'Transaksi ini sudah diubah di perangkat lain atau sudah tersimpan sebelumnya. Muat ulang halaman untuk melihat isi terbaru.']);
+        }
+
         if (! $transaction->isEditable()) {
             throw ValidationException::withMessages(['status' => 'Transaksi ini tidak bisa diubah karena sudah dibayar atau dibatalkan.']);
         }
@@ -89,6 +97,8 @@ class TransactionService
             $newProductIds = $transaction->items()->whereNull('list_price')->pluck('product_id')->all();
 
             $transaction->items()->delete();
+            // Versi selalu naik, juga jika yang berubah hanya barangnya (tugas 81).
+            $transaction->setAttribute('version', (int) $transaction->getAttribute('version') + 1);
             $saleType = isset($data['sale_type']) ? SaleType::from($data['sale_type']) : $transaction->sale_type;
 
             $transaction->update([

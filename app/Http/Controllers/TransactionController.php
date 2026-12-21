@@ -84,6 +84,95 @@ class TransactionController extends Controller
         return Inertia::render('transactions/create');
     }
 
+    /**
+     * Simpan transaksi atau draf baru (tugas 81). uuid dibuat browser saat form dibuka: jika internet putus setelah server
+     * menyimpan, kiriman ulang membuka transaksi yang sudah ada, bukan membuat yang kedua.
+     */
+    public function store(Request $request, TransactionService $service): RedirectResponse
+    {
+        $input = $request->validate([
+            'uuid' => ['required', 'uuid'],
+            ...self::formRules(),
+        ]);
+
+        $existing = Transaction::query()->where('uuid', $input['uuid'])->first();
+
+        if ($existing) {
+            return redirect()->route('transactions.show', $existing)
+                ->with('success', "Transaksi {$existing->number} sudah tersimpan dari kiriman sebelumnya. Periksa isinya.");
+        }
+
+        $status = TransactionStatus::from($input['status']);
+        $transaction = $service->create(['uuid' => $input['uuid'], ...self::formData($request)], $status);
+
+        return self::afterSave($request, $transaction, $status === TransactionStatus::Draft
+            ? "Draf {$transaction->number} berhasil disimpan."
+            : "Transaksi {$transaction->number} berhasil disimpan.");
+    }
+
+    /**
+     * Simpan ubahan transaksi atau draf (tugas 81). version: nomor versi saat form dibuka.
+     */
+    public function update(Request $request, Transaction $transaction, TransactionService $service): RedirectResponse
+    {
+        $input = $request->validate([
+            'version' => ['required', 'integer'],
+            ...self::formRules(),
+        ]);
+
+        $status = TransactionStatus::from($input['status']);
+        $wasConfirmed = $transaction->getAttribute('status') === TransactionStatus::Confirmed;
+        $transaction = $service->update($transaction, self::formData($request), $status, (int) $input['version']);
+
+        return self::afterSave($request, $transaction, match (true) {
+            $status === TransactionStatus::Draft => "Draf {$transaction->number} berhasil disimpan.",
+            $wasConfirmed => "Transaksi {$transaction->number} berhasil diperbarui.",
+            default => "Transaksi {$transaction->number} berhasil disimpan.",
+        });
+    }
+
+    /**
+     * Bentuk kiriman form. Isinya (jumlah, harga, pelanggan, barang) divalidasi TransactionService.
+     *
+     * @return array<string, array<int, mixed>>
+     */
+    private static function formRules(): array
+    {
+        return [
+            'status' => ['required', Rule::in([TransactionStatus::Draft->value, TransactionStatus::Confirmed->value])],
+            'start_new' => ['boolean'],
+            'items' => ['required', 'array', 'min:1'],
+            'items.*' => ['array'],
+        ];
+    }
+
+    /**
+     * Isian untuk TransactionService. transacted_at kosong berarti tanggal berjalan (aturan bisnis 17): dipakai waktu server.
+     *
+     * @return array<string, mixed>
+     */
+    private static function formData(Request $request): array
+    {
+        return [
+            ...$request->only(['sale_type', 'payment_status', 'paid_amount', 'note', 'customer', 'items']),
+            'transacted_at' => $request->input('transacted_at') ?? now()->format('Y-m-d H:i:s'),
+        ];
+    }
+
+    /**
+     * Setelah simpan: ke detail transaksi, atau ke form kosong untuk "Simpan & transaksi baru" (tugas 20).
+     */
+    private static function afterSave(Request $request, Transaction $transaction, string $message): RedirectResponse
+    {
+        if ($request->boolean('start_new')) {
+            return redirect()->route('transactions.create')
+                ->with('success', $message)
+                ->with('saved_transaction', ['id' => $transaction->id, 'number' => $transaction->number]);
+        }
+
+        return redirect()->route('transactions.show', $transaction)->with('success', $message);
+    }
+
     public function bulk(): Response
     {
         // Input transaksi terlewat React; draf disimpan di perangkat (tugas 56).
