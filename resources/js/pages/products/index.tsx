@@ -224,6 +224,7 @@ export default function ProductIndex(props: Props) {
     const pageIds = products.data.map((product) => product.id);
     const allPageChecked = pageIds.length > 0 && pageIds.every((id) => form.data.product_ids.includes(id));
     const selectedCount = filtered ? products.total : form.data.product_ids.length;
+    const showBulkActions = selectedCount > 0;
     const bulkError =
         BULK_ERROR_KEYS.map((key) => errors[key]).find(Boolean) ??
         Object.entries(errors).find(([key]) => key.startsWith('tags.'))?.[1];
@@ -328,73 +329,91 @@ export default function ProductIndex(props: Props) {
                                                 </FieldLabel>
                                             </FieldRoot>
                                         </FieldGroup>
-                                        <div className="grid grid-cols-1 items-start gap-3 md:grid-cols-3 xl:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
-                                            <Field id="bulk-action" label="Aksi">
-                                                <Combobox
-                                                    id="bulk-action"
-                                                    value={form.data.action}
-                                                    options={[
-                                                        { value: '', label: 'Pilih aksi' },
-                                                        ...bulkActions.map((action) => ({
-                                                            value: action.value,
-                                                            label: action.label,
-                                                        })),
-                                                    ]}
-                                                    onChange={(value) => form.setData('action', value)}
-                                                />
-                                            </Field>
-                                            {(form.data.action === 'add_tags' ||
-                                                form.data.action === 'remove_tags') && (
-                                                <Field id="bulk-tag-input" label="Tag" className="md:col-span-2">
-                                                    <ChipInput
-                                                        id="bulk-tag-input"
-                                                        tags={form.data.tags}
-                                                        onTagsChange={(value) => form.setData('tags', value)}
-                                                        draft={tagDraft}
-                                                        onDraftChange={setTagDraft}
-                                                        options={tags}
-                                                    />
-                                                </Field>
-                                            )}
-                                            {form.data.action === 'set_status' && (
-                                                <Field id="bulk-status" label="Status baru" className="md:col-span-2">
-                                                    <Combobox
-                                                        id="bulk-status"
-                                                        value={form.data.new_status}
-                                                        options={[
-                                                            { value: 'active', label: 'Aktif' },
-                                                            { value: 'inactive', label: 'Nonaktif' },
-                                                        ]}
-                                                        onChange={(value) => form.setData('new_status', value)}
-                                                    />
-                                                </Field>
-                                            )}
-                                            {form.data.action === 'set_unit' && (
-                                                <Field
-                                                    id="bulk-unit"
-                                                    label="Satuan baru"
-                                                    hint="Barang yang sudah dipakai di transaksi dilewati."
-                                                    className="md:col-span-2"
-                                                >
-                                                    <Combobox
-                                                        id="bulk-unit"
-                                                        value={form.data.new_unit}
-                                                        options={units.map((unit) => ({ value: unit, label: unit }))}
-                                                        onChange={(value) => form.setData('new_unit', value)}
-                                                    />
-                                                </Field>
-                                            )}
-                                        </div>
-                                        <FieldRoot orientation="horizontal">
-                                            <Button
-                                                type="submit"
-                                                disabled={
-                                                    selectedCount === 0 || form.data.action === '' || form.processing
-                                                }
-                                            >
-                                                Terapkan
-                                            </Button>
-                                        </FieldRoot>
+                                        {/* Pilihan aksi baru tampil setelah ada barang yang dipilih. */}
+                                        {showBulkActions && (
+                                            <>
+                                                <div className="grid grid-cols-1 items-start gap-3 md:grid-cols-3 xl:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+                                                    <Field id="bulk-action" label="Aksi">
+                                                        <Combobox
+                                                            id="bulk-action"
+                                                            value={form.data.action}
+                                                            options={[
+                                                                { value: '', label: 'Pilih aksi' },
+                                                                ...bulkActions.map((action) => ({
+                                                                    value: action.value,
+                                                                    label: action.label,
+                                                                })),
+                                                            ]}
+                                                            onChange={(value) => form.setData('action', value)}
+                                                        />
+                                                    </Field>
+                                                    {(form.data.action === 'add_tags' ||
+                                                        form.data.action === 'remove_tags') && (
+                                                        <Field
+                                                            id="bulk-tag-input"
+                                                            label="Tag"
+                                                            className="md:col-span-2"
+                                                        >
+                                                            <ChipInput
+                                                                id="bulk-tag-input"
+                                                                tags={form.data.tags}
+                                                                onTagsChange={(value) => form.setData('tags', value)}
+                                                                draft={tagDraft}
+                                                                onDraftChange={setTagDraft}
+                                                                options={tags}
+                                                            />
+                                                        </Field>
+                                                    )}
+                                                    {form.data.action === 'set_status' && (
+                                                        <Field
+                                                            id="bulk-status"
+                                                            label="Status baru"
+                                                            className="md:col-span-2"
+                                                        >
+                                                            <Combobox
+                                                                id="bulk-status"
+                                                                value={form.data.new_status}
+                                                                options={[
+                                                                    { value: 'active', label: 'Aktif' },
+                                                                    { value: 'inactive', label: 'Nonaktif' },
+                                                                ]}
+                                                                onChange={(value) => form.setData('new_status', value)}
+                                                            />
+                                                        </Field>
+                                                    )}
+                                                    {form.data.action === 'set_unit' && (
+                                                        <Field
+                                                            id="bulk-unit"
+                                                            label="Satuan baru"
+                                                            hint="Barang yang sudah dipakai di transaksi dilewati."
+                                                            className="md:col-span-2"
+                                                        >
+                                                            <Combobox
+                                                                id="bulk-unit"
+                                                                value={form.data.new_unit}
+                                                                options={units.map((unit) => ({
+                                                                    value: unit,
+                                                                    label: unit,
+                                                                }))}
+                                                                onChange={(value) => form.setData('new_unit', value)}
+                                                            />
+                                                        </Field>
+                                                    )}
+                                                </div>
+                                                <FieldRoot orientation="horizontal">
+                                                    <Button
+                                                        type="submit"
+                                                        disabled={
+                                                            selectedCount === 0 ||
+                                                            form.data.action === '' ||
+                                                            form.processing
+                                                        }
+                                                    >
+                                                        Terapkan
+                                                    </Button>
+                                                </FieldRoot>
+                                            </>
+                                        )}
                                     </FieldGroup>
                                 </form>
                             </CardContent>
