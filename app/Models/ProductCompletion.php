@@ -11,7 +11,7 @@ use Illuminate\Support\Carbon;
  * Keadaan barang di halaman "Lengkapi data barang": dilewati (skipped_at) atau punya draf isian (draft).
  * Draf belum mengubah barang. Baris dihapus saat barang disimpan.
  *
- * @property array{name: string, unit: string, code: string, tags: list<string>, cost_price?: string}|null $draft
+ * @property array{name: string, unit: string, code: string, tags: list<string>, cost_price?: string, include_handling_cost?: bool}|null $draft
  * @property Carbon|null $skipped_at
  */
 #[Fillable(['product_id', 'draft', 'skipped_at'])]
