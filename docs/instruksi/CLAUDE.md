@@ -4,13 +4,14 @@ Aplikasi pencatatan penjualan untuk satu toko kecil, dipakai pemilik lewat HP. P
 
 ## Cara kerja di proyek ini
 
-- Pekerjaan dibagi menjadi file tugas di `docs/instruksi/`, bernomor `01` sampai `86`. Kerjakan satu file tugas dalam satu waktu, sesuai urutan.
+- Pekerjaan dibagi menjadi file tugas di `docs/instruksi/`, bernomor `01` sampai `94`. Kerjakan satu file tugas dalam satu waktu, sesuai urutan.
 - Sebelum mengerjakan tugas, baca `docs/instruksi/00-aturan-umum.md`. File itu memuat kamus istilah lengkap dan daftar semua rute.
 - Untuk tugas 43 sampai 60 (migrasi ke Inertia + React + TypeScript + Tailwind/shadcn, PWA, dan offline-first), baca juga `docs/instruksi/00b-aturan-react-offline.md`. Jika bertentangan dengan file ini atau `00-aturan-umum.md`, `00b` yang berlaku.
 - Untuk tugas 61 sampai 71 (tiga tampilan: HP, tablet, laptop; panduan Android/iOS dan keyboard), baca juga `docs/instruksi/00c-aturan-tampilan-tiga-layar.md` setelah `00b`. Jika bertentangan, `00c` yang berlaku.
 - Untuk tugas 72 sampai 75 (empat tampilan sesuai desain: warna biru, navigasi terang, gaya iPhone), baca juga `docs/instruksi/00d-aturan-empat-tampilan.md` setelah `00c`. Jika bertentangan, `00d` yang berlaku.
 - Untuk tugas 76 sampai 80 (ubah harga massal lanjutan: harga jual boleh kosong, kelompok, log, batalkan; cari barang di harga pelanggan), baca juga `docs/instruksi/00e-aturan-harga-massal-lanjutan.md` setelah `00d`. Jika bertentangan, `00e` yang berlaku.
 - Untuk tugas 81 sampai 86 (hapus fitur offline), baca `docs/instruksi/00f-aturan-tanpa-offline.md` setelah `00b`. Jika bertentangan dengan file mana pun, termasuk file ini, `00f` yang berlaku. Bagian di file ini yang menyebut database lokal, sinkron, atau mode offline hanya berlaku sampai tugas yang menghapusnya.
+- Untuk tugas 87 sampai 94 (tema Modern Minimal, komponen shadcn, tampilan HP kecil 320px), baca `docs/instruksi/00g-aturan-tema-dan-hp-kecil.md` setelah `00f`. Desain pemilik ada di `docs/instruksi/DESIGN.md`. Jika bertentangan dengan file mana pun, termasuk file ini, `00g` yang berlaku.
 - Kerjakan persis yang tertulis di file tugas. Jangan menambah fitur, paket, tabel, atau kolom.
 - Jika instruksi tidak bisa dijalankan atau saling bertentangan, berhenti dan laporkan. Jangan mengarang jalan keluar.
 - Setelah selesai, jalankan semua perintah di bagian "Kriteria selesai" pada file tugas, lalu tulis laporan sesuai format di bawah.
@@ -182,6 +183,14 @@ Livewire 4:
 - Internet putus: `components/connection-banner.tsx` menampilkan pita, halaman tidak berpindah.
 - Jangan menghapus `lib/remove-offline-data.ts`, `transactions.uuid`, atau `transactions.version`.
 
+## Sejak tugas 87 (ringkas, lengkapnya di `00g`)
+
+- Tema "Modern Minimal" (`DESIGN.md`): warna heks di `:root` pada `tailwind.css`, biru `#3b82f6`, huruf Inter (`@fontsource-variable/inter`), sudut 6px (`rounded-lg`) dan kartu 10px (`rounded-xl`). Tanpa mode gelap.
+- Satu gaya untuk Android dan iPhone. Varian `android:` dihapus; `ios:` hanya untuk letak tombol Catat.
+- Komponen shadcn baru: Sheet dan Separator (lembar "Lainnya", `#mainNav` hanya ada di DOM selama terbuka), AlertDialog (`askConfirm()` dari `components/confirm-dialog.tsx`, pengganti `window.confirm()`), Table (`<Table data-stack>` + `data-label`, kartu berlabel di HP), Command (`cmdk`, daftar hasil cari `role="option"`, selalu `shouldFilter={false}`). Ditulis di file tugas, bukan `npx shadcn add`. Popover tidak dipakai.
+- Semua halaman harus rapi di HP 320 x 568: teks panjang di `flex` diberi `min-w-0 wrap-anywhere`, tombol dan angka `shrink-0`, kolom `grid` memakai `minmax(0,...)`, paling banyak dua kolom isian di HP.
+- Tes e2e baru di `tests/e2e/hp-kecil.spec.js`. Pembantu `answerConfirm()` dan `overflowingElements()` di `tests/e2e/helpers.js`.
+
 ## Batas tanggung jawab kelas
 
 | Kelas | Satu-satunya tempat untuk |
@@ -248,7 +257,7 @@ Kamus lengkap ada di `docs/instruksi/00-aturan-umum.md`.
 
 ## Di luar lingkup
 
-Jangan membuat hal berikut walaupun terlihat berguna: stok dan pembelian, unggah foto nota, pembacaan chat WhatsApp, antrean review, gabung barang, ekspor, cetak struk, grafik, pendaftaran pengguna, lupa kata sandi, hak akses, mode offline dan penyimpanan isian di browser (dihapus di tugas 82 sampai 85), API JSON, menghapus transaksi yang bukan draf, saluran selain Toko, harga terpisah eceran/grosir, Algolia/Scout/Meilisearch/Typesense atau paket pencarian lain.
+Jangan membuat hal berikut walaupun terlihat berguna: mode gelap, stok dan pembelian, unggah foto nota, pembacaan chat WhatsApp, antrean review, gabung barang, ekspor, cetak struk, grafik, pendaftaran pengguna, lupa kata sandi, hak akses, mode offline dan penyimpanan isian di browser (dihapus di tugas 82 sampai 85), API JSON, menghapus transaksi yang bukan draf, saluran selain Toko, harga terpisah eceran/grosir, Algolia/Scout/Meilisearch/Typesense atau paket pencarian lain.
 
 ## Larangan
 

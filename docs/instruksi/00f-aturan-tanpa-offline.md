@@ -1,5 +1,7 @@
 # Aturan Tambahan: Hapus Fitur Offline (Tugas 81 sampai 86)
 
+> **Tugas 87 dan sesudahnya:** setelah file ini, baca juga `00g-aturan-tema-dan-hp-kecil.md` (tema Modern Minimal, komponen shadcn, HP kecil). Jika bertentangan, `00g` yang berlaku. Aturan bisnis, rute, dan konvensi form transaksi di file ini tetap berlaku.
+
 Baca file ini setelah `00-aturan-umum.md` dan `00b-aturan-react-offline.md`, setiap kali mengerjakan tugas 81 atau sesudahnya. Jika file ini bertentangan dengan `00`, `00b`, `00c`, `00d`, atau `00e`, **file ini yang berlaku**.
 
 Untuk tugas 81 sampai 86, `00c`, `00d`, dan `00e` tidak wajib dibaca: bagian yang masih penting sudah diulang di sini.

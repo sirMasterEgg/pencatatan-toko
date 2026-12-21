@@ -1,6 +1,8 @@
 # Aturan Tambahan: Tiga Tampilan untuk HP, Tablet, dan Laptop (Tugas 61 sampai 67)
 
 > **Tugas 81 dan sesudahnya:** fitur offline (PWA, database lokal, sinkronisasi) dihapus. Setelah file ini, baca juga `00f-aturan-tanpa-offline.md`. Bagian 3 file itu menyebut aturan mana di sini yang tidak berlaku lagi. Jika bertentangan, `00f` yang berlaku.
+>
+> **Tugas 87 dan sesudahnya:** tema Modern Minimal, komponen shadcn, dan tampilan HP kecil. Setelah `00f`, baca juga `00g-aturan-tema-dan-hp-kecil.md`. Bagian 3 file itu menyebut aturan mana di sini yang tidak berlaku lagi. Jika bertentangan, `00g` yang berlaku.
 
 Baca file ini setelah `00-aturan-umum.md` dan `00b-aturan-react-offline.md`, setiap kali mengerjakan tugas 61 atau sesudahnya. Aturan yang bertanda "sejak tugas 66" atau "sejak tugas 67" baru berlaku mulai tugas itu. Jika file ini bertentangan dengan dua file itu, **file ini yang berlaku** untuk tugas 61 dan sesudahnya. Untuk hal yang tidak disebut di sini, dua file itu tetap berlaku, termasuk semua aturan bisnis inti, aturan offline-first, dan kamus istilah.
 
