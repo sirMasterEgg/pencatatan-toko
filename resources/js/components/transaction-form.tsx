@@ -45,6 +45,7 @@ import {
     type SaveStatus,
 } from '@/lib/transaction-form';
 import type { CatalogCustomer, FormCatalog, SharedProps } from '@/types';
+import { DateTimePicker } from '@/components/date-time-picker';
 
 // Kolom Jumlah dan Diskon (tugas 21): saat pertama kali disentuh dan isinya masih bawaan, langsung kosong.
 // Jika ditinggal kosong, nilai bawaan kembali.
@@ -392,11 +393,11 @@ export function TransactionForm({ catalog, initial }: { catalog: FormCatalog; in
                                     : undefined
                             }
                         >
-                            <Input
+                            <DateTimePicker
                                 id="transactedAt"
-                                type="datetime-local"
                                 value={state.transactedAt}
-                                onChange={(e) => update({ transactedAt: e.target.value, autoTime: false })}
+                                aria-invalid={!!errors.transacted_at}
+                                onChange={(value) => update({ transactedAt: value, autoTime: false })}
                             />
                         </Field>
                         {!state.autoTime && (

@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { pickDate } from './helpers.js';
 
 // Tugas 44: beranda dan laporan harian adalah halaman React; menu tetap membuka halaman Blade.
 test('beranda React: tombol, menu, dan pindah ke halaman Blade', async ({ page }) => {
@@ -24,13 +25,14 @@ test('beranda React: tombol, menu, dan pindah ke halaman Blade', async ({ page }
     expect(errors).toEqual([]);
 });
 
-test('laporan React: pilih tanggal lewat kolom tanggal', async ({ page }) => {
+test('laporan React: pilih tanggal lewat date picker', async ({ page }) => {
     await page.goto('/reports/daily');
-    await page.getByLabel('Tanggal').fill('2020-01-01');
+    await pickDate(page, page.getByLabel('Tanggal'), '2020-01-01');
     await page.getByRole('button', { name: 'Lihat' }).click();
 
     await expect(page).toHaveURL(/date=2020-01-01/);
-    await expect(page.getByText('01/01/2020')).toBeVisible();
+    // Tanggal juga tampil di tombol date picker; yang diperiksa judul tanggal laporan.
+    await expect(page.getByRole('paragraph').filter({ hasText: '01/01/2020' })).toBeVisible();
     await expect(page.getByText('Belum ada transaksi pada tanggal ini.')).toBeVisible();
     await expect(page.getByText('Rp0').first()).toBeVisible();
 });

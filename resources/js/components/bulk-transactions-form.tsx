@@ -36,6 +36,7 @@ import { applyResult, checkNotas, referencePrice, refreshPrices, type BulkResult
 import { customerDisplayName, searchCustomers, searchProducts, type ProductOption } from '@/lib/catalog';
 import { rupiah, thousands } from '@/lib/format';
 import type { CatalogCustomer, FormCatalog, SharedProps } from '@/types';
+import { DatePicker } from '@/components/date-time-picker';
 
 /** Draf dari server (tugas 39 dan 84). saved_at sudah berupa teks "dd/mm/yyyy hh:mm". */
 export type BulkDraft = { saved_at: string; state: BulkState };
@@ -363,13 +364,13 @@ export function BulkTransactionsForm({ catalog, draft }: { catalog: FormCatalog;
                             <>
                                 <div className="col-span-8 lg:col-span-2">
                                     <span className="text-xs text-muted-foreground lg:hidden">Tanggal</span>
-                                    <Input
-                                        type="date"
+                                    <DatePicker
                                         aria-label={`Tanggal baris ${n}`}
                                         max={today}
                                         aria-invalid={!!fieldError(row, 'date')}
                                         value={row.date}
-                                        onChange={(e) => setRow(i, { date: e.target.value }, true)}
+                                        onChange={(value) => setRow(i, { date: value }, true)}
+                                        className="w-full"
                                     />
                                     {fieldError(row, 'date') && (
                                         <p className="text-xs text-destructive">{fieldError(row, 'date')}</p>

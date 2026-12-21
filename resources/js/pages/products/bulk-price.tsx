@@ -10,7 +10,6 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
 import { FieldGroup, FieldLabel, Field as FieldRoot } from '@/components/ui/field';
-import { Input } from '@/components/ui/input';
 import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group';
 import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemMedia, ItemTitle } from '@/components/ui/item';
 import { NativeSelect } from '@/components/ui/native-select';
@@ -18,6 +17,7 @@ import { Switch } from '@/components/ui/switch';
 import { rupiah } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import type { SharedProps } from '@/types';
+import { DateTimePicker } from '@/components/date-time-picker';
 
 type BulkPriceProduct = { id: number; name: string; unit: string; sell_price: number; filter_text: string };
 type GroupData = { product_ids: number[]; direction: string; sell_amount: string; cost_amount: string };
@@ -340,12 +340,11 @@ export default function BulkPrice({
                         <CardContent>
                             <FieldGroup>
                                 <Field id="effective_from" label="Berlaku mulai" error={form.errors.effective_from}>
-                                    <Input
+                                    <DateTimePicker
                                         id="effective_from"
-                                        type="datetime-local"
                                         value={form.data.effective_from}
-                                        onChange={(e) => form.setData('effective_from', e.target.value)}
-                                        required
+                                        aria-invalid={!!form.errors.effective_from}
+                                        onChange={(value) => form.setData('effective_from', value)}
                                     />
                                 </Field>
                                 <FieldRoot orientation="horizontal">
