@@ -24,7 +24,7 @@ class ProductPagesTest extends TestCase
     public function test_show_page_props(): void
     {
         $service = app(ProductService::class);
-        $product = $service->create('Gula', 'kg', 15000, 12000, tags: ['Sembako'], code: 'G01');
+        $product = $service->create('Gula', 'kg', 15000, 12000, tags: ['SEMBAKO'], code: 'G01');
         $this->travel(1)->minutes();
         $service->addPrice($product, 16000, 12500, 'naik');
 
@@ -44,9 +44,14 @@ class ProductPagesTest extends TestCase
                 'code' => 'G01',
                 'status' => 'active',
                 'status_label' => 'Aktif',
-                'tags' => ['Sembako'],
+                'tags' => ['SEMBAKO'],
                 'sell_price' => 16000,
                 'cost_price' => 12500,
+                'include_handling_cost' => false,
+                'unloading_cost' => 0,
+                'vehicle_cost' => 0,
+                'handling_cost' => 0,
+                'cost_with_handling' => 12500,
             ])
             ->has('prices', 2)
             ->where('prices.0.sell_price', 16000)

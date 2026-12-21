@@ -1,7 +1,9 @@
 import { ChipInput } from '@/components/chip-input';
 import { Field } from '@/components/field';
 import { RupiahInput } from '@/components/rupiah-input';
+import { FieldContent, FieldDescription, FieldLabel, Field as FieldRoot } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
+import { Switch } from '@/components/ui/switch';
 import { Combobox } from '@/components/combobox';
 
 export type ProductFormData = {
@@ -12,6 +14,7 @@ export type ProductFormData = {
     sell_price: string;
     cost_price: string;
     status: string;
+    include_handling_cost: boolean;
 };
 
 // Isian form tambah dan ubah barang (padanan products/_form.blade.php, React sejak tugas 46).
@@ -26,6 +29,7 @@ export function ProductFormFields({
     setTagDraft,
     mode,
     showStatus = false,
+    showHandlingCost = false,
 }: {
     data: ProductFormData;
     setData: <K extends keyof ProductFormData>(key: K, value: ProductFormData[K]) => void;
@@ -36,6 +40,7 @@ export function ProductFormFields({
     setTagDraft: (draft: string) => void;
     mode: 'create' | 'edit';
     showStatus?: boolean;
+    showHandlingCost?: boolean;
 }) {
     const tagError = errors.tags ?? Object.entries(errors).find(([key]) => key.startsWith('tags.'))?.[1];
 
@@ -68,7 +73,7 @@ export function ProductFormFields({
                 id="tag-input"
                 label="Tag"
                 error={tagError}
-                hint="Bisa lebih dari satu. Tekan Enter atau koma setelah mengetik satu tag."
+                hint="Bisa lebih dari satu. Ketik lalu pilih saran, atau tekan Enter untuk menambah tag baru."
             >
                 <ChipInput
                     id="tag-input"
@@ -109,6 +114,12 @@ export function ProductFormFields({
                     </Field>
                 </>
             )}
+            {showHandlingCost && (
+                <HandlingCostSwitch
+                    checked={data.include_handling_cost}
+                    onCheckedChange={(checked) => setData('include_handling_cost', checked)}
+                />
+            )}
             {showStatus && (
                 <Field id="status" label="Status" error={errors.status}>
                     <Combobox
@@ -123,5 +134,26 @@ export function ProductFormFields({
                 </Field>
             )}
         </>
+    );
+}
+
+// Sakelar "Tambahkan ongkos bongkar + kendaraan" ke harga modal. Dipakai form barang dan halaman Lengkapi data.
+export function HandlingCostSwitch({
+    checked,
+    onCheckedChange,
+    description = 'Harga modal ditambah ongkos dari halaman Ongkos bongkar & kendaraan, jadi harga modal tidak perlu ditambah ongkir lagi.',
+}: {
+    checked: boolean;
+    onCheckedChange: (checked: boolean) => void;
+    description?: string;
+}) {
+    return (
+        <FieldRoot orientation="horizontal">
+            <Switch id="include_handling_cost" checked={checked} onCheckedChange={onCheckedChange} />
+            <FieldContent>
+                <FieldLabel htmlFor="include_handling_cost">Tambahkan ongkos bongkar + kendaraan</FieldLabel>
+                <FieldDescription>{description}</FieldDescription>
+            </FieldContent>
+        </FieldRoot>
     );
 }

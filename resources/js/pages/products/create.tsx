@@ -15,6 +15,7 @@ const empty: ProductFormData = {
     sell_price: '',
     cost_price: '',
     status: 'active',
+    include_handling_cost: false,
 };
 
 // Tambah barang (tugas 04 dan 11, React sejak tugas 46).
@@ -31,6 +32,7 @@ export default function ProductCreate({ units, tagOptions }: { units: string[]; 
             code: data.code,
             sell_price: data.sell_price,
             cost_price: data.cost_price,
+            include_handling_cost: data.include_handling_cost,
             after_save: afterSave,
         }));
         form.post('/products', {
@@ -63,6 +65,7 @@ export default function ProductCreate({ units, tagOptions }: { units: string[]; 
                                 tagOptions={tagOptions}
                                 tagDraft={tagDraft}
                                 setTagDraft={setTagDraft}
+                                showHandlingCost
                                 mode="create"
                             />
                             <Field>

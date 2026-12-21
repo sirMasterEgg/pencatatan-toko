@@ -8,6 +8,8 @@ use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\CustomerPriceController;
 use App\Http\Controllers\DailyReportController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\HandlingCostController;
+use App\Http\Controllers\ProductCompletionController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProductPriceController;
 use App\Http\Controllers\TransactionController;
@@ -53,6 +55,16 @@ Route::middleware('auth')->group(function () {
     Route::get('/products/bulk-price/logs/{bulkPriceChange}', [BulkPriceLogController::class, 'show'])->name('products.bulk-price.logs.show');
     Route::post('/products/bulk-price/logs/{bulkPriceChange}/cancel', [BulkPriceLogController::class, 'cancel'])->name('products.bulk-price.logs.cancel');
     Route::post('/products/bulk-price/logs/{bulkPriceChange}/items/{bulkPriceChangeItem}/cancel', [BulkPriceLogController::class, 'cancelItem'])->name('products.bulk-price.logs.items.cancel');
+
+    Route::get('/products/handling-costs', [HandlingCostController::class, 'edit'])->name('products.handling-costs.edit');
+    Route::put('/products/handling-costs', [HandlingCostController::class, 'update'])->name('products.handling-costs.update');
+
+    // Halaman sementara: lengkapi data barang satu per satu.
+    Route::get('/products/complete', [ProductCompletionController::class, 'show'])->name('products.complete.show');
+    Route::get('/products/complete/drafts', [ProductCompletionController::class, 'drafts'])->name('products.complete.drafts');
+    Route::post('/products/complete/{product}/skip', [ProductCompletionController::class, 'skip'])->name('products.complete.skip');
+    Route::put('/products/complete/{product}/draft', [ProductCompletionController::class, 'draft'])->name('products.complete.draft');
+    Route::put('/products/complete/{product}', [ProductCompletionController::class, 'update'])->name('products.complete.update');
 
     Route::post('/products/bulk-action', [ProductController::class, 'bulkAction'])->name('products.bulk-action');
     Route::resource('products', ProductController::class)->except(['destroy']);

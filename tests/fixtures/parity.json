@@ -81,9 +81,9 @@
     "tags": [
         [
             ["  Sembako ", "sembako", "", "Dapur"],
-            ["Sembako", "Dapur"]
+            ["SEMBAKO", "DAPUR"]
         ],
-        [["Bumbu   Dapur", "bumbu dapur"], ["Bumbu Dapur"]],
+        [["Bumbu   Dapur", "bumbu dapur"], ["BUMBU DAPUR"]],
         [[" ", ""], []]
     ],
     "subtotal": [

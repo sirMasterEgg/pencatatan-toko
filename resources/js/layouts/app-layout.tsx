@@ -38,7 +38,7 @@ import {
 import { backTarget } from '@/lib/navigation';
 import type { SharedProps } from '@/types';
 
-type MenuItem = { href: string; label: string; icon: LucideIcon; sub?: { href: string; label: string } };
+type MenuItem = { href: string; label: string; icon: LucideIcon; subs?: { href: string; label: string }[] };
 
 // Lima tujuan utama (tugas 61). Transaksi dan Barang punya submenu (tugas 64).
 const menu: MenuItem[] = [
@@ -47,13 +47,16 @@ const menu: MenuItem[] = [
         href: '/transactions',
         label: 'Transaksi',
         icon: ReceiptText,
-        sub: { href: '/transactions/bulk', label: 'Input transaksi terlewat' },
+        subs: [{ href: '/transactions/bulk', label: 'Input transaksi terlewat' }],
     },
     {
         href: '/products',
         label: 'Barang',
         icon: Package,
-        sub: { href: '/products/bulk-price', label: 'Ubah harga massal' },
+        subs: [
+            { href: '/products/bulk-price', label: 'Ubah harga massal' },
+            { href: '/products/handling-costs', label: 'Ongkos bongkar & kendaraan' },
+        ],
     },
     { href: '/customers', label: 'Pelanggan', icon: Users },
     { href: '/reports/daily', label: 'Laporan', icon: ChartColumn },
@@ -72,7 +75,7 @@ function isActive(url: string, entry: MenuItem): boolean {
     }
 
     const inside = path === entry.href || path.startsWith(`${entry.href}/`);
-    const inSub = entry.sub !== undefined && (path === entry.sub.href || path.startsWith(`${entry.sub.href}/`));
+    const inSub = (entry.subs ?? []).some((sub) => path === sub.href || path.startsWith(`${sub.href}/`));
 
     return inside && !inSub;
 }
@@ -124,7 +127,6 @@ function AppSidebar({ url, appName }: { url: string; appName: string }) {
                                 {menu.map((entry) => {
                                     const Icon = entry.icon;
                                     const active = isActive(url, entry);
-                                    const subActive = entry.sub !== undefined && pathOf(url) === entry.sub.href;
 
                                     return (
                                         <SidebarMenuItem key={entry.href}>
@@ -134,18 +136,24 @@ function AppSidebar({ url, appName }: { url: string; appName: string }) {
                                                     <span>{entry.label}</span>
                                                 </Link>
                                             </SidebarMenuButton>
-                                            {entry.sub && (
+                                            {entry.subs && (
                                                 <SidebarMenuSub>
-                                                    <SidebarMenuSubItem>
-                                                        <SidebarMenuSubButton asChild isActive={subActive}>
-                                                            <Link
-                                                                href={entry.sub.href}
-                                                                aria-current={subActive ? 'page' : undefined}
-                                                            >
-                                                                <span>{entry.sub.label}</span>
-                                                            </Link>
-                                                        </SidebarMenuSubButton>
-                                                    </SidebarMenuSubItem>
+                                                    {entry.subs.map((sub) => {
+                                                        const subActive = pathOf(url) === sub.href;
+
+                                                        return (
+                                                            <SidebarMenuSubItem key={sub.href}>
+                                                                <SidebarMenuSubButton asChild isActive={subActive}>
+                                                                    <Link
+                                                                        href={sub.href}
+                                                                        aria-current={subActive ? 'page' : undefined}
+                                                                    >
+                                                                        <span>{sub.label}</span>
+                                                                    </Link>
+                                                                </SidebarMenuSubButton>
+                                                            </SidebarMenuSubItem>
+                                                        );
+                                                    })}
                                                 </SidebarMenuSub>
                                             )}
                                         </SidebarMenuItem>

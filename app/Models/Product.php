@@ -12,7 +12,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
-#[Fillable(['name', 'unit', 'code', 'status', 'merged_into_id', 'created_from_transaction_id'])]
+#[Fillable(['name', 'unit', 'code', 'status', 'merged_into_id', 'created_from_transaction_id', 'include_handling_cost'])]
 class Product extends Model
 {
     /** @use HasFactory<ProductFactory> */
@@ -27,6 +27,7 @@ class Product extends Model
     {
         return [
             'status' => ProductStatus::class,
+            'include_handling_cost' => 'boolean',
         ];
     }
 
@@ -41,6 +42,16 @@ class Product extends Model
     public function tags(): BelongsToMany
     {
         return $this->belongsToMany(Tag::class)->orderBy('tags.name');
+    }
+
+    /**
+     * Keadaan di halaman "Lengkapi data barang" (dilewati atau draf), jika ada.
+     *
+     * @return HasOne<ProductCompletion, $this>
+     */
+    public function completion(): HasOne
+    {
+        return $this->hasOne(ProductCompletion::class);
     }
 
     public function items(): HasMany
