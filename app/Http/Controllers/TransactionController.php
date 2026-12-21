@@ -8,7 +8,8 @@ use App\Models\BulkTransactionDraft;
 use App\Models\Customer;
 use App\Models\Product;
 use App\Models\Transaction;
-use App\Services\SyncService;
+use App\Services\CustomerPriceService;
+use App\Services\FormCatalogService;
 use App\Services\TransactionService;
 use App\Support\Parse;
 use App\Support\Props;
@@ -78,10 +79,13 @@ class TransactionController extends Controller
         ]);
     }
 
-    public function create(): Response
+    public function create(FormCatalogService $catalog): Response
     {
-        // Form transaksi React yang menyimpan ke database lokal lalu sinkron (tugas 55).
-        return Inertia::render('transactions/create');
+        return Inertia::render('transactions/create', [
+            'catalog' => $catalog->build(),
+            // Diisi setelah "Simpan & transaksi baru" (tugas 20): tautan ke transaksi yang baru disimpan.
+            'savedTransaction' => session('saved_transaction'),
+        ]);
     }
 
     /**
@@ -229,16 +233,19 @@ class TransactionController extends Controller
         ]);
     }
 
-    public function edit(Transaction $transaction): Response|RedirectResponse
+    public function edit(Transaction $transaction, FormCatalogService $catalog, CustomerPriceService $customerPrices): Response|RedirectResponse
     {
         if (! $transaction->isEditable()) {
             return redirect()->route('transactions.show', $transaction)
                 ->with('error', 'Transaksi ini tidak bisa diubah karena sudah dibayar atau dibatalkan.');
         }
 
-        // Bentuknya sama dengan /sync/pull: form membaca dan menyimpan lewat database lokal (tugas 55).
         return Inertia::render('transactions/edit', [
-            'transaction' => SyncService::transactionRecord($transaction->load('items.product', 'customer')),
+            'transaction' => Props::transactionForm(
+                $transaction->load('items.product.currentPrice', 'customer'),
+                $transaction->customer_id === null ? [] : $customerPrices->activeForCustomer($transaction->customer_id),
+            ),
+            'catalog' => $catalog->build(),
         ]);
     }
 

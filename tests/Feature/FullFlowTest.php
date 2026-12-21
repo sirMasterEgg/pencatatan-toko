@@ -26,33 +26,25 @@ class FullFlowTest extends TestCase
             ->assertRedirect();
         $mi = Product::where('name', 'MI INSTAN')->firstOrFail();
 
-        // 3. Form transaksi (sejak tugas 55: form menyimpan lokal lalu mengirim lewat /sync/push)
-        $result = $this->postJson('/sync/push', ['operations' => [[
-            'id' => (string) Str::uuid(),
-            'type' => 'transaction.create',
-            'payload' => [
-                'uuid' => (string) Str::uuid(),
-                'status' => 'confirmed',
-                'input_source' => 'form',
-                'data' => [
-                    'transacted_at' => now()->toIso8601String(),
-                    'sale_type' => 'retail',
-                    'payment_status' => 'paid',
-                    'paid_amount' => null,
-                    'note' => null,
-                    'customer' => ['uuid' => (string) Str::uuid(), 'name' => 'Bu Sari', 'phone' => '0812-0000-1234', 'address' => ''],
-                    'items' => [
-                        ['product_uuid' => $mi->uuid, 'quantity' => '2', 'unit_price' => 115000, 'discount' => 0, 'price_mode' => 'this_only'],
-                        ['new_product' => ['uuid' => (string) Str::uuid(), 'name' => 'Gula', 'unit' => 'kg', 'cost_price' => null], 'quantity' => '1', 'unit_price' => 18000, 'discount' => 0],
-                    ],
-                ],
+        // 3. Form transaksi (disimpan langsung ke server sejak tugas 83)
+        $response = $this->post('/transactions', [
+            'uuid' => (string) Str::uuid(),
+            'status' => 'confirmed',
+            'transacted_at' => null,
+            'sale_type' => 'retail',
+            'payment_status' => 'paid',
+            'paid_amount' => null,
+            'note' => null,
+            'customer' => ['name' => 'Bu Sari', 'phone' => '0812-0000-1234', 'address' => ''],
+            'items' => [
+                ['product_id' => $mi->id, 'quantity' => '2', 'unit_price' => 115000, 'discount' => 0, 'price_mode' => 'this_only'],
+                ['new_product' => ['name' => 'Gula', 'unit' => 'kg', 'cost_price' => null], 'quantity' => '1', 'unit_price' => 18000, 'discount' => 0],
             ],
-        ]]])->assertOk()->json('results.0');
+        ]);
 
         // 4. Database
         $transaction = Transaction::firstOrFail();
-        $this->assertSame('applied', $result['status']);
-        $this->assertSame($transaction->number, $result['record']['number']);
+        $response->assertRedirect("/transactions/{$transaction->id}");
         $this->assertSame(248000, $transaction->total);
         $this->assertSame(TransactionStatus::Confirmed, $transaction->status);
         $this->assertNotNull(Customer::where('phone', '6281200001234')->first());

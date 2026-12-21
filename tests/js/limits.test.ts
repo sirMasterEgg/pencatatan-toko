@@ -16,7 +16,7 @@ describe('batas jumlah dan harga', () => {
                     {
                         ...emptyRow(),
                         mode: 'existing',
-                        product_uuid: 'p',
+                        product_id: 1,
                         name: 'GULA',
                         unit: 'kg',
                         unit_price: '1.000',

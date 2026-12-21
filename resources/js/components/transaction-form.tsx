@@ -1,5 +1,4 @@
 import { router, usePage } from '@inertiajs/react';
-import { liveQuery } from 'dexie';
 import { useEffect, useRef, useState, type ComponentProps, type FormEvent } from 'react';
 import { Field } from '@/components/field';
 import { RupiahInput } from '@/components/rupiah-input';
@@ -11,26 +10,21 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { NativeSelect } from '@/components/ui/native-select';
 import { Textarea } from '@/components/ui/textarea';
-import { db } from '@/lib/db';
-import { rupiah, thousands } from '@/lib/format';
-import { setLocalFlash } from '@/lib/local-flash';
 import {
-    currentCustomerPrice,
-    currentPrice,
     customerDisplayName,
+    customerPrice,
+    productPrice,
     searchCustomers,
     searchProducts,
-    settings,
     type ProductOption,
-    type Settings,
-} from '@/lib/local-queries';
-import { syncEngine } from '@/lib/sync-engine';
-import { useSyncStatus } from '@/hooks/use-sync-status';
+} from '@/lib/catalog';
+import { rupiah, thousands } from '@/lib/format';
 import {
     applyCustomerPrices,
     emptyForm,
     emptyRow,
     ensureTrailingRow,
+    formPayload,
     isBlankRow,
     localDateTime,
     needsPriceChoice,
@@ -43,10 +37,9 @@ import {
     type FormRow,
     type FormState,
     type PriceMode,
+    type SaveStatus,
 } from '@/lib/transaction-form';
-import { submitTransaction, successMessage, type SaveStatus } from '@/lib/transaction-save';
-import type { SharedProps } from '@/types';
-import type { LocalCustomer } from '@/types/local';
+import type { CatalogCustomer, FormCatalog, SharedProps } from '@/types';
 
 // Kolom Jumlah dan Diskon (tugas 21): saat pertama kali disentuh dan isinya masih bawaan, langsung kosong.
 // Jika ditinggal kosong, nilai bawaan kembali.
@@ -86,12 +79,12 @@ export function ClearDefaultInput({
     );
 }
 
-export function ProductResults({
+export function ProductResults<T extends { id: number | null; name: string; unit: string; price: number | null }>({
     results,
     onPick,
 }: {
-    results: ProductOption[];
-    onPick: (product: ProductOption) => void;
+    results: T[];
+    onPick: (product: T) => void;
 }) {
     let unit: string | null = null;
 
@@ -113,7 +106,7 @@ export function ProductResults({
                 return [
                     header,
                     <button
-                        key={product.uuid}
+                        key={product.id ?? product.name}
                         type="button"
                         className="flex w-full justify-between px-3 py-2 text-left hover:bg-accent"
                         onClick={() => onPick(product)}
@@ -140,24 +133,20 @@ const SALE_TYPES = [
 ] as const;
 
 /**
- * Form transaksi (tugas 07, 15-21, 23-29, 34, 38; React dan offline-first sejak tugas 55).
- * Semua data dibaca dari database lokal, dan simpan selalu ke database lokal dulu.
+ * Form transaksi (tugas 07, 15-21, 23-29, 34, 38; React sejak tugas 55, disimpan langsung ke server sejak tugas 83).
+ * Barang, harga, dan pelanggan dicari di browser dari catalog yang dimuat bersama halaman.
  */
-export function TransactionForm({ initial }: { initial?: FormState }) {
+export function TransactionForm({ catalog, initial }: { catalog: FormCatalog; initial?: FormState }) {
     const [state, setState] = useState<FormState>(() => initial ?? emptyForm());
     const [errors, setErrors] = useState<FormErrors>({});
-    const [alert, setAlert] = useState<{ variant: 'success' | 'destructive'; text: string } | null>(null);
+    const [alert, setAlert] = useState<string | null>(null);
     // Hasil cari per baris, beserta kata kunci yang dicari. Hasil dan tombol "+ Tambah" baru tampil
-    // setelah pencarian untuk kata kunci terakhir selesai (sama seperti form Livewire dulu).
+    // setelah pencarian untuk kata kunci terakhir selesai.
     const [results, setResults] = useState<Record<string, { term: string; items: ProductOption[] }>>({});
-    const syncing = useSyncStatus().state === 'syncing';
     const [customerSearch, setCustomerSearch] = useState('');
-    const [customerResults, setCustomerResults] = useState<LocalCustomer[]>([]);
-    // Daftar satuan dari server jika online, atau dari salinan lokal (sinkron terakhir) jika halaman offline.
-    const shop = usePage<SharedProps>().props.shop;
-    const [config, setConfig] = useState<Settings>(shop ?? { units: [], decimal_units: [] });
+    const [customerResults, setCustomerResults] = useState<CatalogCustomer[]>([]);
+    const config = usePage<SharedProps>().props.shop;
     const [saving, setSaving] = useState(false);
-    const [lastSaved, setLastSaved] = useState<{ uuid: string; id: number | null; number: string | null } | null>(null);
 
     const update = (patch: Partial<FormState>) => setState((current) => ({ ...current, ...patch }));
     const updateRow = (key: string, patch: Partial<FormRow>) =>
@@ -165,12 +154,6 @@ export function TransactionForm({ initial }: { initial?: FormState }) {
             ...current,
             items: current.items.map((row) => (row.key === key ? { ...row, ...patch } : row)),
         }));
-
-    useEffect(() => {
-        if (!shop) {
-            void settings(db).then(setConfig);
-        }
-    }, [shop]);
 
     // Tanggal berjalan sendiri selama otomatis (tugas 25). Tidak diubah saat kolomnya sedang difokus.
     useEffect(() => {
@@ -188,44 +171,28 @@ export function TransactionForm({ initial }: { initial?: FormState }) {
     }, [state.autoTime]);
 
     // Cari barang per baris, 300 ms setelah berhenti mengetik, sejak huruf pertama (tugas 27).
-    // liveQuery: hasil ikut diperbarui jika data lokal berubah (misalnya sinkron selesai setelah mengetik).
     const searchKey = state.items.map((row) => `${row.key}:${row.mode}:${row.search}`).join('|');
     useEffect(() => {
-        const subscriptions: { unsubscribe(): void }[] = [];
         const timer = setTimeout(() => {
-            state.items.forEach((row) => {
-                if (row.mode === 'search') {
-                    subscriptions.push(
-                        liveQuery(() => searchProducts(db, row.search)).subscribe({
-                            next: (found) =>
-                                setResults((current) => ({
-                                    ...current,
-                                    [row.key]: { term: row.search, items: found },
-                                })),
-                        }),
-                    );
-                }
-            });
+            setResults(
+                Object.fromEntries(
+                    state.items.map((row) => [
+                        row.key,
+                        { term: row.search, items: searchProducts(catalog, row.search, config.units) },
+                    ]),
+                ),
+            );
         }, 300);
 
-        return () => {
-            clearTimeout(timer);
-            subscriptions.forEach((subscription) => subscription.unsubscribe());
-        };
+        return () => clearTimeout(timer);
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [searchKey]);
+    }, [searchKey, catalog]);
 
     useEffect(() => {
-        let subscription: { unsubscribe(): void } | null = null;
-        const timer = setTimeout(() => {
-            subscription = liveQuery(() => searchCustomers(db, customerSearch)).subscribe({ next: setCustomerResults });
-        }, 300);
+        const timer = setTimeout(() => setCustomerResults(searchCustomers(catalog, customerSearch)), 300);
 
-        return () => {
-            clearTimeout(timer);
-            subscription?.unsubscribe();
-        };
-    }, [customerSearch]);
+        return () => clearTimeout(timer);
+    }, [catalog, customerSearch]);
 
     function typeSearch(row: FormRow, value: string) {
         setState((current) => {
@@ -236,12 +203,9 @@ export function TransactionForm({ initial }: { initial?: FormState }) {
         });
     }
 
-    async function pickProduct(row: FormRow, product: ProductOption) {
-        const listPrice = (await currentPrice(db, product.uuid))?.sell_price ?? null;
-        const customerPrice =
-            state.customerMode === 'existing' && state.customerUuid
-                ? await currentCustomerPrice(db, state.customerUuid, product.uuid)
-                : null;
+    function pickProduct(row: FormRow, product: ProductOption) {
+        const listPrice = productPrice(catalog, product.id);
+        const special = state.customerMode === 'existing' ? customerPrice(catalog, state.customerId, product.id) : null;
 
         setState((current) => ({
             ...current,
@@ -251,12 +215,12 @@ export function TransactionForm({ initial }: { initial?: FormState }) {
                         ? {
                               ...r,
                               mode: 'existing',
-                              product_uuid: product.uuid,
+                              product_id: product.id,
                               name: product.name,
                               unit: product.unit,
                               list_price: listPrice,
-                              customer_price: customerPrice,
-                              unit_price: thousands(customerPrice ?? listPrice),
+                              customer_price: special,
+                              unit_price: thousands(special ?? listPrice),
                               price_mode: 'this_only',
                               search: '',
                           }
@@ -277,7 +241,7 @@ export function TransactionForm({ initial }: { initial?: FormState }) {
                               mode: 'new',
                               name: r.search.trim(),
                               unit: config.units[0] ?? '',
-                              product_uuid: crypto.randomUUID(),
+                              product_id: null,
                               list_price: null,
                               unit_price: '',
                               cost_price: '',
@@ -299,31 +263,26 @@ export function TransactionForm({ initial }: { initial?: FormState }) {
         }));
     }
 
-    async function changeCustomer(next: FormState) {
-        const prices: Record<string, number | null> = {};
+    // Harga baris yang belum diubah mengikuti harga pelanggan yang baru dipilih (tugas 18).
+    function changeCustomer(next: FormState) {
+        const customerId = next.customerMode === 'existing' ? next.customerId : null;
 
-        for (const row of next.items) {
-            if (row.mode === 'existing' && row.product_uuid) {
-                prices[row.product_uuid] =
-                    next.customerMode === 'existing' && next.customerUuid
-                        ? await currentCustomerPrice(db, next.customerUuid, row.product_uuid)
-                        : null;
-            }
-        }
-
-        setState({ ...next, items: applyCustomerPrices(next, prices) });
+        setState({
+            ...next,
+            items: applyCustomerPrices(next, (productId) => customerPrice(catalog, customerId, productId)),
+        });
     }
 
-    function selectCustomer(customer: LocalCustomer) {
+    function selectCustomer(customer: CatalogCustomer) {
         const label = customer.phone
             ? `${customerDisplayName(customer)} (${customer.phone})`
             : customerDisplayName(customer);
         setCustomerSearch('');
         setCustomerResults([]);
-        void changeCustomer({
+        changeCustomer({
             ...state,
             customerMode: 'existing',
-            customerUuid: customer.uuid,
+            customerId: customer.id,
             customerLabel: label,
             saleType: customer.sale_type,
         });
@@ -333,20 +292,20 @@ export function TransactionForm({ initial }: { initial?: FormState }) {
         const fields = newCustomerFromSearch(customerSearch);
         setCustomerSearch('');
         setCustomerResults([]);
-        void changeCustomer({
+        changeCustomer({
             ...state,
             customerMode: 'new',
-            customerUuid: crypto.randomUUID(),
+            customerId: null,
             ...fields,
             customerAddress: '',
         });
     }
 
     function clearCustomer() {
-        void changeCustomer({
+        changeCustomer({
             ...state,
             customerMode: 'none',
-            customerUuid: null,
+            customerId: null,
             customerLabel: '',
             customerName: '',
             customerPhone: '',
@@ -355,75 +314,39 @@ export function TransactionForm({ initial }: { initial?: FormState }) {
         });
     }
 
-    async function save(status: SaveStatus, startNew = false) {
+    function save(status: SaveStatus, startNew = false) {
         setAlert(null);
         const found = validateForm(state, config.decimal_units);
+        setErrors(found);
 
         if (Object.keys(found).length > 0) {
-            setErrors(found);
-
             return;
         }
 
-        setErrors({});
+        const payload = formPayload(state, status, startNew);
+        const options = {
+            // Jika server menolak atau internet putus, isian tetap di layar. Setelah tersimpan, server membuka
+            // detail transaksi atau form kosong (tugas 20).
+            preserveState: 'errors' as const,
+            onError: (received: FormErrors) => {
+                setErrors(received);
+                setAlert(Object.values(received)[0]);
+            },
+            onFinish: () => setSaving(false),
+        };
+
         setSaving(true);
-        const result = await submitTransaction(db, syncEngine, state, status);
-        setSaving(false);
 
-        if (result.kind === 'rejected') {
-            setErrors(result.errors);
-            setAlert({ variant: 'destructive', text: result.message });
-
-            return;
-        }
-
-        if (result.kind === 'conflict') {
-            setAlert({ variant: 'destructive', text: result.message });
-
-            return;
-        }
-
-        if (result.kind === 'saved' && !startNew) {
-            setLocalFlash(successMessage(result.record, status, state.originalStatus));
-            router.visit(`/transactions/${result.record.id}`);
-
-            return;
-        }
-
-        // "Simpan & transaksi baru" dari halaman ubah draf: buka form transaksi baru (tugas 20).
-        if (startNew && state.editing) {
-            setLocalFlash(
-                result.kind === 'saved'
-                    ? successMessage(result.record, status, state.originalStatus)
-                    : 'Tersimpan di HP. Nomor transaksi dibuat saat terhubung ke internet.',
-            );
-            router.visit('/transactions/create');
-
-            return;
-        }
-
-        if (result.kind === 'saved') {
-            setAlert({ variant: 'success', text: successMessage(result.record, status, state.originalStatus) });
-            setLastSaved({ uuid: result.record.uuid, id: result.record.id, number: result.record.number });
+        if (state.transactionId === null) {
+            router.post('/transactions', payload, options);
         } else {
-            setAlert({
-                variant: 'success',
-                text: 'Tersimpan di HP. Nomor transaksi dibuat saat terhubung ke internet.',
-            });
-            setLastSaved({ uuid: state.uuid, id: null, number: null });
-        }
-
-        if (startNew || !state.editing) {
-            // Form kosong lagi dengan tanggal sekarang (tugas 20).
-            setState(emptyForm());
-            setResults({});
-            window.scrollTo({ top: 0 });
+            router.put(`/transactions/${state.transactionId}`, payload, options);
         }
     }
 
     function submit(event: FormEvent) {
         event.preventDefault();
-        void save('confirmed');
+        save('confirmed');
     }
 
     const editingConfirmed = state.originalStatus === 'confirmed';
@@ -439,20 +362,8 @@ export function TransactionForm({ initial }: { initial?: FormState }) {
         >
             <div className="order-1 md:order-none md:col-span-2">
                 {alert && (
-                    <Alert variant={alert.variant} className="mb-3">
-                        {alert.text}
-                    </Alert>
-                )}
-                {lastSaved?.id && (
-                    <p className="mb-3">
-                        <a href={`/transactions/${lastSaved.id}`} className="underline">
-                            Lihat {lastSaved.number}
-                        </a>
-                    </p>
-                )}
-                {errors.status && (
                     <Alert variant="destructive" className="mb-3">
-                        {errors.status}
+                        {alert}
                     </Alert>
                 )}
             </div>
@@ -572,7 +483,7 @@ export function TransactionForm({ initial }: { initial?: FormState }) {
                                     variant="outline"
                                     className="flex-1 max-md:keyboard:hidden"
                                     disabled={saving}
-                                    onClick={() => void save('draft')}
+                                    onClick={() => save('draft')}
                                 >
                                     Simpan draf
                                 </Button>
@@ -588,7 +499,7 @@ export function TransactionForm({ initial }: { initial?: FormState }) {
                             variant="outline"
                             className="mt-2 w-full max-md:keyboard:hidden"
                             disabled={saving}
-                            onClick={() => void save('confirmed', true)}
+                            onClick={() => save('confirmed', true)}
                         >
                             Simpan &amp; transaksi baru
                         </Button>
@@ -612,7 +523,7 @@ export function TransactionForm({ initial }: { initial?: FormState }) {
                                     <div className="divide-y rounded-md border">
                                         {customerResults.map((customer) => (
                                             <button
-                                                key={customer.uuid}
+                                                key={customer.id}
                                                 type="button"
                                                 className="block w-full px-3 py-2 text-left hover:bg-accent"
                                                 onClick={() => selectCustomer(customer)}
@@ -705,8 +616,8 @@ export function TransactionForm({ initial }: { initial?: FormState }) {
                     const error = (field: string) => (isBlankRow(row) ? undefined : errors[`items.${i}.${field}`]);
                     const searched = results[row.key];
                     const rowResults = searched?.items ?? [];
-                    // Data lokal sedang diperbarui atau pencarian belum selesai: tunggu sebelum menawarkan barang baru.
-                    const searchReady = searched?.term === row.search && !syncing;
+                    // Pencarian belum selesai: tunggu sebelum menawarkan barang baru.
+                    const searchReady = searched?.term === row.search;
 
                     return (
                         <Card key={row.key} className="mb-3" data-item-row>
@@ -729,7 +640,7 @@ export function TransactionForm({ initial }: { initial?: FormState }) {
                                         {row.search.trim() !== '' && searchReady && rowResults.length > 0 && (
                                             <ProductResults
                                                 results={rowResults}
-                                                onPick={(product) => void pickProduct(row, product)}
+                                                onPick={(product) => pickProduct(row, product)}
                                             />
                                         )}
                                         {row.search.trim() !== '' && searchReady && (
@@ -839,7 +750,7 @@ export function TransactionForm({ initial }: { initial?: FormState }) {
                                                         <strong>Barang yang mirip:</strong>
                                                         <ProductResults
                                                             results={rowResults}
-                                                            onPick={(product) => void pickProduct(row, product)}
+                                                            onPick={(product) => pickProduct(row, product)}
                                                         />
                                                     </Alert>
                                                 )}

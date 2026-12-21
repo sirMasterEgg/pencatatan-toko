@@ -294,7 +294,7 @@ class TransactionDraftAndEditTest extends TestCase
         $gula = $this->productWithPrice('GULA', 'kg', 18000);
         $transaction = $this->service->create($this->data([$this->item($gula, 1, 18000)]));
 
-        // Form React (sejak tugas 55) menerima transaksi dalam bentuk yang sama dengan /sync/pull.
+        // Bentuk data untuk form: App\Support\Props::transactionForm() (tugas 83).
         $this->get("/transactions/{$transaction->id}/edit")
             ->assertOk()
             ->assertInertia(fn ($page) => $page

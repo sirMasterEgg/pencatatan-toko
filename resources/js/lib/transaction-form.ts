@@ -1,8 +1,10 @@
-// Logika form transaksi (tugas 55). Padanan App\Livewire\TransactionForm yang dihapus di tugas ini.
-// Modul ini tidak menyentuh database: hanya keadaan form, hitungan, validasi, dan isian untuk sinkron.
-// Pesan galat sama dengan TransactionService::validate di server, agar hasilnya sama saat online atau offline.
-import { parseQuantity, parseRupiah, thousands } from '@/lib/format';
+// Logika form transaksi (tugas 55, disimpan langsung ke server sejak tugas 83): keadaan form, hitungan, validasi, dan kiriman.
+// Pesan galat sama dengan TransactionService::validate di server. Server tetap memvalidasi ulang.
+import { parseQuantity, parseRupiah, quantityInput, thousands } from '@/lib/format';
 import { MAX_PRICE, MAX_QUANTITY, priceTooHigh, QUANTITY_TOO_HIGH } from '@/lib/limits';
+import type { TransactionFormData } from '@/types';
+
+export type SaveStatus = 'confirmed' | 'draft';
 
 export type PriceMode = 'this_only' | 'new_price' | 'customer_price';
 
@@ -10,7 +12,7 @@ export type FormRow = {
     key: string; // kunci React, bukan uuid barang
     mode: 'search' | 'existing' | 'new';
     search: string;
-    product_uuid: string | null; // barang lama, atau uuid baru untuk barang baru
+    product_id: number | null; // barang lama. null untuk barang baru
     name: string;
     unit: string;
     list_price: number | null; // harga umum saat ini
@@ -25,10 +27,10 @@ export type FormRow = {
 export type CustomerMode = 'none' | 'existing' | 'new';
 
 export type FormState = {
-    uuid: string; // uuid transaksi (baru dibuat saat form kosong dibuka)
-    editing: boolean;
+    uuid: string; // dibuat saat form kosong dibuka, agar kiriman ulang tidak membuat transaksi ganda
+    transactionId: number | null; // null untuk transaksi baru
     originalStatus: 'draft' | 'confirmed' | null;
-    baseVersion: number | null;
+    version: number | null; // versi transaksi saat form ubah dibuka
     transactedAt: string; // nilai kolom datetime-local, "YYYY-MM-DDTHH:mm"
     autoTime: boolean;
     saleType: 'retail' | 'wholesale';
@@ -36,7 +38,7 @@ export type FormState = {
     paidAmount: string;
     note: string;
     customerMode: CustomerMode;
-    customerUuid: string | null;
+    customerId: number | null;
     customerLabel: string;
     customerName: string;
     customerPhone: string;
@@ -62,7 +64,7 @@ export function emptyRow(): FormRow {
         key: newKey(),
         mode: 'search',
         search: '',
-        product_uuid: null,
+        product_id: null,
         name: '',
         unit: '',
         list_price: null,
@@ -78,9 +80,9 @@ export function emptyRow(): FormRow {
 export function emptyForm(now: Date = new Date()): FormState {
     return {
         uuid: crypto.randomUUID(),
-        editing: false,
+        transactionId: null,
         originalStatus: null,
-        baseVersion: null,
+        version: null,
         transactedAt: localDateTime(now),
         autoTime: true,
         saleType: 'retail',
@@ -88,7 +90,7 @@ export function emptyForm(now: Date = new Date()): FormState {
         paidAmount: '',
         note: '',
         customerMode: 'none',
-        customerUuid: null,
+        customerId: null,
         customerLabel: '',
         customerName: '',
         customerPhone: '',
@@ -154,16 +156,19 @@ export function needsPriceChoice(row: FormRow): boolean {
 
 /**
  * Setelah pelanggan berganti: baris yang harganya belum diubah mengikuti acuan baru
- * (harga pelanggan, atau harga umum). customerPrices: harga pelanggan baru per uuid barang.
+ * (harga pelanggan, atau harga umum). customerPriceOf: harga pelanggan baru untuk satu barang.
  */
-export function applyCustomerPrices(state: FormState, customerPrices: Record<string, number | null>): FormRow[] {
+export function applyCustomerPrices(
+    state: FormState,
+    customerPriceOf: (productId: number) => number | null,
+): FormRow[] {
     return state.items.map((row) => {
-        if (row.mode !== 'existing' || row.product_uuid === null) {
+        if (row.mode !== 'existing' || row.product_id === null) {
             return row;
         }
 
         const oldReference = row.customer_price ?? row.list_price;
-        const customerPrice = customerPrices[row.product_uuid] ?? null;
+        const customerPrice = customerPriceOf(row.product_id);
         const next = { ...row, customer_price: customerPrice };
 
         if (parseRupiah(row.unit_price) === oldReference) {
@@ -278,26 +283,26 @@ export function validateForm(state: FormState, decimalUnits: string[], now: Date
     return errors;
 }
 
-/** Isian "data" untuk operasi transaction.create / transaction.update di /sync/push (tugas 51). */
-export function operationData(state: FormState, savedAt: Date = new Date()): Record<string, unknown> {
-    const transactedAt = state.autoTime ? savedAt : new Date(state.transactedAt);
-
+/**
+ * Kiriman ke POST /transactions (transaksi baru) atau PUT /transactions/{id} (ubah). Kunci galat dari server memakai
+ * nomor baris yang sama dengan validateForm(). transacted_at null: tanggal berjalan, server memakai waktunya sendiri.
+ */
+export function formPayload(state: FormState, status: SaveStatus, startNew = false) {
     return {
-        transacted_at: transactedAt.toISOString(),
+        uuid: state.uuid,
+        version: state.version,
+        status,
+        start_new: startNew,
+        transacted_at: state.autoTime ? null : state.transactedAt,
         sale_type: state.saleType,
         payment_status: state.paymentStatus,
         paid_amount: state.paymentStatus === 'partial' ? parseRupiah(state.paidAmount) : null,
         note: state.note.trim() === '' ? null : state.note,
         customer:
             state.customerMode === 'existing'
-                ? { uuid: state.customerUuid }
+                ? { id: state.customerId }
                 : state.customerMode === 'new'
-                  ? {
-                        uuid: state.customerUuid,
-                        name: state.customerName,
-                        phone: state.customerPhone,
-                        address: state.customerAddress,
-                    }
+                  ? { name: state.customerName, phone: state.customerPhone, address: state.customerAddress }
                   : null,
         items: filledRows(state.items).map((row) => {
             const base = {
@@ -307,16 +312,52 @@ export function operationData(state: FormState, savedAt: Date = new Date()): Rec
             };
 
             return row.mode === 'existing'
-                ? { ...base, product_uuid: row.product_uuid, price_mode: row.price_mode }
+                ? { ...base, product_id: row.product_id, price_mode: row.price_mode }
                 : {
                       ...base,
-                      new_product: {
-                          uuid: row.product_uuid,
-                          name: row.name,
-                          unit: row.unit,
-                          cost_price: parseRupiah(row.cost_price),
-                      },
+                      new_product: { name: row.name, unit: row.unit, cost_price: parseRupiah(row.cost_price) },
                   };
         }),
+    };
+}
+
+/** Isi form ubah dari transaksi yang dikirim server (App\Support\Props::transactionForm()). */
+export function formFromTransaction(transaction: TransactionFormData): FormState {
+    const { customer } = transaction;
+
+    return {
+        ...emptyForm(),
+        uuid: transaction.uuid,
+        transactionId: transaction.id,
+        originalStatus: transaction.status,
+        version: transaction.version,
+        transactedAt: transaction.transacted_at,
+        autoTime: false,
+        // Jenis penjualan asli nota, bukan jenis bawaan pelanggan.
+        saleType: transaction.sale_type,
+        paymentStatus: transaction.payment_status,
+        paidAmount: transaction.payment_status === 'partial' ? thousands(transaction.paid_amount) : '',
+        note: transaction.note ?? '',
+        customerMode: customer ? 'existing' : 'none',
+        customerId: customer?.id ?? null,
+        customerLabel: customer
+            ? customer.phone
+                ? `${customer.display_name} (${customer.phone})`
+                : customer.display_name
+            : '',
+        items: ensureTrailingRow(
+            transaction.items.map((item) => ({
+                ...emptyRow(),
+                mode: 'existing',
+                product_id: item.product_id,
+                name: item.product_name,
+                unit: item.unit,
+                list_price: item.list_price,
+                customer_price: item.customer_price,
+                quantity: quantityInput(item.quantity),
+                unit_price: thousands(item.unit_price),
+                discount: thousands(item.discount),
+            })),
+        ),
     };
 }
