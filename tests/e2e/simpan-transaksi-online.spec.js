@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { chooseOption } from './helpers.js';
 
 // Tugas 83: form transaksi menyimpan langsung ke server.
 
@@ -75,7 +76,7 @@ test('jawaban server hilang di jalan: kirim ulang tidak membuat transaksi ganda'
 test('transaksi yang sudah diubah di perangkat lain tidak tertimpa', async ({ page, browser }) => {
     await page.goto('/transactions/create');
     await newItem(page, `Bentrok ${Date.now()}`, '2000');
-    await page.getByLabel('Status bayar').selectOption('unpaid');
+    await chooseOption(page.getByLabel('Status bayar'), 'unpaid');
     await page.getByRole('button', { name: 'Simpan transaksi' }).click();
     await page.waitForURL(/\/transactions\/\d+$/);
     const url = page.url();

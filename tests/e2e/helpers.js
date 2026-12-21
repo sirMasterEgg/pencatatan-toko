@@ -1,3 +1,5 @@
+import { expect } from '@playwright/test';
+
 export const owner = { email: 'pemilik@toko.test', password: 'rahasia-e2e-123' };
 
 export async function login(page) {
@@ -76,4 +78,45 @@ export function overflowingElements(page) {
         }
         return found;
     });
+}
+
+// Date picker dan time picker (pola resmi shadcn), pengganti <input type="date"> dan "datetime-local" agar sama di Safari.
+// pickDate: buka kalender lewat tombol tanggal (locator), pilih bulan dan tahun di pilihan kalender, lalu klik harinya.
+// value: "2026-12-21".
+export async function pickDate(page, trigger, value) {
+    const [y, m] = value.split('-').map(Number);
+    await trigger.click();
+    const popover = page.locator('[data-slot="popover-content"]');
+    await popover.waitFor();
+    const [monthSelect, yearSelect] = [popover.locator('select').nth(0), popover.locator('select').nth(1)];
+    await yearSelect.selectOption(String(y));
+    await monthSelect.selectOption(String(m - 1));
+    await popover.locator(`td[data-day="${value}"]:not([data-outside]) button`).click();
+    await popover.waitFor({ state: 'hidden' });
+}
+
+// pickDateTime: tanggal lewat pickDate, lalu jam lewat kolom waktu "Jam" (contoh Time Picker resmi shadcn).
+// label: label kolom (misalnya "Tanggal"). value: "2026-12-21T15:04".
+export async function pickDateTime(page, label, value) {
+    const [date, time] = value.split('T');
+    const field = dateTimeField(page, label);
+    await pickDate(page, page.getByLabel(label, { exact: true }), date);
+    await field.getByLabel('Jam').fill(time);
+    await expect(field).toHaveAttribute('data-value', value);
+}
+
+// Combobox (pengganti <select> bawaan): buka lewat tombolnya (trigger), lalu klik pilihan bernilai value.
+// value "" untuk pilihan "semua" ("Semua status", "Pilih aksi", dan seterusnya).
+export async function chooseOption(trigger, value) {
+    const page = trigger.page();
+    await trigger.click();
+    const popover = page.locator('[data-slot="popover-content"]');
+    await popover.locator(`[role="option"][data-value="${value === '' ? '__kosong__' : value}"]`).click();
+    await popover.waitFor({ state: 'hidden' });
+    await expect(trigger).toHaveAttribute('data-value', value);
+}
+
+// Wadah date time picker berlabel label. Nilainya ("2026-12-21T15:04") ada di atribut data-value.
+export function dateTimeField(page, label) {
+    return page.locator('[data-value]').filter({ has: page.getByLabel(label, { exact: true }) });
 }

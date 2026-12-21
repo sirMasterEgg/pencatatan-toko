@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { chooseOption } from './helpers.js';
 
 const noOverflow = async (page) => {
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
@@ -8,7 +9,7 @@ const noOverflow = async (page) => {
 async function newProduct(page, name, price) {
     await page.goto('/products/create');
     await page.getByLabel('Nama').fill(name);
-    await page.getByLabel('Satuan').selectOption('pcs');
+    await chooseOption(page.getByLabel('Satuan'), 'pcs');
     await page.getByLabel('Harga jual').fill(price);
     await page.getByRole('button', { name: 'Simpan', exact: true }).click();
     await page.waitForURL(/\/products$/);
@@ -54,7 +55,7 @@ test('harga massal: penurunan di bawah Rp0 ditolak', async ({ page }) => {
 
     await page.goto(`/products/bulk-price?q=${suffix}`);
     await page.getByLabel(new RegExp(`Murah ${suffix}`, 'i')).check();
-    await page.getByLabel('Arah perubahan').selectOption('down');
+    await chooseOption(page.getByLabel('Arah perubahan'), 'down');
     await page.getByLabel('Perubahan harga jual').fill('500');
     await page.getByRole('button', { name: 'Lihat pratinjau' }).click();
 

@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { chooseOption } from './helpers.js';
 
 // Tugas 65: tiga tampilan. HP (375px) memakai menu bawah, tablet (1024px) rail kiri, laptop (1440px) sidebar kiri.
 // Semua halaman tanpa gulir mendatar dan tanpa galat konsol, dan tombol simpan form transaksi selalu terlihat.
@@ -25,7 +26,7 @@ for (const screen of screens) {
 
         await page.goto('/products/create');
         await page.getByLabel('Nama').fill(`Barang Layar ${suffix}`);
-        await page.getByLabel('Satuan').selectOption('pcs');
+        await chooseOption(page.getByLabel('Satuan'), 'pcs');
         await page.getByLabel('Harga jual').fill('7000');
         await page.getByRole('button', { name: 'Simpan', exact: true }).click();
         await page.waitForURL(/\/products$/);

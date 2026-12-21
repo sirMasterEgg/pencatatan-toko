@@ -1,0 +1,190 @@
+import { useState } from 'react';
+import { ChevronDownIcon } from 'lucide-react';
+import { id as localeId } from 'react-day-picker/locale';
+import { Button } from '@/components/ui/button';
+import { Calendar } from '@/components/ui/calendar';
+import { Input } from '@/components/ui/input';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { cn } from '@/lib/utils';
+
+// Date picker, time picker, dan gabungannya, dari pola resmi shadcn (https://ui.shadcn.com/docs/components/date-picker):
+// Button + Popover + Calendar untuk tanggal, dan kolom waktu dari bagian "Time Picker" contoh yang sama.
+// Pengganti <input type="date">, <input type="time">, dan <input type="datetime-local"> bawaan browser,
+// yang rupa dan cara pakainya berbeda di Safari, Chrome, dan Firefox.
+// Nilainya tetap teks yang sama dengan kolom bawaan: tanggal "2026-12-21", jam "15:04", gabungan "2026-12-21T15:04".
+// Tombol tanggal dan wadah DateTimePicker membawa data-value berisi nilai itu, untuk tes e2e.
+
+const pad = (n: number) => String(n).padStart(2, '0');
+
+/** "2026-12-21" menjadi Date setempat; kosong atau tidak sah menjadi undefined. */
+function parseDate(value: string): Date | undefined {
+    const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(value);
+    if (!match) {
+        return undefined;
+    }
+    const date = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+
+    return Number.isNaN(date.getTime()) ? undefined : date;
+}
+
+/** Date menjadi "2026-12-21". */
+function toDateValue(date: Date): string {
+    return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
+
+/** "2026-12-21" menjadi "21/12/2026", sama dengan format tanggal di layar lain. */
+function dateLabel(value: string): string {
+    const [y, m, d] = value.split('-');
+
+    return `${d}/${m}/${y}`;
+}
+
+export function DatePicker({
+    id,
+    value,
+    onChange,
+    placeholder = 'Pilih tanggal',
+    max,
+    clearable = false,
+    className,
+    'aria-label': ariaLabel,
+    'aria-invalid': ariaInvalid,
+}: {
+    id?: string;
+    value: string;
+    onChange: (value: string) => void;
+    placeholder?: string;
+    /** Tanggal paling akhir yang boleh dipilih, "2026-12-21". */
+    max?: string;
+    /** Tampilkan tombol "Kosongkan" (untuk saringan yang boleh kosong). */
+    clearable?: boolean;
+    className?: string;
+    'aria-label'?: string;
+    'aria-invalid'?: boolean;
+}) {
+    const [open, setOpen] = useState(false);
+    const selected = parseDate(value);
+    const maxDate = max ? parseDate(max) : undefined;
+    const today = new Date();
+    const pick = (next: string) => {
+        onChange(next);
+        setOpen(false);
+    };
+
+    return (
+        <Popover open={open} onOpenChange={setOpen}>
+            <PopoverTrigger asChild>
+                <Button
+                    id={id}
+                    type="button"
+                    variant="outline"
+                    aria-label={ariaLabel}
+                    aria-invalid={ariaInvalid}
+                    data-value={value}
+                    className={cn('justify-between font-normal', !selected && 'text-muted-foreground', className)}
+                >
+                    {selected ? dateLabel(value) : placeholder}
+                    <ChevronDownIcon />
+                </Button>
+            </PopoverTrigger>
+            <PopoverContent className="w-auto overflow-hidden p-0" align="start">
+                <Calendar
+                    mode="single"
+                    locale={localeId}
+                    captionLayout="dropdown"
+                    formatters={{ formatMonthDropdown: (date) => date.toLocaleString('id-ID', { month: 'short' }) }}
+                    selected={selected}
+                    defaultMonth={selected ?? maxDate ?? today}
+                    startMonth={new Date(2000, 0)}
+                    endMonth={maxDate ?? new Date(today.getFullYear() + 5, 11)}
+                    disabled={maxDate ? { after: maxDate } : undefined}
+                    onSelect={(date) => date && pick(toDateValue(date))}
+                />
+                <div className="flex justify-between gap-2 border-t p-2">
+                    <Button type="button" variant="ghost" size="sm" onClick={() => pick(toDateValue(today))}>
+                        Hari ini
+                    </Button>
+                    {clearable && value !== '' && (
+                        <Button type="button" variant="ghost" size="sm" onClick={() => pick('')}>
+                            Kosongkan
+                        </Button>
+                    )}
+                </div>
+            </PopoverContent>
+        </Popover>
+    );
+}
+
+// Jam dan menit: kolom waktu dari contoh resmi shadcn "Date Picker", bagian "Time Picker"
+// (https://ui.shadcn.com/docs/components/date-picker#time-picker): Input type="time" dengan ikon jam bawaan disembunyikan.
+export function TimePicker({
+    id,
+    value,
+    onChange,
+    className,
+    'aria-label': ariaLabel = 'Jam',
+    'aria-invalid': ariaInvalid,
+}: {
+    id?: string;
+    value: string;
+    onChange: (value: string) => void;
+    className?: string;
+    'aria-label'?: string;
+    'aria-invalid'?: boolean;
+}) {
+    return (
+        <Input
+            type="time"
+            id={id}
+            aria-label={ariaLabel}
+            aria-invalid={ariaInvalid}
+            value={value}
+            onChange={(e) => onChange(e.target.value)}
+            className={cn(
+                'appearance-none bg-background [&::-webkit-calendar-picker-indicator]:hidden [&::-webkit-calendar-picker-indicator]:appearance-none',
+                className,
+            )}
+        />
+    );
+}
+
+// Tanggal dan jam, nilai "2026-12-21T15:04" seperti <input type="datetime-local">.
+// Di layar sempit jam turun ke baris kedua (flex-wrap) agar tanggal tidak terpotong di HP 320px.
+export function DateTimePicker({
+    id,
+    value,
+    onChange,
+    max,
+    className,
+    'aria-invalid': ariaInvalid,
+}: {
+    id?: string;
+    value: string;
+    onChange: (value: string) => void;
+    max?: string;
+    className?: string;
+    'aria-invalid'?: boolean;
+}) {
+    const [date = '', time = ''] = value.split('T');
+    const combine = (nextDate: string, nextTime: string) =>
+        onChange(nextDate === '' ? '' : `${nextDate}T${nextTime || '00:00'}`);
+
+    return (
+        <div className={cn('flex flex-wrap items-center gap-2', className)} data-value={value}>
+            <DatePicker
+                id={id}
+                value={date}
+                max={max}
+                aria-invalid={ariaInvalid}
+                onChange={(next) => combine(next, time)}
+                className="min-w-36 flex-1"
+            />
+            <TimePicker
+                value={time.slice(0, 5)}
+                aria-invalid={ariaInvalid}
+                onChange={(next) => combine(date || toDateValue(new Date()), next)}
+                className="w-32"
+            />
+        </div>
+    );
+}

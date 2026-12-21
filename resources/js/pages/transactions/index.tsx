@@ -10,13 +10,13 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Empty, EmptyHeader, EmptyTitle } from '@/components/ui/empty';
 import { FieldGroup, Field as FieldRoot } from '@/components/ui/field';
-import { Input } from '@/components/ui/input';
 import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group';
 import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemTitle } from '@/components/ui/item';
-import { NativeSelect } from '@/components/ui/native-select';
+import { Combobox } from '@/components/combobox';
 import { rupiah } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import type { Option, Paginated, TransactionRow } from '@/types';
+import { DatePicker } from '@/components/date-time-picker';
 
 type Filters = { q: string; from: string; to: string; status: string; payment_status: string };
 
@@ -74,48 +74,40 @@ export default function TransactionIndex({
                             </InputGroup>
                             <div className="grid grid-cols-2 items-end gap-3 md:grid-cols-4">
                                 <Field id="from" label="Dari">
-                                    <Input
+                                    <DatePicker
                                         id="from"
-                                        type="date"
+                                        clearable
                                         value={values.from}
-                                        onChange={(e) => set('from', e.target.value)}
+                                        onChange={(v) => set('from', v)}
                                     />
                                 </Field>
                                 <Field id="to" label="Sampai">
-                                    <Input
-                                        id="to"
-                                        type="date"
-                                        value={values.to}
-                                        onChange={(e) => set('to', e.target.value)}
-                                    />
+                                    <DatePicker id="to" clearable value={values.to} onChange={(v) => set('to', v)} />
                                 </Field>
                                 <Field id="filter-status" label="Status" hideLabel>
-                                    <NativeSelect
+                                    <Combobox
                                         id="filter-status"
                                         value={values.status}
-                                        onChange={(e) => set('status', e.target.value)}
-                                    >
-                                        <option value="">Semua status</option>
-                                        {statuses.map((status) => (
-                                            <option key={status.value} value={status.value}>
-                                                {status.label}
-                                            </option>
-                                        ))}
-                                    </NativeSelect>
+                                        options={[
+                                            { value: '', label: 'Semua status' },
+                                            ...statuses.map((status) => ({ value: status.value, label: status.label })),
+                                        ]}
+                                        onChange={(value) => set('status', value)}
+                                    />
                                 </Field>
                                 <Field id="filter-payment-status" label="Status bayar" hideLabel>
-                                    <NativeSelect
+                                    <Combobox
                                         id="filter-payment-status"
                                         value={values.payment_status}
-                                        onChange={(e) => set('payment_status', e.target.value)}
-                                    >
-                                        <option value="">Semua status bayar</option>
-                                        {paymentStatuses.map((status) => (
-                                            <option key={status.value} value={status.value}>
-                                                {status.label}
-                                            </option>
-                                        ))}
-                                    </NativeSelect>
+                                        options={[
+                                            { value: '', label: 'Semua status bayar' },
+                                            ...paymentStatuses.map((status) => ({
+                                                value: status.value,
+                                                label: status.label,
+                                            })),
+                                        ]}
+                                        onChange={(value) => set('payment_status', value)}
+                                    />
                                 </Field>
                             </div>
                             <FieldRoot orientation="horizontal">

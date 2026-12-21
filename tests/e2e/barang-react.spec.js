@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { chooseOption } from './helpers.js';
 
 // Tugas 46: form tambah, ubah, dan detail barang sebagai halaman React.
 test('barang React: form tambah, detail, harga baru, dan ubah', async ({ page }) => {
@@ -13,7 +14,7 @@ test('barang React: form tambah, detail, harga baru, dan ubah', async ({ page })
     expect(await page.getByLabel('Nama').evaluate((el) => getComputedStyle(el).textTransform)).toBe('uppercase');
 
     await page.getByLabel('Nama').fill(name);
-    await page.getByLabel('Satuan').selectOption('kg');
+    await chooseOption(page.getByLabel('Satuan'), 'kg');
     await page.getByLabel('Harga jual').fill('15000');
     await expect(page.getByLabel('Harga jual')).toHaveValue('15.000');
     await page.getByLabel('Harga modal').fill('12000');
@@ -24,7 +25,7 @@ test('barang React: form tambah, detail, harga baru, dan ubah', async ({ page })
     // Nama dan satuan kembar: galat dari server tampil tanpa menghapus isian.
     await page.goto('/products/create');
     await page.getByLabel('Nama').fill(name);
-    await page.getByLabel('Satuan').selectOption('kg');
+    await chooseOption(page.getByLabel('Satuan'), 'kg');
     await page.getByLabel('Harga jual').fill('1000');
     await page.getByRole('button', { name: 'Simpan', exact: true }).click();
     await expect(page.getByText('Barang dengan nama dan satuan ini sudah ada.')).toBeVisible();
@@ -50,7 +51,7 @@ test('barang React: form tambah, detail, harga baru, dan ubah', async ({ page })
     await page.getByRole('link', { name: 'Ubah' }).click();
     await expect(page.getByRole('heading', { name: 'Ubah barang' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Simpan dan tambah lagi' })).toHaveCount(0);
-    await page.getByLabel('Status').selectOption('inactive');
+    await chooseOption(page.getByLabel('Status'), 'inactive');
     await page.getByRole('button', { name: 'Simpan', exact: true }).click();
     await expect(page.getByText('Barang berhasil diperbarui.')).toBeVisible();
     await expect(page.getByText('Nonaktif')).toBeVisible();

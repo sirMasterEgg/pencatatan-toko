@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { closeMobileMenu, overflowingElements, rgbOf, sameColor } from './helpers.js';
+import { closeMobileMenu, overflowingElements, rgbOf, sameColor, chooseOption } from './helpers.js';
 
 // Tugas 95 sampai 102: komponen shadcn resmi apa adanya dan tema tweakcn "Modern Minimal".
 // Proyek e2e memakai Pixel 5 (Android, lebar 393px).
@@ -101,7 +101,7 @@ test.describe('Tugas 102: form transaksi memakai komponen resmi', () => {
         const name = `Radio Harga ${Date.now()}`;
         await page.goto('/products/create');
         await page.getByLabel('Nama').fill(name);
-        await page.getByLabel('Satuan').selectOption('pcs');
+        await chooseOption(page.getByLabel('Satuan'), 'pcs');
         await page.getByLabel('Harga jual').fill('4000');
         await page.getByRole('button', { name: 'Simpan', exact: true }).click();
         await page.waitForURL(/\/products$/);
@@ -128,7 +128,7 @@ test.describe('Tugas 101: Table resmi di HP kecil', () => {
         const name = `Tabel Resmi ${Date.now()}`;
         await page.goto('/products/create');
         await page.getByLabel('Nama').fill(name);
-        await page.getByLabel('Satuan').selectOption('pcs');
+        await chooseOption(page.getByLabel('Satuan'), 'pcs');
         await page.getByLabel('Harga jual').fill('12500');
         await page.getByRole('button', { name: 'Simpan', exact: true }).click();
         await page.waitForURL(/\/products$/);
@@ -186,7 +186,7 @@ test.describe('Tugas 99: form memakai FieldGroup, InputGroup, dan ToggleGroup', 
         );
 
         await page.getByLabel('Nama').fill(`Barang Form ${suffix}`);
-        await page.getByLabel('Satuan').selectOption('pcs');
+        await chooseOption(page.getByLabel('Satuan'), 'pcs');
         await page.getByLabel('Harga jual').fill('2500');
         await page.getByRole('button', { name: 'Simpan', exact: true }).click();
         await page.waitForURL(/\/products$/);
@@ -247,7 +247,7 @@ test.describe('Tugas 96: komponen resmi dipasang ulang', () => {
     test('lencana status hijau dan kuning dari StatusBadge, kotak centang Radix', async ({ page }) => {
         await page.goto('/products/create');
         await page.getByLabel('Nama').fill(`Lencana Status ${Date.now()}`);
-        await page.getByLabel('Satuan').selectOption('pcs');
+        await chooseOption(page.getByLabel('Satuan'), 'pcs');
         await page.getByLabel('Harga jual').fill('1500');
         await page.getByRole('button', { name: 'Simpan', exact: true }).click();
         await page.waitForURL(/\/products$/);

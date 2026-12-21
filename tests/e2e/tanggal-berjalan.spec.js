@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { dateTimeField, pickDateTime } from './helpers.js';
 
 test.use({ timezoneId: 'Asia/Jakarta' });
 
@@ -15,28 +16,28 @@ test('tanggal transaksi berjalan sendiri sampai diubah manual', async ({ page })
     await page.clock.setFixedTime(start);
 
     await page.goto('/transactions/create');
-    const field = page.getByLabel('Tanggal');
+    const field = dateTimeField(page, 'Tanggal');
     await expect(page.getByText('Mengikuti waktu sekarang.')).toBeVisible();
 
     // Jam perangkat maju 5 menit: kolom ikut berjalan.
     const later = new Date(start.getTime() + 5 * 60 * 1000);
     await page.clock.setFixedTime(later);
-    await expect(field).toHaveValue(asInputValue(later));
+    await expect(field).toHaveAttribute('data-value', asInputValue(later));
 
     // Diubah manual: berhenti berjalan dan muncul tombol "Pakai waktu sekarang".
     const manual = new Date(start.getTime() - 26 * 60 * 60 * 1000);
-    await field.fill(asInputValue(manual));
+    await pickDateTime(page, 'Tanggal', asInputValue(manual));
     await expect(page.getByRole('button', { name: 'Pakai waktu sekarang' })).toBeVisible();
     await page.clock.setFixedTime(new Date(start.getTime() + 10 * 60 * 1000));
     await page.waitForTimeout(1500);
-    await expect(field).toHaveValue(asInputValue(manual));
+    await expect(field).toHaveAttribute('data-value', asInputValue(manual));
 
     // Kembali ke waktu sekarang: berjalan lagi.
     await page.getByRole('button', { name: 'Pakai waktu sekarang' }).click();
     await expect(page.getByText('Mengikuti waktu sekarang.')).toBeVisible();
     const evenLater = new Date(start.getTime() + 15 * 60 * 1000);
     await page.clock.setFixedTime(evenLater);
-    await expect(field).toHaveValue(asInputValue(evenLater));
+    await expect(field).toHaveAttribute('data-value', asInputValue(evenLater));
 });
 
 test('tanggal manual tersimpan sesuai isian', async ({ page }) => {
@@ -49,7 +50,7 @@ test('tanggal manual tersimpan sesuai isian', async ({ page }) => {
 
     const yesterday = new Date(Date.now() - 24 * 60 * 60 * 1000);
     yesterday.setMinutes(5);
-    await page.getByLabel('Tanggal').fill(asInputValue(yesterday));
+    await pickDateTime(page, 'Tanggal', asInputValue(yesterday));
     await expect(page.getByRole('button', { name: 'Pakai waktu sekarang' })).toBeVisible();
 
     await page.getByRole('button', { name: 'Simpan transaksi' }).click();

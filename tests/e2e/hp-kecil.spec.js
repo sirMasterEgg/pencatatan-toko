@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { answerConfirm, overflowingElements, rgbOf, sameColor } from './helpers.js';
+import { answerConfirm, overflowingElements, rgbOf, sameColor, chooseOption } from './helpers.js';
 
 // Tugas 87 sampai 94: tema Modern Minimal, komponen shadcn, dan tampilan rapi di HP kecil (320px).
 // Proyek e2e memakai Pixel 5 (Android). iPhone ditiru dengan user agent saja (tanpa WebKit).
@@ -19,7 +19,7 @@ const css = (locator, property) => locator.evaluate((el, p) => getComputedStyle(
 async function newProduct(page, name, price, unit = 'pcs') {
     await page.goto('/products/create');
     await page.getByLabel('Nama').fill(name);
-    await page.getByLabel('Satuan').selectOption(unit);
+    await chooseOption(page.getByLabel('Satuan'), unit);
     await page.getByLabel('Harga jual').fill(price);
     await page.getByRole('button', { name: 'Simpan', exact: true }).click();
     await page.waitForURL(/\/products$/);
@@ -198,7 +198,7 @@ test.describe('Tugas 93: halaman lain di HP kecil', () => {
         await page.getByRole('listbox', { name: 'Hasil cari pelanggan' }).getByRole('option').first().click();
         await page.getByPlaceholder('Ketik nama barang').fill(name);
         await page.getByRole('option', { name: new RegExp(name) }).click();
-        await page.getByLabel('Status bayar').selectOption('unpaid');
+        await chooseOption(page.getByLabel('Status bayar'), 'unpaid');
         await page.getByRole('button', { name: 'Simpan transaksi' }).click();
         await page.waitForURL(/\/transactions\/\d+$/);
         const transactionUrl = new URL(page.url()).pathname;

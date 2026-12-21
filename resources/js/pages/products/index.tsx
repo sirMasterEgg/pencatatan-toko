@@ -24,7 +24,7 @@ import {
 } from '@/components/ui/field';
 import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group';
 import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemMedia, ItemTitle } from '@/components/ui/item';
-import { NativeSelect } from '@/components/ui/native-select';
+import { Combobox } from '@/components/combobox';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { quantity, rupiah } from '@/lib/format';
 import { cn } from '@/lib/utils';
@@ -103,48 +103,37 @@ function FilterForm({
                         </InputGroup>
                         <div className="grid grid-cols-2 items-start gap-3">
                             <Field id="filter-status" label="Status" hideLabel>
-                                <NativeSelect
+                                <Combobox
                                     id="filter-status"
                                     value={values.status}
-                                    onChange={(e) => set('status', e.target.value)}
-                                >
-                                    <option value="">Semua</option>
-                                    {statuses.map((status) => (
-                                        <option key={status.value} value={status.value}>
-                                            {status.label}
-                                        </option>
-                                    ))}
-                                </NativeSelect>
+                                    options={[
+                                        { value: '', label: 'Semua' },
+                                        ...statuses.map((status) => ({ value: status.value, label: status.label })),
+                                    ]}
+                                    onChange={(value) => set('status', value)}
+                                />
                             </Field>
                             <Field id="filter-sort" label="Urutkan" hideLabel>
-                                <NativeSelect
+                                <Combobox
                                     id="filter-sort"
                                     value={values.sort}
-                                    onChange={(e) => set('sort', e.target.value)}
-                                >
-                                    {sorts.map((sort) => (
-                                        <option key={sort.value} value={sort.value}>
-                                            {sort.label}
-                                        </option>
-                                    ))}
-                                </NativeSelect>
+                                    options={sorts}
+                                    onChange={(value) => set('sort', value)}
+                                />
                             </Field>
                         </div>
 
                         <FieldGroup id="productFilters" className={cn(!open && 'hidden xl:flex')}>
                             <Field id="filter-unit" label="Satuan">
-                                <NativeSelect
+                                <Combobox
                                     id="filter-unit"
                                     value={values.unit}
-                                    onChange={(e) => set('unit', e.target.value)}
-                                >
-                                    <option value="">Semua satuan</option>
-                                    {units.map((unit) => (
-                                        <option key={unit} value={unit}>
-                                            {unit}
-                                        </option>
-                                    ))}
-                                </NativeSelect>
+                                    options={[
+                                        { value: '', label: 'Semua satuan' },
+                                        ...units.map((unit) => ({ value: unit, label: unit })),
+                                    ]}
+                                    onChange={(value) => set('unit', value)}
+                                />
                             </Field>
                             <FieldSet>
                                 <FieldLegend variant="label">
@@ -341,18 +330,18 @@ export default function ProductIndex(props: Props) {
                                         </FieldGroup>
                                         <div className="grid grid-cols-1 items-start gap-3 md:grid-cols-3 xl:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
                                             <Field id="bulk-action" label="Aksi">
-                                                <NativeSelect
+                                                <Combobox
                                                     id="bulk-action"
                                                     value={form.data.action}
-                                                    onChange={(e) => form.setData('action', e.target.value)}
-                                                >
-                                                    <option value="">Pilih aksi</option>
-                                                    {bulkActions.map((action) => (
-                                                        <option key={action.value} value={action.value}>
-                                                            {action.label}
-                                                        </option>
-                                                    ))}
-                                                </NativeSelect>
+                                                    options={[
+                                                        { value: '', label: 'Pilih aksi' },
+                                                        ...bulkActions.map((action) => ({
+                                                            value: action.value,
+                                                            label: action.label,
+                                                        })),
+                                                    ]}
+                                                    onChange={(value) => form.setData('action', value)}
+                                                />
                                             </Field>
                                             {(form.data.action === 'add_tags' ||
                                                 form.data.action === 'remove_tags') && (
@@ -369,14 +358,15 @@ export default function ProductIndex(props: Props) {
                                             )}
                                             {form.data.action === 'set_status' && (
                                                 <Field id="bulk-status" label="Status baru" className="md:col-span-2">
-                                                    <NativeSelect
+                                                    <Combobox
                                                         id="bulk-status"
                                                         value={form.data.new_status}
-                                                        onChange={(e) => form.setData('new_status', e.target.value)}
-                                                    >
-                                                        <option value="active">Aktif</option>
-                                                        <option value="inactive">Nonaktif</option>
-                                                    </NativeSelect>
+                                                        options={[
+                                                            { value: 'active', label: 'Aktif' },
+                                                            { value: 'inactive', label: 'Nonaktif' },
+                                                        ]}
+                                                        onChange={(value) => form.setData('new_status', value)}
+                                                    />
                                                 </Field>
                                             )}
                                             {form.data.action === 'set_unit' && (
@@ -386,17 +376,12 @@ export default function ProductIndex(props: Props) {
                                                     hint="Barang yang sudah dipakai di transaksi dilewati."
                                                     className="md:col-span-2"
                                                 >
-                                                    <NativeSelect
+                                                    <Combobox
                                                         id="bulk-unit"
                                                         value={form.data.new_unit}
-                                                        onChange={(e) => form.setData('new_unit', e.target.value)}
-                                                    >
-                                                        {units.map((unit) => (
-                                                            <option key={unit} value={unit}>
-                                                                {unit}
-                                                            </option>
-                                                        ))}
-                                                    </NativeSelect>
+                                                        options={units.map((unit) => ({ value: unit, label: unit }))}
+                                                        onChange={(value) => form.setData('new_unit', value)}
+                                                    />
                                                 </Field>
                                             )}
                                         </div>

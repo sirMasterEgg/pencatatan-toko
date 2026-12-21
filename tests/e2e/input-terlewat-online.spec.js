@@ -1,12 +1,12 @@
 import { test, expect } from '@playwright/test';
-import { answerConfirm } from './helpers.js';
+import { answerConfirm, chooseOption } from './helpers.js';
 
 // Tugas 84: input transaksi terlewat dan drafnya disimpan langsung ke server.
 
 async function createProduct(page, name, price) {
     await page.goto('/products/create');
     await page.getByLabel('Nama').fill(name);
-    await page.getByLabel('Satuan').selectOption('pcs');
+    await chooseOption(page.getByLabel('Satuan'), 'pcs');
     await page.getByLabel('Harga jual').fill(price);
     await page.getByRole('button', { name: 'Simpan', exact: true }).click();
     await page.waitForURL(/\/products$/);
@@ -68,7 +68,7 @@ test('nota yang ditolak server tetap di layar, draf berisi sisanya', async ({ pa
     await other.getByRole('link', { name: new RegExp(gone, 'i') }).click();
     await other.waitForURL(/\/products\/\d+$/);
     await other.goto(`${other.url()}/edit`);
-    await other.getByLabel('Status').selectOption('inactive');
+    await chooseOption(other.getByLabel('Status'), 'inactive');
     await other.getByRole('button', { name: 'Simpan', exact: true }).click();
     await other.waitForURL(/\/products\/\d+$/);
     await laptop.close();
