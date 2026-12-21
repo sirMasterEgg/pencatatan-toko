@@ -1,10 +1,11 @@
 // Titik masuk halaman React (sejak tugas 43). Halaman ada di resources/js/pages/<Nama>.tsx,
 // dipanggil dari controller dengan Inertia::render('<Nama>', [...]).
-import { createInertiaApp, router } from '@inertiajs/react';
+import { createInertiaApp } from '@inertiajs/react';
 import { createRoot } from 'react-dom/client';
 import type { ComponentType } from 'react';
 import { watchKeyboard } from '@/lib/keyboard';
 import { applyPlatform } from '@/lib/platform';
+import { removeOfflineData } from '@/lib/remove-offline-data';
 
 // Tandai platform di <html data-platform> sebelum halaman pertama digambar (tugas 66).
 applyPlatform();
@@ -31,13 +32,5 @@ createInertiaApp({
     progress: { color: '#1d4ed8' },
 });
 
-// Service worker untuk PWA dan halaman offline (tugas 52). Hanya di hasil build, bukan saat npm run dev.
-if ('serviceWorker' in navigator && import.meta.env.PROD) {
-    navigator.serviceWorker.register('/sw.js', { scope: '/' });
-}
-
-// Pindah halaman gagal karena tidak ada koneksi: buka /offline (service worker menampilkan halaman offline).
-router.on('networkError', (event) => {
-    event.preventDefault();
-    window.location.assign('/offline');
-});
+// Copot service worker lama dari perangkat yang pernah memakai mode offline (tugas 82).
+removeOfflineData().catch(() => undefined);

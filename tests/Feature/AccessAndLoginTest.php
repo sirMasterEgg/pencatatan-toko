@@ -22,7 +22,7 @@ class AccessAndLoginTest extends TestCase
         foreach (Route::getRoutes() as $route) {
             $name = (string) $route->getName();
 
-            if (! str_starts_with($route->getActionName(), 'App\\') && $name !== 'offline') {
+            if (! str_starts_with($route->getActionName(), 'App\\')) {
                 continue;
             }
 

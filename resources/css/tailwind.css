@@ -75,7 +75,7 @@
 
 /* Judul besar iOS di HP (tugas 74): judul halaman 34px tebal, seperti aplikasi bawaan iPhone.
    Ditulis di luar @layer agar menimpa kelas text-2xl di setiap halaman tanpa mengubah file halaman.
-   data-app-main hanya ada di <main> milik AppLayout, jadi halaman offline dan login tidak terpengaruh. */
+   data-app-main hanya ada di <main> milik AppLayout, jadi halaman login tidak terpengaruh. */
 @media (width < 48rem) {
     [data-platform='ios'] [data-app-main] h1 {
         font-size: 2.125rem;

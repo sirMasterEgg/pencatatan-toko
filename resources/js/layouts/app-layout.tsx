@@ -12,12 +12,10 @@ import {
     ReceiptText,
     Tags,
     Users,
-    WifiOff,
     type LucideIcon,
 } from 'lucide-react';
 import { FlashMessages } from '@/components/flash-messages';
-import { ProblemsAlert } from '@/components/problems-alert';
-import { OfflineBanner } from '@/components/offline-banner';
+import { ConnectionBanner } from '@/components/connection-banner';
 import { SyncStatus } from '@/components/sync-status';
 import { backTarget, isFullScreenForm } from '@/lib/navigation';
 import { syncEngine } from '@/lib/sync-engine';
@@ -132,15 +130,6 @@ function PhoneNav({
                             </li>
                         );
                     })}
-                    <li>
-                        <a
-                            href="/offline"
-                            className="flex min-h-12 items-center gap-3 rounded-md px-3 hover:bg-accent ios:min-h-14 ios:justify-center ios:rounded-none ios:border-b ios:text-lg ios:text-primary"
-                        >
-                            <WifiOff className="size-5 text-muted-foreground ios:hidden" />
-                            Mode offline
-                        </a>
-                    </li>
                     <li className="border-t pt-1 ios:border-t-0 ios:pt-0">
                         <button
                             type="button"
@@ -246,10 +235,6 @@ function TabletRail({ url }: { url: string }) {
                     </Link>
                 );
             })}
-            <a href="/offline" className={linkClass(false)}>
-                <WifiOff className="size-5" />
-                Offline
-            </a>
             <button type="button" className={cn(linkClass(false), 'mt-auto')} onClick={logout}>
                 <LogOut className="size-5" />
                 Keluar
@@ -306,10 +291,6 @@ function LaptopSidebar({ url, appName }: { url: string; appName: string }) {
                 {link(extra.bulkPrice, true)}
                 {link(menu[3])}
                 {link(menu[4])}
-                <a href="/offline" className={linkClass(false)}>
-                    <WifiOff className="size-4" />
-                    Mode offline
-                </a>
             </nav>
             <button type="button" className={cn(linkClass(false), 'mt-auto border-t pt-3')} onClick={logout}>
                 <LogOut className="size-4" />
@@ -355,41 +336,43 @@ export default function AppLayout({ children }: { children: ReactNode }) {
                     fullScreen && '[--bottom-nav-h:0px]',
                 )}
             >
-                {/* Navbar terang di semua ukuran sejak tugas 73. HP Android: abu sangat muda tanpa garis (Material 3).
-                    iPhone: tembus pandang dengan garis bawah (iOS). */}
-                <nav className="navbar sticky top-0 z-20 bg-slate-50/95 pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] text-foreground backdrop-blur max-md:pl-[env(safe-area-inset-left)] md:border-b md:bg-background md:backdrop-blur-none ios:border-b ios:bg-[#f9f9f9]/90">
-                    <div className="flex h-14 items-center gap-2 px-3 md:h-12 md:px-6 xl:px-8">
-                        {back && (
-                            <Link
-                                href={back}
-                                className="-ml-2 flex min-h-11 items-center gap-0.5 rounded-md pr-2 text-base font-medium md:min-h-9 md:text-sm ios:text-primary"
-                            >
-                                <ChevronLeft className="size-6 md:size-5" />
-                                Kembali
-                            </Link>
-                        )}
-                        <Link
-                            href="/"
-                            className={cn(
-                                'navbar-brand text-[22px] font-normal md:hidden ios:text-[17px] ios:font-semibold',
-                                back && 'hidden',
+                <div className="sticky top-0 z-20">
+                    {/* Navbar dan pita koneksi menempel bersama di atas layar (tugas 82). Navbar terang di semua ukuran sejak tugas 73. HP Android: abu sangat muda tanpa garis (Material 3).
+                        iPhone: tembus pandang dengan garis bawah (iOS). */}
+                    <nav className="navbar bg-slate-50/95 pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] text-foreground backdrop-blur max-md:pl-[env(safe-area-inset-left)] md:border-b md:bg-background md:backdrop-blur-none ios:border-b ios:bg-[#f9f9f9]/90">
+                        <div className="flex h-14 items-center gap-2 px-3 md:h-12 md:px-6 xl:px-8">
+                            {back && (
+                                <Link
+                                    href={back}
+                                    className="-ml-2 flex min-h-11 items-center gap-0.5 rounded-md pr-2 text-base font-medium md:min-h-9 md:text-sm ios:text-primary"
+                                >
+                                    <ChevronLeft className="size-6 md:size-5" />
+                                    Kembali
+                                </Link>
                             )}
-                        >
-                            {appName}
-                        </Link>
-                        <div className="ml-auto flex items-center gap-1">
-                            <SyncStatus />
                             <Link
-                                href="/transactions/create"
-                                aria-label="Catat transaksi baru"
-                                className="hidden size-11 items-center justify-center rounded-md text-primary ios:flex md:ios:hidden"
+                                href="/"
+                                className={cn(
+                                    'navbar-brand text-[22px] font-normal md:hidden ios:text-[17px] ios:font-semibold',
+                                    back && 'hidden',
+                                )}
                             >
-                                <Plus className="size-6" />
+                                {appName}
                             </Link>
+                            <div className="ml-auto flex items-center gap-1">
+                                <SyncStatus />
+                                <Link
+                                    href="/transactions/create"
+                                    aria-label="Catat transaksi baru"
+                                    className="hidden size-11 items-center justify-center rounded-md text-primary ios:flex md:ios:hidden"
+                                >
+                                    <Plus className="size-6" />
+                                </Link>
+                            </div>
                         </div>
-                    </div>
-                </nav>
-                <OfflineBanner />
+                    </nav>
+                    <ConnectionBanner />
+                </div>
                 <main
                     data-app-main
                     className={cn(
@@ -402,7 +385,6 @@ export default function AppLayout({ children }: { children: ReactNode }) {
                     )}
                 >
                     <FlashMessages />
-                    <ProblemsAlert />
                     {children}
                 </main>
             </div>

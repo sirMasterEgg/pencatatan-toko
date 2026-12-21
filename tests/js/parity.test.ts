@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vite-plus/test';
-import { normalizeTags } from '@/lib/catalog-save';
 import {
     formatRupiahTyping,
     parseQuantity,
@@ -27,7 +26,6 @@ describe('sama dengan versi PHP', () => {
         ['quantity', parity.quantity, quantity],
         ['quantityInput', parity.quantityInput, quantityInput],
         ['phone', parity.phone, normalizePhone],
-        ['tags', parity.tags, normalizeTags],
     ] as [string, unknown, (value: never) => unknown][])('%s', (_group, cases, convert) => {
         for (const [input, expected] of cases as Cases) {
             expect(convert(input), JSON.stringify(input)).toEqual(expected);
