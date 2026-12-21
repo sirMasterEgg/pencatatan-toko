@@ -154,8 +154,10 @@ class Props
             $missing[] = 'Belum ada tag';
         }
 
+        $base = self::product($product);
+
         return [
-            'product' => self::product($product),
+            'product' => $base,
             'missing' => $missing,
             'used_in_transactions' => $product->items()->exists(),
             'is_draft' => $draft !== null,
@@ -165,7 +167,7 @@ class Props
                 'unit' => $draft['unit'] ?? $product->unit,
                 'code' => $draft['code'] ?? ($product->code ?? ''),
                 'tags' => $draft['tags'] ?? $product->tags->pluck('name')->all(),
-                'cost_price' => $draft['cost_price'] ?? Format::thousands($product->currentPrice?->cost_price),
+                'cost_price' => $draft['cost_price'] ?? Format::thousands($base['cost_price']),
                 'note' => $draft['note'] ?? '',
             ],
         ];
