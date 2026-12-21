@@ -3,6 +3,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { ClearDefaultInput, ProductResults } from '@/components/transaction-form';
 import { askConfirm } from '@/components/confirm-dialog';
 import { RupiahInput } from '@/components/rupiah-input';
+import { Field } from '@/components/field';
 import { StatusAlert } from '@/components/status-alert';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
@@ -263,8 +264,7 @@ export function BulkTransactionsForm({ catalog, draft }: { catalog: FormCatalog;
                         Satu baris untuk satu barang. Baris dengan nomor nota yang sama menjadi satu transaksi. Tanggal,
                         pelanggan, jenis penjualan, dan status bayar diisi di baris pertama nota.
                     </p>
-                    <div className="grid max-w-xs gap-1">
-                        <Label htmlFor="defaultPaymentStatus">Status bayar bawaan</Label>
+                    <Field id="defaultPaymentStatus" label="Status bayar bawaan" className="max-w-xs">
                         <NativeSelect
                             id="defaultPaymentStatus"
                             value={state.defaultPaymentStatus}
@@ -278,7 +278,7 @@ export function BulkTransactionsForm({ catalog, draft }: { catalog: FormCatalog;
                                 </option>
                             ))}
                         </NativeSelect>
-                    </div>
+                    </Field>
                 </CardContent>
             </Card>
 
@@ -355,7 +355,7 @@ export function BulkTransactionsForm({ catalog, draft }: { catalog: FormCatalog;
                                 type="button"
                                 variant="link"
                                 size="sm"
-                                className="h-auto px-0 text-destructive"
+                                className="h-auto px-0"
                                 onClick={() => updateRows((current) => removeRow(current, i), true)}
                             >
                                 Hapus
@@ -454,7 +454,8 @@ export function BulkTransactionsForm({ catalog, draft }: { catalog: FormCatalog;
                                     <div className="mt-1 grid grid-cols-2 gap-1">
                                         <NativeSelect
                                             aria-label={`Jenis penjualan baris ${n}`}
-                                            className={cn('h-8 text-sm', invalid('sale_type'))}
+                                            size="sm"
+                                            aria-invalid={!!fieldError(row, 'sale_type')}
                                             value={row.sale_type}
                                             onChange={(e) =>
                                                 setRow(i, { sale_type: e.target.value as BulkRow['sale_type'] })
@@ -468,7 +469,8 @@ export function BulkTransactionsForm({ catalog, draft }: { catalog: FormCatalog;
                                         </NativeSelect>
                                         <NativeSelect
                                             aria-label={`Status bayar baris ${n}`}
-                                            className={cn('h-8 text-sm', invalid('payment_status'))}
+                                            size="sm"
+                                            aria-invalid={!!fieldError(row, 'payment_status')}
                                             value={row.payment_status}
                                             onChange={(e) =>
                                                 setRow(i, { payment_status: e.target.value as BulkPaymentStatus })
