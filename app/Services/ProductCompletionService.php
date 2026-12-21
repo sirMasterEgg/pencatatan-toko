@@ -5,8 +5,10 @@ namespace App\Services;
 use App\Enums\ProductStatus;
 use App\Models\Product;
 use App\Models\ProductCompletion;
+use App\Models\ProductPrice;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 /**
  * Halaman sementara "Lengkapi data barang": menyodorkan satu barang yang datanya belum lengkap.
@@ -88,6 +90,7 @@ class ProductCompletionService
             'unit' => (string) ($data['unit'] ?? ''),
             'code' => (string) ($data['code'] ?? ''),
             'tags' => ProductService::normalizeTags($data['tags'] ?? []),
+            'cost_price' => (string) ($data['cost_price'] ?? ''),
         ];
         $completion->skipped_at = null;
         $completion->updated_at = now();
@@ -96,6 +99,8 @@ class ProductCompletionService
 
     /**
      * Simpan isian ke barang. Barang "Perlu dirapikan" menjadi aktif, lalu draf dan tanda dilewati dihapus.
+     * Jika harga modal berubah, riwayat harga bertambah satu baris dengan harga jual yang berlaku
+     * (aturan 2: baris lama tidak diubah).
      *
      * @param  array<string, mixed>  $data  name, unit, code, tags (sudah divalidasi)
      */
@@ -103,6 +108,20 @@ class ProductCompletionService
     {
         DB::transaction(function () use ($product, $data) {
             $this->products->updateDetails($product, $data);
+
+            $costPrice = isset($data['cost_price']) ? (int) $data['cost_price'] : null;
+            /** @var ProductPrice|null $current */
+            $current = $product->currentPrice()->first();
+
+            $currentCost = $current?->cost_price === null ? null : (int) $current->cost_price;
+
+            if ($costPrice !== $currentCost) {
+                if ($current === null) {
+                    throw ValidationException::withMessages(['cost_price' => 'Barang belum punya harga jual yang berlaku. Tambah harga dari halaman detail barang.']);
+                }
+
+                $this->products->addPrice($product, (int) $current->sell_price, $costPrice);
+            }
 
             if ($product->status === ProductStatus::NeedsReview) {
                 $product->update(['status' => ProductStatus::Active]);

@@ -7,6 +7,7 @@ use App\Models\Product;
 use App\Models\Tag;
 use App\Services\ProductCompletionService;
 use App\Services\ProductService;
+use App\Support\Parse;
 use App\Support\Props;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -51,6 +52,7 @@ class ProductCompletionController extends Controller
             'code' => ['nullable', 'string', 'max:255'],
             'tags' => ['nullable', 'array', 'max:10'],
             'tags.*' => ['nullable', 'string', 'max:50'],
+            'cost_price' => ['nullable', 'string', 'max:20'],
         ], ProductController::TAG_MESSAGES);
 
         $this->completion->saveDraft($product, $data);
@@ -62,7 +64,10 @@ class ProductCompletionController extends Controller
     {
         abort_if($product->status === ProductStatus::Merged, 404);
 
-        $request->merge(['tags' => ProductService::normalizeTags((array) $request->input('tags', []))]);
+        $request->merge([
+            'tags' => ProductService::normalizeTags((array) $request->input('tags', [])),
+            'cost_price' => Parse::rupiah($request->input('cost_price')),
+        ]);
 
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
@@ -70,6 +75,7 @@ class ProductCompletionController extends Controller
             'tags' => ['required', 'array', 'min:1', 'max:10'],
             'tags.*' => ['string', 'max:50'],
             'code' => ['nullable', 'string', 'max:255', Rule::unique('products', 'code')->ignore($product->id)],
+            'cost_price' => ['nullable', 'integer', 'min:0', 'max:'.config('shop.max_price')],
         ], array_merge(ProductController::TAG_MESSAGES, [
             'tags.required' => 'Isi minimal satu tag.',
             'tags.min' => 'Isi minimal satu tag.',

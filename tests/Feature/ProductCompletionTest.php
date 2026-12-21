@@ -79,7 +79,7 @@ class ProductCompletionTest extends TestCase
         $this->get('/products/complete')->assertInertia(fn (Assert $page) => $page
             ->where('product.product.id', $b->id)
             ->where('product.is_draft', true)
-            ->where('product.form', ['name' => 'B baru', 'unit' => 'kg', 'code' => 'X1', 'tags' => ['Ikan']]));
+            ->where('product.form', ['name' => 'B baru', 'unit' => 'kg', 'code' => 'X1', 'tags' => ['Ikan'], 'cost_price' => '']));
     }
 
     public function test_save_applies_the_form_marks_reviewed_and_clears_the_draft(): void
@@ -113,6 +113,39 @@ class ProductCompletionTest extends TestCase
             ->assertSessionHasErrors(['name' => 'Barang dengan nama dan satuan ini sudah ada.']);
 
         $this->assertSame([], $product->fresh()->tags->pluck('name')->all());
+    }
+
+    public function test_cost_price_adds_a_price_row_with_the_same_sell_price(): void
+    {
+        $product = $this->products->create('Pakan', 'kg', 10000, 8000);
+
+        $this->get('/products/complete')->assertInertia(fn (Assert $page) => $page
+            ->where('product.form.cost_price', '8.000'));
+
+        // Draf menyimpan harga modal tanpa menambah riwayat harga.
+        $this->put("/products/complete/{$product->id}/draft", ['name' => 'Pakan', 'unit' => 'kg', 'tags' => ['Pakan'], 'cost_price' => '8.500']);
+        $this->assertSame(1, $product->prices()->count());
+        $this->get('/products/complete')->assertInertia(fn (Assert $page) => $page
+            ->where('product.form.cost_price', '8.500'));
+
+        $this->travel(1)->minutes();
+        $this->put("/products/complete/{$product->id}", ['name' => 'Pakan', 'unit' => 'kg', 'tags' => ['Pakan'], 'cost_price' => '8.500'])
+            ->assertSessionHasNoErrors();
+
+        $latest = $product->prices()->latest('id')->first();
+        $this->assertSame(2, $product->prices()->count());
+        $this->assertSame(10000, (int) $latest->sell_price);
+        $this->assertSame(8500, (int) $latest->cost_price);
+    }
+
+    public function test_unchanged_cost_price_adds_no_price_row(): void
+    {
+        $product = $this->products->create('Jagung', 'kg', 5000, 4000);
+
+        $this->put("/products/complete/{$product->id}", ['name' => 'Jagung', 'unit' => 'kg', 'tags' => ['Bahan'], 'cost_price' => '4.000'])
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame(1, $product->prices()->count());
     }
 
     public function test_merged_products_are_rejected(): void
