@@ -91,7 +91,6 @@ class ProductCompletionService
             'code' => (string) ($data['code'] ?? ''),
             'tags' => ProductService::normalizeTags($data['tags'] ?? []),
             'cost_price' => (string) ($data['cost_price'] ?? ''),
-            'note' => (string) ($data['note'] ?? ''),
         ];
         $completion->skipped_at = null;
         $completion->updated_at = now();
@@ -100,7 +99,7 @@ class ProductCompletionService
 
     /**
      * Simpan isian ke barang. Barang "Perlu dirapikan" menjadi aktif, lalu draf dan tanda dilewati dihapus.
-     * Jika harga modal berubah atau catatan diisi, riwayat harga bertambah satu baris dengan harga jual yang berlaku
+     * Jika harga modal berubah, riwayat harga bertambah satu baris dengan harga jual yang berlaku
      * (aturan 2: baris lama tidak diubah).
      *
      * @param  array<string, mixed>  $data  name, unit, code, tags (sudah divalidasi)
@@ -111,18 +110,17 @@ class ProductCompletionService
             $this->products->updateDetails($product, $data);
 
             $costPrice = isset($data['cost_price']) ? (int) $data['cost_price'] : null;
-            $note = trim((string) ($data['note'] ?? ''));
             /** @var ProductPrice|null $current */
             $current = $product->currentPrice()->first();
 
             $currentCost = $current?->cost_price === null ? null : (int) $current->cost_price;
 
-            if ($costPrice !== $currentCost || $note !== '') {
+            if ($costPrice !== $currentCost) {
                 if ($current === null) {
                     throw ValidationException::withMessages(['cost_price' => 'Barang belum punya harga jual yang berlaku. Tambah harga dari halaman detail barang.']);
                 }
 
-                $this->products->addPrice($product, (int) $current->sell_price, $costPrice, $note === '' ? null : $note);
+                $this->products->addPrice($product, (int) $current->sell_price, $costPrice);
             }
 
             if ($product->status === ProductStatus::NeedsReview) {

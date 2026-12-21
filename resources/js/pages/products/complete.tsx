@@ -11,7 +11,6 @@ import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from '
 import { Field } from '@/components/field';
 import { RupiahInput } from '@/components/rupiah-input';
 import { FieldGroup } from '@/components/ui/field';
-import { Input } from '@/components/ui/input';
 import { rupiah } from '@/lib/format';
 import type { Product } from '@/types';
 
@@ -22,7 +21,7 @@ type CompletionProduct = {
     used_in_transactions: boolean;
     is_draft: boolean;
     was_skipped: boolean;
-    form: { name: string; unit: string; code: string; tags: string[]; cost_price: string; note: string };
+    form: { name: string; unit: string; code: string; tags: string[]; cost_price: string };
 };
 
 type Counts = { remaining: number; drafts: number; skipped: number };
@@ -92,7 +91,6 @@ function CompletionCard({
         cost_price: item.form.cost_price,
         status: '',
     });
-    const [note, setNote] = useState(item.form.note);
     const [tagDraft, setTagDraft] = useState('');
     const [skipping, setSkipping] = useState(false);
     const busy = form.processing || skipping;
@@ -105,7 +103,6 @@ function CompletionCard({
             code: data.code,
             tags: withDraft(data.tags, tagDraft),
             cost_price: data.cost_price,
-            note,
         };
     }
 
@@ -179,14 +176,6 @@ function CompletionCard({
                                 value={form.data.cost_price}
                                 onValueChange={(value) => form.setData('cost_price', value)}
                                 aria-invalid={!!errors.cost_price}
-                            />
-                        </Field>
-                        <Field id="note" label="Catatan" error={errors.note} hint="Disimpan di riwayat harga.">
-                            <Input
-                                id="note"
-                                value={note}
-                                onChange={(e) => setNote(e.target.value)}
-                                aria-invalid={!!errors.note}
                             />
                         </Field>
                     </FieldGroup>
