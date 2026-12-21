@@ -7,6 +7,7 @@ import { RupiahInput } from '@/components/rupiah-input';
 import { TagList } from '@/components/tag-list';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
+import { FieldGroup, Field as FieldRoot } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { quantity, rupiah, thousands } from '@/lib/format';
@@ -32,29 +33,33 @@ function NewPriceForm({ product }: { product: Product }) {
     }
 
     return (
-        <form onSubmit={submit} className="grid gap-3">
-            <Field id="sell_price" label="Harga jual" error={form.errors.sell_price}>
-                <RupiahInput
-                    id="sell_price"
-                    value={form.data.sell_price}
-                    onValueChange={(value) => form.setData('sell_price', value)}
-                    aria-invalid={!!form.errors.sell_price}
-                    required
-                />
-            </Field>
-            <Field id="cost_price" label="Harga modal" error={form.errors.cost_price}>
-                <RupiahInput
-                    id="cost_price"
-                    value={form.data.cost_price}
-                    onValueChange={(value) => form.setData('cost_price', value)}
-                />
-            </Field>
-            <Field id="note" label="Catatan" error={form.errors.note}>
-                <Input id="note" value={form.data.note} onChange={(e) => form.setData('note', e.target.value)} />
-            </Field>
-            <Button type="submit" disabled={form.processing}>
-                Simpan harga
-            </Button>
+        <form onSubmit={submit}>
+            <FieldGroup>
+                <Field id="sell_price" label="Harga jual" error={form.errors.sell_price}>
+                    <RupiahInput
+                        id="sell_price"
+                        value={form.data.sell_price}
+                        onValueChange={(value) => form.setData('sell_price', value)}
+                        aria-invalid={!!form.errors.sell_price}
+                        required
+                    />
+                </Field>
+                <Field id="cost_price" label="Harga modal" error={form.errors.cost_price}>
+                    <RupiahInput
+                        id="cost_price"
+                        value={form.data.cost_price}
+                        onValueChange={(value) => form.setData('cost_price', value)}
+                    />
+                </Field>
+                <Field id="note" label="Catatan" error={form.errors.note}>
+                    <Input id="note" value={form.data.note} onChange={(e) => form.setData('note', e.target.value)} />
+                </Field>
+                <FieldRoot>
+                    <Button type="submit" disabled={form.processing}>
+                        Simpan harga
+                    </Button>
+                </FieldRoot>
+            </FieldGroup>
         </form>
     );
 }

@@ -1,5 +1,6 @@
 import { Head, Link, router } from '@inertiajs/react';
 import { useState, type FormEvent } from 'react';
+import { Search } from 'lucide-react';
 import AppLayout from '@/layouts/app-layout';
 import { Field } from '@/components/field';
 import { Pagination } from '@/components/pagination';
@@ -8,7 +9,9 @@ import { ResponsiveList, listRowClass } from '@/components/responsive-list';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
+import { FieldGroup, Field as FieldRoot } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
+import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group';
 import { NativeSelect } from '@/components/ui/native-select';
 import { rupiah } from '@/lib/format';
 import { cn } from '@/lib/utils';
@@ -45,7 +48,7 @@ export default function TransactionIndex({
             <Head title="Transaksi" />
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                 <h1 className="text-2xl font-semibold">Transaksi</h1>
-                <div className="flex gap-2">
+                <div className="flex flex-wrap gap-2">
                     <Button asChild variant="outline" size="sm">
                         <Link href="/transactions/bulk">Input terlewat</Link>
                     </Button>
@@ -57,61 +60,75 @@ export default function TransactionIndex({
 
             <Card className="mb-3">
                 <CardContent>
-                    <form
-                        key={JSON.stringify(filters)}
-                        onSubmit={submit}
-                        className="grid grid-cols-2 items-end gap-2 md:grid-cols-4 xl:grid-cols-6"
-                    >
-                        <Input
-                            className="col-span-2 md:col-span-4 xl:col-span-2"
-                            value={values.q}
-                            onChange={(e) => set('q', e.target.value)}
-                            placeholder="Cari nomor atau nama pelanggan"
-                            aria-label="Cari"
-                        />
-                        <Field id="from" label="Dari">
-                            <Input
-                                id="from"
-                                type="date"
-                                value={values.from}
-                                onChange={(e) => set('from', e.target.value)}
-                            />
-                        </Field>
-                        <Field id="to" label="Sampai">
-                            <Input id="to" type="date" value={values.to} onChange={(e) => set('to', e.target.value)} />
-                        </Field>
-                        <NativeSelect
-                            value={values.status}
-                            onChange={(e) => set('status', e.target.value)}
-                            aria-label="Status"
-                        >
-                            <option value="">Semua status</option>
-                            {statuses.map((status) => (
-                                <option key={status.value} value={status.value}>
-                                    {status.label}
-                                </option>
-                            ))}
-                        </NativeSelect>
-                        <NativeSelect
-                            value={values.payment_status}
-                            onChange={(e) => set('payment_status', e.target.value)}
-                            aria-label="Status bayar"
-                        >
-                            <option value="">Semua status bayar</option>
-                            {paymentStatuses.map((status) => (
-                                <option key={status.value} value={status.value}>
-                                    {status.label}
-                                </option>
-                            ))}
-                        </NativeSelect>
-                        <div className="col-span-2 flex items-center gap-2 md:col-span-4 xl:col-span-6">
-                            <Button type="submit" variant="outline">
-                                Terapkan
-                            </Button>
-                            <Link href="/transactions" className="text-sm underline">
-                                Reset
-                            </Link>
-                        </div>
+                    {/* Sejak tugas 99: FieldGroup dan InputGroup resmi shadcn. */}
+                    <form key={JSON.stringify(filters)} onSubmit={submit}>
+                        <FieldGroup>
+                            <InputGroup>
+                                <InputGroupInput
+                                    value={values.q}
+                                    onChange={(e) => set('q', e.target.value)}
+                                    placeholder="Cari nomor atau nama pelanggan"
+                                    aria-label="Cari"
+                                />
+                                <InputGroupAddon>
+                                    <Search />
+                                </InputGroupAddon>
+                            </InputGroup>
+                            <div className="grid grid-cols-2 items-end gap-3 md:grid-cols-4">
+                                <Field id="from" label="Dari">
+                                    <Input
+                                        id="from"
+                                        type="date"
+                                        value={values.from}
+                                        onChange={(e) => set('from', e.target.value)}
+                                    />
+                                </Field>
+                                <Field id="to" label="Sampai">
+                                    <Input
+                                        id="to"
+                                        type="date"
+                                        value={values.to}
+                                        onChange={(e) => set('to', e.target.value)}
+                                    />
+                                </Field>
+                                <Field id="filter-status" label="Status" hideLabel>
+                                    <NativeSelect
+                                        id="filter-status"
+                                        value={values.status}
+                                        onChange={(e) => set('status', e.target.value)}
+                                    >
+                                        <option value="">Semua status</option>
+                                        {statuses.map((status) => (
+                                            <option key={status.value} value={status.value}>
+                                                {status.label}
+                                            </option>
+                                        ))}
+                                    </NativeSelect>
+                                </Field>
+                                <Field id="filter-payment-status" label="Status bayar" hideLabel>
+                                    <NativeSelect
+                                        id="filter-payment-status"
+                                        value={values.payment_status}
+                                        onChange={(e) => set('payment_status', e.target.value)}
+                                    >
+                                        <option value="">Semua status bayar</option>
+                                        {paymentStatuses.map((status) => (
+                                            <option key={status.value} value={status.value}>
+                                                {status.label}
+                                            </option>
+                                        ))}
+                                    </NativeSelect>
+                                </Field>
+                            </div>
+                            <FieldRoot orientation="horizontal">
+                                <Button type="submit" variant="outline">
+                                    Terapkan
+                                </Button>
+                                <Button asChild variant="link">
+                                    <Link href="/transactions">Reset</Link>
+                                </Button>
+                            </FieldRoot>
+                        </FieldGroup>
                     </form>
                 </CardContent>
             </Card>

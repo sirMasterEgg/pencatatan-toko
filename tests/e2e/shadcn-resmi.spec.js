@@ -96,6 +96,37 @@ test.describe('Tugas 97: navigasi Sidebar resmi', () => {
     });
 });
 
+test.describe('Tugas 99: form memakai FieldGroup, InputGroup, dan ToggleGroup', () => {
+    test('form barang, kolom tag, dan filter tag memakai komponen resmi', async ({ page }) => {
+        const suffix = Date.now();
+        await page.goto('/products/create');
+        await expect(page.locator('form [data-slot="field-group"]').first()).toBeVisible();
+
+        const tag = page.getByRole('combobox', { name: 'Tag' });
+        await expect(tag).toHaveAttribute('data-slot', 'input-group-control');
+        await tag.fill(`Rak ${suffix}`);
+        await tag.press('Enter');
+        await expect(page.getByRole('button', { name: `Hapus tag Rak ${suffix}` })).toHaveAttribute(
+            'data-slot',
+            'badge',
+        );
+
+        await page.getByLabel('Nama').fill(`Barang Form ${suffix}`);
+        await page.getByLabel('Satuan').selectOption('pcs');
+        await page.getByLabel('Harga jual').fill('2500');
+        await page.getByRole('button', { name: 'Simpan', exact: true }).click();
+        await page.waitForURL(/\/products$/);
+
+        await expect(page.getByLabel('Cari', { exact: true })).toHaveAttribute('data-slot', 'input-group-control');
+        await expect(page.getByLabel('Urutkan')).toBeVisible();
+        await page.getByRole('button', { name: 'Filter lainnya' }).click();
+        const toggle = page.getByRole('button', { name: `Rak ${suffix}`, exact: true });
+        await expect(toggle).toHaveAttribute('data-slot', 'toggle-group-item');
+        await toggle.click();
+        await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+    });
+});
+
 test.describe('Tugas 98: toast dan peringatan koneksi', () => {
     test('pesan berhasil tampil sebagai toast Sonner lalu hilang sendiri', async ({ page }) => {
         await page.goto('/customers/create');

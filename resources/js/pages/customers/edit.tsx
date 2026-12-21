@@ -4,6 +4,7 @@ import AppLayout from '@/layouts/app-layout';
 import { CustomerFormFields, type CustomerFormData } from '@/components/customer-form-fields';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
+import { Field, FieldGroup } from '@/components/ui/field';
 import type { Customer, Option } from '@/types';
 
 // Ubah pelanggan (tugas 05, React sejak tugas 48).
@@ -28,16 +29,20 @@ export default function CustomerEdit({ customer, saleTypes }: { customer: Custom
             {/* Tablet dan laptop (tugas 64): form tidak melebar melebihi 42rem. */}
             <Card className="md:max-w-2xl">
                 <CardContent>
-                    <form onSubmit={submit} className="grid gap-4">
-                        <CustomerFormFields
-                            data={form.data}
-                            setData={form.setData}
-                            errors={form.errors}
-                            saleTypes={saleTypes}
-                        />
-                        <Button type="submit" disabled={form.processing}>
-                            Simpan
-                        </Button>
+                    <form onSubmit={submit}>
+                        <FieldGroup>
+                            <CustomerFormFields
+                                data={form.data}
+                                setData={form.setData}
+                                errors={form.errors}
+                                saleTypes={saleTypes}
+                            />
+                            <Field>
+                                <Button type="submit" disabled={form.processing}>
+                                    Simpan
+                                </Button>
+                            </Field>
+                        </FieldGroup>
                     </form>
                 </CardContent>
             </Card>

@@ -1,12 +1,15 @@
-import { useId, useRef, type ChangeEvent, type KeyboardEvent } from 'react';
+import { useId, type ChangeEvent, type KeyboardEvent } from 'react';
 import { X } from 'lucide-react';
-import { cn } from '@/lib/utils';
+import { Badge } from '@/components/ui/badge';
+import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group';
 
 // Kolom tag berbentuk chip (tugas 33, React sejak tugas 45). Padanan chip-input.js:
 // - Enter atau koma: teks menjadi chip (nama ganda tanpa beda huruf besar/kecil diabaikan).
 // - Memilih saran dari datalist langsung menjadi chip.
-// - Backspace di kolom kosong menghapus chip terakhir. Tombol x menghapus chip itu.
+// - Backspace di kolom kosong menghapus chip terakhir. Mengetuk chip menghapus chip itu.
 // - Teks yang belum menjadi chip disimpan di "draft". Saat form dikirim, pakai withDraft(tags, draft).
+// Sejak tugas 99 disusun dari komponen resmi shadcn (shadcn tidak punya kolom tag): InputGroup, InputGroupAddon
+// di atas kolom berisi chip, dan setiap chip adalah Badge berbentuk tombol (Badge asChild).
 
 const clean = (text: string) => text.replace(/\s+/g, ' ').trim();
 
@@ -44,7 +47,6 @@ export function ChipInput({
     invalid?: boolean;
 }) {
     const listId = useId();
-    const inputRef = useRef<HTMLInputElement>(null);
 
     function handleKeyDown(event: KeyboardEvent<HTMLInputElement>) {
         if (event.key === 'Enter' || event.key === ',') {
@@ -82,53 +84,42 @@ export function ChipInput({
     }
 
     return (
-        <div
-            className={cn(
-                'flex min-h-9 w-full cursor-text flex-wrap items-center gap-1 rounded-md border border-input bg-background px-2 py-1 shadow-xs',
-                'focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/50',
-                invalid && 'border-destructive',
-            )}
-            onClick={(event) => {
-                if (event.target === event.currentTarget) {
-                    inputRef.current?.focus();
-                }
-            }}
-        >
-            {tags.map((tag) => (
-                <span
-                    key={tag.toLowerCase()}
-                    className="inline-flex items-center gap-1 rounded-full bg-secondary px-2 py-0.5 text-sm"
-                    data-chip
-                >
-                    <span>{tag}</span>
-                    <button
-                        type="button"
-                        className="rounded-full p-0.5 hover:bg-muted-foreground/20"
-                        aria-label={`Hapus tag ${tag}`}
-                        onClick={() => onTagsChange(tags.filter((t) => t !== tag))}
-                    >
-                        <X className="size-3" />
-                    </button>
-                </span>
-            ))}
-            <input
-                ref={inputRef}
-                id={id}
-                type="text"
-                list={listId}
-                autoComplete="off"
-                enterKeyHint="enter"
-                placeholder="Ketik lalu Enter"
-                className="min-w-32 flex-1 border-0 bg-transparent p-0 text-base outline-none md:text-sm"
-                value={draft}
-                onKeyDown={handleKeyDown}
-                onChange={handleChange}
-            />
+        <>
+            <InputGroup>
+                {tags.length > 0 && (
+                    <InputGroupAddon align="block-start" className="flex-wrap">
+                        {tags.map((tag) => (
+                            <Badge key={tag.toLowerCase()} variant="secondary" asChild data-chip>
+                                <button
+                                    type="button"
+                                    aria-label={`Hapus tag ${tag}`}
+                                    onClick={() => onTagsChange(tags.filter((t) => t !== tag))}
+                                >
+                                    {tag}
+                                    <X />
+                                </button>
+                            </Badge>
+                        ))}
+                    </InputGroupAddon>
+                )}
+                <InputGroupInput
+                    id={id}
+                    type="text"
+                    list={listId}
+                    autoComplete="off"
+                    enterKeyHint="enter"
+                    placeholder="Ketik lalu Enter"
+                    value={draft}
+                    onKeyDown={handleKeyDown}
+                    onChange={handleChange}
+                    aria-invalid={invalid}
+                />
+            </InputGroup>
             <datalist id={listId}>
                 {options.map((option) => (
                     <option key={option} value={option} />
                 ))}
             </datalist>
-        </div>
+        </>
     );
 }

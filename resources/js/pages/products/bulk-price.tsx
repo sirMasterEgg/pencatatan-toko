@@ -1,5 +1,6 @@
 import { Head, Link, useForm, usePage } from '@inertiajs/react';
 import { useRef, useState, type FormEvent } from 'react';
+import { Search } from 'lucide-react';
 import AppLayout from '@/layouts/app-layout';
 import { Field } from '@/components/field';
 import { RupiahInput } from '@/components/rupiah-input';
@@ -8,8 +9,9 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
+import { FieldGroup, FieldLabel, Field as FieldRoot } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group';
 import { NativeSelect } from '@/components/ui/native-select';
 import { Switch } from '@/components/ui/switch';
 import { rupiah } from '@/lib/format';
@@ -107,36 +109,40 @@ function GroupCard({
                 {/* Tablet dan laptop: daftar barang di kiri, isian perubahan di kanan. */}
                 <div className="md:grid md:grid-cols-[minmax(0,1fr)_16rem] md:items-start md:gap-x-4 xl:grid-cols-[minmax(0,1fr)_19rem] xl:gap-x-6">
                     <div className="mb-3">
-                        <Input
-                            type="search"
-                            className="mb-3"
-                            placeholder="Cari nama atau kode"
-                            aria-label="Cari"
-                            autoComplete="off"
-                            value={search}
-                            onChange={(e) => setSearch(e.target.value)}
-                            // Enter di kolom cari tidak mengirim form pratinjau.
-                            onKeyDown={(e) => {
-                                if (e.key === 'Enter') e.preventDefault();
-                            }}
-                        />
+                        <InputGroup className="mb-3">
+                            <InputGroupInput
+                                type="search"
+                                placeholder="Cari nama atau kode"
+                                aria-label="Cari"
+                                autoComplete="off"
+                                value={search}
+                                onChange={(e) => setSearch(e.target.value)}
+                                // Enter di kolom cari tidak mengirim form pratinjau.
+                                onKeyDown={(e) => {
+                                    if (e.key === 'Enter') e.preventDefault();
+                                }}
+                            />
+                            <InputGroupAddon>
+                                <Search />
+                            </InputGroupAddon>
+                        </InputGroup>
                         <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-                            <div className="flex items-center gap-2">
+                            <FieldRoot orientation="horizontal" className="w-auto">
                                 <Checkbox
                                     id={id('check-all')}
                                     checked={allVisibleChecked ? true : checkedVisible > 0 ? 'indeterminate' : false}
                                     onCheckedChange={toggleVisible}
                                 />
-                                <Label htmlFor={id('check-all')} className="font-semibold">
-                                    Pilih semua ({selectableIds.length})
-                                </Label>
-                            </div>
+                                <FieldLabel htmlFor={id('check-all')}>Pilih semua ({selectableIds.length})</FieldLabel>
+                            </FieldRoot>
                             <Badge data-selected-count>{selected.size} barang dipilih</Badge>
                         </div>
-                        <div className="mb-2 flex items-center gap-2">
+                        <FieldRoot orientation="horizontal" className="mb-2">
                             <Switch id={id('only-selected')} checked={onlySelected} onCheckedChange={setOnlySelected} />
-                            <Label htmlFor={id('only-selected')}>Tampilkan hanya yang dipilih</Label>
-                        </div>
+                            <FieldLabel htmlFor={id('only-selected')} className="font-normal">
+                                Tampilkan hanya yang dipilih
+                            </FieldLabel>
+                        </FieldRoot>
                         <div className="max-h-[60vh] divide-y overflow-y-auto rounded-md border">
                             {products.map((product) => {
                                 const other = takenBy(product.id);
@@ -175,7 +181,7 @@ function GroupCard({
                         )}
                     </div>
 
-                    <div className="grid gap-3">
+                    <FieldGroup>
                         <Field id={id('direction')} label="Arah perubahan" error={error('direction')}>
                             <NativeSelect
                                 id={id('direction')}
@@ -211,7 +217,7 @@ function GroupCard({
                                 onValueChange={(value) => onChange({ cost_amount: value })}
                             />
                         </Field>
-                    </div>
+                    </FieldGroup>
                 </div>
             </CardContent>
         </Card>
@@ -323,29 +329,35 @@ export default function BulkPrice({
                     </Button>
 
                     <Card className="mb-3">
-                        <CardContent className="grid gap-3 md:grid-cols-[minmax(0,1fr)_auto] md:items-end">
-                            <Field id="effective_from" label="Berlaku mulai" error={form.errors.effective_from}>
-                                <Input
-                                    id="effective_from"
-                                    type="datetime-local"
-                                    value={form.data.effective_from}
-                                    onChange={(e) => form.setData('effective_from', e.target.value)}
-                                    required
-                                />
-                            </Field>
-                            <div className="flex items-center gap-2 md:h-9">
-                                <Checkbox
-                                    id="include_customer_prices"
-                                    checked={form.data.include_customer_prices}
-                                    onCheckedChange={(checked) =>
-                                        form.setData('include_customer_prices', checked === true)
-                                    }
-                                />
-                                <Label htmlFor="include_customer_prices">Ubah juga harga pelanggan</Label>
-                            </div>
-                            <Button type="submit" disabled={form.processing} className="md:col-span-2">
-                                Lihat pratinjau
-                            </Button>
+                        <CardContent>
+                            <FieldGroup>
+                                <Field id="effective_from" label="Berlaku mulai" error={form.errors.effective_from}>
+                                    <Input
+                                        id="effective_from"
+                                        type="datetime-local"
+                                        value={form.data.effective_from}
+                                        onChange={(e) => form.setData('effective_from', e.target.value)}
+                                        required
+                                    />
+                                </Field>
+                                <FieldRoot orientation="horizontal">
+                                    <Checkbox
+                                        id="include_customer_prices"
+                                        checked={form.data.include_customer_prices}
+                                        onCheckedChange={(checked) =>
+                                            form.setData('include_customer_prices', checked === true)
+                                        }
+                                    />
+                                    <FieldLabel htmlFor="include_customer_prices" className="font-normal">
+                                        Ubah juga harga pelanggan
+                                    </FieldLabel>
+                                </FieldRoot>
+                                <FieldRoot>
+                                    <Button type="submit" disabled={form.processing}>
+                                        Lihat pratinjau
+                                    </Button>
+                                </FieldRoot>
+                            </FieldGroup>
                         </CardContent>
                     </Card>
                 </form>

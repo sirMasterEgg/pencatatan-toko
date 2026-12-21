@@ -1,10 +1,11 @@
 import { Head, Link, router } from '@inertiajs/react';
 import { useState, type FormEvent } from 'react';
+import { Search } from 'lucide-react';
 import AppLayout from '@/layouts/app-layout';
 import { Pagination } from '@/components/pagination';
 import { ResponsiveList, listRowClass } from '@/components/responsive-list';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group';
 import type { Customer, Paginated } from '@/types';
 
 // Kolom tabel di laptop (tugas 64): nama dan alamat, nomor HP.
@@ -30,13 +31,19 @@ export default function CustomerIndex({ customers, q }: { customers: Paginated<C
                 </Button>
             </div>
 
+            {/* Sejak tugas 99: InputGroup resmi shadcn dengan ikon cari. */}
             <form onSubmit={submit} className="mb-3 md:max-w-md">
-                <Input
-                    value={search}
-                    onChange={(e) => setSearch(e.target.value)}
-                    placeholder="Cari nama atau nomor HP"
-                    aria-label="Cari"
-                />
+                <InputGroup>
+                    <InputGroupInput
+                        value={search}
+                        onChange={(e) => setSearch(e.target.value)}
+                        placeholder="Cari nama atau nomor HP"
+                        aria-label="Cari"
+                    />
+                    <InputGroupAddon>
+                        <Search />
+                    </InputGroupAddon>
+                </InputGroup>
             </form>
 
             {customers.data.length === 0 ? (

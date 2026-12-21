@@ -7,6 +7,7 @@ import { RupiahInput } from '@/components/rupiah-input';
 import { StatusBadge } from '@/components/status-badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
+import { FieldGroup, Field as FieldRoot } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { ProductPicker } from '@/components/product-picker';
@@ -56,46 +57,50 @@ function SpecialPriceForm({ customer, products }: { customer: Customer; products
     }
 
     return (
-        <form onSubmit={submit} className="grid gap-3">
-            <Field id="product_id" label="Barang" error={form.errors.product_id}>
-                <ProductPicker
-                    id="product_id"
-                    products={products.map((product) => ({
-                        key: String(product.id),
-                        name: product.name,
-                        unit: product.unit,
-                        code: product.code,
-                        sell_price: product.sell_price,
-                    }))}
-                    value={form.data.product_id}
-                    onChange={(key) => form.setData('product_id', key)}
-                    invalid={!!form.errors.product_id}
-                />
-            </Field>
-            <Field id="special_sell_price" label="Harga pelanggan" error={form.errors.sell_price}>
-                <RupiahInput
-                    id="special_sell_price"
-                    value={form.data.sell_price}
-                    onValueChange={(value) => form.setData('sell_price', value)}
-                    aria-invalid={!!form.errors.sell_price}
-                    required
-                />
-            </Field>
-            <Field
-                id="special_note"
-                label="Catatan"
-                error={form.errors.note}
-                hint="Jika barang sudah punya harga khusus, harga lama diganti mulai sekarang."
-            >
-                <Input
+        <form onSubmit={submit}>
+            <FieldGroup>
+                <Field id="product_id" label="Barang" error={form.errors.product_id}>
+                    <ProductPicker
+                        id="product_id"
+                        products={products.map((product) => ({
+                            key: String(product.id),
+                            name: product.name,
+                            unit: product.unit,
+                            code: product.code,
+                            sell_price: product.sell_price,
+                        }))}
+                        value={form.data.product_id}
+                        onChange={(key) => form.setData('product_id', key)}
+                        invalid={!!form.errors.product_id}
+                    />
+                </Field>
+                <Field id="special_sell_price" label="Harga pelanggan" error={form.errors.sell_price}>
+                    <RupiahInput
+                        id="special_sell_price"
+                        value={form.data.sell_price}
+                        onValueChange={(value) => form.setData('sell_price', value)}
+                        aria-invalid={!!form.errors.sell_price}
+                        required
+                    />
+                </Field>
+                <Field
                     id="special_note"
-                    value={form.data.note}
-                    onChange={(e) => form.setData('note', e.target.value)}
-                />
-            </Field>
-            <Button type="submit" disabled={form.processing}>
-                Simpan harga khusus
-            </Button>
+                    label="Catatan"
+                    error={form.errors.note}
+                    hint="Jika barang sudah punya harga khusus, harga lama diganti mulai sekarang."
+                >
+                    <Input
+                        id="special_note"
+                        value={form.data.note}
+                        onChange={(e) => form.setData('note', e.target.value)}
+                    />
+                </Field>
+                <FieldRoot>
+                    <Button type="submit" disabled={form.processing}>
+                        Simpan harga khusus
+                    </Button>
+                </FieldRoot>
+            </FieldGroup>
         </form>
     );
 }
@@ -131,7 +136,7 @@ export default function CustomerShow({
             <Head title={customer.display_name} />
             <div className="mb-3 flex flex-wrap items-start justify-between gap-2">
                 <h1 className="min-w-0 text-2xl font-semibold wrap-anywhere">{customer.display_name}</h1>
-                <div className="flex gap-2">
+                <div className="flex flex-wrap gap-2">
                     <Button asChild variant="outline" size="sm">
                         <Link href={`/customers/${customer.id}/edit`}>Ubah</Link>
                     </Button>

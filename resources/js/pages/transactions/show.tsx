@@ -9,6 +9,7 @@ import { StatusBadge } from '@/components/status-badge';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
+import { FieldGroup, Field as FieldRoot } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
 import { quantity, rupiah, thousands } from '@/lib/format';
@@ -26,36 +27,40 @@ function PaymentForm({ transaction, paymentStatuses }: { transaction: Transactio
     }
 
     return (
-        <form onSubmit={submit} className="mb-4 grid gap-2">
-            <Field id="payment_status" label="Status bayar">
-                <NativeSelect
-                    id="payment_status"
-                    value={form.data.payment_status}
-                    onChange={(e) => form.setData('payment_status', e.target.value)}
-                >
-                    {paymentStatuses.map((status) => (
-                        <option key={status.value} value={status.value}>
-                            {status.label}
-                        </option>
-                    ))}
-                </NativeSelect>
-            </Field>
-            <Field
-                id="paid_amount"
-                label="Nominal dibayar"
-                error={form.errors.paid_amount}
-                hint="Wajib diisi jika status bayar Sebagian. Isi total yang sudah dibayar sampai sekarang."
-            >
-                <RupiahInput
+        <form onSubmit={submit} className="mb-6">
+            <FieldGroup>
+                <Field id="payment_status" label="Status bayar">
+                    <NativeSelect
+                        id="payment_status"
+                        value={form.data.payment_status}
+                        onChange={(e) => form.setData('payment_status', e.target.value)}
+                    >
+                        {paymentStatuses.map((status) => (
+                            <option key={status.value} value={status.value}>
+                                {status.label}
+                            </option>
+                        ))}
+                    </NativeSelect>
+                </Field>
+                <Field
                     id="paid_amount"
-                    value={form.data.paid_amount}
-                    onValueChange={(value) => form.setData('paid_amount', value)}
-                    aria-invalid={!!form.errors.paid_amount}
-                />
-            </Field>
-            <Button type="submit" variant="outline" disabled={form.processing}>
-                Simpan status bayar
-            </Button>
+                    label="Nominal dibayar"
+                    error={form.errors.paid_amount}
+                    hint="Wajib diisi jika status bayar Sebagian. Isi total yang sudah dibayar sampai sekarang."
+                >
+                    <RupiahInput
+                        id="paid_amount"
+                        value={form.data.paid_amount}
+                        onValueChange={(value) => form.setData('paid_amount', value)}
+                        aria-invalid={!!form.errors.paid_amount}
+                    />
+                </Field>
+                <FieldRoot>
+                    <Button type="submit" variant="outline" disabled={form.processing}>
+                        Simpan status bayar
+                    </Button>
+                </FieldRoot>
+            </FieldGroup>
         </form>
     );
 }
@@ -72,16 +77,22 @@ function CancelForm({ transaction }: { transaction: TransactionDetail }) {
     }
 
     return (
-        <form onSubmit={submit} className="grid gap-2">
-            <Input
-                value={reason}
-                onChange={(e) => setReason(e.target.value)}
-                placeholder="Alasan pembatalan (opsional)"
-                aria-label="Alasan pembatalan"
-            />
-            <Button type="submit" variant="destructive">
-                Batalkan transaksi
-            </Button>
+        <form onSubmit={submit}>
+            <FieldGroup>
+                <Field id="cancel_reason" label="Alasan pembatalan" hideLabel>
+                    <Input
+                        id="cancel_reason"
+                        value={reason}
+                        onChange={(e) => setReason(e.target.value)}
+                        placeholder="Alasan pembatalan (opsional)"
+                    />
+                </Field>
+                <FieldRoot>
+                    <Button type="submit" variant="destructive">
+                        Batalkan transaksi
+                    </Button>
+                </FieldRoot>
+            </FieldGroup>
         </form>
     );
 }

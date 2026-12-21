@@ -1,5 +1,6 @@
 import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
 import { useState, type FormEvent } from 'react';
+import { Search } from 'lucide-react';
 import AppLayout from '@/layouts/app-layout';
 import { askConfirm } from '@/components/confirm-dialog';
 import { ChipInput, withDraft } from '@/components/chip-input';
@@ -11,11 +12,19 @@ import { RupiahInput } from '@/components/rupiah-input';
 import { TagList } from '@/components/tag-list';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
+import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+import {
+    FieldDescription,
+    FieldGroup,
+    FieldLabel,
+    FieldLegend,
+    Field as FieldRoot,
+    FieldSet,
+} from '@/components/ui/field';
+import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group';
 import { NativeSelect } from '@/components/ui/native-select';
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { quantity, rupiah } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import type { Option, Paginated, ProductRow, SharedProps } from '@/types';
@@ -63,10 +72,6 @@ function FilterForm({
     const set = <K extends keyof Filters>(key: K, value: Filters[K]) =>
         setValues((current) => ({ ...current, [key]: value }));
 
-    function toggleTag(tag: string) {
-        set('tags', values.tags.includes(tag) ? values.tags.filter((t) => t !== tag) : [...values.tags, tag]);
-    }
-
     function submit(event: FormEvent) {
         event.preventDefault();
         // Kolom kosong tidak ikut dikirim, agar URL tetap pendek seperti form GET biasa.
@@ -77,118 +82,134 @@ function FilterForm({
     }
 
     return (
-        <Card className="mb-3 xl:sticky xl:top-16 xl:row-span-4">
+        <Card className="mb-3 xl:sticky xl:top-20 xl:row-span-4">
+            <CardHeader className="hidden xl:grid">
+                <CardTitle>
+                    <h2>Filter</h2>
+                </CardTitle>
+            </CardHeader>
             <CardContent>
-                <form onSubmit={submit} className="grid gap-2">
-                    <h2 className="hidden font-semibold xl:block">Filter</h2>
-                    <Input
-                        value={values.q}
-                        onChange={(e) => set('q', e.target.value)}
-                        placeholder="Cari nama atau kode"
-                        aria-label="Cari"
-                    />
-                    <div className="grid grid-cols-2 gap-2">
-                        <NativeSelect
-                            value={values.status}
-                            onChange={(e) => set('status', e.target.value)}
-                            aria-label="Status"
-                        >
-                            <option value="">Semua</option>
-                            {statuses.map((status) => (
-                                <option key={status.value} value={status.value}>
-                                    {status.label}
-                                </option>
-                            ))}
-                        </NativeSelect>
-                        <NativeSelect
-                            value={values.sort}
-                            onChange={(e) => set('sort', e.target.value)}
-                            aria-label="Urutkan"
-                        >
-                            {sorts.map((sort) => (
-                                <option key={sort.value} value={sort.value}>
-                                    {sort.label}
-                                </option>
-                            ))}
-                        </NativeSelect>
-                    </div>
-
-                    <div id="productFilters" className={cn('grid grid-cols-2 gap-2 xl:grid', !open && 'hidden')}>
-                        <Field id="filter-unit" label="Satuan" className="col-span-1 xl:col-span-2">
-                            <NativeSelect
-                                id="filter-unit"
-                                value={values.unit}
-                                onChange={(e) => set('unit', e.target.value)}
-                            >
-                                <option value="">Semua satuan</option>
-                                {units.map((unit) => (
-                                    <option key={unit} value={unit}>
-                                        {unit}
-                                    </option>
-                                ))}
-                            </NativeSelect>
-                        </Field>
-                        <div className="col-span-2">
-                            <div className="mb-1 text-sm font-medium">
-                                Tag <span className="font-normal text-muted-foreground">(pilih satu atau lebih)</span>
-                            </div>
-                            <div className="flex flex-wrap gap-1">
-                                {tags.length === 0 && (
-                                    <span className="text-sm text-muted-foreground">Belum ada tag.</span>
-                                )}
-                                {tags.map((tag, index) => (
-                                    <span key={tag}>
-                                        <input
-                                            type="checkbox"
-                                            id={`filter-tag-${index}`}
-                                            className="peer sr-only"
-                                            checked={values.tags.includes(tag)}
-                                            onChange={() => toggleTag(tag)}
-                                        />
-                                        <label
-                                            htmlFor={`filter-tag-${index}`}
-                                            className="inline-block cursor-pointer rounded-full border px-3 py-1 text-sm peer-checked:bg-primary peer-checked:text-primary-foreground"
-                                        >
-                                            {tag}
-                                        </label>
-                                    </span>
-                                ))}
-                            </div>
+                {/* Sejak tugas 99: FieldGroup, InputGroup, dan ToggleGroup resmi shadcn. */}
+                <form onSubmit={submit}>
+                    <FieldGroup>
+                        <InputGroup>
+                            <InputGroupInput
+                                value={values.q}
+                                onChange={(e) => set('q', e.target.value)}
+                                placeholder="Cari nama atau kode"
+                                aria-label="Cari"
+                            />
+                            <InputGroupAddon>
+                                <Search />
+                            </InputGroupAddon>
+                        </InputGroup>
+                        <div className="grid grid-cols-2 items-start gap-3">
+                            <Field id="filter-status" label="Status" hideLabel>
+                                <NativeSelect
+                                    id="filter-status"
+                                    value={values.status}
+                                    onChange={(e) => set('status', e.target.value)}
+                                >
+                                    <option value="">Semua</option>
+                                    {statuses.map((status) => (
+                                        <option key={status.value} value={status.value}>
+                                            {status.label}
+                                        </option>
+                                    ))}
+                                </NativeSelect>
+                            </Field>
+                            <Field id="filter-sort" label="Urutkan" hideLabel>
+                                <NativeSelect
+                                    id="filter-sort"
+                                    value={values.sort}
+                                    onChange={(e) => set('sort', e.target.value)}
+                                >
+                                    {sorts.map((sort) => (
+                                        <option key={sort.value} value={sort.value}>
+                                            {sort.label}
+                                        </option>
+                                    ))}
+                                </NativeSelect>
+                            </Field>
                         </div>
-                        <Field id="filter-min-price" label="Harga minimal" error={errors.min_price}>
-                            <RupiahInput
-                                id="filter-min-price"
-                                value={values.min_price}
-                                onValueChange={(v) => set('min_price', v)}
-                            />
-                        </Field>
-                        <Field id="filter-max-price" label="Harga maksimal" error={errors.max_price}>
-                            <RupiahInput
-                                id="filter-max-price"
-                                value={values.max_price}
-                                onValueChange={(v) => set('max_price', v)}
-                            />
-                        </Field>
-                    </div>
 
-                    <div className="flex items-center gap-2">
-                        <Button type="submit" variant="outline">
-                            Cari
-                        </Button>
-                        <Button
-                            type="button"
-                            variant="link"
-                            className="px-0 xl:hidden"
-                            aria-expanded={open}
-                            aria-controls="productFilters"
-                            onClick={() => setOpen(!open)}
-                        >
-                            Filter lainnya
-                        </Button>
-                        <Link href="/products" className="ml-auto text-sm underline">
-                            Reset
-                        </Link>
-                    </div>
+                        <FieldGroup id="productFilters" className={cn(!open && 'hidden xl:flex')}>
+                            <Field id="filter-unit" label="Satuan">
+                                <NativeSelect
+                                    id="filter-unit"
+                                    value={values.unit}
+                                    onChange={(e) => set('unit', e.target.value)}
+                                >
+                                    <option value="">Semua satuan</option>
+                                    {units.map((unit) => (
+                                        <option key={unit} value={unit}>
+                                            {unit}
+                                        </option>
+                                    ))}
+                                </NativeSelect>
+                            </Field>
+                            <FieldSet>
+                                <FieldLegend variant="label">
+                                    Tag{' '}
+                                    <span className="font-normal text-muted-foreground">(pilih satu atau lebih)</span>
+                                </FieldLegend>
+                                {tags.length === 0 ? (
+                                    <FieldDescription>Belum ada tag.</FieldDescription>
+                                ) : (
+                                    <ToggleGroup
+                                        type="multiple"
+                                        variant="outline"
+                                        size="sm"
+                                        spacing={1}
+                                        className="flex-wrap"
+                                        value={values.tags}
+                                        onValueChange={(value) => set('tags', value)}
+                                    >
+                                        {tags.map((tag) => (
+                                            <ToggleGroupItem key={tag} value={tag} className="max-w-full">
+                                                <span className="truncate">{tag}</span>
+                                            </ToggleGroupItem>
+                                        ))}
+                                    </ToggleGroup>
+                                )}
+                            </FieldSet>
+                            <div className="grid grid-cols-2 items-start gap-3">
+                                <Field id="filter-min-price" label="Harga minimal" error={errors.min_price}>
+                                    <RupiahInput
+                                        id="filter-min-price"
+                                        value={values.min_price}
+                                        onValueChange={(v) => set('min_price', v)}
+                                    />
+                                </Field>
+                                <Field id="filter-max-price" label="Harga maksimal" error={errors.max_price}>
+                                    <RupiahInput
+                                        id="filter-max-price"
+                                        value={values.max_price}
+                                        onValueChange={(v) => set('max_price', v)}
+                                    />
+                                </Field>
+                            </div>
+                        </FieldGroup>
+
+                        <FieldRoot orientation="horizontal">
+                            <Button type="submit" variant="outline">
+                                Cari
+                            </Button>
+                            <Button
+                                type="button"
+                                variant="link"
+                                className="xl:hidden"
+                                aria-expanded={open}
+                                aria-controls="productFilters"
+                                onClick={() => setOpen(!open)}
+                            >
+                                Filter lainnya
+                            </Button>
+                            <Button asChild variant="link" className="ml-auto">
+                                <Link href="/products">Reset</Link>
+                            </Button>
+                        </FieldRoot>
+                    </FieldGroup>
                 </form>
             </CardContent>
         </Card>
@@ -253,7 +274,7 @@ export default function ProductIndex(props: Props) {
             <Head title="Barang" />
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                 <h1 className="text-2xl font-semibold">Barang</h1>
-                <div className="flex gap-2">
+                <div className="flex flex-wrap gap-2">
                     <Button asChild variant="outline" size="sm">
                         <Link href="/products/bulk-price">Ubah harga massal</Link>
                     </Button>
@@ -272,107 +293,122 @@ export default function ProductIndex(props: Props) {
                     <>
                         {/* Aksi massal (tugas 42). */}
                         <Card className="mb-3">
+                            <CardHeader>
+                                <CardTitle>
+                                    <h2>Aksi massal</h2>
+                                </CardTitle>
+                                <CardAction className="text-sm text-muted-foreground">
+                                    {selectedCount} barang dipilih
+                                </CardAction>
+                            </CardHeader>
                             <CardContent>
-                                <form onSubmit={submitBulk} className="grid gap-2">
-                                    <div className="flex items-center justify-between">
-                                        <h2 className="font-semibold">Aksi massal</h2>
-                                        <span className="text-sm text-muted-foreground">
-                                            {selectedCount} barang dipilih
-                                        </span>
-                                    </div>
-                                    {bulkError && (
-                                        <Alert variant="destructive">
-                                            <AlertDescription>{bulkError}</AlertDescription>
-                                        </Alert>
-                                    )}
-                                    <div className="flex items-center gap-2">
-                                        <Checkbox
-                                            id="bulk-check-page"
-                                            checked={allPageChecked}
-                                            disabled={filtered}
-                                            onCheckedChange={togglePage}
-                                        />
-                                        <Label htmlFor="bulk-check-page">Pilih semua di halaman ini</Label>
-                                    </div>
-                                    <div className="flex items-center gap-2">
-                                        <Checkbox
-                                            id="bulk-scope-filtered"
-                                            checked={filtered}
-                                            onCheckedChange={(checked) =>
-                                                form.setData('scope', checked === true ? 'filtered' : 'selected')
-                                            }
-                                        />
-                                        <Label htmlFor="bulk-scope-filtered">
-                                            Pilih semua {products.total} barang hasil filter
-                                        </Label>
-                                    </div>
-                                    <div className="grid gap-2 md:grid-cols-3 xl:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
-                                        <Field id="bulk-action" label="Aksi">
-                                            <NativeSelect
-                                                id="bulk-action"
-                                                value={form.data.action}
-                                                onChange={(e) => form.setData('action', e.target.value)}
-                                            >
-                                                <option value="">Pilih aksi</option>
-                                                {bulkActions.map((action) => (
-                                                    <option key={action.value} value={action.value}>
-                                                        {action.label}
-                                                    </option>
-                                                ))}
-                                            </NativeSelect>
-                                        </Field>
-                                        {(form.data.action === 'add_tags' || form.data.action === 'remove_tags') && (
-                                            <Field id="bulk-tag-input" label="Tag" className="md:col-span-2">
-                                                <ChipInput
-                                                    id="bulk-tag-input"
-                                                    tags={form.data.tags}
-                                                    onTagsChange={(value) => form.setData('tags', value)}
-                                                    draft={tagDraft}
-                                                    onDraftChange={setTagDraft}
-                                                    options={tags}
+                                <form onSubmit={submitBulk}>
+                                    <FieldGroup>
+                                        {bulkError && (
+                                            <Alert variant="destructive">
+                                                <AlertDescription>{bulkError}</AlertDescription>
+                                            </Alert>
+                                        )}
+                                        <FieldGroup className="gap-3">
+                                            <FieldRoot orientation="horizontal">
+                                                <Checkbox
+                                                    id="bulk-check-page"
+                                                    checked={allPageChecked}
+                                                    disabled={filtered}
+                                                    onCheckedChange={togglePage}
                                                 />
-                                            </Field>
-                                        )}
-                                        {form.data.action === 'set_status' && (
-                                            <Field id="bulk-status" label="Status baru" className="md:col-span-2">
+                                                <FieldLabel htmlFor="bulk-check-page" className="font-normal">
+                                                    Pilih semua di halaman ini
+                                                </FieldLabel>
+                                            </FieldRoot>
+                                            <FieldRoot orientation="horizontal">
+                                                <Checkbox
+                                                    id="bulk-scope-filtered"
+                                                    checked={filtered}
+                                                    onCheckedChange={(checked) =>
+                                                        form.setData(
+                                                            'scope',
+                                                            checked === true ? 'filtered' : 'selected',
+                                                        )
+                                                    }
+                                                />
+                                                <FieldLabel htmlFor="bulk-scope-filtered" className="font-normal">
+                                                    Pilih semua {products.total} barang hasil filter
+                                                </FieldLabel>
+                                            </FieldRoot>
+                                        </FieldGroup>
+                                        <div className="grid grid-cols-1 items-start gap-3 md:grid-cols-3 xl:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+                                            <Field id="bulk-action" label="Aksi">
                                                 <NativeSelect
-                                                    id="bulk-status"
-                                                    value={form.data.new_status}
-                                                    onChange={(e) => form.setData('new_status', e.target.value)}
+                                                    id="bulk-action"
+                                                    value={form.data.action}
+                                                    onChange={(e) => form.setData('action', e.target.value)}
                                                 >
-                                                    <option value="active">Aktif</option>
-                                                    <option value="inactive">Nonaktif</option>
-                                                </NativeSelect>
-                                            </Field>
-                                        )}
-                                        {form.data.action === 'set_unit' && (
-                                            <Field
-                                                id="bulk-unit"
-                                                label="Satuan baru"
-                                                hint="Barang yang sudah dipakai di transaksi dilewati."
-                                                className="md:col-span-2"
-                                            >
-                                                <NativeSelect
-                                                    id="bulk-unit"
-                                                    value={form.data.new_unit}
-                                                    onChange={(e) => form.setData('new_unit', e.target.value)}
-                                                >
-                                                    {units.map((unit) => (
-                                                        <option key={unit} value={unit}>
-                                                            {unit}
+                                                    <option value="">Pilih aksi</option>
+                                                    {bulkActions.map((action) => (
+                                                        <option key={action.value} value={action.value}>
+                                                            {action.label}
                                                         </option>
                                                     ))}
                                                 </NativeSelect>
                                             </Field>
-                                        )}
-                                    </div>
-                                    <Button
-                                        type="submit"
-                                        className="w-fit"
-                                        disabled={selectedCount === 0 || form.data.action === '' || form.processing}
-                                    >
-                                        Terapkan
-                                    </Button>
+                                            {(form.data.action === 'add_tags' ||
+                                                form.data.action === 'remove_tags') && (
+                                                <Field id="bulk-tag-input" label="Tag" className="md:col-span-2">
+                                                    <ChipInput
+                                                        id="bulk-tag-input"
+                                                        tags={form.data.tags}
+                                                        onTagsChange={(value) => form.setData('tags', value)}
+                                                        draft={tagDraft}
+                                                        onDraftChange={setTagDraft}
+                                                        options={tags}
+                                                    />
+                                                </Field>
+                                            )}
+                                            {form.data.action === 'set_status' && (
+                                                <Field id="bulk-status" label="Status baru" className="md:col-span-2">
+                                                    <NativeSelect
+                                                        id="bulk-status"
+                                                        value={form.data.new_status}
+                                                        onChange={(e) => form.setData('new_status', e.target.value)}
+                                                    >
+                                                        <option value="active">Aktif</option>
+                                                        <option value="inactive">Nonaktif</option>
+                                                    </NativeSelect>
+                                                </Field>
+                                            )}
+                                            {form.data.action === 'set_unit' && (
+                                                <Field
+                                                    id="bulk-unit"
+                                                    label="Satuan baru"
+                                                    hint="Barang yang sudah dipakai di transaksi dilewati."
+                                                    className="md:col-span-2"
+                                                >
+                                                    <NativeSelect
+                                                        id="bulk-unit"
+                                                        value={form.data.new_unit}
+                                                        onChange={(e) => form.setData('new_unit', e.target.value)}
+                                                    >
+                                                        {units.map((unit) => (
+                                                            <option key={unit} value={unit}>
+                                                                {unit}
+                                                            </option>
+                                                        ))}
+                                                    </NativeSelect>
+                                                </Field>
+                                            )}
+                                        </div>
+                                        <FieldRoot orientation="horizontal">
+                                            <Button
+                                                type="submit"
+                                                disabled={
+                                                    selectedCount === 0 || form.data.action === '' || form.processing
+                                                }
+                                            >
+                                                Terapkan
+                                            </Button>
+                                        </FieldRoot>
+                                    </FieldGroup>
                                 </form>
                             </CardContent>
                         </Card>
