@@ -62,6 +62,7 @@ class ProductCompletionController extends Controller
             'tags' => ['nullable', 'array', 'max:10'],
             'tags.*' => ['nullable', 'string', 'max:50'],
             'cost_price' => ['nullable', 'string', 'max:20'],
+            'include_handling_cost' => ['nullable', 'boolean'],
         ], ProductController::TAG_MESSAGES);
 
         $this->completion->saveDraft($product, $data);
@@ -85,6 +86,7 @@ class ProductCompletionController extends Controller
             'tags.*' => ['string', 'max:50'],
             'code' => ['nullable', 'string', 'max:255', Rule::unique('products', 'code')->ignore($product->id)],
             'cost_price' => ['nullable', 'integer', 'min:0', 'max:'.config('shop.max_price')],
+            'include_handling_cost' => ['nullable', 'boolean'],
         ], array_merge(ProductController::TAG_MESSAGES, [
             'tags.required' => 'Isi minimal satu tag.',
             'tags.min' => 'Isi minimal satu tag.',
