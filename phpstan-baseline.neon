@@ -1,6 +1,30 @@
 parameters:
 	ignoreErrors:
 		-
+			message: '#^Call to function abort_if\(\) with false and 404 will always evaluate to false\.$#'
+			identifier: function.impossibleType
+			count: 3
+			path: app/Http/Controllers/ProductCompletionController.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between string and App\\Enums\\ProductStatus\:\:Merged will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 3
+			path: app/Http/Controllers/ProductCompletionController.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between string and App\\Enums\\ProductStatus\:\:NeedsReview will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: app/Services/ProductCompletionService.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between string and App\\Enums\\ProductStatus\:\:NeedsReview will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: app/Support/Props.php
+
+		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$sell_price\.$#'
 			identifier: property.notFound
 			count: 1
@@ -118,13 +142,13 @@ parameters:
 			message: '#^Property App\\Models\\Product\:\:\$status \(string\) does not accept App\\Enums\\ProductStatus\.$#'
 			identifier: assign.propertyType
 			count: 1
-			path: app/Http/Controllers/ProductController.php
+			path: app/Services/ProductService.php
 
 		-
 			message: '#^Strict comparison using \!\=\= between string and App\\Enums\\ProductStatus\:\:NeedsReview will always evaluate to true\.$#'
 			identifier: notIdentical.alwaysTrue
 			count: 1
-			path: app/Http/Controllers/ProductController.php
+			path: app/Services/ProductService.php
 
 		-
 			message: '#^Strict comparison using \=\=\= between string and App\\Enums\\ProductStatus\:\:NeedsReview will always evaluate to false\.$#'

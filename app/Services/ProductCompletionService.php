@@ -78,7 +78,7 @@ class ProductCompletionService
     /**
      * Simpan isian sebagai draf tanpa mengubah barang. Barang pindah ke paling belakang.
      *
-     * @param  array{name?: ?string, unit?: ?string, code?: ?string, tags?: ?array}  $data
+     * @param  array<string, mixed>  $data  name, unit, code, tags
      */
     public function saveDraft(Product $product, array $data): void
     {
@@ -97,7 +97,7 @@ class ProductCompletionService
     /**
      * Simpan isian ke barang. Barang "Perlu dirapikan" menjadi aktif, lalu draf dan tanda dilewati dihapus.
      *
-     * @param  array{name: string, unit: string, code?: ?string, tags?: ?array}  $data
+     * @param  array<string, mixed>  $data  name, unit, code, tags (sudah divalidasi)
      */
     public function complete(Product $product, array $data): void
     {

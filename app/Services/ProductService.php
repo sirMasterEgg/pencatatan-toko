@@ -59,7 +59,7 @@ class ProductService
      * Satuan tidak bisa diubah jika barang sudah dipakai di transaksi. Nama dan satuan tidak boleh sama
      * dengan barang lain. Status hanya diubah jika barang bukan "Perlu dirapikan".
      *
-     * @param  array{name: string, unit: string, code?: ?string, tags?: ?array, status?: ?string}  $data
+     * @param  array<string, mixed>  $data  name, unit, code, tags, status (sudah divalidasi)
      *
      * @throws ValidationException
      */

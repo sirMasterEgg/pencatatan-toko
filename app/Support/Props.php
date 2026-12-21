@@ -138,6 +138,8 @@ class Props
     /**
      * Barang di halaman "Lengkapi data barang". Butuh relasi currentPrice, tags, dan completion sudah dimuat.
      * Jika ada draf, isian form diambil dari draf; nilai asli barang tetap ada di "product".
+     *
+     * @return array<string, mixed>
      */
     public static function productCompletion(Product $product): array
     {

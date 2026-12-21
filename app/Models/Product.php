@@ -45,6 +45,8 @@ class Product extends Model
 
     /**
      * Keadaan di halaman "Lengkapi data barang" (dilewati atau draf), jika ada.
+     *
+     * @return HasOne<ProductCompletion, $this>
      */
     public function completion(): HasOne
     {

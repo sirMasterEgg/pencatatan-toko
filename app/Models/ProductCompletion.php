@@ -5,10 +5,14 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 
 /**
  * Keadaan barang di halaman "Lengkapi data barang": dilewati (skipped_at) atau punya draf isian (draft).
  * Draf belum mengubah barang. Baris dihapus saat barang disimpan.
+ *
+ * @property array{name: string, unit: string, code: string, tags: list<string>}|null $draft
+ * @property Carbon|null $skipped_at
  */
 #[Fillable(['product_id', 'draft', 'skipped_at'])]
 class ProductCompletion extends Model
@@ -26,6 +30,9 @@ class ProductCompletion extends Model
         ];
     }
 
+    /**
+     * @return BelongsTo<Product, $this>
+     */
     public function product(): BelongsTo
     {
         return $this->belongsTo(Product::class);
