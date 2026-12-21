@@ -24,9 +24,10 @@ test.describe('Tugas 03: login', () => {
         await login(page);
         await expect(page.getByRole('heading', { name: 'Beranda', level: 1 })).toBeVisible();
 
+        // Sejak tugas 97 menu ada di menu samping, di HP dibuka dengan "Buka menu".
+        await page.getByRole('button', { name: 'Buka menu' }).click();
         await expect(page.getByRole('link', { name: 'Transaksi', exact: true })).toBeVisible();
         await expect(page.getByRole('link', { name: 'Barang', exact: true })).toBeVisible();
-        await page.getByRole('button', { name: 'Buka menu' }).click();
 
         await page.getByRole('button', { name: 'Keluar' }).click();
         await expect(page).toHaveURL(/\/login$/);

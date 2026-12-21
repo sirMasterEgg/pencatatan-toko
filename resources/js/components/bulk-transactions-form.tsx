@@ -588,7 +588,7 @@ export function BulkTransactionsForm({ catalog, draft }: { catalog: FormCatalog;
 
             {/* Menempel di atas menu bawah HP (tugas 63). Di tablet dan laptop berbentuk kartu.
                 Selama keyboard HP terbuka (tugas 67) diringkas menjadi satu baris tanpa "Simpan draf". */}
-            <div className="sticky bottom-[var(--bottom-nav-h,0px)] z-10 -mx-3 border-t bg-background p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] md:mx-0 md:rounded-xl md:border md:shadow-sm max-md:keyboard:flex max-md:keyboard:items-center max-md:keyboard:gap-3 max-md:keyboard:py-2">
+            <div className="sticky bottom-0 z-10 -mx-4 border-t bg-background p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] md:mx-0 md:rounded-xl md:border md:shadow-sm max-md:keyboard:flex max-md:keyboard:items-center max-md:keyboard:gap-3 max-md:keyboard:py-2">
                 <div className="mb-2 flex items-center justify-between max-md:keyboard:mb-0 max-md:keyboard:flex-1 max-md:keyboard:gap-2">
                     <span>
                         {notaCount(state.rows)} nota, {filledRowCount(state.rows)} baris

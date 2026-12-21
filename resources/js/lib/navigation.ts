@@ -15,11 +15,3 @@ export function backTarget(url: string): string | null {
     // /reports bukan halaman. Laporan harian dibuka dari beranda.
     return parent === '/reports' ? '/' : parent;
 }
-
-// Form transaksi yang tampil layar penuh di HP, tanpa menu bawah (tugas 73):
-// transaksi baru, ubah transaksi atau draf, dan input transaksi terlewat.
-export function isFullScreenForm(url: string): boolean {
-    const path = url.split(/[?#]/)[0].replace(/\/+$/, '');
-
-    return /^\/transactions\/(create|bulk|\d+\/edit)$/.test(path);
-}

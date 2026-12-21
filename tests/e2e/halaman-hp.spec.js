@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { closeMobileMenu } from './helpers.js';
 
 // Tugas 10: semua halaman di layar HP (Pixel 5 = 393px; lalu 375px) tanpa gulir mendatar dan tanpa galat konsol.
 test('semua halaman rapi di lebar 375px', async ({ page }) => {
@@ -70,11 +71,12 @@ test('semua halaman rapi di lebar 375px', async ({ page }) => {
     await page.goto('/');
     const toggler = page.getByRole('button', { name: 'Buka menu' });
     await toggler.click();
-    await expect(page.locator('#mainNav')).toHaveClass(/\bshow\b/);
-    await expect(page.getByRole('link', { name: 'Laporan', exact: true })).toBeVisible();
-    // Sejak tugas 88 lembar ditutup dengan tombol Batal di dalamnya.
-    await page.locator('#mainNav').getByRole('button', { name: 'Batal' }).click();
-    await expect(page.locator('#mainNav')).toHaveCount(0);
+    // Sejak tugas 97 menu samping resmi shadcn: di HP tampil sebagai Sheet, ditutup dengan ketukan di luar.
+    const menu = page.locator('[data-slot="sidebar"][data-mobile="true"]');
+    await expect(menu).toBeVisible();
+    await expect(menu.getByRole('link', { name: 'Laporan', exact: true })).toBeVisible();
+    await closeMobileMenu(page);
+    await expect(menu).toHaveCount(0);
     await expect(page.getByRole('link', { name: 'Laporan', exact: true })).toBeHidden();
 
     // Halaman login (tamu).

@@ -33,6 +33,14 @@ export function rgbOf(locator, property = 'background-color') {
     }, property);
 }
 
+// Tugas 97: tutup menu samping HP (Sidebar resmi, tampil sebagai Sheet) dengan mengetuk di luar menu, seperti di HP.
+// Escape tidak dipakai: fokus bisa berada di tombol bertooltip, dan Escape pertama menutup tooltip itu dulu.
+export async function closeMobileMenu(page) {
+    const { width, height } = page.viewportSize();
+    await page.mouse.click(width - 8, Math.round(height / 2));
+    await page.locator('[data-slot="sidebar"][data-mobile="true"]').waitFor({ state: 'detached' });
+}
+
 // Tugas 95: dua warna [r, g, b] dianggap sama jika setiap kanal berbeda paling banyak 2 (pembulatan oklch ke RGB).
 export function sameColor(actual, expected) {
     return actual.every((value, i) => Math.abs(value - expected[i]) <= 2);

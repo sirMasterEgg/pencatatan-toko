@@ -60,7 +60,7 @@ test('semua halaman React rapi di 375px tanpa galat', async ({ page }) => {
 
     for (const [url, title] of pages) {
         await page.goto(url);
-        await expect(page.locator('#app nav.navbar')).toBeVisible();
+        await expect(page.locator('#app header.navbar')).toBeVisible();
         if (title) {
             await expect(page).toHaveTitle(`${title} - Catatan Toko`);
         }
@@ -79,14 +79,13 @@ test('semua halaman React rapi di 375px tanpa galat', async ({ page }) => {
         ['Transaksi', /\/transactions$/],
         ['Laporan', /\/reports\/daily$/],
     ]) {
-        // Sejak tugas 88 hanya Laporan yang ada di lembar Lainnya; yang lain di menu bawah.
-        if (label === 'Laporan') {
-            await page.getByRole('button', { name: 'Buka menu' }).click();
-        }
-        await page.getByRole('link', { name: label, exact: true }).click();
+        // Sejak tugas 97 semua menu ada di menu samping (Sidebar resmi), di HP dibuka dengan "Buka menu".
+        const menu = page.locator('[data-slot="sidebar"][data-mobile="true"]');
+        await page.getByRole('button', { name: 'Buka menu' }).click();
+        await menu.getByRole('link', { name: label, exact: true }).click();
         await expect(page).toHaveURL(path);
         // Menu tertutup lagi setelah dipilih.
-        await expect(page.locator('#mainNav')).toHaveCount(0);
+        await expect(menu).toHaveCount(0);
     }
     expect(await page.evaluate(() => window.__tetap)).toBe(true);
 

@@ -373,7 +373,7 @@ export function TransactionForm({ catalog, initial }: { catalog: FormCatalog; in
 
             <div className="contents md:sticky md:top-16 md:col-start-2 md:row-start-2 md:block md:max-h-[calc(100svh-5rem)] md:overflow-y-auto">
                 <Card className="order-2 mb-3 md:order-none">
-                    <CardContent className="grid gap-3">
+                    <CardContent className="grid grid-cols-1 gap-3">
                         <h2 className="font-semibold">Data transaksi</h2>
                         <Field
                             id="transactedAt"
@@ -455,7 +455,7 @@ export function TransactionForm({ catalog, initial }: { catalog: FormCatalog; in
                 </Card>
 
                 <Card className="order-4 mb-3 md:order-none">
-                    <CardContent className="grid gap-2">
+                    <CardContent className="grid grid-cols-1 gap-2">
                         <h2 className="font-semibold">Catatan</h2>
                         <Textarea
                             rows={2}
@@ -470,7 +470,7 @@ export function TransactionForm({ catalog, initial }: { catalog: FormCatalog; in
                     lalu "Simpan & transaksi baru" selebar panel di bawahnya. "Simpan draf" ada di atas panel (order-5).
                     Selama keyboard terbuka (tugas 67) "Simpan & transaksi baru" dan "Simpan draf" disembunyikan, jadi panel
                     tinggal satu baris. Tablet dan laptop: semuanya di kolom kanan. */}
-                <div className="sticky bottom-[var(--bottom-nav-h,0px)] z-10 order-6 -mx-3 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 border-t bg-background p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] md:static md:order-none md:mx-0 md:block md:rounded-xl md:border max-md:keyboard:py-2">
+                <div className="sticky bottom-0 z-10 order-6 -mx-4 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 border-t bg-background p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] md:static md:order-none md:mx-0 md:block md:rounded-xl md:border max-md:keyboard:py-2">
                     <div className="min-w-0 md:mb-2 md:flex md:items-center md:justify-between md:gap-2">
                         <span className="block text-xs text-muted-foreground md:text-base md:text-foreground">
                             Total
@@ -509,7 +509,7 @@ export function TransactionForm({ catalog, initial }: { catalog: FormCatalog; in
 
             <div className="order-3 md:order-none md:col-start-1 md:row-start-2">
                 <Card className="mb-3">
-                    <CardContent className="grid gap-2">
+                    <CardContent className="grid grid-cols-1 gap-2">
                         <h2 className="font-semibold">Pelanggan</h2>
                         {state.customerMode === 'none' && (
                             <>
@@ -634,7 +634,7 @@ export function TransactionForm({ catalog, initial }: { catalog: FormCatalog; in
 
                     return (
                         <Card key={row.key} className="mb-3" data-item-row>
-                            <CardContent className="grid gap-2">
+                            <CardContent className="grid grid-cols-1 gap-2">
                                 {row.mode === 'search' ? (
                                     <>
                                         <Input

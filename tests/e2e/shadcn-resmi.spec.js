@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { rgbOf, sameColor } from './helpers.js';
+import { closeMobileMenu, rgbOf, sameColor } from './helpers.js';
 
 // Tugas 95 sampai 102: komponen shadcn resmi apa adanya dan tema tweakcn "Modern Minimal".
 // Proyek e2e memakai Pixel 5 (Android, lebar 393px).
@@ -27,6 +27,72 @@ test.describe('Tugas 95: tema tweakcn Modern Minimal', () => {
             );
         });
         expect(loaded).toBe(true);
+    });
+});
+
+test.describe('Tugas 97: navigasi Sidebar resmi', () => {
+    const mobileMenu = (page) => page.locator('[data-slot="sidebar"][data-mobile="true"]');
+
+    test('HP: menu samping terbuka dari kiri, tertutup dengan ketukan di luar atau setelah memilih', async ({
+        page,
+    }) => {
+        await page.goto('/');
+        await expect(page.getByRole('navigation', { name: 'Menu bawah' })).toHaveCount(0);
+        await expect(mobileMenu(page)).toHaveCount(0);
+
+        await page.getByRole('button', { name: 'Buka menu' }).click();
+        const menu = mobileMenu(page);
+        await expect(menu).toBeVisible();
+        await expect.poll(async () => Math.round((await menu.boundingBox()).x)).toBe(0);
+        await expect(menu.getByRole('link', { name: 'Transaksi baru', exact: true })).toBeVisible();
+        await expect(menu.getByRole('link', { name: 'Input transaksi terlewat' })).toBeVisible();
+        await expect(menu.getByRole('link', { name: 'Ubah harga massal' })).toBeVisible();
+        await expect(menu.getByRole('button', { name: 'Keluar' })).toBeVisible();
+        await closeMobileMenu(page);
+        await expect(menu).toHaveCount(0);
+
+        await page.getByRole('button', { name: 'Buka menu' }).click();
+        await mobileMenu(page).getByRole('link', { name: 'Input transaksi terlewat' }).click();
+        await expect(page).toHaveURL(/\/transactions\/bulk$/);
+        await expect(mobileMenu(page)).toHaveCount(0);
+    });
+
+    test.describe('tablet', () => {
+        test.use({ viewport: { width: 1024, height: 768 } });
+
+        test('menu samping bisa diciutkan menjadi ikon dan tetap ciut di halaman berikutnya', async ({ page }) => {
+            await page.goto('/');
+            const sidebar = page.locator('[data-slot="sidebar-container"]');
+            expect(Math.round((await sidebar.boundingBox()).width)).toBe(256);
+
+            await page.getByRole('button', { name: 'Buka menu' }).click();
+            await expect(page.locator('[data-slot="sidebar"]')).toHaveAttribute('data-collapsible', 'icon');
+            await expect.poll(async () => Math.round((await sidebar.boundingBox()).width)).toBe(48);
+            await expect(page.getByRole('link', { name: 'Ubah harga massal' })).toBeHidden();
+
+            await page.getByRole('navigation', { name: 'Menu samping' }).getByRole('link', { name: 'Barang' }).click();
+            await expect(page).toHaveURL(/\/products$/);
+            await expect(page.locator('[data-slot="sidebar"]')).toHaveAttribute('data-collapsible', 'icon');
+
+            // Dibuka lagi, agar tes lain tidak ikut melihat menu yang ciut.
+            await page.getByRole('button', { name: 'Buka menu' }).click();
+            await expect(page.locator('[data-slot="sidebar"]')).toHaveAttribute('data-state', 'expanded');
+        });
+    });
+
+    test.describe('laptop', () => {
+        test.use({ viewport: { width: 1440, height: 900 }, isMobile: false });
+
+        test('submenu aktif tanpa menandai menu induk', async ({ page }) => {
+            await page.goto('/products/bulk-price');
+            const side = page.getByRole('navigation', { name: 'Menu samping' });
+            await expect(side.getByRole('link', { name: 'Ubah harga massal' })).toHaveAttribute('aria-current', 'page');
+            await expect(side.getByRole('link', { name: 'Barang', exact: true })).not.toHaveAttribute(
+                'aria-current',
+                'page',
+            );
+            await expect(page.getByRole('link', { name: 'Transaksi baru', exact: true }).first()).toBeVisible();
+        });
     });
 });
 

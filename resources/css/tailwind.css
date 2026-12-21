@@ -10,9 +10,6 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* iPhone dan iPad (tugas 66). Hanya untuk letak tombol Catat. Dihapus di tugas 97. */
-@custom-variant ios (&:where([data-platform="ios"] *));
-
 /* Keyboard HP sedang terbuka (tugas 67). Atribut data-keyboard dipasang lib/keyboard.ts. */
 @custom-variant keyboard (&:where([data-keyboard="open"] *));
 

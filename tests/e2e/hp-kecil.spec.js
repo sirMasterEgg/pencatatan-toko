@@ -45,7 +45,6 @@ test.describe('Tugas 87: tema Modern Minimal', () => {
 
         test('gaya sama dengan Android: sudut 6px, judul 24px, kartu bergaris', async ({ page }) => {
             await page.goto('/transactions');
-            await expect(page.locator('html')).toHaveAttribute('data-platform', 'ios');
             const button = page.getByRole('main').getByRole('link', { name: 'Transaksi baru', exact: true });
             // Sejak tugas 96 tombol resmi shadcn: rounded-md (4px).
             expect(await radius(button)).toBe(4);
@@ -70,44 +69,7 @@ test.describe('Tugas 87: tema Modern Minimal', () => {
     });
 });
 
-test.describe('Tugas 88: menu Lainnya memakai Sheet', () => {
-    test('Android: Sheet dari bawah, ditutup dengan Batal atau Escape', async ({ page }) => {
-        await page.goto('/');
-        const sheet = page.locator('#mainNav');
-        await expect(sheet).toHaveCount(0);
-
-        await page.getByRole('button', { name: 'Buka menu' }).click();
-        await expect(page.getByRole('dialog', { name: 'Menu lainnya' })).toBeVisible();
-        await expect(sheet).toHaveClass(/\bshow\b/);
-        await expect(sheet.getByRole('link', { name: 'Laporan', exact: true })).toBeVisible();
-        await expect(sheet.getByRole('link', { name: 'Input transaksi terlewat' })).toBeVisible();
-        await expect(sheet.getByRole('button', { name: 'Keluar' })).toBeVisible();
-        await sheet.getByRole('button', { name: 'Batal' }).click();
-        await expect(sheet).toHaveCount(0);
-
-        await page.getByRole('button', { name: 'Buka menu' }).click();
-        await expect(sheet).toBeVisible();
-        await page.keyboard.press('Escape');
-        await expect(sheet).toHaveCount(0);
-    });
-
-    test.describe('iPhone', () => {
-        test.use(iphone);
-
-        test('menu bawah sama dengan Android: label 12px, menu aktif berlatar biru muda', async ({ page }) => {
-            await page.goto('/');
-            const home = page
-                .getByRole('navigation', { name: 'Menu bawah' })
-                .getByRole('link', { name: 'Beranda', exact: true });
-            await expect(home).toHaveCSS('font-size', '12px');
-            // bg-accent = #e0f2fe.
-            expect(sameColor(await rgbOf(home.locator('span').first()), [224, 242, 254])).toBe(true);
-            await page.getByRole('button', { name: 'Buka menu' }).click();
-            await page.locator('#mainNav').getByRole('button', { name: 'Batal' }).click();
-            await expect(page.locator('#mainNav')).toHaveCount(0);
-        });
-    });
-});
+// Tugas 88 (lembar Lainnya dan menu bawah) diganti Sidebar resmi di tugas 97: lihat shadcn-resmi.spec.js.
 
 test.describe('Tugas 89: dialog konfirmasi', () => {
     test('hapus draf memakai AlertDialog, bukan window.confirm', async ({ page }) => {

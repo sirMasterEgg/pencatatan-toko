@@ -14,7 +14,7 @@ test.describe('Tugas 01: setup proyek', () => {
             await expect(page.getByRole('link', { name: '+ Transaksi baru' })).toBeVisible();
 
             // Sejak tugas 44 beranda adalah halaman React dengan Tailwind (text-2xl = 24px, bukan h1 bawaan 32px).
-            await expect(page.locator('#app nav.navbar')).toBeVisible();
+            await expect(page.locator('#app header.navbar')).toBeVisible();
             const fontSize = await page.evaluate(() => getComputedStyle(document.querySelector('h1')).fontSize);
             expect(fontSize).toBe('24px');
         });
@@ -26,7 +26,7 @@ test.describe('Tugas 01: setup proyek', () => {
         await expect(page.locator('html')).toHaveAttribute('lang', 'id');
         await expect(page.locator('meta[name="viewport"]')).toHaveAttribute('content', /width=device-width/);
         // Tamu: navbar tidak tampil.
-        await expect(page.locator('nav.navbar')).toHaveCount(0);
+        await expect(page.locator('header.navbar')).toHaveCount(0);
         // Tidak ada guliran horizontal di layar HP.
         const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
         expect(overflow).toBe(false);
