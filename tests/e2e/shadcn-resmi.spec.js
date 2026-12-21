@@ -96,6 +96,30 @@ test.describe('Tugas 97: navigasi Sidebar resmi', () => {
     });
 });
 
+test.describe('Tugas 98: toast dan peringatan koneksi', () => {
+    test('pesan berhasil tampil sebagai toast Sonner lalu hilang sendiri', async ({ page }) => {
+        await page.goto('/customers/create');
+        await page.getByLabel('Nama').fill(`Pelanggan Toast ${Date.now()}`);
+        await page.getByRole('button', { name: 'Simpan', exact: true }).click();
+        await page.waitForURL(/\/customers$/);
+        const toast = page.locator('[data-sonner-toast]').first();
+        await expect(toast).toBeVisible();
+        await expect(toast).toHaveAttribute('data-type', 'success');
+        // Bukan Alert di atas halaman lagi.
+        await expect(page.getByRole('main').locator('[data-slot="alert"]')).toHaveCount(0);
+        await expect(toast).toBeHidden({ timeout: 10_000 });
+    });
+
+    test('internet putus: peringatan memakai Alert resmi', async ({ page, context }) => {
+        await page.goto('/');
+        await context.setOffline(true);
+        const banner = page.locator('[data-connection-banner]');
+        await expect(banner).toHaveAttribute('data-slot', 'alert');
+        await expect(banner).toHaveAttribute('data-status', 'warning');
+        await context.setOffline(false);
+    });
+});
+
 test.describe('Tugas 96: komponen resmi dipasang ulang', () => {
     const height = async (locator) => Math.round((await locator.boundingBox()).height);
     const radius = (locator) => locator.evaluate((el) => parseFloat(getComputedStyle(el).borderTopLeftRadius));
@@ -116,7 +140,12 @@ test.describe('Tugas 96: komponen resmi dipasang ulang', () => {
     });
 
     test('lencana status hijau dan kuning dari StatusBadge, kotak centang Radix', async ({ page }) => {
-        await page.goto('/products');
+        await page.goto('/products/create');
+        await page.getByLabel('Nama').fill(`Lencana Status ${Date.now()}`);
+        await page.getByLabel('Satuan').selectOption('pcs');
+        await page.getByLabel('Harga jual').fill('1500');
+        await page.getByRole('button', { name: 'Simpan', exact: true }).click();
+        await page.waitForURL(/\/products$/);
         const badge = page.locator('[data-slot="badge"][data-status]').first();
         await expect(badge).toBeVisible();
         await expect(page.getByRole('checkbox', { name: 'Pilih semua di halaman ini' })).toHaveAttribute(

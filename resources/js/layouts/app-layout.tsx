@@ -16,6 +16,7 @@ import { ConfirmDialog } from '@/components/confirm-dialog';
 import { ConnectionBanner } from '@/components/connection-banner';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
+import { Toaster } from '@/components/ui/sonner';
 import {
     Sidebar,
     SidebarContent,
@@ -182,6 +183,9 @@ export default function AppLayout({ children }: { children: ReactNode }) {
 
     return (
         <SidebarProvider defaultOpen={defaultOpen}>
+            {/* Toast resmi (tugas 98). Dipasang sebelum FlashMessages agar toast pertama tidak terlewat.
+                theme="light": aplikasi belum punya mode gelap. */}
+            <Toaster theme="light" />
             <AppSidebar url={url} appName={appName} />
             <SidebarInset data-app-main>
                 {/* Navbar dan pita koneksi menempel bersama di atas layar (tugas 82). */}
