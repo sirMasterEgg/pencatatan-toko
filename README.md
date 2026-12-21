@@ -2,7 +2,7 @@
 
 Aplikasi pencatatan penjualan untuk satu toko kecil, dipakai pemilik lewat HP. Prinsipnya transaction-first: pemilik langsung mencatat transaksi, dan barang serta harga yang belum ada dibuat di layar transaksi yang sama.
 
-Status: **tahap 1, migrasi ke React, ubah harga massal lanjutan, dan tema Modern Minimal untuk HP kecil selesai**. Riwayat tugas 01 sampai 94 ada di `docs/instruksi/README.md`.
+Status: **tahap 1, migrasi ke React, ubah harga massal lanjutan, dan tema Modern Minimal untuk HP kecil selesai**.
 
 ## Tech stack
 
@@ -114,7 +114,7 @@ Tes e2e berjalan dengan satu worker dan emulasi layar HP, karena semua tes berba
 - **Beberapa perangkat**: HP dan laptop memakai data yang sama di server. Jika transaksi yang sama diubah di dua perangkat, yang disimpan lebih dulu yang berlaku, dan perangkat kedua diminta memuat ulang halaman
 - **Batas angka**: jumlah paling banyak 999.999 dan harga paling banyak Rp999.999.999, agar barcode yang terketik di kolom Jumlah langsung ditolak
 - **Tiga tampilan**: HP memakai menu bawah dengan tombol "Catat" di tengah. Tablet memakai rail ikon di kiri, dengan form transaksi dua kolom yang total dan tombol simpannya selalu terlihat (untuk kasir). Laptop memakai sidebar dengan submenu, daftar berbentuk tabel, dan filter barang di kolom kiri (untuk merapikan barang, harga, dan laporan)
-- **Tema Modern Minimal** (tugas 87 sampai 94): satu gaya untuk Android, iPhone, tablet, dan laptop: biru `#3b82f6` di atas putih, huruf Inter, sudut tipis 6px, kartu bergaris. Lembar "Lainnya" memakai Sheet, konfirmasi memakai dialog (bukan jendela bawaan browser), riwayat harga memakai tabel yang menjadi kartu berlabel di HP, dan hasil cari barang/pelanggan memakai Command. Semua halaman rapi di HP kecil (320px): nama panjang turun baris, angka tidak terpotong, dan panel simpan form transaksi ringkas. Tombol Catat tetap melayang di Android dan ada di navbar iPhone. Di HP, form transaksi dan input transaksi terlewat tampil layar penuh tanpa menu bawah
+- **Tema Modern Minimal**: satu gaya untuk Android, iPhone, tablet, dan laptop: biru `#3b82f6` di atas putih, huruf Inter, sudut tipis 6px, kartu bergaris. Lembar "Lainnya" memakai Sheet, konfirmasi memakai dialog (bukan jendela bawaan browser), riwayat harga memakai tabel yang menjadi kartu berlabel di HP, dan hasil cari barang/pelanggan memakai Command. Semua halaman rapi di HP kecil (320px): nama panjang turun baris, angka tidak terpotong, dan panel simpan form transaksi ringkas. Tombol Catat tetap melayang di Android dan ada di navbar iPhone. Di HP, form transaksi dan input transaksi terlewat tampil layar penuh tanpa menu bawah
 
 ## Belum ada
 
@@ -144,7 +144,7 @@ tests/Feature/         tes PHPUnit per bagian, termasuk FullFlowTest
 tests/Unit/            tes Format dan Phone
 tests/js/              tes Vitest untuk TypeScript
 tests/e2e/             tes Playwright
-docs/instruksi/        file tugas dan aturan proyek
+docs/instruksi/        aturan proyek dan file tugas yang sedang dikerjakan
 ```
 
 Penulisan data transaksi hanya lewat `TransactionService`, dan pembuatan barang serta harga hanya lewat `ProductService`.

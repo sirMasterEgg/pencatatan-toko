@@ -4,8 +4,8 @@ Aplikasi pencatatan penjualan untuk satu toko kecil, dipakai pemilik lewat HP (m
 
 ## Cara kerja di proyek ini
 
-- Pekerjaan dibagi menjadi file tugas bernomor di `docs/instruksi/`. Tugas sampai 94 sudah selesai dan disimpan sebagai riwayat. Kerjakan satu file tugas dalam satu waktu, sesuai urutan.
-- Sebelum mengerjakan tugas, baca `docs/instruksi/00-aturan-umum.md` (aturan, kamus istilah, aturan bisnis, rute) lalu `docs/instruksi/00b-aturan-tampilan.md` (tiga layar, tema, penanda tes). Desain pemilik ada di `docs/instruksi/DESIGN.md`. Jika file tugas lama berbeda dengan dua file aturan itu, file aturan yang berlaku.
+- Pekerjaan dibagi menjadi file tugas bernomor di `docs/instruksi/`. Kerjakan satu file tugas dalam satu waktu, sesuai urutan.
+- Sebelum mengerjakan tugas, baca `docs/instruksi/00-aturan-umum.md` (aturan, kamus istilah, aturan bisnis, rute) lalu `docs/instruksi/00b-aturan-tampilan.md` (tiga layar, tema, penanda tes). Desain pemilik ada di `docs/instruksi/DESIGN.md`. File tugas hanya boleh menyimpang dari dua file aturan itu jika menyebutnya terang-terangan.
 - Kerjakan persis yang tertulis di file tugas. Jangan menambah fitur, paket, tabel, atau kolom.
 - Jika instruksi tidak bisa dijalankan atau saling bertentangan, berhenti dan laporkan. Jangan mengarang jalan keluar.
 - Setelah selesai, jalankan kriteria selesai, lalu tulis laporan sesuai format di `00-aturan-umum.md` bagian 14.

@@ -1,6 +1,6 @@
 # Aturan Umum
 
-Baca file ini sampai habis sebelum mengerjakan file tugas mana pun, lalu baca `00b-aturan-tampilan.md`. Dua file ini menggambarkan aplikasi **seperti adanya sekarang** (setelah tugas 94) dan berlaku untuk semua tugas baru. Jika file tugas lama (01 sampai 94) berbeda dengan dua file ini, dua file ini yang berlaku.
+Baca file ini sampai habis sebelum mengerjakan file tugas mana pun, lalu baca `00b-aturan-tampilan.md`. Dua file ini menggambarkan aplikasi **seperti adanya sekarang** dan berlaku untuk semua tugas. File tugas hanya boleh menyimpang dari dua file ini jika menyebutnya terang-terangan; jika tidak, laporkan pertentangannya.
 
 ## 1. Peran Anda
 
@@ -367,7 +367,7 @@ docs/instruksi/            aturan dan file tugas
 - Logika TypeScript (form, pencarian, harga, batas angka, navigasi, keyboard) diuji dengan Vitest di `tests/js/`. `tests/js/parity.test.ts` dan `tests/Feature/ParityTest.php` memakai `tests/fixtures/parity.json` untuk memastikan aturan browser dan server sama.
 - Tes e2e berjalan di emulasi HP (Pixel 5), satu worker, server sendiri di port 8001 dengan `database/e2e.sqlite`. Pindah halaman lewat Inertia tidak memuat ulang browser, jadi tes menunggu sesuatu yang hanya ada di halaman tujuan (`toHaveURL`, judul `h1`, `toHaveText`) sebelum membaca isi.
 - Internet putus ditiru dengan `context.setOffline(true)`. Aturan tes tampilan ada di `00b-aturan-tampilan.md` bagian 6.
-- Jumlah tes setelah tugas 94: 393 PHPUnit, 82 Vitest, 106 e2e (termasuk project `setup`). `npm run check`: 0 galat, paling banyak 12 peringatan.
+- Jumlah tes saat ini: 393 PHPUnit, 82 Vitest, 106 e2e (termasuk project `setup`). `npm run check`: 0 galat, paling banyak 12 peringatan.
 - Tes lama hanya diubah atau dihapus jika file tugas menyebutnya satu per satu. Jangan melemahkan, melewati (`skip`), atau menghapus tes agar lulus.
 
 ## 13. Cara mengerjakan satu tugas
