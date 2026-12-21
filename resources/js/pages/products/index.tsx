@@ -429,11 +429,14 @@ export default function ProductIndex(props: Props) {
                                     key={product.id}
                                     variant="outline"
                                     size="sm"
-                                    className="items-start"
+                                    // Seluruh kartu bisa diklik: tautan nama dibentangkan menutupi kartu (after:inset-0),
+                                    // kotak centang di atasnya (relative z-10) tetap bisa dicentang sendiri.
+                                    className="relative items-start"
                                     data-product-row
                                 >
                                     <ItemMedia>
                                         <Checkbox
+                                            className="relative z-10"
                                             checked={filtered || form.data.product_ids.includes(product.id)}
                                             disabled={filtered}
                                             onCheckedChange={() => toggleProduct(product.id)}
@@ -442,7 +445,12 @@ export default function ProductIndex(props: Props) {
                                     </ItemMedia>
                                     <ItemContent className="min-w-0">
                                         <ItemTitle className="wrap-anywhere" data-product-name>
-                                            <Link href={`/products/${product.id}`}>{product.name}</Link>
+                                            <Link
+                                                href={`/products/${product.id}`}
+                                                className="after:absolute after:inset-0 after:rounded-md"
+                                            >
+                                                {product.name}
+                                            </Link>
                                         </ItemTitle>
                                         <ItemDescription>
                                             {product.unit}

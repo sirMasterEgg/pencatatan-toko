@@ -165,6 +165,8 @@ class Props
                 'unit' => $draft['unit'] ?? $product->unit,
                 'code' => $draft['code'] ?? ($product->code ?? ''),
                 'tags' => $draft['tags'] ?? $product->tags->pluck('name')->all(),
+                'cost_price' => $draft['cost_price'] ?? Format::thousands($product->currentPrice?->cost_price),
+                'note' => $draft['note'] ?? '',
             ],
         ];
     }

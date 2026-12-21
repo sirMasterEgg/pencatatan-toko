@@ -8,7 +8,10 @@ import { StatusBadge } from '@/components/status-badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from '@/components/ui/empty';
+import { Field } from '@/components/field';
+import { RupiahInput } from '@/components/rupiah-input';
 import { FieldGroup } from '@/components/ui/field';
+import { Input } from '@/components/ui/input';
 import { rupiah } from '@/lib/format';
 import type { Product } from '@/types';
 
@@ -19,7 +22,7 @@ type CompletionProduct = {
     used_in_transactions: boolean;
     is_draft: boolean;
     was_skipped: boolean;
-    form: { name: string; unit: string; code: string; tags: string[] };
+    form: { name: string; unit: string; code: string; tags: string[]; cost_price: string; note: string };
 };
 
 type Counts = { remaining: number; drafts: number; skipped: number };
@@ -86,15 +89,24 @@ function CompletionCard({
         tags: item.form.tags,
         code: item.form.code,
         sell_price: '',
-        cost_price: '',
+        cost_price: item.form.cost_price,
         status: '',
     });
+    const [note, setNote] = useState(item.form.note);
     const [tagDraft, setTagDraft] = useState('');
     const [skipping, setSkipping] = useState(false);
     const busy = form.processing || skipping;
+    const errors: Partial<Record<string, string>> = form.errors;
 
     function payload(data: ProductFormData) {
-        return { name: data.name, unit: data.unit, code: data.code, tags: withDraft(data.tags, tagDraft) };
+        return {
+            name: data.name,
+            unit: data.unit,
+            code: data.code,
+            tags: withDraft(data.tags, tagDraft),
+            cost_price: data.cost_price,
+            note,
+        };
     }
 
     function save(event: FormEvent) {
@@ -149,13 +161,34 @@ function CompletionCard({
                         <ProductFormFields
                             data={form.data}
                             setData={form.setData}
-                            errors={form.errors}
+                            errors={errors}
                             units={units}
                             tagOptions={tagOptions}
                             tagDraft={tagDraft}
                             setTagDraft={setTagDraft}
                             mode="edit"
                         />
+                        <Field
+                            id="cost_price"
+                            label="Harga modal"
+                            error={errors.cost_price}
+                            hint="Jika diubah, riwayat harga bertambah dengan harga jual yang sama."
+                        >
+                            <RupiahInput
+                                id="cost_price"
+                                value={form.data.cost_price}
+                                onValueChange={(value) => form.setData('cost_price', value)}
+                                aria-invalid={!!errors.cost_price}
+                            />
+                        </Field>
+                        <Field id="note" label="Catatan" error={errors.note} hint="Disimpan di riwayat harga.">
+                            <Input
+                                id="note"
+                                value={note}
+                                onChange={(e) => setNote(e.target.value)}
+                                aria-invalid={!!errors.note}
+                            />
+                        </Field>
                     </FieldGroup>
                     {item.used_in_transactions && (
                         <p className="mt-3 text-sm text-muted-foreground">

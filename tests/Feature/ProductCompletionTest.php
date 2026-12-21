@@ -115,6 +115,42 @@ class ProductCompletionTest extends TestCase
         $this->assertSame([], $product->fresh()->tags->pluck('name')->all());
     }
 
+    public function test_cost_price_and_note_add_a_price_row_with_the_same_sell_price(): void
+    {
+        $product = $this->products->create('Pakan', 'kg', 10000, 8000);
+
+        $this->get('/products/complete')->assertInertia(fn (Assert $page) => $page
+            ->where('product.form.cost_price', '8.000')
+            ->where('product.form.note', ''));
+
+        // Draf menyimpan harga modal dan catatan tanpa menambah riwayat harga.
+        $this->put("/products/complete/{$product->id}/draft", ['name' => 'Pakan', 'unit' => 'kg', 'tags' => ['Pakan'], 'cost_price' => '8.500', 'note' => 'naik']);
+        $this->assertSame(1, $product->prices()->count());
+        $this->get('/products/complete')->assertInertia(fn (Assert $page) => $page
+            ->where('product.form.cost_price', '8.500')
+            ->where('product.form.note', 'naik'));
+
+        $this->travel(1)->minutes();
+        $this->put("/products/complete/{$product->id}", ['name' => 'Pakan', 'unit' => 'kg', 'tags' => ['Pakan'], 'cost_price' => '8.500', 'note' => 'naik'])
+            ->assertSessionHasNoErrors();
+
+        $latest = $product->prices()->latest('id')->first();
+        $this->assertSame(2, $product->prices()->count());
+        $this->assertSame(10000, (int) $latest->sell_price);
+        $this->assertSame(8500, (int) $latest->cost_price);
+        $this->assertSame('naik', $latest->note);
+    }
+
+    public function test_unchanged_cost_price_without_note_adds_no_price_row(): void
+    {
+        $product = $this->products->create('Jagung', 'kg', 5000, 4000);
+
+        $this->put("/products/complete/{$product->id}", ['name' => 'Jagung', 'unit' => 'kg', 'tags' => ['Bahan'], 'cost_price' => '4.000', 'note' => ''])
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame(1, $product->prices()->count());
+    }
+
     public function test_merged_products_are_rejected(): void
     {
         $product = $this->products->create('Lama', 'pcs', 1000);
