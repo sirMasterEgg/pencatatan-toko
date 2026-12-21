@@ -4,12 +4,13 @@ Aplikasi pencatatan penjualan untuk satu toko kecil, dipakai pemilik lewat HP. P
 
 ## Cara kerja di proyek ini
 
-- Pekerjaan dibagi menjadi file tugas di `docs/instruksi/`, bernomor `01` sampai `80`. Kerjakan satu file tugas dalam satu waktu, sesuai urutan.
+- Pekerjaan dibagi menjadi file tugas di `docs/instruksi/`, bernomor `01` sampai `86`. Kerjakan satu file tugas dalam satu waktu, sesuai urutan.
 - Sebelum mengerjakan tugas, baca `docs/instruksi/00-aturan-umum.md`. File itu memuat kamus istilah lengkap dan daftar semua rute.
 - Untuk tugas 43 sampai 60 (migrasi ke Inertia + React + TypeScript + Tailwind/shadcn, PWA, dan offline-first), baca juga `docs/instruksi/00b-aturan-react-offline.md`. Jika bertentangan dengan file ini atau `00-aturan-umum.md`, `00b` yang berlaku.
 - Untuk tugas 61 sampai 71 (tiga tampilan: HP, tablet, laptop; panduan Android/iOS dan keyboard), baca juga `docs/instruksi/00c-aturan-tampilan-tiga-layar.md` setelah `00b`. Jika bertentangan, `00c` yang berlaku.
 - Untuk tugas 72 sampai 75 (empat tampilan sesuai desain: warna biru, navigasi terang, gaya iPhone), baca juga `docs/instruksi/00d-aturan-empat-tampilan.md` setelah `00c`. Jika bertentangan, `00d` yang berlaku.
 - Untuk tugas 76 sampai 80 (ubah harga massal lanjutan: harga jual boleh kosong, kelompok, log, batalkan; cari barang di harga pelanggan), baca juga `docs/instruksi/00e-aturan-harga-massal-lanjutan.md` setelah `00d`. Jika bertentangan, `00e` yang berlaku.
+- Untuk tugas 81 sampai 86 (hapus fitur offline), baca `docs/instruksi/00f-aturan-tanpa-offline.md` setelah `00b`. Jika bertentangan dengan file mana pun, termasuk file ini, `00f` yang berlaku. Bagian di file ini yang menyebut database lokal, sinkron, atau mode offline hanya berlaku sampai tugas yang menghapusnya.
 - Kerjakan persis yang tertulis di file tugas. Jangan menambah fitur, paket, tabel, atau kolom.
 - Jika instruksi tidak bisa dijalankan atau saling bertentangan, berhenti dan laporkan. Jangan mengarang jalan keluar.
 - Setelah selesai, jalankan semua perintah di bagian "Kriteria selesai" pada file tugas, lalu tulis laporan sesuai format di bawah.
@@ -93,7 +94,7 @@ Livewire 4:
 ## Aturan bisnis yang tidak boleh dilanggar
 
 1. Setiap item transaksi terhubung ke satu barang. Tidak ada item teks bebas.
-2. Harga adalah riwayat. Perubahan harga menambah baris di `product_prices` atau `customer_prices`. Baris lama tidak pernah diubah atau dihapus. Pengecualian satu-satunya: pembatalan perubahan harga massal yang belum berlaku menghapus baris yang dibuat perubahan itu, lewat `BulkPriceService`, dan mencatatnya di `sync_deletions` (sejak tugas 79).
+2. Harga adalah riwayat. Perubahan harga menambah baris di `product_prices` atau `customer_prices`. Baris lama tidak pernah diubah atau dihapus. Pengecualian satu-satunya: pembatalan perubahan harga massal yang belum berlaku menghapus baris yang dibuat perubahan itu, lewat `BulkPriceService`, dan mencatatnya di `sync_deletions` (sejak tugas 79; tanpa dicatat sejak tugas 85).
 3. Harga yang berlaku adalah baris dengan `effective_from` terbaru yang tidak melewati waktu sekarang (`Product::currentPrice`).
 4. Item transaksi menyimpan salinan `unit_price`, `list_price`, dan `unit`.
 5. Barang dari form transaksi berstatus `needs_review`. Barang dari halaman barang berstatus `active`.
@@ -108,7 +109,7 @@ Livewire 4:
 14. Urutan harga di nota: harga khusus per nota, lalu harga pelanggan, lalu harga umum. `list_price` = salinan harga umum, `customer_price` = salinan harga pelanggan.
 15. Ubah harga massal tidak berlaku mundur dan ditolak seluruhnya jika ada harga di bawah Rp0. Per kelompok minimal salah satu dari perubahan harga jual atau harga modal diisi (tugas 76). Satu barang hanya di satu kelompok, paling banyak 10 kelompok. Satu kali simpan menjadi satu log `bulk_price_changes` (tugas 77 dan 78).
 16. `transactions.paid_amount`: Lunas = total, Belum bayar = 0, Sebagian = isian (lebih dari 0, kurang dari total). Piutang = total dikurangi `paid_amount`. Tidak ada tabel cicilan.
-17. Form transaksi baru memakai waktu otomatis (`$autoTime`): disimpan dengan `now()` saat simpan, kecuali tanggal diubah manual.
+17. Form transaksi baru memakai waktu otomatis (`autoTime`): disimpan dengan `now()` server saat simpan, kecuali tanggal diubah manual.
 18. Input transaksi terlewat (`/transactions/bulk`): `input_source` `bulk`, status `confirmed`, harga acuan pada tanggal transaksi, tanpa barang/pelanggan baru, tanpa menambah riwayat harga. Tiap nota disimpan sendiri: nota salah ditolak utuh, nota lain tetap tersimpan.
 19. Saluran selalu `store` (enum `Channel` hanya `Store`). Tidak ada pilihan saluran di form, filter, atau laporan.
 20. Barang punya 0 sampai 10 tag (maks 50 huruf). Filter tag daftar barang memakai logika ATAU.
@@ -119,23 +120,26 @@ Livewire 4:
 25. Form transaksi dan input transaksi terlewat selalu punya tepat satu baris barang kosong di paling bawah (tanpa tombol "+ Tambah barang"). Baris kosong tidak disimpan.
 26. Input transaksi terlewat punya paling banyak satu draf (`bulk_transaction_drafts`). Draf ini bukan transaksi dan tidak masuk laporan.
 27. Aksi massal barang (tambah/hapus tag, ubah status, tandai sudah diperiksa, ubah satuan) berlaku untuk barang dicentang atau semua hasil filter, tidak untuk barang `merged`, dalam satu `DB::transaction`. Barang yang tidak bisa diubah dilewati dengan alasan. Tidak mengubah nama atau harga.
-28. `products`, `customers`, dan `transactions` punya `uuid` dan `version`. Baris yang dihapus dicatat di `sync_deletions` (sejak tugas 51).
-29. Operasi dari perangkat diproses sekali saja (`sync_operations`), berurutan, masing-masing dalam `DB::transaction` sendiri (sejak tugas 51).
-30. Perubahan dari perangkat membawa `base_version`. Versi berbeda, atau transaksi yang sudah tidak bisa diubah, menjadi konflik: yang pertama sinkron menang, data server tidak berubah (sejak tugas 51).
-31. Perubahan yang ditolak atau kalah konflik disimpan di tabel lokal `problems` dan tampil di "Perlu ditinjau" sampai ditutup (sejak tugas 58).
+28. (Dihapus di tugas 85, kecuali `transactions`, lihat aturan 37 dan 38.) `products`, `customers`, dan `transactions` punya `uuid` dan `version`. Baris yang dihapus dicatat di `sync_deletions` (sejak tugas 51).
+29. (Dihapus di tugas 85.) Operasi dari perangkat diproses sekali saja (`sync_operations`), berurutan, masing-masing dalam `DB::transaction` sendiri (sejak tugas 51).
+30. (Dihapus di tugas 85.) Perubahan dari perangkat membawa `base_version`. Versi berbeda, atau transaksi yang sudah tidak bisa diubah, menjadi konflik: yang pertama sinkron menang, data server tidak berubah (sejak tugas 51).
+31. (Dihapus di tugas 82.) Perubahan yang ditolak atau kalah konflik disimpan di tabel lokal `problems` dan tampil di "Perlu ditinjau" sampai ditutup (sejak tugas 58).
 32. Jumlah per baris paling banyak 999.999 dan harga paling banyak Rp999.999.999 (`config/shop.php`, `lib/limits.ts`). Angkanya sama di server dan perangkat (sejak tugas 68).
-33. Galat tak terduga saat memproses satu operasi sinkron menjadi `rejected` dan masuk "Perlu ditinjau". Operasi lain tetap diproses. Hanya `DeadlockException` yang dibiarkan 500 agar perangkat mengirim ulang (sejak tugas 68).
-34. Barang dan pelanggan yang belum dikenal server (`id` null di perangkat) selalu dikirim lengkap bersama transaksi yang memakainya, atau pembuatannya dikirim lebih dulu (sejak tugas 69).
-35. Operasi yang sudah pernah dikirim (`sent`) tidak diubah lagi. Ubahan berikutnya menjadi operasi susulan. Perangkat tidak boleh bentrok dengan perubahannya sendiri, dan perubahan perangkat lain tetap konflik (sejak tugas 70).
+33. (Dihapus di tugas 85.) Galat tak terduga saat memproses satu operasi sinkron menjadi `rejected` dan masuk "Perlu ditinjau". Operasi lain tetap diproses. Hanya `DeadlockException` yang dibiarkan 500 agar perangkat mengirim ulang (sejak tugas 68).
+34. (Dihapus di tugas 85.) Barang dan pelanggan yang belum dikenal server (`id` null di perangkat) selalu dikirim lengkap bersama transaksi yang memakainya, atau pembuatannya dikirim lebih dulu (sejak tugas 69).
+35. (Dihapus di tugas 85.) Operasi yang sudah pernah dikirim (`sent`) tidak diubah lagi. Ubahan berikutnya menjadi operasi susulan. Perangkat tidak boleh bentrok dengan perubahannya sendiri, dan perubahan perangkat lain tetap konflik (sejak tugas 70).
 36. Perubahan harga massal dibatalkan per barang hanya jika baris harganya masih baris terakhir barang itu. Yang belum berlaku dihapus, yang sudah berlaku dikembalikan dengan baris baru berisi harga lama (sejak tugas 79).
+37. Setiap transaksi punya `uuid` dari browser. Kiriman dengan `uuid` yang sudah ada tidak membuat transaksi baru (sejak tugas 81).
+38. Form ubah transaksi membawa `version`. Versi berbeda: ubahan ditolak, data server tidak berubah (sejak tugas 81).
+39. Form tidak menyimpan isian di browser. Jika internet putus atau server menolak, isian tetap di layar (sejak tugas 83).
 
 ## Sejak tugas 43 (ringkas, lengkapnya di `00b`)
 
 - Halaman React di `resources/js/pages/`, dipanggil `Inertia::render('bagian/nama', ...)`. Props dibentuk di `App\Support\Props`, bukan model Eloquent. Uang dan jumlah ditampilkan dengan `rupiah()` dan `quantity()` dari `resources/js/lib/format.ts`.
 - Halaman React diuji dengan `assertInertia()`. Tes e2e menunggu halaman tujuan (`toHaveURL`, judul, `toHaveText`) karena Inertia tidak memuat ulang browser.
-- Form transaksi, input transaksi terlewat, dan mode offline (`/offline`) menulis ke database lokal Dexie dulu, mencatat operasi dengan `enqueue()` di `db.transaction` yang sama, lalu `syncEngine.syncNow()`. Jangan memanggil `/sync/push` sendiri.
+- (Sampai tugas 82.) Form transaksi, input transaksi terlewat, dan mode offline (`/offline`) menulis ke database lokal Dexie dulu, mencatat operasi dengan `enqueue()` di `db.transaction` yang sama, lalu `syncEngine.syncNow()`. Jangan memanggil `/sync/push` sendiri.
 - Aturan yang ada di perangkat dan server harus sama persis (pencarian, harga berlaku, nomor HP, validasi form). Ubah keduanya bersamaan.
-- `App\Services\SyncService` adalah satu-satunya tempat menerjemahkan operasi sinkron ke service yang sudah ada. Rute JSON hanya `/sync/pull` dan `/sync/push`.
+- (Sampai tugas 84.) `App\Services\SyncService` adalah satu-satunya tempat menerjemahkan operasi sinkron ke service yang sudah ada. Rute JSON hanya `/sync/pull` dan `/sync/push`.
 
 ## Sejak tugas 61 (ringkas, lengkapnya di `00c`)
 
@@ -147,7 +151,7 @@ Livewire 4:
 - Sejak tugas 66: `<html data-platform>` dari `lib/platform.ts`, varian CSS `ios:`. Tombol Catat melayang (Android) atau di navbar (iOS), tombol "Kembali" dari `backTarget()`. Jarak aman layar dengan `env(safe-area-inset-*)`.
 - Sejak tugas 67: `<html data-keyboard="open">` dari `lib/keyboard.ts`, varian CSS `keyboard:`. Jangan menyembunyikan menu bawah hanya karena `:focus`. Kolom dan tombol 44px di HP.
 
-## Sejak tugas 68 (perbaikan sinkron)
+## Sejak tugas 68 (perbaikan sinkron, dihapus di tugas 85)
 
 - Isian transaksi dilengkapi `embedUnsent()` (`lib/unsent.ts`) tepat sebelum `enqueue()`. Jangan mengirim `product_uuid` atau uuid pelanggan yang `id`-nya masih null tanpa itu.
 - Urutan kirim dihitung `sendOrder()`. Jangan mengubah `seq` di antrean.
@@ -166,8 +170,17 @@ Livewire 4:
 
 - Form ubah harga massal dikirim sebagai `groups[i][product_ids|direction|sell_amount|cost_amount]` ditambah `effective_from` dan `include_customer_prices`. `BulkPriceService::preview()`/`apply()` menerima `$groups`.
 - Log di `bulk_price_changes` dan `bulk_price_change_items` (id baris harga dan harga pelanggan yang dibuat disimpan di item). Jangan menambah kolom ke `product_prices` atau `customer_prices`.
-- `sync_deletions` juga berisi `product_prices` dan `customer_prices` (kolom `uuid` = id baris). `applyPull()` menghapus kunci `s:<id>`.
+- (Sampai tugas 84.) `sync_deletions` juga berisi `product_prices` dan `customer_prices` (kolom `uuid` = id baris). `applyPull()` menghapus kunci `s:<id>`.
 - Pilih satu barang dengan kolom cari lewat `components/product-picker.tsx` (`matchProducts()`), bukan dropdown.
+
+## Sejak tugas 81 (ringkas, lengkapnya di `00f`)
+
+- Aplikasi butuh internet. Tidak ada database lokal, antrean, service worker, atau rute JSON. Manifest dan ikon layar utama HP tetap ada.
+- Form transaksi dikirim dengan `router.post`/`router.put` ke `/transactions`, input transaksi terlewat ke `/transactions/bulk`, drafnya ke `/transactions/bulk/draft`.
+- Barang, harga, dan pelanggan untuk form berasal dari `FormCatalogService` (prop `catalog`) dan dicari di browser dengan `lib/catalog.ts`. Barang dan pelanggan dirujuk dengan `id`.
+- Aturan yang ada di browser dan server harus tetap sama persis: pencarian, nomor HP, batas angka, validasi form.
+- Internet putus: `components/connection-banner.tsx` menampilkan pita, halaman tidak berpindah.
+- Jangan menghapus `lib/remove-offline-data.ts`, `transactions.uuid`, atau `transactions.version`.
 
 ## Batas tanggung jawab kelas
 
@@ -184,7 +197,8 @@ Livewire 4:
 | `App\Support\Format` | `number_format` |
 | `App\Support\Parse` | mengubah isian form (jumlah, uang) menjadi angka |
 | `App\Models\Transaction::isEditable()` | aturan kapan transaksi boleh diubah |
-| `App\Services\SyncService` | `/sync/pull` dan `/sync/push`: menerjemahkan uuid, memeriksa `base_version`, mencatat `sync_operations` dan `sync_aliases`, lalu memanggil service lain (sejak tugas 51) |
+| `App\Services\SyncService` | `/sync/pull` dan `/sync/push`: menerjemahkan uuid, memeriksa `base_version`, mencatat `sync_operations` dan `sync_aliases`, lalu memanggil service lain (sejak tugas 51, dihapus di tugas 85) |
+| `App\Services\FormCatalogService` | barang, harga, pelanggan, dan harga pelanggan yang dimuat bersama form (sejak tugas 81) |
 | `App\Support\Props` | bentuk data untuk halaman React (sejak tugas 43) |
 | `App\Livewire\TransactionForm` | keadaan dan tampilan form transaksi. Tidak menyimpan data sendiri. Diganti form React di tugas 55 |
 | `App\Livewire\BulkTransactionForm` | keadaan dan tampilan input transaksi terlewat. Setiap nota disimpan lewat `TransactionService::create(..., 'bulk')`. Draf isian lewat `BulkTransactionDraft`. Diganti form React di tugas 56 |
@@ -234,7 +248,7 @@ Kamus lengkap ada di `docs/instruksi/00-aturan-umum.md`.
 
 ## Di luar lingkup
 
-Jangan membuat hal berikut walaupun terlihat berguna: stok dan pembelian, unggah foto nota, pembacaan chat WhatsApp, antrean review, gabung barang, ekspor, cetak struk, grafik, pendaftaran pengguna, lupa kata sandi, hak akses, API JSON selain `/sync/pull` dan `/sync/push`, menghapus transaksi yang bukan draf, saluran selain Toko, harga terpisah eceran/grosir, Algolia/Scout/Meilisearch/Typesense atau paket pencarian lain.
+Jangan membuat hal berikut walaupun terlihat berguna: stok dan pembelian, unggah foto nota, pembacaan chat WhatsApp, antrean review, gabung barang, ekspor, cetak struk, grafik, pendaftaran pengguna, lupa kata sandi, hak akses, mode offline dan penyimpanan isian di browser (dihapus di tugas 82 sampai 85), API JSON, menghapus transaksi yang bukan draf, saluran selain Toko, harga terpisah eceran/grosir, Algolia/Scout/Meilisearch/Typesense atau paket pencarian lain.
 
 ## Larangan
 
