@@ -22,15 +22,24 @@ class ProductCompletionController extends Controller
 {
     public function __construct(private ProductCompletionService $completion) {}
 
-    public function show(): Response
+    public function show(Request $request): Response
     {
-        $product = $this->completion->next();
+        // ?product=ID: buka barang tertentu (dari daftar draf). Tanpa itu: barang berikutnya di antrean.
+        $id = $request->integer('product');
+        $product = ($id > 0 ? $this->completion->find($id) : null) ?? $this->completion->next();
 
         return Inertia::render('products/complete', [
             'product' => $product ? Props::productCompletion($product) : null,
             'counts' => $this->completion->counts(),
             'units' => config('shop.units'),
             'tagOptions' => Tag::query()->has('products')->orderBy('name')->pluck('name')->all(),
+        ]);
+    }
+
+    public function drafts(): Response
+    {
+        return Inertia::render('products/complete-drafts', [
+            'drafts' => $this->completion->drafts(),
         ]);
     }
 

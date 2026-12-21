@@ -62,17 +62,17 @@ class ProductBulkActionTest extends TestCase
 
     public function test_add_tags_keeps_existing_tags_and_spelling(): void
     {
-        Tag::create(['name' => 'Sembako']);
-        $gula = $this->product('GULA', tags: ['Dapur']);
-        $teh = $this->product('TEH', tags: ['Sembako']);
+        Tag::create(['name' => 'SEMBAKO']);
+        $gula = $this->product('GULA', tags: ['DAPUR']);
+        $teh = $this->product('TEH', tags: ['SEMBAKO']);
         $kopi = $this->product('KOPI');
 
-        $this->bulk(['action' => 'add_tags', 'product_ids' => [$gula->id, $teh->id], 'tags' => ['SEMBAKO', ' Promo ']])
+        $this->bulk(['action' => 'add_tags', 'product_ids' => [$gula->id, $teh->id], 'tags' => ['SEMBAKO', ' PROMO ']])
             ->assertRedirect('/products')
             ->assertSessionHas('success', '2 barang diubah.');
 
-        $this->assertSame(['Dapur', 'Promo', 'Sembako'], $this->tagsOf($gula));
-        $this->assertSame(['Promo', 'Sembako'], $this->tagsOf($teh));
+        $this->assertSame(['DAPUR', 'PROMO', 'SEMBAKO'], $this->tagsOf($gula));
+        $this->assertSame(['PROMO', 'SEMBAKO'], $this->tagsOf($teh));
         $this->assertSame([], $this->tagsOf($kopi));
         $this->assertSame(3, Tag::count());
     }
@@ -82,23 +82,23 @@ class ProductBulkActionTest extends TestCase
         $full = $this->product('PENUH', tags: array_map(fn ($i) => 'T'.$i, range(1, 10)));
         $gula = $this->product('GULA');
 
-        $this->bulk(['action' => 'add_tags', 'product_ids' => [$full->id, $gula->id], 'tags' => ['Baru']])
+        $this->bulk(['action' => 'add_tags', 'product_ids' => [$full->id, $gula->id], 'tags' => ['BARU']])
             ->assertSessionHas('success', '1 barang diubah. 1 barang dilewati: tag akan lebih dari 10 (1).');
 
         $this->assertCount(10, $this->tagsOf($full));
-        $this->assertSame(['Baru'], $this->tagsOf($gula));
+        $this->assertSame(['BARU'], $this->tagsOf($gula));
     }
 
     public function test_remove_tags_ignores_letter_case_and_keeps_other_tags(): void
     {
-        $gula = $this->product('GULA', tags: ['Sembako', 'Promo']);
-        $teh = $this->product('TEH', tags: ['Minuman']);
+        $gula = $this->product('GULA', tags: ['SEMBAKO', 'PROMO']);
+        $teh = $this->product('TEH', tags: ['MINUMAN']);
 
         $this->bulk(['action' => 'remove_tags', 'product_ids' => [$gula->id, $teh->id], 'tags' => ['promo']])
             ->assertSessionHas('success', '1 barang diubah.');
 
-        $this->assertSame(['Sembako'], $this->tagsOf($gula));
-        $this->assertSame(['Minuman'], $this->tagsOf($teh));
+        $this->assertSame(['SEMBAKO'], $this->tagsOf($gula));
+        $this->assertSame(['MINUMAN'], $this->tagsOf($teh));
     }
 
     public function test_set_status_includes_needs_review_products(): void
@@ -153,17 +153,17 @@ class ProductBulkActionTest extends TestCase
     public function test_filtered_scope_changes_every_matching_product_on_all_pages(): void
     {
         foreach (range(1, 25) as $i) {
-            $this->product('SABUN '.$i, tags: ['Kebersihan']);
+            $this->product('SABUN '.$i, tags: ['KEBERSIHAN']);
         }
-        $gula = $this->product('GULA', tags: ['Sembako']);
+        $gula = $this->product('GULA', tags: ['SEMBAKO']);
 
         $this->bulk([
             'action' => 'set_status',
             'new_status' => 'inactive',
             'scope' => 'filtered',
-            'filter_query' => 'tags%5B0%5D=Kebersihan&sort=name_desc',
+            'filter_query' => 'tags%5B0%5D=KEBERSIHAN&sort=name_desc',
             'product_ids' => [$gula->id], // diabaikan jika semua hasil filter dipilih
-        ])->assertRedirect('/products?tags%5B0%5D=Kebersihan&sort=name_desc')
+        ])->assertRedirect('/products?tags%5B0%5D=KEBERSIHAN&sort=name_desc')
             ->assertSessionHas('success', '25 barang diubah.');
 
         $this->assertSame(25, Product::where('status', ProductStatus::Inactive)->count());
@@ -178,12 +178,12 @@ class ProductBulkActionTest extends TestCase
 
         $this->bulk([
             'action' => 'add_tags',
-            'tags' => ['Promo'],
+            'tags' => ['PROMO'],
             'scope' => 'filtered',
             'filter_query' => 'q=sabun&max_price=10.000',
         ])->assertSessionHas('success', '1 barang diubah.');
 
-        $this->assertSame(['Promo'], $this->tagsOf($murah));
+        $this->assertSame(['PROMO'], $this->tagsOf($murah));
         $this->assertSame([], $this->tagsOf($mahal));
         $this->assertSame([], $this->tagsOf($gula));
     }

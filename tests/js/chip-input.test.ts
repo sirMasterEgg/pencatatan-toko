@@ -13,7 +13,7 @@ describe('kolom tag combobox', () => {
 
     it('pilihan pertama tag baru jika tidak ada yang persis sama, lalu tag yang mengandung teks', () => {
         const result = tagSuggestions(options, [], 'pakan');
-        expect(result[0]).toEqual({ value: 'new:pakan', name: 'pakan', isNew: true });
+        expect(result[0]).toEqual({ value: 'new:PAKAN', name: 'PAKAN', isNew: true });
         expect(result.slice(1).map((s) => s.name)).toEqual(['PAKAN BURUNG', 'PAKAN IKAN']);
     });
 
@@ -23,11 +23,12 @@ describe('kolom tag combobox', () => {
     });
 
     it('teks sama dengan chip yang sudah dipilih: tidak ada pilihan tag baru', () => {
-        expect(tagSuggestions(options, ['Sembako'], 'SEMBAKO')).toEqual([]);
+        expect(tagSuggestions(options, ['SEMBAKO'], 'sembako')).toEqual([]);
     });
 
-    it('addTag dan withDraft tetap mengabaikan nama ganda', () => {
-        expect(addTag(['Sembako'], ' sembako ')).toEqual(['Sembako']);
-        expect(withDraft(['A'], 'b, a ,c')).toEqual(['A', 'b', 'c']);
+    it('addTag dan withDraft membuat huruf kapital dan mengabaikan nama ganda', () => {
+        expect(addTag(['SEMBAKO'], ' sembako ')).toEqual(['SEMBAKO']);
+        expect(addTag([], 'bumbu   dapur')).toEqual(['BUMBU DAPUR']);
+        expect(withDraft(['A'], 'b, a ,c')).toEqual(['A', 'B', 'C']);
     });
 });

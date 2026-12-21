@@ -10,18 +10,19 @@ import { Popover, PopoverAnchor, PopoverContent } from '@/components/ui/popover'
 // - Mengetik menampilkan saran tag yang sudah ada di bawah kolom. Tag yang sudah dipilih tidak disarankan lagi.
 // - Pilihan pertama selalu persis yang diketik: tag yang sudah ada dengan ejaan lamanya, atau "Tambah tag baru".
 // - Enter memilih pilihan yang disorot (panah atas/bawah memindah sorotan). Mengetuk saran juga memilihnya.
-// - Koma: teks menjadi chip (nama ganda tanpa beda huruf besar/kecil diabaikan).
+// - Koma: teks menjadi chip. Nama tag selalu huruf kapital; nama ganda diabaikan.
 // - Backspace di kolom kosong menghapus chip terakhir. Mengetuk chip menghapus chip itu.
 // - Teks yang belum menjadi chip disimpan di "draft". Saat form dikirim, pakai withDraft(tags, draft).
 // Chip adalah Badge resmi berbentuk tombol (Badge asChild) di InputGroupAddon di atas kolom.
 
-const clean = (text: string) => text.replace(/\s+/g, ' ').trim();
+// Nama tag selalu huruf kapital, sama dengan ProductService::normalizeTags().
+const clean = (text: string) => text.replace(/\s+/g, ' ').trim().toUpperCase();
 
 /** Tambah satu nama ke daftar chip, kecuali kosong atau sudah ada (tanpa beda huruf besar/kecil). */
 export function addTag(tags: string[], text: string): string[] {
     const name = clean(text);
 
-    if (name === '' || tags.some((tag) => tag.toLowerCase() === name.toLowerCase())) {
+    if (name === '' || tags.some((tag) => tag.toUpperCase() === name)) {
         return tags;
     }
 
@@ -40,25 +41,25 @@ export type TagSuggestion = { value: string; name: string; isNew: boolean };
  * atau tag baru, lalu tag lain yang mengandung teks itu. Tanpa teks: semua tag yang belum dipilih.
  */
 export function tagSuggestions(options: string[], tags: string[], draft: string): TagSuggestion[] {
-    const query = clean(draft).toLowerCase();
-    const chosen = new Set(tags.map((tag) => tag.toLowerCase()));
-    const available = options.filter((option) => !chosen.has(option.toLowerCase()));
+    const query = clean(draft);
+    const chosen = new Set(tags.map((tag) => tag.toUpperCase()));
+    const available = options.filter((option) => !chosen.has(option.toUpperCase()));
 
     if (query === '') {
         return available.map((name) => ({ value: `tag:${name}`, name, isNew: false }));
     }
 
     const result: TagSuggestion[] = [];
-    const exact = available.find((option) => option.toLowerCase() === query);
+    const exact = available.find((option) => option.toUpperCase() === query);
 
     if (exact !== undefined) {
         result.push({ value: `tag:${exact}`, name: exact, isNew: false });
     } else if (!chosen.has(query)) {
-        result.push({ value: `new:${clean(draft)}`, name: clean(draft), isNew: true });
+        result.push({ value: `new:${query}`, name: query, isNew: true });
     }
 
     for (const option of available) {
-        if (option !== exact && option.toLowerCase().includes(query)) {
+        if (option !== exact && option.toUpperCase().includes(query)) {
             result.push({ value: `tag:${option}`, name: option, isNew: false });
         }
     }
@@ -210,6 +211,8 @@ export function ChipInput({
                             aria-controls={showList ? listId : undefined}
                             aria-autocomplete="list"
                             autoComplete="off"
+                            autoCapitalize="characters"
+                            className="uppercase"
                             enterKeyHint="enter"
                             placeholder="Ketik untuk cari atau tambah tag"
                             value={draft}

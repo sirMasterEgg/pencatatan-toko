@@ -18,8 +18,8 @@ class ProductService
     }
 
     /**
-     * Rapikan daftar nama tag: spasi dirapikan, isian kosong dibuang, nama ganda
-     * (tanpa beda huruf besar/kecil) hanya diambil sekali. Urutan isian dipertahankan.
+     * Rapikan daftar nama tag: spasi dirapikan, huruf kapital semua, isian kosong dibuang, nama ganda
+     * hanya diambil sekali. Urutan isian dipertahankan.
      *
      * @return list<string>
      */
@@ -28,10 +28,10 @@ class ProductService
         $result = [];
 
         foreach ($names as $name) {
-            $name = trim(preg_replace('/\s+/u', ' ', (string) $name));
+            $name = mb_strtoupper(trim(preg_replace('/\s+/u', ' ', (string) $name)));
 
             if ($name !== '') {
-                $result[mb_strtolower($name)] ??= $name;
+                $result[$name] ??= $name;
             }
         }
 

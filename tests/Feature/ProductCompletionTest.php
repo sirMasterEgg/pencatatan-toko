@@ -45,7 +45,7 @@ class ProductCompletionTest extends TestCase
             ->where('product.missing', ['Belum ada tag'])
             ->where('product.form.tags', [])
             ->where('counts', ['remaining' => 2, 'drafts' => 0, 'skipped' => 0])
-            ->where('tagOptions', ['Sembako']));
+            ->where('tagOptions', ['SEMBAKO']));
 
         $this->post("/products/complete/{$noTag->id}/skip")->assertRedirect('/products/complete');
         $this->assertNext($review);
@@ -79,7 +79,7 @@ class ProductCompletionTest extends TestCase
         $this->get('/products/complete')->assertInertia(fn (Assert $page) => $page
             ->where('product.product.id', $b->id)
             ->where('product.is_draft', true)
-            ->where('product.form', ['name' => 'B baru', 'unit' => 'kg', 'code' => 'X1', 'tags' => ['Ikan'], 'cost_price' => '']));
+            ->where('product.form', ['name' => 'B baru', 'unit' => 'kg', 'code' => 'X1', 'tags' => ['IKAN'], 'cost_price' => '']));
     }
 
     public function test_save_applies_the_form_marks_reviewed_and_clears_the_draft(): void
@@ -96,7 +96,7 @@ class ProductCompletionTest extends TestCase
         $this->assertSame('kg', $product->unit);
         $this->assertSame('G1', $product->code);
         $this->assertSame(ProductStatus::Active, $product->status);
-        $this->assertSame(['Dapur', 'Sembako'], $product->tags->pluck('name')->all());
+        $this->assertSame(['DAPUR', 'SEMBAKO'], $product->tags->pluck('name')->all());
         $this->assertSame(0, ProductCompletion::count());
         $this->assertNext(null);
     }
@@ -146,6 +146,32 @@ class ProductCompletionTest extends TestCase
             ->assertSessionHasNoErrors();
 
         $this->assertSame(1, $product->prices()->count());
+    }
+
+    public function test_drafts_page_lists_drafts_and_opens_one_directly(): void
+    {
+        $first = $this->products->create('A', 'pcs', 1000);
+        $draft = $this->products->create('B', 'pcs', 1000);
+        $this->put("/products/complete/{$draft->id}/draft", ['name' => 'B baru', 'unit' => 'pcs', 'tags' => ['ikan'], 'cost_price' => '700']);
+
+        $this->get('/products/complete/drafts')->assertOk()->assertInertia(fn (Assert $page) => $page
+            ->component('products/complete-drafts')
+            ->has('drafts', 1)
+            ->where('drafts.0.id', $draft->id)
+            ->where('drafts.0.name', 'B')
+            ->where('drafts.0.draft_name', 'B baru')
+            ->where('drafts.0.tags', ['IKAN'])
+            ->where('drafts.0.cost_price', '700'));
+
+        // Tanpa ?product barang berikutnya di antrean (A), dengan ?product barang draf itu.
+        $this->assertNext($first);
+        $this->get("/products/complete?product={$draft->id}")->assertInertia(fn (Assert $page) => $page
+            ->where('product.product.id', $draft->id)
+            ->where('product.is_draft', true));
+
+        // Barang yang sudah disimpan tidak ada lagi di daftar draf.
+        $this->put("/products/complete/{$draft->id}", ['name' => 'B', 'unit' => 'pcs', 'tags' => ['ikan']]);
+        $this->get('/products/complete/drafts')->assertInertia(fn (Assert $page) => $page->has('drafts', 0));
     }
 
     public function test_merged_products_are_rejected(): void

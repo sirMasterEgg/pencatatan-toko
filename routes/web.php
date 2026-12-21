@@ -57,6 +57,7 @@ Route::middleware('auth')->group(function () {
 
     // Halaman sementara: lengkapi data barang satu per satu.
     Route::get('/products/complete', [ProductCompletionController::class, 'show'])->name('products.complete.show');
+    Route::get('/products/complete/drafts', [ProductCompletionController::class, 'drafts'])->name('products.complete.drafts');
     Route::post('/products/complete/{product}/skip', [ProductCompletionController::class, 'skip'])->name('products.complete.skip');
     Route::put('/products/complete/{product}/draft', [ProductCompletionController::class, 'draft'])->name('products.complete.draft');
     Route::put('/products/complete/{product}', [ProductCompletionController::class, 'update'])->name('products.complete.update');

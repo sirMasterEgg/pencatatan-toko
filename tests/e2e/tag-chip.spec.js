@@ -5,9 +5,10 @@ test('tag chip: banyak tag di form barang dan filter daftar barang', async ({ pa
     const suffix = Date.now();
     const name = `Chip Satu ${suffix}`;
     const other = `Chip Dua ${suffix}`;
-    const sembako = `Sembako ${suffix}`;
-    const minuman = `Minuman ${suffix}`;
-    const dapur = `Dapur ${suffix}`;
+    // Nama tag selalu disimpan dan ditampilkan huruf kapital.
+    const sembako = `SEMBAKO ${suffix}`;
+    const minuman = `MINUMAN ${suffix}`;
+    const dapur = `DAPUR ${suffix}`;
 
     await page.goto('/products/create');
     await page.getByLabel('Nama').fill(name);
@@ -22,7 +23,7 @@ test('tag chip: banyak tag di form barang dan filter daftar barang', async ({ pa
     await chipText.press('Enter');
 
     // Nama ganda tidak menambah chip.
-    await chipText.fill(sembako.toUpperCase());
+    await chipText.fill(sembako.toLowerCase());
     await chipText.press('Enter');
     await expect(page.locator('[data-chip]')).toHaveCount(3);
 

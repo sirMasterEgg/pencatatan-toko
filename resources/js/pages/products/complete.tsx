@@ -50,6 +50,9 @@ export default function ProductComplete({
                         Sisa {counts.remaining} barang · {counts.drafts} draf · {counts.skipped} dilewati
                     </p>
                 </div>
+                <Button asChild variant="outline" size="sm">
+                    <Link href="/products/complete/drafts">Lihat draf ({counts.drafts})</Link>
+                </Button>
             </div>
 
             {product === null ? (
