@@ -10,7 +10,6 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Command, CommandGroup, CommandItem, CommandList } from '@/components/ui/command';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { NativeSelect } from '@/components/ui/native-select';
 import {
     addNota,
@@ -36,7 +35,6 @@ import {
 import { applyResult, checkNotas, referencePrice, refreshPrices, type BulkResult } from '@/lib/bulk-save';
 import { customerDisplayName, searchCustomers, searchProducts, type ProductOption } from '@/lib/catalog';
 import { rupiah, thousands } from '@/lib/format';
-import { cn } from '@/lib/utils';
 import type { CatalogCustomer, FormCatalog, SharedProps } from '@/types';
 
 /** Draf dari server (tugas 39 dan 84). saved_at sudah berupa teks "dd/mm/yyyy hh:mm". */
@@ -329,7 +327,6 @@ export function BulkTransactionsForm({ catalog, draft }: { catalog: FormCatalog;
                 const header = headers.has(i);
                 const searched = productResults[row.key];
                 const searchReady = searched?.term === row.product_search;
-                const invalid = (field: string) => (fieldError(row, field) ? 'border-destructive' : '');
 
                 return (
                     <div
@@ -343,7 +340,7 @@ export function BulkTransactionsForm({ catalog, draft }: { catalog: FormCatalog;
                                 aria-label={`Nota baris ${n}`}
                                 inputMode="numeric"
                                 autoComplete="off"
-                                className={invalid('nota')}
+                                aria-invalid={!!fieldError(row, 'nota')}
                                 value={row.nota}
                                 onChange={(e) => updateRows(({ rows }) => changeNota(rows, i, e.target.value))}
                                 onBlur={() => updateRows(({ rows }) => rows, true)}
@@ -370,7 +367,7 @@ export function BulkTransactionsForm({ catalog, draft }: { catalog: FormCatalog;
                                         type="date"
                                         aria-label={`Tanggal baris ${n}`}
                                         max={today}
-                                        className={invalid('date')}
+                                        aria-invalid={!!fieldError(row, 'date')}
                                         value={row.date}
                                         onChange={(e) => setRow(i, { date: e.target.value }, true)}
                                     />
@@ -410,7 +407,7 @@ export function BulkTransactionsForm({ catalog, draft }: { catalog: FormCatalog;
                                                 aria-label={`Pelanggan baris ${n}`}
                                                 placeholder="Pembeli umum"
                                                 autoComplete="off"
-                                                className={invalid('customer_search')}
+                                                aria-invalid={!!fieldError(row, 'customer_search')}
                                                 value={row.customer_search}
                                                 onChange={(e) => setRow(i, { customer_search: e.target.value })}
                                             />
@@ -523,7 +520,7 @@ export function BulkTransactionsForm({ catalog, draft }: { catalog: FormCatalog;
                                         aria-label={`Barang baris ${n}`}
                                         placeholder="Ketik nama barang"
                                         autoComplete="off"
-                                        className={invalid('product_search')}
+                                        aria-invalid={!!fieldError(row, 'product_search')}
                                         value={row.product_search}
                                         onChange={(e) => typeProduct(i, e.target.value)}
                                     />
@@ -548,7 +545,7 @@ export function BulkTransactionsForm({ catalog, draft }: { catalog: FormCatalog;
                                 defaultValue="1"
                                 inputMode={config.decimal_units.includes(row.unit) ? 'decimal' : 'numeric'}
                                 autoComplete="off"
-                                className={invalid('quantity')}
+                                aria-invalid={!!fieldError(row, 'quantity')}
                                 value={row.quantity}
                                 onValueChange={(value) => setRow(i, { quantity: value })}
                             />
@@ -561,7 +558,7 @@ export function BulkTransactionsForm({ catalog, draft }: { catalog: FormCatalog;
                             <span className="text-xs text-muted-foreground lg:hidden">Harga satuan</span>
                             <RupiahInput
                                 aria-label={`Harga baris ${n}`}
-                                className={invalid('unit_price')}
+                                aria-invalid={!!fieldError(row, 'unit_price')}
                                 value={row.unit_price}
                                 onValueChange={(value) => setRow(i, { unit_price: value })}
                             />

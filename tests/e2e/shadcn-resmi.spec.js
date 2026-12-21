@@ -96,6 +96,31 @@ test.describe('Tugas 97: navigasi Sidebar resmi', () => {
     });
 });
 
+test.describe('Tugas 102: form transaksi memakai komponen resmi', () => {
+    test('cari pelanggan berupa InputGroup, pilihan harga berupa RadioGroup', async ({ page }) => {
+        const name = `Radio Harga ${Date.now()}`;
+        await page.goto('/products/create');
+        await page.getByLabel('Nama').fill(name);
+        await page.getByLabel('Satuan').selectOption('pcs');
+        await page.getByLabel('Harga jual').fill('4000');
+        await page.getByRole('button', { name: 'Simpan', exact: true }).click();
+        await page.waitForURL(/\/products$/);
+
+        await page.goto('/transactions/create');
+        await expect(page.getByRole('heading', { name: 'Data transaksi', level: 2 })).toBeVisible();
+        await expect(page.getByLabel('Cari pelanggan')).toHaveAttribute('data-slot', 'input-group-control');
+
+        await page.getByPlaceholder('Ketik nama barang').fill(name);
+        await page.getByRole('option', { name: new RegExp(name, 'i') }).click();
+        await page.getByLabel('Harga satuan').fill('4500');
+        const newPrice = page.getByRole('radio', { name: 'Jadikan harga baru' });
+        await expect(newPrice).toHaveAttribute('data-slot', 'radio-group-item');
+        await newPrice.check();
+        await expect(newPrice).toBeChecked();
+        await expect(page.getByRole('radio', { name: 'Hanya nota ini' })).not.toBeChecked();
+    });
+});
+
 test.describe('Tugas 101: Table resmi di HP kecil', () => {
     test.use({ viewport: { width: 320, height: 568 } });
 
