@@ -7,13 +7,13 @@ import { ChipInput, withDraft } from '@/components/chip-input';
 import { Field } from '@/components/field';
 import { Pagination } from '@/components/pagination';
 import { ProductStatusBadge } from '@/components/product-status-badge';
-import { ResponsiveList, listRowClass } from '@/components/responsive-list';
 import { RupiahInput } from '@/components/rupiah-input';
 import { TagList } from '@/components/tag-list';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
+import { Empty, EmptyHeader, EmptyTitle } from '@/components/ui/empty';
 import {
     FieldDescription,
     FieldGroup,
@@ -23,6 +23,7 @@ import {
     FieldSet,
 } from '@/components/ui/field';
 import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group';
+import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemMedia, ItemTitle } from '@/components/ui/item';
 import { NativeSelect } from '@/components/ui/native-select';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { quantity, rupiah } from '@/lib/format';
@@ -50,9 +51,6 @@ type Props = {
     bulkActions: Option[];
     filtersOpen: boolean;
 };
-
-// Kolom tabel di laptop (tugas 64): centang, nama, satuan, harga, tag, status.
-const COLUMNS = 'xl:grid-cols-[1.5rem_minmax(0,2fr)_5rem_7.5rem_minmax(0,1.5fr)_8rem]';
 
 // Kunci galat aksi massal, ditampilkan satu yang pertama (tugas 42).
 const BULK_ERROR_KEYS = ['action', 'scope', 'product_ids', 'tags', 'new_status', 'new_unit'];
@@ -288,7 +286,11 @@ export default function ProductIndex(props: Props) {
                 <FilterForm key={filterQuery} {...props} />
 
                 {products.data.length === 0 ? (
-                    <p className="text-muted-foreground">Belum ada barang.</p>
+                    <Empty className="border">
+                        <EmptyHeader>
+                            <EmptyTitle>Belum ada barang.</EmptyTitle>
+                        </EmptyHeader>
+                    </Empty>
                 ) : (
                     <>
                         {/* Aksi massal (tugas 42). */}
@@ -413,73 +415,45 @@ export default function ProductIndex(props: Props) {
                             </CardContent>
                         </Card>
 
-                        <ResponsiveList
-                            columns={COLUMNS}
-                            header={
-                                <>
-                                    <span />
-                                    <span>Nama</span>
-                                    <span>Satuan</span>
-                                    <span className="text-right">Harga jual</span>
-                                    <span>Tag</span>
-                                    <span>Status</span>
-                                </>
-                            }
-                        >
+                        {/* Sejak tugas 100: ItemGroup dan Item resmi shadcn di semua ukuran layar (dua kolom di tablet). */}
+                        <ItemGroup className="gap-2 md:grid md:grid-cols-2 xl:grid-cols-1">
                             {products.data.map((product) => (
-                                <div
+                                <Item
                                     key={product.id}
-                                    className={listRowClass(COLUMNS, 'flex items-start gap-2')}
+                                    variant="outline"
+                                    size="sm"
+                                    className="items-start"
                                     data-product-row
                                 >
-                                    <Checkbox
-                                        className="mt-1 xl:mt-0"
-                                        checked={filtered || form.data.product_ids.includes(product.id)}
-                                        disabled={filtered}
-                                        onCheckedChange={() => toggleProduct(product.id)}
-                                        aria-label={`Pilih ${product.name}`}
-                                    />
-                                    <Link
-                                        href={`/products/${product.id}`}
-                                        className="flex min-w-0 flex-1 items-start justify-between gap-2 xl:contents"
-                                    >
-                                        <div className="min-w-0 wrap-anywhere xl:contents">
-                                            <div
-                                                className="font-semibold xl:col-start-2 xl:row-start-1"
-                                                data-product-name
-                                            >
-                                                {product.name}
-                                            </div>
-                                            <small className="text-muted-foreground xl:col-start-3 xl:row-start-1 xl:text-sm">
-                                                {product.unit}
-                                                {filters.sort === 'best_selling' && (
-                                                    <> · Terjual {quantity(product.sold_quantity)}</>
-                                                )}
-                                            </small>
-                                            <div
-                                                className={cn(
-                                                    'xl:col-start-5 xl:row-start-1',
-                                                    product.tags.length > 0 ? 'mt-1 xl:mt-0' : 'hidden xl:block',
-                                                )}
-                                            >
-                                                {product.tags.length > 0 && <TagList tags={product.tags} />}
-                                            </div>
-                                        </div>
-                                        <div className="shrink-0 text-right xl:contents">
-                                            <div className="xl:col-start-4 xl:row-start-1 xl:font-semibold">
-                                                {product.sell_price === null ? '-' : rupiah(product.sell_price)}
-                                            </div>
-                                            <div className="xl:col-start-6 xl:row-start-1 xl:text-left">
-                                                <ProductStatusBadge
-                                                    status={product.status}
-                                                    label={product.status_label}
-                                                />
-                                            </div>
-                                        </div>
-                                    </Link>
-                                </div>
+                                    <ItemMedia>
+                                        <Checkbox
+                                            checked={filtered || form.data.product_ids.includes(product.id)}
+                                            disabled={filtered}
+                                            onCheckedChange={() => toggleProduct(product.id)}
+                                            aria-label={`Pilih ${product.name}`}
+                                        />
+                                    </ItemMedia>
+                                    <ItemContent className="min-w-0">
+                                        <ItemTitle className="wrap-anywhere" data-product-name>
+                                            <Link href={`/products/${product.id}`}>{product.name}</Link>
+                                        </ItemTitle>
+                                        <ItemDescription>
+                                            {product.unit}
+                                            {filters.sort === 'best_selling' && (
+                                                <> · Terjual {quantity(product.sold_quantity)}</>
+                                            )}
+                                        </ItemDescription>
+                                        {product.tags.length > 0 && <TagList tags={product.tags} />}
+                                    </ItemContent>
+                                    <ItemActions className="flex-col items-end gap-1">
+                                        <span className="text-sm font-semibold whitespace-nowrap">
+                                            {product.sell_price === null ? '-' : rupiah(product.sell_price)}
+                                        </span>
+                                        <ProductStatusBadge status={product.status} label={product.status_label} />
+                                    </ItemActions>
+                                </Item>
                             ))}
-                        </ResponsiveList>
+                        </ItemGroup>
                         <Pagination
                             currentPage={products.current_page}
                             lastPage={products.last_page}

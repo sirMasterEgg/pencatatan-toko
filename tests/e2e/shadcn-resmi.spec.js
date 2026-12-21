@@ -96,6 +96,30 @@ test.describe('Tugas 97: navigasi Sidebar resmi', () => {
     });
 });
 
+test.describe('Tugas 100: daftar memakai Item, Empty, dan Pagination resmi', () => {
+    test('daftar pelanggan dan barang berupa Item, hasil kosong berupa Empty', async ({ page }) => {
+        const suffix = Date.now();
+        await page.goto('/customers/create');
+        await page.getByLabel('Nama').fill(`Pelanggan Item ${suffix}`);
+        await page.getByRole('button', { name: 'Simpan', exact: true }).click();
+        await page.waitForURL(/\/customers$/);
+
+        await page.goto(`/customers?q=${suffix}`);
+        const row = page.locator('[data-customer-row]');
+        await expect(row).toHaveCount(1);
+        await expect(row).toHaveAttribute('data-slot', 'item');
+        await row.click();
+        await expect(page).toHaveURL(/\/customers\/\d+$/);
+
+        await page.goto(`/customers?q=TidakAdaPelanggan${suffix}`);
+        await expect(page.locator('[data-slot="empty"]')).toContainText('Belum ada pelanggan.');
+
+        await page.goto('/');
+        // Ringkasan laporan: satu Card berisi empat angka.
+        await expect(page.locator('[data-slot="card"]').filter({ hasText: 'Rata-rata nota' })).toHaveCount(1);
+    });
+});
+
 test.describe('Tugas 99: form memakai FieldGroup, InputGroup, dan ToggleGroup', () => {
     test('form barang, kolom tag, dan filter tag memakai komponen resmi', async ({ page }) => {
         const suffix = Date.now();

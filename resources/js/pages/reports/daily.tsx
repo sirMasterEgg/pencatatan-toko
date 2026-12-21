@@ -7,7 +7,7 @@ import { TransactionList } from '@/components/transaction-list';
 import { StatusAlert } from '@/components/status-alert';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { quantity, rupiah } from '@/lib/format';
@@ -130,10 +130,14 @@ export default function DailyReportPage({ report, outstanding, previousDate, nex
                 </div>
 
                 <Card className="mb-3 md:col-start-1 md:row-start-1">
+                    <CardHeader>
+                        <CardTitle>
+                            <h2>Transaksi</h2>
+                        </CardTitle>
+                    </CardHeader>
                     <CardContent>
-                        <h2 className="mb-2 font-semibold">Transaksi</h2>
                         {report.transactions.length === 0 ? (
-                            <p className="text-muted-foreground">Belum ada transaksi pada tanggal ini.</p>
+                            <p className="text-sm text-muted-foreground">Belum ada transaksi pada tanggal ini.</p>
                         ) : (
                             <TransactionList transactions={report.transactions} />
                         )}

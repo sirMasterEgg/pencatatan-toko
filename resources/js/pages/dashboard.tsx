@@ -6,7 +6,7 @@ import { TransactionList } from '@/components/transaction-list';
 import { StatusAlert } from '@/components/status-alert';
 import { AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import type { DailyReport, Outstanding } from '@/types';
 
 type Props = {
@@ -55,10 +55,14 @@ export default function Dashboard({ report, outstanding, needsReviewCount }: Pro
 
                 <div className="md:col-start-1">
                     <Card className="mb-3">
+                        <CardHeader>
+                            <CardTitle>
+                                <h2>Transaksi terakhir hari ini</h2>
+                            </CardTitle>
+                        </CardHeader>
                         <CardContent>
-                            <h2 className="mb-2 font-semibold">Transaksi terakhir hari ini</h2>
                             {report.transactions.length === 0 ? (
-                                <p className="text-muted-foreground">Belum ada transaksi.</p>
+                                <p className="text-sm text-muted-foreground">Belum ada transaksi.</p>
                             ) : (
                                 <TransactionList transactions={report.transactions.slice(0, 5)} />
                             )}
