@@ -79,7 +79,7 @@ class ProductCompletionTest extends TestCase
         $this->get('/products/complete')->assertInertia(fn (Assert $page) => $page
             ->where('product.product.id', $b->id)
             ->where('product.is_draft', true)
-            ->where('product.form', ['name' => 'B baru', 'unit' => 'kg', 'code' => 'X1', 'tags' => ['Ikan']]));
+            ->where('product.form', ['name' => 'B baru', 'unit' => 'kg', 'code' => 'X1', 'tags' => ['Ikan'], 'cost_price' => '']));
     }
 
     public function test_save_applies_the_form_marks_reviewed_and_clears_the_draft(): void
