@@ -29,6 +29,7 @@ export function ProductFormFields({
     setTagDraft,
     mode,
     showStatus = false,
+    showHandlingCost = false,
 }: {
     data: ProductFormData;
     setData: <K extends keyof ProductFormData>(key: K, value: ProductFormData[K]) => void;
@@ -39,6 +40,7 @@ export function ProductFormFields({
     setTagDraft: (draft: string) => void;
     mode: 'create' | 'edit';
     showStatus?: boolean;
+    showHandlingCost?: boolean;
 }) {
     const tagError = errors.tags ?? Object.entries(errors).find(([key]) => key.startsWith('tags.'))?.[1];
 
@@ -71,7 +73,7 @@ export function ProductFormFields({
                 id="tag-input"
                 label="Tag"
                 error={tagError}
-                hint="Bisa lebih dari satu. Tekan Enter atau koma setelah mengetik satu tag."
+                hint="Bisa lebih dari satu. Ketik lalu pilih saran, atau tekan Enter untuk menambah tag baru."
             >
                 <ChipInput
                     id="tag-input"
@@ -112,20 +114,22 @@ export function ProductFormFields({
                     </Field>
                 </>
             )}
-            <FieldRoot orientation="horizontal">
-                <Switch
-                    id="include_handling_cost"
-                    checked={data.include_handling_cost}
-                    onCheckedChange={(checked) => setData('include_handling_cost', checked)}
-                />
-                <FieldContent>
-                    <FieldLabel htmlFor="include_handling_cost">Tambahkan ongkos bongkar + kendaraan</FieldLabel>
-                    <FieldDescription>
-                        Harga modal ditambah ongkos dari halaman Ongkos bongkar &amp; kendaraan, jadi harga modal tidak
-                        perlu ditambah ongkir lagi.
-                    </FieldDescription>
-                </FieldContent>
-            </FieldRoot>
+            {showHandlingCost && (
+                <FieldRoot orientation="horizontal">
+                    <Switch
+                        id="include_handling_cost"
+                        checked={data.include_handling_cost}
+                        onCheckedChange={(checked) => setData('include_handling_cost', checked)}
+                    />
+                    <FieldContent>
+                        <FieldLabel htmlFor="include_handling_cost">Tambahkan ongkos bongkar + kendaraan</FieldLabel>
+                        <FieldDescription>
+                            Harga modal ditambah ongkos dari halaman Ongkos bongkar &amp; kendaraan, jadi harga modal
+                            tidak perlu ditambah ongkir lagi.
+                        </FieldDescription>
+                    </FieldContent>
+                </FieldRoot>
+            )}
             {showStatus && (
                 <Field id="status" label="Status" error={errors.status}>
                     <Combobox

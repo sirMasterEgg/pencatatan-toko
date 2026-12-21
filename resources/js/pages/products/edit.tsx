@@ -61,6 +61,7 @@ export default function ProductEdit({
                                 tagOptions={tagOptions}
                                 tagDraft={tagDraft}
                                 setTagDraft={setTagDraft}
+                                showHandlingCost
                                 mode="edit"
                                 showStatus={showStatus}
                             />

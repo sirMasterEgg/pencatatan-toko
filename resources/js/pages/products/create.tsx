@@ -65,6 +65,7 @@ export default function ProductCreate({ units, tagOptions }: { units: string[]; 
                                 tagOptions={tagOptions}
                                 tagDraft={tagDraft}
                                 setTagDraft={setTagDraft}
+                                showHandlingCost
                                 mode="create"
                             />
                             <Field>

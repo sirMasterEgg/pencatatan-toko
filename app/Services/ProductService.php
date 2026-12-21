@@ -8,6 +8,7 @@ use App\Models\ProductPrice;
 use App\Models\Tag;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class ProductService
 {
@@ -17,8 +18,8 @@ class ProductService
     }
 
     /**
-     * Rapikan daftar nama tag: spasi dirapikan, isian kosong dibuang, nama ganda
-     * (tanpa beda huruf besar/kecil) hanya diambil sekali. Urutan isian dipertahankan.
+     * Rapikan daftar nama tag: spasi dirapikan, huruf kapital semua, isian kosong dibuang, nama ganda
+     * hanya diambil sekali. Urutan isian dipertahankan.
      *
      * @return list<string>
      */
@@ -27,10 +28,10 @@ class ProductService
         $result = [];
 
         foreach ($names as $name) {
-            $name = trim(preg_replace('/\s+/u', ' ', (string) $name));
+            $name = mb_strtoupper(trim(preg_replace('/\s+/u', ' ', (string) $name)));
 
             if ($name !== '') {
-                $result[mb_strtolower($name)] ??= $name;
+                $result[$name] ??= $name;
             }
         }
 
@@ -51,6 +52,52 @@ class ProductService
         }
 
         $product->tags()->sync($ids);
+    }
+
+    /**
+     * Ubah nama, satuan, kode, tag, dan status barang dari form ubah barang atau halaman lengkapi data.
+     * Satuan tidak bisa diubah jika barang sudah dipakai di transaksi. Nama dan satuan tidak boleh sama
+     * dengan barang lain. Status hanya diubah jika barang bukan "Perlu dirapikan".
+     *
+     * @param  array<string, mixed>  $data  name, unit, code, tags, status (sudah divalidasi)
+     *
+     * @throws ValidationException
+     */
+    public function updateDetails(Product $product, array $data): void
+    {
+        $unitChanged = $data['unit'] !== $product->unit;
+        $nameChanged = mb_strtolower(trim($data['name'])) !== mb_strtolower($product->name);
+
+        if ($unitChanged && $product->items()->exists()) {
+            throw ValidationException::withMessages(['unit' => 'Satuan tidak bisa diubah karena barang sudah dipakai di transaksi.']);
+        }
+
+        if ($nameChanged || $unitChanged) {
+            $existing = $this->findByNameAndUnit($data['name'], $data['unit']);
+            if ($existing && $existing->id !== $product->id) {
+                throw ValidationException::withMessages(['name' => 'Barang dengan nama dan satuan ini sudah ada.']);
+            }
+        }
+
+        DB::transaction(function () use ($product, $data) {
+            $product->fill([
+                'name' => self::normalizeName($data['name']),
+                'unit' => $data['unit'],
+                'code' => $data['code'] ?? null,
+            ]);
+
+            // Hanya form ubah barang yang mengirim pilihan ongkos; halaman lain tidak mengubahnya.
+            if (array_key_exists('include_handling_cost', $data)) {
+                $product->include_handling_cost = (bool) $data['include_handling_cost'];
+            }
+
+            if ($product->status !== ProductStatus::NeedsReview && ! empty($data['status'])) {
+                $product->status = ProductStatus::from($data['status']);
+            }
+
+            $product->save();
+            $this->syncTags($product, $data['tags'] ?? []);
+        });
     }
 
     public function findByNameAndUnit(string $name, string $unit): ?Product

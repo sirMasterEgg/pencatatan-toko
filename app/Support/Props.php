@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use App\Enums\PaymentStatus;
+use App\Enums\ProductStatus;
 use App\Enums\SaleType;
 use App\Models\BulkPriceChange;
 use App\Models\BulkPriceChangeItem;
@@ -142,6 +143,43 @@ class Props
             'vehicle_cost' => $handlingCost->vehicle_cost,
             'handling_cost' => $extra,
             'cost_with_handling' => $costPrice === null ? null : $costPrice + $extra,
+        ];
+    }
+
+    /**
+     * Barang di halaman "Lengkapi data barang". Butuh relasi currentPrice, tags, dan completion sudah dimuat.
+     * Jika ada draf, isian form diambil dari draf; nilai asli barang tetap ada di "product".
+     *
+     * @return array<string, mixed>
+     */
+    public static function productCompletion(Product $product): array
+    {
+        $completion = $product->completion;
+        $draft = $completion?->draft;
+
+        $missing = [];
+        if ($product->status === ProductStatus::NeedsReview) {
+            $missing[] = 'Perlu dirapikan';
+        }
+        if ($product->tags->isEmpty()) {
+            $missing[] = 'Belum ada tag';
+        }
+
+        $base = self::product($product);
+
+        return [
+            'product' => $base,
+            'missing' => $missing,
+            'used_in_transactions' => $product->items()->exists(),
+            'is_draft' => $draft !== null,
+            'was_skipped' => $completion?->skipped_at !== null,
+            'form' => [
+                'name' => $draft['name'] ?? $product->name,
+                'unit' => $draft['unit'] ?? $product->unit,
+                'code' => $draft['code'] ?? ($product->code ?? ''),
+                'tags' => $draft['tags'] ?? $product->tags->pluck('name')->all(),
+                'cost_price' => $draft['cost_price'] ?? Format::thousands($base['cost_price']),
+            ],
         ];
     }
 

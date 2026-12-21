@@ -43,7 +43,7 @@ class ProductController extends Controller
     /**
      * Pesan galat kolom tag di form tambah dan ubah barang.
      */
-    private const TAG_MESSAGES = [
+    public const TAG_MESSAGES = [
         'tags.max' => 'Tag paling banyak 10.',
         'tags.*.max' => 'Nama tag paling banyak 50 huruf.',
     ];
@@ -324,33 +324,7 @@ class ProductController extends Controller
             'include_handling_cost' => ['nullable', 'boolean'],
         ], self::TAG_MESSAGES);
 
-        $unitChanged = $data['unit'] !== $product->unit;
-        $nameChanged = mb_strtolower(trim($data['name'])) !== mb_strtolower($product->name);
-
-        if ($unitChanged && $product->items()->exists()) {
-            throw ValidationException::withMessages(['unit' => 'Satuan tidak bisa diubah karena barang sudah dipakai di transaksi.']);
-        }
-
-        if ($nameChanged || $unitChanged) {
-            $existing = $this->products->findByNameAndUnit($data['name'], $data['unit']);
-            if ($existing && $existing->id !== $product->id) {
-                throw ValidationException::withMessages(['name' => 'Barang dengan nama dan satuan ini sudah ada.']);
-            }
-        }
-
-        $product->fill([
-            'name' => ProductService::normalizeName($data['name']),
-            'unit' => $data['unit'],
-            'code' => $data['code'] ?? null,
-            'include_handling_cost' => (bool) ($data['include_handling_cost'] ?? false),
-        ]);
-
-        if ($product->status !== ProductStatus::NeedsReview && ! empty($data['status'])) {
-            $product->status = ProductStatus::from($data['status']);
-        }
-
-        $product->save();
-        $this->products->syncTags($product, $data['tags'] ?? []);
+        $this->products->updateDetails($product, $data);
 
         return redirect()->route('products.show', $product)->with('success', 'Barang berhasil diperbarui.');
     }

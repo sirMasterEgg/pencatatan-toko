@@ -60,20 +60,20 @@ class ProductListFilterTest extends TestCase
     public function test_filter_by_tag_chips_matches_any_selected_tag(): void
     {
         $service = app(ProductService::class);
-        $service->syncTags($this->product('GULA', 'kg', 18000), ['Sembako']);
-        $service->syncTags($this->product('SABUN', 'pcs', 4000), ['Kebersihan']);
-        $service->syncTags($this->product('TEH BOTOL', 'botol', 5000), ['Minuman', 'Sembako']);
+        $service->syncTags($this->product('GULA', 'kg', 18000), ['SEMBAKO']);
+        $service->syncTags($this->product('SABUN', 'pcs', 4000), ['KEBERSIHAN']);
+        $service->syncTags($this->product('TEH BOTOL', 'botol', 5000), ['MINUMAN', 'SEMBAKO']);
         $this->product('TANPA TAG', 'pcs', 1000);
 
         // Sejak tugas 33, filter berupa chip (kotak centang) yang bisa dipilih lebih dari satu. Bernama "tag" sejak tugas 41.
         $this->get('/products')
             ->assertOk()
-            ->assertInertia(fn (Assert $page) => $page->where('tags', ['Kebersihan', 'Minuman', 'Sembako']));
+            ->assertInertia(fn (Assert $page) => $page->where('tags', ['KEBERSIHAN', 'MINUMAN', 'SEMBAKO']));
 
-        $this->get('/products?tags[]=Sembako')->assertOk()
+        $this->get('/products?tags[]=SEMBAKO')->assertOk()
             ->assertSee('GULA')->assertSee('TEH BOTOL')->assertDontSee('SABUN')->assertDontSee('TANPA TAG');
 
-        $this->get('/products?tags[]=Sembako&tags[]=Kebersihan')->assertOk()
+        $this->get('/products?tags[]=SEMBAKO&tags[]=KEBERSIHAN')->assertOk()
             ->assertSee('GULA')->assertSee('SABUN')->assertSee('TEH BOTOL')->assertDontSee('TANPA TAG');
     }
 
