@@ -4,7 +4,7 @@ import { Dialog as SheetPrimitive } from 'radix-ui';
 import { cn } from '@/lib/utils';
 
 // Sheet shadcn/ui (tugas 88): lembar yang muncul dari tepi layar, dibuat dari Dialog Radix.
-// Kelas sm: bawaan shadcn diganti md: (aturan 00c: hanya tanpa awalan, md:, dan xl:). Tombol tutup bernama "Tutup".
+// Kelas sm: bawaan shadcn diganti md: (aturan 00b-aturan-tampilan: hanya tanpa awalan, md:, dan xl:). Tombol tutup bernama "Tutup".
 function Sheet({ ...props }: React.ComponentProps<typeof SheetPrimitive.Root>) {
     return <SheetPrimitive.Root data-slot="sheet" {...props} />;
 }

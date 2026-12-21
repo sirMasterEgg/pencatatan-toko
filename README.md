@@ -2,11 +2,11 @@
 
 Aplikasi pencatatan penjualan untuk satu toko kecil, dipakai pemilik lewat HP. Prinsipnya transaction-first: pemilik langsung mencatat transaksi, dan barang serta harga yang belum ada dibuat di layar transaksi yang sama.
 
-Status: **tahap 1, migrasi ke React, ubah harga massal lanjutan, dan tema Modern Minimal untuk HP kecil selesai**. Mode offline dari tugas 51 sampai 58 sudah dihapus (Tugas 01 sampai 94 di `docs/instruksi/`).
+Status: **tahap 1, migrasi ke React, ubah harga massal lanjutan, dan tema Modern Minimal untuk HP kecil selesai**. Riwayat tugas 01 sampai 94 ada di `docs/instruksi/README.md`.
 
 ## Tech stack
 
-- PHP 8.3 atau lebih baru, Laravel 13
+- PHP 8.4 atau lebih baru, Laravel 13
 - Inertia 3 + React 19 + TypeScript, Tailwind CSS v4 dan komponen shadcn/ui (lewat npm dan Vite, tanpa CDN)
 - Tema "Modern Minimal" (`docs/instruksi/DESIGN.md`): biru `#3b82f6` di atas putih, huruf Inter dari `@fontsource-variable/inter`, daftar hasil cari dengan Command (`cmdk`)
 - Bisa dipasang di layar utama HP (manifest dan ikon), tanpa service worker dan tanpa mode offline
@@ -17,7 +17,7 @@ Status: **tahap 1, migrasi ke React, ubah harga massal lanjutan, dan tema Modern
 
 ## Kebutuhan
 
-- PHP 8.3 atau lebih baru
+- PHP 8.4 atau lebih baru
 - Composer
 - Node.js 22.18 atau lebih baru (syarat Vite+)
 
@@ -124,7 +124,7 @@ Tes e2e berjalan dengan satu worker dan emulasi layar HP, karena semua tes berba
 - Ekspor CSV, cetak struk
 - Pendaftaran pengguna, lupa kata sandi, peran dan hak akses
 - API JSON
-- Mode offline (pernah ada, dihapus di tugas 82 sampai 85)
+- Mode offline
 - Hapus transaksi yang sudah dikonfirmasi, grafik
 
 ## Struktur proyek
@@ -171,7 +171,7 @@ Daftar lengkap ada di `php artisan route:list`.
 - Zona waktu `Asia/Jakarta`, format tanggal di layar `d/m/Y H:i`
 - Tampilan dirancang untuk layar HP lebih dulu (lebar 375px), lalu disusun ulang untuk tablet (768px ke atas) dan laptop (1280px ke atas)
 
-Aturan lengkap dan kamus istilah ada di `docs/instruksi/00-aturan-umum.md`, `docs/instruksi/00b-aturan-react-offline.md`, `docs/instruksi/00c-aturan-tampilan-tiga-layar.md`, `docs/instruksi/00d-aturan-empat-tampilan.md`, `docs/instruksi/00e-aturan-harga-massal-lanjutan.md`, `docs/instruksi/00f-aturan-tanpa-offline.md`, `docs/instruksi/00g-aturan-tema-dan-hp-kecil.md`, dan `docs/instruksi/CLAUDE.md`.
+Aturan lengkap dan kamus istilah ada di `docs/instruksi/00-aturan-umum.md`, aturan tampilan di `docs/instruksi/00b-aturan-tampilan.md`, dan ringkasannya di `docs/instruksi/CLAUDE.md`.
 
 ## Catatan
 

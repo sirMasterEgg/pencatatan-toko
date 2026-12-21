@@ -1,5 +1,7 @@
 # Tugas 50: Pemeriksaan Akhir Tahap Migrasi Halaman
 
+> **Riwayat.** Tugas ini sudah selesai. Aturan yang berlaku sekarang ada di `00-aturan-umum.md` dan `00b-aturan-tampilan.md`. File aturan yang disebut di bawah (`00b-aturan-react-offline.md`, `00c` sampai `00g`) sudah digabung ke dua file itu. Bagian yang menyebut mode offline, sinkronisasi, database lokal, atau tugas 51 sampai 58, 60, dan 69 sampai 71 merujuk fitur yang sudah dihapus.
+
 Baca dulu: `00-aturan-umum.md`, lalu `00b-aturan-react-offline.md`
 Prasyarat: tugas 01 sampai 49 selesai.
 

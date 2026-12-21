@@ -134,10 +134,10 @@ components:
 
 <!--
 Catatan proyek (tugas 87 sampai 94): file ini adalah desain tema dari pemilik, disalin apa adanya.
-Cara memakainya di aplikasi ini ada di 00g-aturan-tema-dan-hp-kecil.md bagian 2. Yang TIDAK dipakai:
+Cara memakainya di aplikasi ini ada di 00b-aturan-tampilan.md bagian 2. Yang TIDAK dipakai:
 mode gelap (warna dark-*), huruf Source Serif 4 dan JetBrains Mono, perintah `npx shadcn add @shadcnblocks/...`
 (tema ditulis tangan di resources/css/tailwind.css), dan padding kartu 24px (di HP tetap 16px agar muat di layar 320px).
-Jika file ini bertentangan dengan 00g, 00g yang berlaku.
+Jika file ini bertentangan dengan 00b-aturan-tampilan.md, 00b-aturan-tampilan.md yang berlaku.
 -->
 
 # Modern Minimal

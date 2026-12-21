@@ -4,7 +4,7 @@ import { buttonVariants } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
 // AlertDialog shadcn/ui (tugas 89): dialog konfirmasi pengganti window.confirm().
-// Kelas sm: bawaan shadcn diganti md: (aturan 00c).
+// Kelas sm: bawaan shadcn diganti md: (aturan 00b-aturan-tampilan).
 function AlertDialog({ ...props }: React.ComponentProps<typeof AlertDialogPrimitive.Root>) {
     return <AlertDialogPrimitive.Root data-slot="alert-dialog" {...props} />;
 }

@@ -1,5 +1,7 @@
 # Instruksi Pengujian untuk Agen: Tugas 76 sampai 86
 
+> **Riwayat.** Pengujian ini sudah dijalankan dan tugas 87 sampai 94 sudah dikerjakan sesudahnya. Aturan yang berlaku sekarang ada di `docs/instruksi/00-aturan-umum.md` dan `docs/instruksi/00b-aturan-tampilan.md` (file `00e` dan `00f` yang disebut di bawah sudah digabung ke sana). Jumlah tes terbaru: 393 PHPUnit, 82 Vitest, 106 e2e.
+
 Tugas 76 sampai 86 sudah dikerjakan dan digabung ke `dev` (commit `c40e70c`), tetapi **semua pemeriksaan PHP dan e2e belum pernah dijalankan** karena lingkungan pengerjanya hanya punya PHP 8.3 (proyek butuh PHP 8.4) dan `composer install` gagal. Tugasmu: menjalankan semua pemeriksaan, memperbaiki yang gagal, dan melaporkan hasilnya.
 
 ## 0. Prasyarat lingkungan
@@ -17,9 +19,9 @@ npm ci
 
 ## 1. Aturan kerja
 
-- Baca `docs/instruksi/CLAUDE.md`, `00-aturan-umum.md`, `00e-aturan-harga-massal-lanjutan.md`, dan `00f-aturan-tanpa-offline.md` (00f menang untuk tugas 81+).
+- Baca `docs/instruksi/CLAUDE.md`, `00-aturan-umum.md`, dan `00b-aturan-tampilan.md`.
 - **Jangan melemahkan tes**: jangan menghapus, melewati (`skip`), atau mengubah ekspektasi tes agar lulus. Jika tes salah dan kodenya benar, jelaskan alasannya di laporan dan perbaiki tes sesedikit mungkin. Utamakan memperbaiki kode.
-- Jangan mengubah migrasi lama dan jangan mengubah perilaku yang tertulis di bagian "Keputusan yang sudah diambil" pada `00e` dan `00f`.
+- Jangan mengubah migrasi lama dan jangan mengubah perilaku yang tertulis di bagian "Keputusan yang sudah diambil" pada `docs/instruksi/README.md` dan aturan bisnis di `00-aturan-umum.md` bagian 8.
 - Jangan menjalankan `npm run check:fix` untuk seluruh proyek. Rapikan hanya file yang kamu ubah (`npx vp fmt <file>`, `vendor/bin/pint <file>`).
 - Satu commit per perbaikan yang jelas, pesan Bahasa Indonesia. Push hanya ke branch kerjamu, bukan ke `dev`/`main`.
 
@@ -29,7 +31,7 @@ Jalankan berurutan; perbaiki sampai hijau sebelum lanjut.
 
 1. `composer lint:check` (Pint). Perbaiki dengan `vendor/bin/pint <file>`.
 2. `composer types:check` (PHPStan). **Prioritas tinggi**: `phpstan-baseline.neon` dirapikan **manual** (4 entri `TransactionController` dihapus di tugas 84, 70 entri `SyncService` dihapus di tugas 85). Jika ada galat baru, perbaiki kodenya. Jika terpaksa, jalankan ulang `vendor/bin/phpstan analyse --generate-baseline` dan cek diff-nya hanya berisi penghapusan yang masuk akal.
-3. `php artisan test`. Target **393 tes** lulus (lihat tabel `00f` bagian 8).
+3. `php artisan test`. Target **393 tes** lulus (jumlah setelah tugas 86).
 4. `npm run typecheck`, `npm run test:unit` (target 82), `npm run build`, `npx vp check resources tests vite.config.ts` (0 galat, 12 peringatan).
 5. `npm run test:e2e`. Target **100 tes** (termasuk project `setup`). Jika gagal dengan galat 401 atau flake, jalankan ulang file itu sekali sebelum menganggapnya gagal.
 
