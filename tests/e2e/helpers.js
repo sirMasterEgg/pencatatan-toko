@@ -20,6 +20,24 @@ export async function answerConfirm(page, { message, accept = true } = {}) {
     await dialog.waitFor({ state: 'hidden' });
 }
 
+// Tugas 95: warna sebagai [r, g, b] (0 sampai 255). Warna tema tweakcn ditulis browser sebagai oklch, dan nilainya
+// diringkas saat build, jadi dibandingkan setelah digambar ke kanvas. property boleh variabel CSS, misalnya '--primary'.
+export function rgbOf(locator, property = 'background-color') {
+    return locator.evaluate((el, p) => {
+        const canvas = document.createElement('canvas');
+        canvas.width = canvas.height = 1;
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+        ctx.fillStyle = getComputedStyle(el).getPropertyValue(p).trim();
+        ctx.fillRect(0, 0, 1, 1);
+        return Array.from(ctx.getImageData(0, 0, 1, 1).data.slice(0, 3));
+    }, property);
+}
+
+// Tugas 95: dua warna [r, g, b] dianggap sama jika setiap kanal berbeda paling banyak 2 (pembulatan oklch ke RGB).
+export function sameColor(actual, expected) {
+    return actual.every((value, i) => Math.abs(value - expected[i]) <= 2);
+}
+
 // Tugas 90 sampai 94: elemen yang keluar dari tepi kiri atau kanan layar, juga yang tidak membuat halaman bisa digulir
 // mendatar (misalnya terpotong overflow-hidden). Elemen di dalam wadah gulir mendatar (overflow-x auto/scroll) diabaikan,
 // begitu juga bilah progres Inertia (#nprogress) yang meluncur dari kiri layar sesaat setelah pindah halaman.

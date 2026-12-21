@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { answerConfirm, overflowingElements } from './helpers.js';
+import { answerConfirm, overflowingElements, rgbOf, sameColor } from './helpers.js';
 
 // Tugas 87 sampai 94: tema Modern Minimal, komponen shadcn, dan tampilan rapi di HP kecil (320px).
 // Proyek e2e memakai Pixel 5 (Android). iPhone ditiru dengan user agent saja (tanpa WebKit).
@@ -29,9 +29,10 @@ async function newProduct(page, name, price, unit = 'pcs') {
 test.describe('Tugas 87: tema Modern Minimal', () => {
     test('Android: warna biru #3b82f6, huruf Inter, sudut 6px, latar putih', async ({ page }) => {
         await page.goto('/transactions');
-        expect((await css(page.locator('html'), '--primary')).trim()).toBe('#3b82f6');
-        expect(await css(page.locator('body'), 'font-family')).toContain('Inter Variable');
-        expect(await css(page.locator('body'), 'background-color')).toBe('rgb(255, 255, 255)');
+        // Sejak tugas 95 warna ditulis tweakcn sebagai oklch (sama dengan #3b82f6), jadi dibandingkan sebagai RGB.
+        expect(sameColor(await rgbOf(page.locator('html'), '--primary'), [59, 130, 246])).toBe(true);
+        expect(await css(page.locator('body'), 'font-family')).toContain('Inter');
+        expect(sameColor(await rgbOf(page.locator('body')), [255, 255, 255])).toBe(true);
         await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#ffffff');
         const button = page.getByRole('main').getByRole('link', { name: 'Transaksi baru', exact: true });
         expect(await radius(button)).toBe(6);
@@ -47,7 +48,7 @@ test.describe('Tugas 87: tema Modern Minimal', () => {
             const button = page.getByRole('main').getByRole('link', { name: 'Transaksi baru', exact: true });
             expect(await radius(button)).toBe(6);
             expect(await css(page.locator('main h1'), 'font-size')).toBe('24px');
-            expect(await css(page.locator('body'), 'background-color')).toBe('rgb(255, 255, 255)');
+            expect(sameColor(await rgbOf(page.locator('body')), [255, 255, 255])).toBe(true);
             await page.goto('/products/create');
             expect(await css(page.locator('[data-slot="card"]').first(), 'border-top-color')).not.toBe(
                 'rgba(0, 0, 0, 0)',
@@ -97,7 +98,7 @@ test.describe('Tugas 88: menu Lainnya memakai Sheet', () => {
                 .getByRole('link', { name: 'Beranda', exact: true });
             await expect(home).toHaveCSS('font-size', '12px');
             // bg-accent = #e0f2fe.
-            await expect(home.locator('span').first()).toHaveCSS('background-color', 'rgb(224, 242, 254)');
+            expect(sameColor(await rgbOf(home.locator('span').first()), [224, 242, 254])).toBe(true);
             await page.getByRole('button', { name: 'Buka menu' }).click();
             await page.locator('#mainNav').getByRole('button', { name: 'Batal' }).click();
             await expect(page.locator('#mainNav')).toHaveCount(0);
