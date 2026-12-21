@@ -2,13 +2,14 @@
 
 Aplikasi pencatatan penjualan untuk satu toko kecil, dipakai pemilik lewat HP. Prinsipnya transaction-first: pemilik langsung mencatat transaksi, dan barang serta harga yang belum ada dibuat di layar transaksi yang sama.
 
-Status: **tahap 1, migrasi ke React, ubah harga massal lanjutan, dan tema Modern Minimal untuk HP kecil selesai**. Mode offline dari tugas 51 sampai 58 sudah dihapus (Tugas 01 sampai 94 di `docs/instruksi/`).
+Status: **tahap 1, migrasi ke React, ubah harga massal lanjutan, tema Modern Minimal untuk HP kecil, dan komponen shadcn/ui resmi selesai**. Mode offline dari tugas 51 sampai 58 sudah dihapus (Tugas 01 sampai 103 di `docs/instruksi/`).
 
 ## Tech stack
 
 - PHP 8.3 atau lebih baru, Laravel 13
 - Inertia 3 + React 19 + TypeScript, Tailwind CSS v4 dan komponen shadcn/ui (lewat npm dan Vite, tanpa CDN)
-- Tema "Modern Minimal" (`docs/instruksi/DESIGN.md`): biru `#3b82f6` di atas putih, huruf Inter dari `@fontsource-variable/inter`, daftar hasil cari dengan Command (`cmdk`)
+- Komponen shadcn/ui resmi gaya `new-york`, dipasang lewat CLI tanpa diubah (`resources/js/components/ui/`)
+- Tema tweakcn "Modern Minimal" (`docs/instruksi/DESIGN.md`): biru `#3b82f6` di atas putih, huruf Inter dari `@fontsource/inter`, toast dengan Sonner, daftar hasil cari dengan Command (`cmdk`)
 - Bisa dipasang di layar utama HP (manifest dan ikon), tanpa service worker dan tanpa mode offline
 - SQLite di server (bisa diganti MySQL lewat `.env`)
 - Vite+ (`vp`) untuk dev server, build, tes TypeScript (Vitest), format (Oxfmt), dan lint (Oxlint)
@@ -75,7 +76,7 @@ npx playwright install chromium    # sekali saja
 npm run test:e2e
 ```
 
-Tes e2e berjalan dengan satu worker dan emulasi layar HP, karena semua tes berbagi satu sesi login. Tes `tampilan-tiga-layar.spec.js` mengubah ukuran layar ke HP kecil (320px), HP (375px), tablet (1024px), dan laptop (1440px). Tes `hp-kecil.spec.js` memeriksa tema dan tampilan di layar 320 x 568. Tes `empat-tampilan.spec.js` juga meniru iPhone (lewat user agent) dan laptop desktop. Jika Chromium sudah terpasang di tempat lain, atur `PLAYWRIGHT_CHROMIUM_PATH` ke berkas peramban itu.
+Tes e2e berjalan dengan satu worker dan emulasi layar HP, karena semua tes berbagi satu sesi login. Tes `tampilan-tiga-layar.spec.js` mengubah ukuran layar ke HP kecil (320px), HP (375px), tablet (1024px), dan laptop (1440px). Tes `hp-kecil.spec.js` memeriksa tema dan tampilan di layar 320 x 568. Tes `empat-tampilan.spec.js` juga meniru iPhone (lewat user agent) dan laptop desktop. Tes `shadcn-resmi.spec.js` memeriksa tema tweakcn dan komponen shadcn resmi dari tugas 95 sampai 103. Jika Chromium sudah terpasang di tempat lain, atur `PLAYWRIGHT_CHROMIUM_PATH` ke berkas peramban itu.
 
 ## Fitur tahap 1
 
@@ -138,6 +139,7 @@ app/Support/           Format, Parse, Phone, Props (data untuk halaman React)
 config/shop.php        nama aplikasi, daftar satuan, dan data akun pemilik
 resources/views/       inertia.blade.php (satu-satunya view Blade)
 resources/js/pages/    halaman React (Inertia)
+resources/js/components/ui/   komponen shadcn/ui resmi (jangan diubah tangan, pasang ulang lewat CLI)
 resources/js/lib/      form transaksi, input transaksi terlewat, pencarian, harga
 public/manifest.webmanifest, public/icons/   ikon aplikasi di layar utama HP
 tests/Feature/         tes PHPUnit per bagian, termasuk FullFlowTest
@@ -171,9 +173,8 @@ Daftar lengkap ada di `php artisan route:list`.
 - Zona waktu `Asia/Jakarta`, format tanggal di layar `d/m/Y H:i`
 - Tampilan dirancang untuk layar HP lebih dulu (lebar 375px), lalu disusun ulang untuk tablet (768px ke atas) dan laptop (1280px ke atas)
 
-Aturan lengkap dan kamus istilah ada di `docs/instruksi/00-aturan-umum.md`, `docs/instruksi/00b-aturan-react-offline.md`, `docs/instruksi/00c-aturan-tampilan-tiga-layar.md`, `docs/instruksi/00d-aturan-empat-tampilan.md`, `docs/instruksi/00e-aturan-harga-massal-lanjutan.md`, `docs/instruksi/00f-aturan-tanpa-offline.md`, `docs/instruksi/00g-aturan-tema-dan-hp-kecil.md`, dan `docs/instruksi/CLAUDE.md`.
+Aturan lengkap dan kamus istilah ada di `docs/instruksi/00-aturan-umum.md`, `docs/instruksi/00b-aturan-react-offline.md`, `docs/instruksi/00c-aturan-tampilan-tiga-layar.md`, `docs/instruksi/00d-aturan-empat-tampilan.md`, `docs/instruksi/00e-aturan-harga-massal-lanjutan.md`, `docs/instruksi/00f-aturan-tanpa-offline.md`, `docs/instruksi/00g-aturan-tema-dan-hp-kecil.md`, `docs/instruksi/00h-aturan-shadcn-resmi.md`, dan `docs/instruksi/CLAUDE.md`. Untuk tugas 95 ke atas, `00h` yang berlaku jika bertentangan dengan file aturan lain.
 
 ## Catatan
 
-- Belum ada pipeline CI untuk tes. Tes dijalankan secara lokal.
-- Workflow di `.github/workflows/` adalah bawaan scaffold Laravel dan tidak dipakai untuk menguji proyek ini.
+- GitHub Actions (`.github/workflows/tests.yml`) menjalankan build, Pint, PHPStan, Vite+ check, TypeScript, Vitest, dan PHPUnit pada setiap push ke `main` dan `dev` dan pada setiap pull request. Tes e2e Playwright tidak ikut di CI dan dijalankan secara lokal.
