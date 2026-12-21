@@ -1,6 +1,7 @@
 import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
 import { useState, type FormEvent } from 'react';
 import AppLayout from '@/layouts/app-layout';
+import { askConfirm } from '@/components/confirm-dialog';
 import { ChipInput, withDraft } from '@/components/chip-input';
 import { Field } from '@/components/field';
 import { Pagination } from '@/components/pagination';
@@ -228,11 +229,11 @@ export default function ProductIndex(props: Props) {
         form.setData('product_ids', allPageChecked ? [] : pageIds);
     }
 
-    function submitBulk(event: FormEvent) {
+    async function submitBulk(event: FormEvent) {
         event.preventDefault();
         const label = bulkActions.find((action) => action.value === form.data.action)?.label ?? '';
 
-        if (!window.confirm(`${label} untuk ${selectedCount} barang?`)) {
+        if (!(await askConfirm(`${label} untuk ${selectedCount} barang?`))) {
             return;
         }
 
@@ -404,9 +405,9 @@ export default function ProductIndex(props: Props) {
                                     />
                                     <Link
                                         href={`/products/${product.id}`}
-                                        className="flex flex-1 items-start justify-between gap-2 xl:contents"
+                                        className="flex min-w-0 flex-1 items-start justify-between gap-2 xl:contents"
                                     >
-                                        <div className="xl:contents">
+                                        <div className="min-w-0 wrap-anywhere xl:contents">
                                             <div
                                                 className="font-semibold xl:col-start-2 xl:row-start-1"
                                                 data-product-name
@@ -428,7 +429,7 @@ export default function ProductIndex(props: Props) {
                                                 {product.tags.length > 0 && <TagList tags={product.tags} />}
                                             </div>
                                         </div>
-                                        <div className="text-right xl:contents">
+                                        <div className="shrink-0 text-right xl:contents">
                                             <div className="xl:col-start-4 xl:row-start-1 xl:font-semibold">
                                                 {product.sell_price === null ? '-' : rupiah(product.sell_price)}
                                             </div>

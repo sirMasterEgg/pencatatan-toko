@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
+import { Command, CommandGroup, CommandItem, CommandList } from '@/components/ui/command';
 import { Input } from '@/components/ui/input';
 import { pickerLabel, pickerResults, type PickerProduct } from '@/lib/product-picker';
 
@@ -64,19 +65,23 @@ export function ProductPicker({
                 (results.length === 0 ? (
                     <p className="text-sm text-muted-foreground">Tidak ada barang yang cocok.</p>
                 ) : (
-                    <div className="max-h-64 divide-y overflow-y-auto rounded-md border">
-                        {results.map((product) => (
-                            <button
-                                key={product.key}
-                                type="button"
-                                className="block min-h-11 w-full p-2 text-left hover:bg-accent md:min-h-0"
-                                onClick={() => onChange(product.key)}
-                                data-product-option
-                            >
-                                {pickerLabel(product)}
-                            </button>
-                        ))}
-                    </div>
+                    <Command shouldFilter={false} value="" onValueChange={() => {}} className="border">
+                        <CommandList label="Hasil cari barang" className="max-h-64">
+                            <CommandGroup>
+                                {results.map((product) => (
+                                    <CommandItem
+                                        key={product.key}
+                                        value={product.key}
+                                        onSelect={() => onChange(product.key)}
+                                        className="block wrap-anywhere"
+                                        data-product-option
+                                    >
+                                        {pickerLabel(product)}
+                                    </CommandItem>
+                                ))}
+                            </CommandGroup>
+                        </CommandList>
+                    </Command>
                 ))}
         </div>
     );

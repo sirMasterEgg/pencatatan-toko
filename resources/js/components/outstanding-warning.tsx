@@ -22,13 +22,13 @@ export function OutstandingWarning({ outstanding }: { outstanding: Outstanding }
                         key={transaction.id}
                         className="flex items-start justify-between gap-2 border-t border-warning/40 py-1"
                     >
-                        <Link href={`/transactions/${transaction.id}`}>
+                        <Link href={`/transactions/${transaction.id}`} className="min-w-0 wrap-anywhere">
                             {transaction.date} · {transaction.number}
                             <span className="block text-muted-foreground">
                                 {transaction.customer_name ?? 'Pembeli umum'}
                             </span>
                         </Link>
-                        <span className="text-right whitespace-nowrap">
+                        <span className="shrink-0 text-right whitespace-nowrap">
                             <PaymentBadge
                                 status={transaction.payment_status}
                                 label={transaction.payment_status_label}

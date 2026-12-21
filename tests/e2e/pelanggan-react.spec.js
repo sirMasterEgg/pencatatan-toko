@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { answerConfirm } from './helpers.js';
 
 // Tugas 48: halaman pelanggan sebagai halaman React.
 test('pelanggan React: tambah, cari, harga khusus, dan hentikan', async ({ page }) => {
@@ -39,7 +40,7 @@ test('pelanggan React: tambah, cari, harga khusus, dan hentikan', async ({ page 
 
     // Harga khusus untuk barang tadi, lalu dihentikan.
     await page.getByLabel('Barang', { exact: true }).fill(product);
-    await page.getByRole('button', { name: `${product.toUpperCase()} (pcs) - Rp5.000` }).click();
+    await page.getByRole('option', { name: `${product.toUpperCase()} (pcs) - Rp5.000` }).click();
     await page.getByLabel('Harga pelanggan').fill('4321');
     await expect(page.getByLabel('Harga pelanggan')).toHaveValue('4.321');
     await page.getByRole('button', { name: 'Simpan harga khusus' }).click();
@@ -47,11 +48,8 @@ test('pelanggan React: tambah, cari, harga khusus, dan hentikan', async ({ page 
     await expect(page.locator('[data-special-price]')).toHaveCount(1);
     await expect(page.getByLabel('Harga pelanggan')).toHaveValue('');
 
-    page.once('dialog', (dialog) => {
-        expect(dialog.message()).toBe('Hentikan harga khusus barang ini?');
-        dialog.accept();
-    });
     await page.getByRole('button', { name: 'Hentikan' }).click();
+    await answerConfirm(page, { message: 'Hentikan harga khusus barang ini?' });
     await expect(page.getByText('Harga khusus dihentikan.')).toBeVisible();
     await expect(page.locator('[data-special-price]')).toHaveCount(0);
     await expect(page.getByRole('cell', { name: 'Dihentikan', exact: true })).toBeVisible();

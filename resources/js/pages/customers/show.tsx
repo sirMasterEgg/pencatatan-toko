@@ -1,12 +1,14 @@
 import { Head, Link, router, useForm } from '@inertiajs/react';
 import type { FormEvent } from 'react';
 import AppLayout from '@/layouts/app-layout';
+import { askConfirm } from '@/components/confirm-dialog';
 import { Field } from '@/components/field';
 import { RupiahInput } from '@/components/rupiah-input';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { ProductPicker } from '@/components/product-picker';
 import { rupiah } from '@/lib/format';
 import type { Customer } from '@/types';
@@ -112,14 +114,14 @@ export default function CustomerShow({
     selectableProducts,
     priceHistory,
 }: Props) {
-    function destroy() {
-        if (window.confirm('Hapus pelanggan ini?')) {
+    async function destroy() {
+        if (await askConfirm('Hapus pelanggan ini?')) {
             router.delete(`/customers/${customer.id}`);
         }
     }
 
-    function stop(productId: number) {
-        if (window.confirm('Hentikan harga khusus barang ini?')) {
+    async function stop(productId: number) {
+        if (await askConfirm('Hentikan harga khusus barang ini?')) {
             router.post(`/customers/${customer.id}/prices/${productId}/stop`, {}, { preserveScroll: true });
         }
     }
@@ -128,7 +130,7 @@ export default function CustomerShow({
         <AppLayout>
             <Head title={customer.display_name} />
             <div className="mb-3 flex flex-wrap items-start justify-between gap-2">
-                <h1 className="min-w-0 text-2xl font-semibold break-words">{customer.display_name}</h1>
+                <h1 className="min-w-0 text-2xl font-semibold wrap-anywhere">{customer.display_name}</h1>
                 <div className="flex gap-2">
                     <Button asChild variant="outline" size="sm">
                         <Link href={`/customers/${customer.id}/edit`}>Ubah</Link>
@@ -144,7 +146,7 @@ export default function CustomerShow({
                 <div>
                     <Card className="mb-3">
                         <CardContent>
-                            <dl className="grid grid-cols-[2fr_3fr] gap-y-2">
+                            <dl className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-x-3 gap-y-2 [&>dd]:wrap-anywhere">
                                 <dt className="font-medium">Nomor HP</dt>
                                 <dd>{customer.phone || '-'}</dd>
                                 <dt className="font-medium">Alamat</dt>
@@ -174,7 +176,7 @@ export default function CustomerShow({
                                             className="flex items-center justify-between gap-2 p-2"
                                             data-special-price
                                         >
-                                            <div>
+                                            <div className="min-w-0 wrap-anywhere">
                                                 <Link
                                                     href={`/products/${price.product_id}`}
                                                     className="font-semibold underline"
@@ -187,7 +189,7 @@ export default function CustomerShow({
                                                     {price.general_price === null ? '-' : rupiah(price.general_price)}
                                                 </div>
                                             </div>
-                                            <div className="text-right">
+                                            <div className="shrink-0 text-right">
                                                 <div className="font-semibold">{rupiah(price.customer_price)}</div>
                                                 <Button
                                                     type="button"
@@ -215,29 +217,33 @@ export default function CustomerShow({
                     {priceHistory.length > 0 && (
                         <>
                             <h2 className="mb-2 font-semibold">Riwayat harga khusus</h2>
-                            <div className="mb-3 overflow-x-auto rounded-xl border bg-card">
-                                <table className="w-full text-sm">
-                                    <thead>
-                                        <tr className="border-b text-left">
-                                            <th className="p-2">Berlaku sejak</th>
-                                            <th className="p-2">Barang</th>
-                                            <th className="p-2">Harga</th>
-                                            <th className="p-2">Catatan</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
+                            <div className="mb-3 rounded-xl border bg-card">
+                                <Table data-stack>
+                                    <TableHeader>
+                                        <TableRow>
+                                            <TableHead>Berlaku sejak</TableHead>
+                                            <TableHead>Barang</TableHead>
+                                            <TableHead>Harga</TableHead>
+                                            <TableHead>Catatan</TableHead>
+                                        </TableRow>
+                                    </TableHeader>
+                                    <TableBody>
                                         {priceHistory.map((row) => (
-                                            <tr key={row.id} className="border-b last:border-0">
-                                                <td className="p-2">{row.effective_from}</td>
-                                                <td className="p-2">{row.product_name}</td>
-                                                <td className="p-2">
+                                            <TableRow key={row.id}>
+                                                <TableCell data-label="Berlaku sejak">{row.effective_from}</TableCell>
+                                                <TableCell data-label="Barang" className="md:whitespace-normal">
+                                                    {row.product_name}
+                                                </TableCell>
+                                                <TableCell data-label="Harga">
                                                     {row.sell_price === null ? 'Dihentikan' : rupiah(row.sell_price)}
-                                                </td>
-                                                <td className="p-2">{row.note || '-'}</td>
-                                            </tr>
+                                                </TableCell>
+                                                <TableCell data-label="Catatan" className="md:whitespace-normal">
+                                                    {row.note || '-'}
+                                                </TableCell>
+                                            </TableRow>
                                         ))}
-                                    </tbody>
-                                </table>
+                                    </TableBody>
+                                </Table>
                             </div>
                         </>
                     )}
@@ -247,35 +253,38 @@ export default function CustomerShow({
                     {transactions.length === 0 ? (
                         <p className="text-muted-foreground">Belum ada transaksi.</p>
                     ) : (
-                        <div className="overflow-x-auto rounded-xl border bg-card">
-                            <table className="w-full text-sm">
-                                <thead>
-                                    <tr className="border-b text-left">
-                                        <th className="p-2">Tanggal</th>
-                                        <th className="p-2">Nomor</th>
-                                        <th className="p-2">Total</th>
-                                        <th className="p-2">Status</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
+                        <div className="rounded-xl border bg-card">
+                            <Table data-stack>
+                                <TableHeader>
+                                    <TableRow>
+                                        <TableHead>Tanggal</TableHead>
+                                        <TableHead>Nomor</TableHead>
+                                        <TableHead>Total</TableHead>
+                                        <TableHead>Status</TableHead>
+                                    </TableRow>
+                                </TableHeader>
+                                <TableBody>
                                     {transactions.map((transaction) => (
-                                        <tr key={transaction.id} className="border-b last:border-0">
-                                            <td className="p-2">{transaction.transacted_at}</td>
-                                            <td className="p-2">
-                                                <Link href={`/transactions/${transaction.id}`} className="underline">
+                                        <TableRow key={transaction.id}>
+                                            <TableCell data-label="Tanggal">{transaction.transacted_at}</TableCell>
+                                            <TableCell data-label="Nomor">
+                                                <Link
+                                                    href={`/transactions/${transaction.id}`}
+                                                    className="text-primary underline"
+                                                >
                                                     {transaction.number}
                                                 </Link>
-                                            </td>
-                                            <td className="p-2">{rupiah(transaction.total)}</td>
-                                            <td className="p-2">
+                                            </TableCell>
+                                            <TableCell data-label="Total">{rupiah(transaction.total)}</TableCell>
+                                            <TableCell data-label="Status">
                                                 <Badge variant={statusVariant(transaction.status)}>
                                                     {transaction.status_label}
                                                 </Badge>
-                                            </td>
-                                        </tr>
+                                            </TableCell>
+                                        </TableRow>
                                     ))}
-                                </tbody>
-                            </table>
+                                </TableBody>
+                            </Table>
                         </div>
                     )}
                 </div>

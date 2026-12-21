@@ -10,8 +10,7 @@ test('beranda React: tombol, menu, dan pindah ke halaman Blade', async ({ page }
     await expect(page.locator('.navbar-brand')).toHaveText('Catatan Toko');
     await expect(page.getByRole('link', { name: '+ Transaksi baru' })).toHaveAttribute('href', '/transactions/create');
 
-    // Menu Barang (masih Blade di tugas 44) terbuka dengan muat ulang penuh, tanpa galat.
-    await page.getByRole('button', { name: 'Buka menu' }).click();
+    // Menu Barang (masih Blade di tugas 44) terbuka dengan muat ulang penuh, tanpa galat. Ada di menu bawah sejak tugas 66.
     await page.getByRole('link', { name: 'Barang', exact: true }).click();
     await page.waitForURL(/\/products$/);
     await expect(page.getByRole('heading', { name: 'Barang', level: 1 })).toBeVisible();

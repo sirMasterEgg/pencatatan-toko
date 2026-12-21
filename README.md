@@ -2,12 +2,13 @@
 
 Aplikasi pencatatan penjualan untuk satu toko kecil, dipakai pemilik lewat HP. Prinsipnya transaction-first: pemilik langsung mencatat transaksi, dan barang serta harga yang belum ada dibuat di layar transaksi yang sama.
 
-Status: **tahap 1, migrasi ke React, empat tampilan, dan ubah harga massal lanjutan selesai**. Mode offline dari tugas 51 sampai 58 sudah dihapus (Tugas 01 sampai 86 di `docs/instruksi/`).
+Status: **tahap 1, migrasi ke React, ubah harga massal lanjutan, dan tema Modern Minimal untuk HP kecil selesai**. Mode offline dari tugas 51 sampai 58 sudah dihapus (Tugas 01 sampai 94 di `docs/instruksi/`).
 
 ## Tech stack
 
 - PHP 8.3 atau lebih baru, Laravel 13
 - Inertia 3 + React 19 + TypeScript, Tailwind CSS v4 dan komponen shadcn/ui (lewat npm dan Vite, tanpa CDN)
+- Tema "Modern Minimal" (`docs/instruksi/DESIGN.md`): biru `#3b82f6` di atas putih, huruf Inter dari `@fontsource-variable/inter`, daftar hasil cari dengan Command (`cmdk`)
 - Bisa dipasang di layar utama HP (manifest dan ikon), tanpa service worker dan tanpa mode offline
 - SQLite di server (bisa diganti MySQL lewat `.env`)
 - Vite+ (`vp`) untuk dev server, build, tes TypeScript (Vitest), format (Oxfmt), dan lint (Oxlint)
@@ -74,7 +75,7 @@ npx playwright install chromium    # sekali saja
 npm run test:e2e
 ```
 
-Tes e2e berjalan dengan satu worker dan emulasi layar HP, karena semua tes berbagi satu sesi login. Tes `tampilan-tiga-layar.spec.js` mengubah ukuran layar ke HP (375px), tablet (1024px), dan laptop (1440px). Tes `empat-tampilan.spec.js` juga meniru iPhone (lewat user agent) dan laptop desktop. Jika Chromium sudah terpasang di tempat lain, atur `PLAYWRIGHT_CHROMIUM_PATH` ke berkas peramban itu.
+Tes e2e berjalan dengan satu worker dan emulasi layar HP, karena semua tes berbagi satu sesi login. Tes `tampilan-tiga-layar.spec.js` mengubah ukuran layar ke HP kecil (320px), HP (375px), tablet (1024px), dan laptop (1440px). Tes `hp-kecil.spec.js` memeriksa tema dan tampilan di layar 320 x 568. Tes `empat-tampilan.spec.js` juga meniru iPhone (lewat user agent) dan laptop desktop. Jika Chromium sudah terpasang di tempat lain, atur `PLAYWRIGHT_CHROMIUM_PATH` ke berkas peramban itu.
 
 ## Fitur tahap 1
 
@@ -113,7 +114,7 @@ Tes e2e berjalan dengan satu worker dan emulasi layar HP, karena semua tes berba
 - **Beberapa perangkat**: HP dan laptop memakai data yang sama di server. Jika transaksi yang sama diubah di dua perangkat, yang disimpan lebih dulu yang berlaku, dan perangkat kedua diminta memuat ulang halaman
 - **Batas angka**: jumlah paling banyak 999.999 dan harga paling banyak Rp999.999.999, agar barcode yang terketik di kolom Jumlah langsung ditolak
 - **Tiga tampilan**: HP memakai menu bawah dengan tombol "Catat" di tengah. Tablet memakai rail ikon di kiri, dengan form transaksi dua kolom yang total dan tombol simpannya selalu terlihat (untuk kasir). Laptop memakai sidebar dengan submenu, daftar berbentuk tabel, dan filter barang di kolom kiri (untuk merapikan barang, harga, dan laporan)
-- **Empat tampilan** (tugas 72 sampai 75): warna utama biru, navbar dan rail terang. HP Android mengikuti Material 3 (tombol berbentuk pil, menu aktif berlatar pil biru muda, tombol Catat melayang). HP iPhone mengikuti panduan iOS (judul halaman besar 34px, latar abu iOS, kartu tanpa garis, menu aktif biru, lembar "Lainnya" bergaya action sheet dengan tombol Batal). Di HP, form transaksi dan input transaksi terlewat tampil layar penuh tanpa menu bawah
+- **Tema Modern Minimal** (tugas 87 sampai 94): satu gaya untuk Android, iPhone, tablet, dan laptop: biru `#3b82f6` di atas putih, huruf Inter, sudut tipis 6px, kartu bergaris. Lembar "Lainnya" memakai Sheet, konfirmasi memakai dialog (bukan jendela bawaan browser), riwayat harga memakai tabel yang menjadi kartu berlabel di HP, dan hasil cari barang/pelanggan memakai Command. Semua halaman rapi di HP kecil (320px): nama panjang turun baris, angka tidak terpotong, dan panel simpan form transaksi ringkas. Tombol Catat tetap melayang di Android dan ada di navbar iPhone. Di HP, form transaksi dan input transaksi terlewat tampil layar penuh tanpa menu bawah
 
 ## Belum ada
 
@@ -170,7 +171,7 @@ Daftar lengkap ada di `php artisan route:list`.
 - Zona waktu `Asia/Jakarta`, format tanggal di layar `d/m/Y H:i`
 - Tampilan dirancang untuk layar HP lebih dulu (lebar 375px), lalu disusun ulang untuk tablet (768px ke atas) dan laptop (1280px ke atas)
 
-Aturan lengkap dan kamus istilah ada di `docs/instruksi/00-aturan-umum.md`, `docs/instruksi/00b-aturan-react-offline.md`, `docs/instruksi/00c-aturan-tampilan-tiga-layar.md`, `docs/instruksi/00d-aturan-empat-tampilan.md`, `docs/instruksi/00e-aturan-harga-massal-lanjutan.md`, `docs/instruksi/00f-aturan-tanpa-offline.md`, dan `docs/instruksi/CLAUDE.md`.
+Aturan lengkap dan kamus istilah ada di `docs/instruksi/00-aturan-umum.md`, `docs/instruksi/00b-aturan-react-offline.md`, `docs/instruksi/00c-aturan-tampilan-tiga-layar.md`, `docs/instruksi/00d-aturan-empat-tampilan.md`, `docs/instruksi/00e-aturan-harga-massal-lanjutan.md`, `docs/instruksi/00f-aturan-tanpa-offline.md`, `docs/instruksi/00g-aturan-tema-dan-hp-kecil.md`, dan `docs/instruksi/CLAUDE.md`.
 
 ## Catatan
 

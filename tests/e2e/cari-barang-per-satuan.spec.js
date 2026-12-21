@@ -20,10 +20,10 @@ test('form transaksi: hasil cari barang dikelompokkan per satuan lalu urut nama'
 
     // Form React (sejak tugas 55): hasil cari ditandai data-product-results, tiap baris data-result-line.
     const list = page.locator('[data-product-results]').first();
-    await expect(list.getByRole('button', { name: new RegExp(`GRUP SACHET ${suffix}`) })).toBeVisible();
+    await expect(list.getByRole('option', { name: new RegExp(`GRUP SACHET ${suffix}`) })).toBeVisible();
     const lines = (await list.locator('[data-result-line]').allInnerTexts()).map((t) => t.split('\n')[0].trim());
     expect(lines).toEqual(['pcs', `GRUP SACHET ${suffix}`, 'kg', `GRUP MERAH ${suffix}`, `GRUP PASIR ${suffix}`]);
 
-    await list.getByRole('button', { name: new RegExp(`GRUP MERAH ${suffix}`) }).click();
+    await list.getByRole('option', { name: new RegExp(`GRUP MERAH ${suffix}`) }).click();
     await expect(page.getByLabel('Harga satuan')).toHaveValue('20.000');
 });

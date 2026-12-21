@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { answerConfirm } from './helpers.js';
 
 const noOverflow = async (page) => {
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
@@ -32,7 +33,7 @@ test('harga pelanggan: atur dan hentikan harga khusus di halaman pelanggan', asy
 
     await expect(page.getByText('Belum ada harga khusus.')).toBeVisible();
     await page.getByLabel('Barang', { exact: true }).fill(product);
-    await page.getByRole('button', { name: `${product.toUpperCase()} (kg) - Rp18.000` }).click();
+    await page.getByRole('option', { name: `${product.toUpperCase()} (kg) - Rp18.000` }).click();
     await page.getByLabel('Harga pelanggan').pressSequentially('17000');
     await expect(page.getByLabel('Harga pelanggan')).toHaveValue('17.000');
     await page.getByRole('button', { name: 'Simpan harga khusus' }).click();
@@ -42,8 +43,8 @@ test('harga pelanggan: atur dan hentikan harga khusus di halaman pelanggan', asy
     await expect(page.getByText('Riwayat harga khusus')).toBeVisible();
     await noOverflow(page);
 
-    page.once('dialog', (dialog) => dialog.accept());
     await page.getByRole('button', { name: 'Hentikan' }).click();
+    await answerConfirm(page);
     await expect(page.getByText('Harga khusus dihentikan.')).toBeVisible();
     await expect(page.getByText('Belum ada harga khusus.')).toBeVisible();
     await expect(page.getByRole('cell', { name: 'Dihentikan', exact: true })).toBeVisible();
@@ -56,7 +57,7 @@ test('harga pelanggan: dipakai di form transaksi dan bisa diperbarui dari nota',
     await newProduct(page, product, '20000');
     await newCustomer(page, customer);
     await page.getByLabel('Barang', { exact: true }).fill(product);
-    await page.getByRole('button', { name: `${product.toUpperCase()} (kg) - Rp20.000` }).click();
+    await page.getByRole('option', { name: `${product.toUpperCase()} (kg) - Rp20.000` }).click();
     await page.getByLabel('Harga pelanggan').fill('19000');
     await page.getByRole('button', { name: 'Simpan harga khusus' }).click();
     await expect(page.getByText('Harga khusus berhasil disimpan.')).toBeVisible();
@@ -65,13 +66,13 @@ test('harga pelanggan: dipakai di form transaksi dan bisa diperbarui dari nota',
     await page.goto('/transactions/create');
     await page.getByPlaceholder('Ketik nama barang').fill(product);
     await page
-        .getByRole('button', { name: new RegExp(product, 'i') })
+        .getByRole('option', { name: new RegExp(product, 'i') })
         .first()
         .click();
     await expect(page.getByLabel('Harga satuan')).toHaveValue('20.000');
 
     await page.getByPlaceholder(/Cari nama atau nomor HP/).fill(customer);
-    await page.getByRole('button', { name: new RegExp(customer, 'i') }).click();
+    await page.getByRole('option', { name: new RegExp(customer, 'i') }).click();
     await expect(page.getByLabel('Harga satuan')).toHaveValue('19.000');
     await expect(page.getByText('Harga pelanggan: Rp19.000')).toBeVisible();
 

@@ -1,5 +1,7 @@
 // Titik masuk halaman React (sejak tugas 43). Halaman ada di resources/js/pages/<Nama>.tsx,
 // dipanggil dari controller dengan Inertia::render('<Nama>', [...]).
+// Huruf Inter dari paket npm, tanpa CDN (tugas 87).
+import '@fontsource-variable/inter';
 import { createInertiaApp } from '@inertiajs/react';
 import { createRoot } from 'react-dom/client';
 import type { ComponentType } from 'react';
@@ -29,7 +31,7 @@ createInertiaApp({
     setup({ el, App, props }) {
         createRoot(el).render(<App {...props} />);
     },
-    progress: { color: '#1d4ed8' },
+    progress: { color: '#3b82f6' },
 });
 
 // Copot service worker lama dari perangkat yang pernah memakai mode offline (tugas 82).

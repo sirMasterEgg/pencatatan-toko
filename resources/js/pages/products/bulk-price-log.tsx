@@ -1,5 +1,6 @@
 import { Head, Link, router } from '@inertiajs/react';
 import AppLayout from '@/layouts/app-layout';
+import { askConfirm } from '@/components/confirm-dialog';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -26,14 +27,14 @@ export type BulkPriceLogItem = {
 export default function BulkPriceLogShow({ log, items }: { log: BulkPriceLog; items: BulkPriceLogItem[] }) {
     const cancellable = items.filter((item) => item.cancelled_at === null && item.cancel_blocker === null).length;
 
-    function cancelAll() {
-        if (window.confirm('Batalkan semua perubahan harga di log ini?')) {
+    async function cancelAll() {
+        if (await askConfirm('Batalkan semua perubahan harga di log ini?')) {
             router.post(`/products/bulk-price/logs/${log.id}/cancel`, {}, { preserveScroll: true });
         }
     }
 
-    function cancelItem(item: BulkPriceLogItem) {
-        if (window.confirm('Batalkan perubahan harga barang ini?')) {
+    async function cancelItem(item: BulkPriceLogItem) {
+        if (await askConfirm('Batalkan perubahan harga barang ini?')) {
             router.post(`/products/bulk-price/logs/${log.id}/items/${item.id}/cancel`, {}, { preserveScroll: true });
         }
     }
@@ -48,7 +49,7 @@ export default function BulkPriceLogShow({ log, items }: { log: BulkPriceLog; it
 
             <Card className="mb-3">
                 <CardContent>
-                    <dl className="grid grid-cols-[2fr_3fr] gap-y-2">
+                    <dl className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-x-3 gap-y-2 [&>dd]:wrap-anywhere">
                         <dt className="font-medium">Disimpan</dt>
                         <dd>{log.created_at}</dd>
                         <dt className="font-medium">Berlaku mulai</dt>

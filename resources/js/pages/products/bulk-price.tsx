@@ -165,14 +165,14 @@ function GroupCard({
                                             disabled={other !== null}
                                             onChange={() => toggle(product.id)}
                                         />
-                                        <span className="flex-1">
+                                        <span className="min-w-0 flex-1 wrap-anywhere">
                                             <span className="font-semibold">{product.name}</span>{' '}
                                             <small className="text-muted-foreground">({product.unit})</small>
                                             {other !== null && (
                                                 <small className="ml-1 text-muted-foreground">Kelompok {other}</small>
                                             )}
                                         </span>
-                                        <span>{rupiah(product.sell_price)}</span>
+                                        <span className="shrink-0">{rupiah(product.sell_price)}</span>
                                     </label>
                                 );
                             })}

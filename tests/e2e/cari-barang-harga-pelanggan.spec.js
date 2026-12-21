@@ -35,7 +35,7 @@ test('harga pelanggan: cari barang dengan nama, kode, dan salah ketik', async ({
 
     // Salah ketik tetap ketemu.
     await search.fill(`pasirr ${suffix}`);
-    await expect(page.getByRole('button', { name: label })).toBeVisible();
+    await expect(page.getByRole('option', { name: label })).toBeVisible();
 
     // Tidak ada yang cocok.
     await search.fill(`tidakada ${suffix}`);
@@ -51,7 +51,7 @@ test('harga pelanggan: cari barang dengan nama, kode, dan salah ketik', async ({
     await page.getByRole('button', { name: 'Ganti' }).click();
     await expect(page.locator('[data-selected-product]')).toHaveCount(0);
     await search.fill(product);
-    await page.getByRole('button', { name: label }).click();
+    await page.getByRole('option', { name: label }).click();
 
     await page.getByLabel('Harga pelanggan').fill('17000');
     await page.getByRole('button', { name: 'Simpan harga khusus' }).click();

@@ -24,11 +24,11 @@ test('form transaksi: baris barang baru muncul sendiri, tanpa tombol tambah bara
     // Mengetik di baris pertama memunculkan baris kosong kedua.
     await search.first().fill(`kopi otomatis ${suffix}`);
     await expect(search).toHaveCount(2);
-    await page.getByRole('button', { name: new RegExp(`^${kopi}`, 'i') }).click();
+    await page.getByRole('option', { name: new RegExp(`^${kopi}`, 'i') }).click();
     await expect(search).toHaveCount(1);
 
     await search.fill(`teh otomatis ${suffix}`);
-    await page.getByRole('button', { name: new RegExp(`^${teh}`, 'i') }).click();
+    await page.getByRole('option', { name: new RegExp(`^${teh}`, 'i') }).click();
     await expect(search).toHaveCount(1);
     await expect(page.getByText('Rp5.000').first()).toBeVisible();
 
@@ -49,7 +49,7 @@ test('input transaksi terlewat: baris barang baru muncul sendiri', async ({ page
 
     await page.getByLabel('Barang baris 1').fill(`roti otomatis ${suffix}`);
     await expect(page.getByLabel('Barang baris 2')).toBeVisible();
-    await page.getByRole('button', { name: new RegExp(roti, 'i') }).click();
+    await page.getByRole('option', { name: new RegExp(roti, 'i') }).click();
     await expect(page.getByText('Ikut nota 1')).toBeVisible();
     await expect(page.getByText('1 nota, 1 baris')).toBeVisible();
 

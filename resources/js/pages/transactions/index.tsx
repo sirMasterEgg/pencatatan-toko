@@ -142,7 +142,7 @@ export default function TransactionIndex({
                                     className={listRowClass(COLUMNS, 'hover:bg-accent')}
                                     data-transaction-row
                                 >
-                                    <div className="flex justify-between xl:contents">
+                                    <div className="flex justify-between gap-2 xl:contents">
                                         <span className="font-semibold xl:col-start-1 xl:row-start-1">
                                             {transaction.number}
                                         </span>
@@ -159,7 +159,7 @@ export default function TransactionIndex({
                                         <span className="xl:col-start-2 xl:row-start-1">
                                             {transaction.transacted_at}
                                         </span>
-                                        <span className="xl:col-start-3 xl:row-start-1 xl:truncate xl:text-foreground">
+                                        <span className="min-w-0 wrap-anywhere xl:col-start-3 xl:row-start-1 xl:truncate xl:text-foreground">
                                             {transaction.customer_name ?? 'Pembeli umum'}
                                         </span>
                                         <span className="flex flex-wrap items-center gap-2 xl:col-start-4 xl:row-start-1">

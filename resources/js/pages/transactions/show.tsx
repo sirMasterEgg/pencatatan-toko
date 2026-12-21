@@ -1,6 +1,7 @@
 import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
 import { useState, type FormEvent } from 'react';
 import AppLayout from '@/layouts/app-layout';
+import { askConfirm } from '@/components/confirm-dialog';
 import { Field } from '@/components/field';
 import { PaymentBadge } from '@/components/payment-badge';
 import { RupiahInput } from '@/components/rupiah-input';
@@ -62,10 +63,10 @@ function PaymentForm({ transaction, paymentStatuses }: { transaction: Transactio
 function CancelForm({ transaction }: { transaction: TransactionDetail }) {
     const [reason, setReason] = useState('');
 
-    function submit(event: FormEvent) {
+    async function submit(event: FormEvent) {
         event.preventDefault();
 
-        if (window.confirm('Batalkan transaksi ini? Tindakan ini tidak bisa dibatalkan.')) {
+        if (await askConfirm('Batalkan transaksi ini? Tindakan ini tidak bisa dibatalkan.')) {
             router.post(`/transactions/${transaction.id}/cancel`, { reason }, { preserveScroll: true });
         }
     }
@@ -100,8 +101,8 @@ export default function TransactionShow({
         .filter(([key]) => key !== 'paid_amount')
         .map(([, message]) => message);
 
-    function destroyDraft() {
-        if (window.confirm('Hapus draf ini? Tindakan ini tidak bisa dibatalkan.')) {
+    async function destroyDraft() {
+        if (await askConfirm('Hapus draf ini? Tindakan ini tidak bisa dibatalkan.')) {
             router.delete(`/transactions/${transaction.id}`);
         }
     }
@@ -137,7 +138,7 @@ export default function TransactionShow({
             <div className="md:grid md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] md:grid-rows-[auto_1fr] md:items-start md:gap-x-4 xl:gap-x-6">
                 <Card className="mb-3 md:col-start-2 md:row-start-1">
                     <CardContent>
-                        <dl className="grid grid-cols-[2fr_3fr] gap-y-2">
+                        <dl className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-x-3 gap-y-2 [&>dd]:wrap-anywhere">
                             <dt className="font-medium">Tanggal</dt>
                             <dd>{transaction.transacted_at}</dd>
                             <dt className="font-medium">Jenis penjualan</dt>
@@ -193,7 +194,7 @@ export default function TransactionShow({
                 <ul className="mb-3 divide-y rounded-xl border bg-card md:col-start-1 md:row-span-2 md:row-start-1">
                     {transaction.items.map((item) => (
                         <li key={item.id} className="flex justify-between gap-2 p-3" data-transaction-item>
-                            <div>
+                            <div className="min-w-0 wrap-anywhere">
                                 <Link href={`/products/${item.product_id}`} className="font-semibold underline">
                                     {item.product_name}
                                 </Link>
@@ -216,12 +217,12 @@ export default function TransactionShow({
                                     <div className="text-sm text-muted-foreground">Diskon: {rupiah(item.discount)}</div>
                                 )}
                             </div>
-                            <div className="font-semibold">{rupiah(item.subtotal)}</div>
+                            <div className="shrink-0 text-right font-semibold">{rupiah(item.subtotal)}</div>
                         </li>
                     ))}
-                    <li className="flex justify-between p-3">
+                    <li className="flex justify-between gap-2 p-3">
                         <strong>Total</strong>
-                        <strong>{rupiah(transaction.total)}</strong>
+                        <strong className="text-right wrap-anywhere">{rupiah(transaction.total)}</strong>
                     </li>
                 </ul>
 

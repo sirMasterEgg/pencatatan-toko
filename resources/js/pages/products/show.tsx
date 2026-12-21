@@ -8,6 +8,7 @@ import { TagList } from '@/components/tag-list';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { quantity, rupiah, thousands } from '@/lib/format';
 import type { Product } from '@/types';
 
@@ -72,8 +73,8 @@ export default function ProductShow({
         <AppLayout>
             <Head title={product.name} />
             <div className="mb-3 flex flex-wrap items-start justify-between gap-2">
-                <div>
-                    <h1 className="mb-1 text-2xl font-semibold break-words">{product.name}</h1>
+                <div className="min-w-0">
+                    <h1 className="mb-1 text-2xl font-semibold wrap-anywhere">{product.name}</h1>
                     <ProductStatusBadge status={product.status} label={product.status_label} />
                 </div>
                 <Button asChild variant="outline" size="sm">
@@ -86,7 +87,7 @@ export default function ProductShow({
                 <div>
                     <Card className="mb-3">
                         <CardContent>
-                            <dl className="grid grid-cols-[2fr_3fr] gap-y-2">
+                            <dl className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-x-3 gap-y-2 [&>dd]:wrap-anywhere">
                                 <dt className="font-medium">Satuan</dt>
                                 <dd>{product.unit}</dd>
                                 <dt className="font-medium">Tag</dt>
@@ -124,72 +125,74 @@ export default function ProductShow({
                 </div>
                 <div>
                     <h2 className="mb-2 font-semibold">Riwayat harga</h2>
-                    <div className="mb-3 overflow-x-auto rounded-xl border bg-card">
-                        <table className="w-full text-sm">
-                            <thead>
-                                <tr className="border-b text-left">
-                                    <th className="p-2">Berlaku sejak</th>
-                                    <th className="p-2">Harga jual</th>
-                                    <th className="p-2">Harga modal</th>
-                                    <th className="p-2">Catatan</th>
-                                </tr>
-                            </thead>
-                            <tbody>
+                    <div className="mb-3 rounded-xl border bg-card">
+                        <Table data-stack>
+                            <TableHeader>
+                                <TableRow>
+                                    <TableHead>Berlaku sejak</TableHead>
+                                    <TableHead>Harga jual</TableHead>
+                                    <TableHead>Harga modal</TableHead>
+                                    <TableHead>Catatan</TableHead>
+                                </TableRow>
+                            </TableHeader>
+                            <TableBody>
                                 {prices.length === 0 && (
-                                    <tr>
-                                        <td colSpan={4} className="p-2 text-muted-foreground">
+                                    <TableRow>
+                                        <TableCell colSpan={4} className="text-muted-foreground">
                                             Belum ada harga.
-                                        </td>
-                                    </tr>
+                                        </TableCell>
+                                    </TableRow>
                                 )}
                                 {prices.map((price) => (
-                                    <tr key={price.id} className="border-b last:border-0">
-                                        <td className="p-2">{price.effective_from}</td>
-                                        <td className="p-2">{rupiah(price.sell_price)}</td>
-                                        <td className="p-2">
+                                    <TableRow key={price.id}>
+                                        <TableCell data-label="Berlaku sejak">{price.effective_from}</TableCell>
+                                        <TableCell data-label="Harga jual">{rupiah(price.sell_price)}</TableCell>
+                                        <TableCell data-label="Harga modal">
                                             {price.cost_price === null ? '-' : rupiah(price.cost_price)}
-                                        </td>
-                                        <td className="p-2">{price.note || '-'}</td>
-                                    </tr>
+                                        </TableCell>
+                                        <TableCell data-label="Catatan" className="md:whitespace-normal">
+                                            {price.note || '-'}
+                                        </TableCell>
+                                    </TableRow>
                                 ))}
-                            </tbody>
-                        </table>
+                            </TableBody>
+                        </Table>
                     </div>
 
                     <h2 className="mb-2 font-semibold">Transaksi terakhir</h2>
                     {recentItems.length === 0 ? (
                         <p className="text-muted-foreground">Belum ada transaksi.</p>
                     ) : (
-                        <div className="overflow-x-auto rounded-xl border bg-card">
-                            <table className="w-full text-sm">
-                                <thead>
-                                    <tr className="border-b text-left">
-                                        <th className="p-2">Tanggal</th>
-                                        <th className="p-2">Nomor</th>
-                                        <th className="p-2">Jumlah</th>
-                                        <th className="p-2">Harga satuan</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
+                        <div className="rounded-xl border bg-card">
+                            <Table data-stack>
+                                <TableHeader>
+                                    <TableRow>
+                                        <TableHead>Tanggal</TableHead>
+                                        <TableHead>Nomor</TableHead>
+                                        <TableHead>Jumlah</TableHead>
+                                        <TableHead>Harga satuan</TableHead>
+                                    </TableRow>
+                                </TableHeader>
+                                <TableBody>
                                     {recentItems.map((item) => (
-                                        <tr key={item.id} className="border-b last:border-0">
-                                            <td className="p-2">{item.date}</td>
-                                            <td className="p-2">
+                                        <TableRow key={item.id}>
+                                            <TableCell data-label="Tanggal">{item.date}</TableCell>
+                                            <TableCell data-label="Nomor">
                                                 <Link
                                                     href={`/transactions/${item.transaction_id}`}
-                                                    className="underline"
+                                                    className="text-primary underline"
                                                 >
                                                     {item.number}
                                                 </Link>
-                                            </td>
-                                            <td className="p-2">
+                                            </TableCell>
+                                            <TableCell data-label="Jumlah">
                                                 {quantity(item.quantity)} {item.unit}
-                                            </td>
-                                            <td className="p-2">{rupiah(item.unit_price)}</td>
-                                        </tr>
+                                            </TableCell>
+                                            <TableCell data-label="Harga satuan">{rupiah(item.unit_price)}</TableCell>
+                                        </TableRow>
                                     ))}
-                                </tbody>
-                            </table>
+                                </TableBody>
+                            </Table>
                         </div>
                     )}
                 </div>

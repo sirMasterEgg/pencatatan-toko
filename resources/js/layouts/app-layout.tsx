@@ -15,7 +15,11 @@ import {
     type LucideIcon,
 } from 'lucide-react';
 import { FlashMessages } from '@/components/flash-messages';
+import { ConfirmDialog } from '@/components/confirm-dialog';
 import { ConnectionBanner } from '@/components/connection-banner';
+import { Button } from '@/components/ui/button';
+import { Separator } from '@/components/ui/separator';
+import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { backTarget, isFullScreenForm } from '@/lib/navigation';
 import { cn } from '@/lib/utils';
 import type { SharedProps } from '@/types';
@@ -48,12 +52,10 @@ function logout() {
 }
 
 // HP (di bawah 768px): menu bawah berisi Beranda, Transaksi, Barang, Pelanggan, dan Lainnya (tugas 66).
-// Tombol Lainnya tetap bernama "Buka menu" dan membuka lembar #mainNav (kelas show saat terbuka),
-// penanda yang dipakai tes e2e lama.
-// Gaya per platform (varian ios: dari tailwind.css, tugas 66):
-// - Android dan lainnya (Material 3): label 12px, menu aktif diberi pil di belakang ikon. Tombol Catat melayang di kanan bawah,
-//   hanya di halaman utama menu (showFab). Di form dan halaman detail tombol itu akan menutupi tombol simpan.
-// - iOS (Human Interface Guidelines): label 10px, ikon 24px, menu aktif hanya ditebalkan. Tombol Catat ada di navbar atas.
+// Satu gaya untuk Android dan iPhone sejak tugas 88: label 12px, menu aktif berlatar pil biru muda (bg-accent).
+// Tombol Lainnya tetap bernama "Buka menu" dan membuka Sheet shadcn #mainNav dari bawah (kelas show selama terbuka).
+// Sheet tertutup lewat tombol "Batal", tombol Escape, ketukan di luar lembar, atau pindah halaman.
+// Tombol Catat: melayang di kanan bawah halaman utama menu (Android dan lainnya), atau + di navbar (iOS).
 // Tinggi menu bawah ditambah jarak aman garis bawah iPhone (env(safe-area-inset-bottom)).
 // Selama keyboard terbuka (varian keyboard:, tugas 67) menu bawah dan tombol melayang disembunyikan.
 function PhoneNav({
@@ -76,93 +78,80 @@ function PhoneNav({
             <Link
                 href={entry.href}
                 className={cn(
-                    'flex flex-col items-center justify-center gap-1 text-xs ios:gap-0.5 ios:text-[10px]',
-                    active ? 'font-semibold text-foreground ios:text-primary' : 'text-muted-foreground',
+                    'flex min-w-0 flex-col items-center justify-center gap-1 text-xs',
+                    active ? 'font-semibold text-foreground' : 'text-muted-foreground',
                 )}
                 aria-current={active ? 'page' : undefined}
             >
                 <span
                     className={cn(
-                        'flex h-8 w-14 items-center justify-center rounded-full ios:h-7 ios:w-auto',
-                        active && 'bg-secondary text-secondary-foreground ios:bg-transparent ios:text-primary',
+                        'flex h-8 w-12 items-center justify-center rounded-full',
+                        active && 'bg-accent text-accent-foreground',
                     )}
                 >
-                    <Icon className="size-5 ios:size-6" />
+                    <Icon className="size-5" />
                 </span>
-                {entry.label}
+                <span className="max-w-full truncate px-0.5">{entry.label}</span>
             </Link>
         );
     };
 
     return (
-        <>
-            {open && (
-                <div
-                    className="fixed inset-0 z-30 bg-black/30 md:hidden"
-                    onClick={() => setOpen(false)}
-                    aria-hidden="true"
-                />
-            )}
-            <div
+        <Sheet open={open} onOpenChange={setOpen}>
+            <SheetContent
                 id="mainNav"
-                className={cn(
-                    'fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-40 rounded-t-xl border-t bg-background p-3 shadow-lg md:hidden',
-                    // iOS (tugas 74): action sheet, yaitu kartu membulat yang melayang dengan tombol Batal terpisah.
-                    'ios:inset-x-2 ios:bottom-[calc(4.5rem+env(safe-area-inset-bottom))] ios:rounded-none ios:border-0 ios:bg-transparent ios:p-0 ios:shadow-none',
-                    open ? 'show block' : 'hidden',
-                )}
+                side="bottom"
+                showCloseButton={false}
+                aria-describedby={undefined}
+                className="show gap-0 rounded-t-xl p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] md:hidden"
             >
-                <ul className="grid gap-1 ios:gap-0 ios:overflow-hidden ios:rounded-2xl ios:bg-background/95 ios:shadow-xl ios:backdrop-blur">
+                <SheetTitle className="px-3 pb-2 text-sm text-muted-foreground">Menu lainnya</SheetTitle>
+                <ul className="grid gap-1">
                     {[menu[4], extra.bulk].map((entry) => {
                         const Icon = entry.icon;
                         return (
                             <li key={entry.href}>
                                 <Link
                                     href={entry.href}
-                                    className="flex min-h-12 items-center gap-3 rounded-md px-3 hover:bg-accent ios:min-h-14 ios:justify-center ios:rounded-none ios:border-b ios:text-lg ios:text-primary"
+                                    className="flex min-h-12 items-center gap-3 rounded-lg px-3 hover:bg-accent"
                                     onClick={() => setOpen(false)}
                                 >
-                                    <Icon className="size-5 text-muted-foreground ios:hidden" />
+                                    <Icon className="size-5 text-muted-foreground" />
                                     {entry.label}
                                 </Link>
                             </li>
                         );
                     })}
-                    <li className="border-t pt-1 ios:border-t-0 ios:pt-0">
-                        <button
-                            type="button"
-                            className="flex min-h-12 w-full items-center gap-3 rounded-md px-3 text-left hover:bg-accent ios:min-h-14 ios:justify-center ios:rounded-none ios:text-lg ios:text-destructive"
-                            onClick={logout}
-                        >
-                            <LogOut className="size-5 text-muted-foreground ios:hidden" />
-                            Keluar
-                        </button>
-                    </li>
                 </ul>
+                <Separator className="my-1" />
                 <button
                     type="button"
-                    className="mt-2 hidden min-h-14 w-full rounded-2xl bg-background text-lg font-semibold text-primary shadow-xl ios:block"
-                    onClick={() => setOpen(false)}
+                    className="flex min-h-12 w-full items-center gap-3 rounded-lg px-3 text-left text-destructive hover:bg-accent"
+                    onClick={logout}
                 >
-                    Batal
+                    <LogOut className="size-5" />
+                    Keluar
                 </button>
-            </div>
+                <SheetClose asChild>
+                    <Button type="button" variant="outline" className="mt-2 w-full">
+                        Batal
+                    </Button>
+                </SheetClose>
+            </SheetContent>
             {showFab && (
                 <Link
                     href="/transactions/create"
                     aria-label="Catat transaksi baru"
-                    className="fixed right-4 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-30 flex size-14 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-lg md:hidden ios:hidden keyboard:hidden"
+                    className="fixed right-4 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-30 flex size-14 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-lg md:hidden ios:hidden keyboard:hidden"
                 >
                     <Plus className="size-6" />
                 </Link>
             )}
-            {/* Android: latar biru keabuan tanpa garis (Material 3). iOS: tembus pandang dengan garis atas.
-                Di form transaksi layar penuh (tugas 73) menu bawah tidak tampil. */}
+            {/* Menu bawah putih dengan garis atas. Di form transaksi layar penuh (tugas 73) menu bawah tidak tampil. */}
             <nav
                 aria-label="Menu bawah"
                 className={cn(
-                    'fixed inset-x-0 bottom-0 z-40 grid h-[calc(4rem+env(safe-area-inset-bottom))] grid-cols-5 bg-[#eef2f9] px-[env(safe-area-inset-left)] pb-[env(safe-area-inset-bottom)] md:hidden keyboard:hidden',
-                    'ios:border-t ios:bg-[#f9f9f9]/95 ios:backdrop-blur',
+                    'fixed inset-x-0 bottom-0 z-40 grid h-[calc(4rem+env(safe-area-inset-bottom))] grid-cols-5 border-t bg-background px-[env(safe-area-inset-left)] pb-[env(safe-area-inset-bottom)] md:hidden keyboard:hidden',
                     fullScreen && 'hidden',
                 )}
             >
@@ -170,29 +159,26 @@ function PhoneNav({
                 {item(menu[1])}
                 {item(menu[2])}
                 {item(menu[3])}
-                <button
-                    type="button"
+                <SheetTrigger
                     className={cn(
-                        'flex flex-col items-center justify-center gap-1 text-xs ios:gap-0.5 ios:text-[10px]',
+                        'flex min-w-0 flex-col items-center justify-center gap-1 text-xs',
                         open ? 'font-semibold text-foreground' : 'text-muted-foreground',
                     )}
                     aria-controls="mainNav"
-                    aria-expanded={open}
                     aria-label="Buka menu"
-                    onClick={() => setOpen(!open)}
                 >
                     <span
                         className={cn(
-                            'flex h-8 w-14 items-center justify-center rounded-full ios:h-7 ios:w-auto',
-                            open && 'bg-secondary text-secondary-foreground ios:bg-transparent ios:text-primary',
+                            'flex h-8 w-12 items-center justify-center rounded-full',
+                            open && 'bg-accent text-accent-foreground',
                         )}
                     >
-                        <Menu className="size-5 ios:size-6" />
+                        <Menu className="size-5" />
                     </span>
-                    Lainnya
-                </button>
+                    <span className="max-w-full truncate px-0.5">Lainnya</span>
+                </SheetTrigger>
             </nav>
-        </>
+        </Sheet>
     );
 }
 
@@ -202,18 +188,18 @@ function TabletRail({ url }: { url: string }) {
         cn(
             'flex w-16 flex-col items-center gap-1 rounded-lg py-2 text-[11px]',
             active
-                ? 'bg-secondary font-semibold text-secondary-foreground'
+                ? 'bg-sidebar-accent font-semibold text-sidebar-accent-foreground'
                 : 'text-muted-foreground hover:text-foreground',
         );
 
     return (
         <nav
             aria-label="Menu samping"
-            className="fixed inset-y-0 left-0 z-30 hidden w-[calc(5rem+env(safe-area-inset-left))] flex-col items-center gap-1 border-r bg-background py-3 pl-[env(safe-area-inset-left)] md:flex xl:hidden"
+            className="fixed inset-y-0 left-0 z-30 hidden w-[calc(5rem+env(safe-area-inset-left))] flex-col items-center gap-1 border-r bg-sidebar py-3 pl-[env(safe-area-inset-left)] md:flex xl:hidden"
         >
             <Link
                 href="/transactions/create"
-                className="mb-3 flex size-14 flex-col items-center justify-center gap-0.5 rounded-2xl bg-secondary text-[10px] font-semibold text-secondary-foreground"
+                className="mb-3 flex size-14 flex-col items-center justify-center gap-0.5 rounded-xl bg-primary text-[10px] font-semibold text-primary-foreground"
             >
                 <Plus className="size-5" />
                 Catat
@@ -248,8 +234,8 @@ function LaptopSidebar({ url, appName }: { url: string; appName: string }) {
             'flex items-center gap-3 rounded-md px-3 py-2 text-sm',
             sub && 'pl-11 text-[13px]',
             active
-                ? 'bg-secondary font-semibold text-secondary-foreground'
-                : 'text-muted-foreground hover:bg-accent hover:text-foreground',
+                ? 'bg-sidebar-accent font-semibold text-sidebar-accent-foreground'
+                : 'text-muted-foreground hover:bg-sidebar-accent hover:text-foreground',
         );
     const link = (entry: MenuItem, sub = false) => {
         const Icon = entry.icon;
@@ -270,7 +256,7 @@ function LaptopSidebar({ url, appName }: { url: string; appName: string }) {
     };
 
     return (
-        <aside className="fixed inset-y-0 left-0 z-30 hidden w-60 flex-col gap-0.5 border-r bg-background px-3 py-4 xl:flex">
+        <aside className="fixed inset-y-0 left-0 z-30 hidden w-60 flex-col gap-0.5 border-r bg-sidebar px-3 py-4 xl:flex">
             <Link href="/" className="px-3 pb-4 text-lg font-semibold">
                 {appName}
             </Link>
@@ -333,11 +319,10 @@ export default function AppLayout({ children }: { children: ReactNode }) {
             >
                 <div className="sticky top-0 z-20">
                     {/* Navbar dan pita koneksi menempel bersama di atas layar (tugas 82).
-                        Navbar terang di semua ukuran sejak tugas 73. HP Android: abu sangat muda tanpa garis (Material 3).
-                        iPhone: tembus pandang dengan garis bawah (iOS). */}
+                        Putih dengan garis bawah di semua perangkat sejak tugas 88. */}
                     <nav
                         className={cn(
-                            'navbar bg-slate-50/95 pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] text-foreground backdrop-blur max-md:pl-[env(safe-area-inset-left)] md:border-b md:bg-background md:backdrop-blur-none ios:border-b ios:bg-[#f9f9f9]/90',
+                            'navbar border-b bg-background/95 pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] text-foreground backdrop-blur max-md:pl-[env(safe-area-inset-left)] md:bg-background md:backdrop-blur-none',
                             !back && 'md:hidden',
                         )}
                     >
@@ -345,7 +330,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
                             {back && (
                                 <Link
                                     href={back}
-                                    className="-ml-2 flex min-h-11 items-center gap-0.5 rounded-md pr-2 text-base font-medium md:min-h-9 md:text-sm ios:text-primary"
+                                    className="-ml-2 flex min-h-11 items-center gap-0.5 rounded-lg pr-2 text-base font-medium text-primary md:min-h-9 md:text-sm"
                                 >
                                     <ChevronLeft className="size-6 md:size-5" />
                                     Kembali
@@ -353,10 +338,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
                             )}
                             <Link
                                 href="/"
-                                className={cn(
-                                    'navbar-brand text-[22px] font-normal md:hidden ios:text-[17px] ios:font-semibold',
-                                    back && 'hidden',
-                                )}
+                                className={cn('navbar-brand text-lg font-semibold md:hidden', back && 'hidden')}
                             >
                                 {appName}
                             </Link>
@@ -364,7 +346,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
                                 <Link
                                     href="/transactions/create"
                                     aria-label="Catat transaksi baru"
-                                    className="hidden size-11 items-center justify-center rounded-md text-primary ios:flex md:ios:hidden"
+                                    className="hidden size-11 items-center justify-center rounded-lg text-primary ios:flex md:ios:hidden"
                                 >
                                     <Plus className="size-6" />
                                 </Link>
@@ -388,6 +370,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
                     {children}
                 </main>
             </div>
+            <ConfirmDialog />
         </>
     );
 }

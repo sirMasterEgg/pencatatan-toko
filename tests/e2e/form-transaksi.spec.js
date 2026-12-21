@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { answerConfirm } from './helpers.js';
 
 test('form transaksi: barang baru, pelanggan baru, total, simpan', async ({ page }) => {
     const errors = [];
@@ -49,9 +50,9 @@ test('form transaksi: barang baru, pelanggan baru, total, simpan', async ({ page
         .getByRole('link', { name: /TRX-\d{8}-\d{3}/ })
         .first()
         .click();
-    page.once('dialog', (d) => d.accept());
     await page.getByPlaceholder('Alasan pembatalan (opsional)').fill('Uji e2e');
     await page.getByRole('button', { name: 'Batalkan transaksi' }).click();
+    await answerConfirm(page);
     await expect(page.getByText('Transaksi dibatalkan.')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Batalkan transaksi' })).toHaveCount(0);
 });
@@ -87,7 +88,7 @@ test('form transaksi: harga barang lama bertitik ribuan dan bisa diubah', async 
     await page.goto('/transactions/create');
     await page.getByPlaceholder('Ketik nama barang').fill(name);
     await page
-        .getByRole('button', { name: new RegExp(name, 'i') })
+        .getByRole('option', { name: new RegExp(name, 'i') })
         .first()
         .click();
     await expect(page.getByLabel('Harga satuan')).toHaveValue('118.000');

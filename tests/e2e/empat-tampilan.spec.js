@@ -11,46 +11,6 @@ const iphone = { userAgent: IPHONE_UA };
 const tablet = { viewport: { width: 1024, height: 768 } };
 const laptop = { userAgent: DESKTOP_UA, viewport: { width: 1440, height: 900 }, isMobile: false };
 
-const radius = (locator) => locator.evaluate((el) => parseFloat(getComputedStyle(el).borderTopLeftRadius));
-
-test.describe('Tugas 72: warna biru dan sudut per platform', () => {
-    test('Android: warna utama biru, tombol berbentuk pil', async ({ page }) => {
-        await page.goto('/transactions');
-        const primary = await page.evaluate(() =>
-            getComputedStyle(document.documentElement).getPropertyValue('--primary').trim(),
-        );
-        // Browser menulis ulang angkanya (misalnya 48.8%), jadi yang diperiksa rona birunya.
-        expect(primary).toContain('264.376');
-        expect(
-            await radius(page.getByRole('main').getByRole('link', { name: 'Transaksi baru', exact: true })),
-        ).toBeGreaterThan(100);
-    });
-
-    test.describe('iPhone', () => {
-        test.use(iphone);
-
-        test('tombol bersudut 16px', async ({ page }) => {
-            await page.goto('/transactions');
-            await expect(page.locator('html')).toHaveAttribute('data-platform', 'ios');
-            expect(
-                await radius(page.getByRole('main').getByRole('link', { name: 'Transaksi baru', exact: true })),
-            ).toBe(16);
-        });
-    });
-
-    test.describe('laptop', () => {
-        test.use(laptop);
-
-        test('tombol bersudut 12px', async ({ page }) => {
-            await page.goto('/transactions');
-            await expect(page.locator('html')).toHaveAttribute('data-platform', 'other');
-            expect(
-                await radius(page.getByRole('main').getByRole('link', { name: 'Transaksi baru', exact: true })),
-            ).toBe(12);
-        });
-    });
-});
-
 test.describe('Tugas 73: navigasi terang dan form layar penuh di HP', () => {
     // Warna latar sebagai [r, g, b], digambar di atas putih (warna Tailwind v4 ditulis browser sebagai oklch/oklab).
     const rgb = (locator) =>
@@ -70,7 +30,7 @@ test.describe('Tugas 73: navigasi terang dan form layar penuh di HP', () => {
     test('Android: navbar terang, menu aktif berlatar pil biru muda', async ({ page }) => {
         await page.goto('/');
         expect(isLight(await rgb(page.locator('nav.navbar')))).toBe(true);
-        await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#f8fafc');
+        await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#ffffff');
         const active = page.getByRole('navigation', { name: 'Menu bawah' }).getByRole('link', { name: 'Beranda' });
         // Pil biru muda: terang, tetapi kanal biru lebih tinggi dari merah.
         const [r, , b] = await rgb(active.locator('span').first());
@@ -95,20 +55,6 @@ test.describe('Tugas 73: navigasi terang dan form layar penuh di HP', () => {
         await expect(page.getByRole('navigation', { name: 'Menu bawah' })).toBeVisible();
     });
 
-    test.describe('iPhone', () => {
-        test.use(iphone);
-
-        test('menu aktif dan tombol + berwarna biru', async ({ page }) => {
-            await page.goto('/');
-            const active = page.getByRole('navigation', { name: 'Menu bawah' }).getByRole('link', { name: 'Beranda' });
-            const blue = await page
-                .getByRole('link', { name: 'Catat transaksi baru' })
-                .evaluate((el) => getComputedStyle(el).color);
-            expect(await active.evaluate((el) => getComputedStyle(el).color)).toBe(blue);
-            expect(blue).not.toBe('rgb(0, 0, 0)');
-        });
-    });
-
     test.describe('tablet', () => {
         test.use(tablet);
 
@@ -127,28 +73,8 @@ test.describe('Tugas 73: navigasi terang dan form layar penuh di HP', () => {
 test.describe('Tugas 74: gaya iPhone', () => {
     const fontSize = (locator) => locator.evaluate((el) => getComputedStyle(el).fontSize);
 
-    test('Android: judul tetap 24px dan lembar Lainnya tanpa tombol Batal', async ({ page }) => {
-        await page.goto('/');
-        expect(await fontSize(page.locator('main h1'))).toBe('24px');
-        await page.getByRole('button', { name: 'Buka menu' }).click();
-        await expect(page.locator('#mainNav')).toHaveClass(/\bshow\b/);
-        await expect(page.locator('#mainNav').getByRole('button', { name: 'Batal' })).toBeHidden();
-    });
-
     test.describe('iPhone', () => {
         test.use(iphone);
-
-        test('judul besar, latar abu iOS, dan kartu tanpa garis', async ({ page }) => {
-            for (const url of ['/', '/transactions', '/products/create']) {
-                await page.goto(url);
-                expect(await fontSize(page.locator('main h1').first()), url).toBe('34px');
-            }
-            expect(await page.locator('body').evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(
-                'rgb(242, 242, 247)',
-            );
-            const card = page.locator('[data-slot="card"]').first();
-            expect(await card.evaluate((el) => getComputedStyle(el).borderTopColor)).toBe('rgba(0, 0, 0, 0)');
-        });
 
         test('lembar Lainnya bergaya action sheet, ditutup dengan Batal', async ({ page }) => {
             await page.goto('/');
@@ -158,8 +84,7 @@ test.describe('Tugas 74: gaya iPhone', () => {
             await expect(sheet.getByRole('link', { name: 'Laporan', exact: true })).toBeVisible();
             await expect(sheet.getByRole('button', { name: 'Keluar' })).toBeVisible();
             await sheet.getByRole('button', { name: 'Batal' }).click();
-            await expect(sheet).not.toHaveClass(/\bshow\b/);
-            await expect(sheet).toBeHidden();
+            await expect(sheet).toHaveCount(0);
         });
     });
 

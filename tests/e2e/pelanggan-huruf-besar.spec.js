@@ -15,7 +15,7 @@ test('pelanggan: nama dan alamat huruf besar, tampil "NAMA - ALAMAT" di form tra
 
     await page.goto('/transactions/create');
     await page.getByPlaceholder(/Cari nama atau nomor HP/).fill(String(suffix));
-    await page.getByRole('button', { name: `BU RAHMA ${suffix} - JL. KENANGA 5` }).click();
+    await page.getByRole('option', { name: `BU RAHMA ${suffix} - JL. KENANGA 5` }).click();
     await expect(page.getByText(`BU RAHMA ${suffix} - JL. KENANGA 5`)).toBeVisible();
 
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);

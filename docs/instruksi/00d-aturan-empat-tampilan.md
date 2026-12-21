@@ -1,6 +1,8 @@
 # Aturan Tambahan: Empat Tampilan sesuai Desain (Tugas 72 sampai 75)
 
 > **Tugas 81 dan sesudahnya:** fitur offline (PWA, database lokal, sinkronisasi) dihapus. Setelah file ini, baca juga `00f-aturan-tanpa-offline.md`. Bagian 3 file itu menyebut aturan mana di sini yang tidak berlaku lagi. Jika bertentangan, `00f` yang berlaku.
+>
+> **Tugas 87 dan sesudahnya:** tema Modern Minimal, komponen shadcn, dan tampilan HP kecil. Setelah `00f`, baca juga `00g-aturan-tema-dan-hp-kecil.md`. Bagian 3 file itu menyebut aturan mana di sini yang tidak berlaku lagi. Jika bertentangan, `00g` yang berlaku.
 
 Baca file ini setelah `00-aturan-umum.md`, `00b-aturan-react-offline.md`, dan `00c-aturan-tampilan-tiga-layar.md`, setiap kali mengerjakan tugas 72 atau sesudahnya. Jika file ini bertentangan dengan tiga file itu, **file ini yang berlaku** untuk tugas 72 dan sesudahnya. Untuk hal yang tidak disebut di sini, `00c` tetap berlaku, termasuk semua penanda tes (bagian 3), pola tata letak (bagian 4), dan larangan (bagian 6).
 
