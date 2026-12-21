@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { chooseOption } from './helpers.js';
 
 const noOverflow = async (page) => {
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
@@ -8,7 +9,7 @@ const noOverflow = async (page) => {
 async function createProduct(page, name, price) {
     await page.goto('/products/create');
     await page.getByLabel('Nama').fill(name);
-    await page.getByLabel('Satuan').selectOption('pcs');
+    await chooseOption(page.getByLabel('Satuan'), 'pcs');
     await page.getByLabel('Harga jual').fill(price);
     await page.getByRole('button', { name: 'Simpan', exact: true }).click();
     await page.waitForURL(/\/products$/);
@@ -52,7 +53,7 @@ test('input transaksi terlewat: beberapa nota sekali simpan', async ({ page }) =
     await expect(page.getByLabel('Nota baris 3')).toHaveValue('2');
     await page.getByLabel('Pelanggan baris 3').fill(customer);
     await page.getByRole('option', { name: new RegExp(customer, 'i') }).click();
-    await page.getByLabel('Status bayar baris 3').selectOption('unpaid');
+    await chooseOption(page.getByLabel('Status bayar baris 3'), 'unpaid');
     await pickProduct(page, 3, `kopi terlewat ${suffix}`, kopi);
     await page.getByLabel('Harga baris 3').fill('2800');
     await page.getByLabel('Harga baris 3').blur();

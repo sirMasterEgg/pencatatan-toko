@@ -95,22 +95,25 @@ export async function pickDate(page, trigger, value) {
     await popover.waitFor({ state: 'hidden' });
 }
 
-// pickDateTime: tanggal lewat pickDate, lalu jam dan menit lewat dua combobox ("Jam" dan "Menit").
+// pickDateTime: tanggal lewat pickDate, lalu jam lewat kolom waktu "Jam" (contoh Time Picker resmi shadcn).
 // label: label kolom (misalnya "Tanggal"). value: "2026-12-21T15:04".
 export async function pickDateTime(page, label, value) {
     const [date, time] = value.split('T');
-    const [hour, minute] = time.split(':');
     const field = dateTimeField(page, label);
     await pickDate(page, page.getByLabel(label, { exact: true }), date);
-    for (const [name, option] of [
-        ['Jam', hour],
-        ['Menit', minute],
-    ]) {
-        await field.getByRole('combobox', { name }).click();
-        await page.getByRole('option', { name: option, exact: true }).click();
-        await page.locator('[data-slot="popover-content"]').waitFor({ state: 'hidden' });
-    }
+    await field.getByLabel('Jam').fill(time);
     await expect(field).toHaveAttribute('data-value', value);
+}
+
+// Combobox (pengganti <select> bawaan): buka lewat tombolnya (trigger), lalu klik pilihan bernilai value.
+// value "" untuk pilihan "semua" ("Semua status", "Pilih aksi", dan seterusnya).
+export async function chooseOption(trigger, value) {
+    const page = trigger.page();
+    await trigger.click();
+    const popover = page.locator('[data-slot="popover-content"]');
+    await popover.locator(`[role="option"][data-value="${value === '' ? '__kosong__' : value}"]`).click();
+    await popover.waitFor({ state: 'hidden' });
+    await expect(trigger).toHaveAttribute('data-value', value);
 }
 
 // Wadah date time picker berlabel label. Nilainya ("2026-12-21T15:04") ada di atribut data-value.

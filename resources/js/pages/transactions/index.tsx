@@ -12,7 +12,7 @@ import { Empty, EmptyHeader, EmptyTitle } from '@/components/ui/empty';
 import { FieldGroup, Field as FieldRoot } from '@/components/ui/field';
 import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group';
 import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemTitle } from '@/components/ui/item';
-import { NativeSelect } from '@/components/ui/native-select';
+import { Combobox } from '@/components/combobox';
 import { rupiah } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import type { Option, Paginated, TransactionRow } from '@/types';
@@ -85,32 +85,29 @@ export default function TransactionIndex({
                                     <DatePicker id="to" clearable value={values.to} onChange={(v) => set('to', v)} />
                                 </Field>
                                 <Field id="filter-status" label="Status" hideLabel>
-                                    <NativeSelect
+                                    <Combobox
                                         id="filter-status"
                                         value={values.status}
-                                        onChange={(e) => set('status', e.target.value)}
-                                    >
-                                        <option value="">Semua status</option>
-                                        {statuses.map((status) => (
-                                            <option key={status.value} value={status.value}>
-                                                {status.label}
-                                            </option>
-                                        ))}
-                                    </NativeSelect>
+                                        options={[
+                                            { value: '', label: 'Semua status' },
+                                            ...statuses.map((status) => ({ value: status.value, label: status.label })),
+                                        ]}
+                                        onChange={(value) => set('status', value)}
+                                    />
                                 </Field>
                                 <Field id="filter-payment-status" label="Status bayar" hideLabel>
-                                    <NativeSelect
+                                    <Combobox
                                         id="filter-payment-status"
                                         value={values.payment_status}
-                                        onChange={(e) => set('payment_status', e.target.value)}
-                                    >
-                                        <option value="">Semua status bayar</option>
-                                        {paymentStatuses.map((status) => (
-                                            <option key={status.value} value={status.value}>
-                                                {status.label}
-                                            </option>
-                                        ))}
-                                    </NativeSelect>
+                                        options={[
+                                            { value: '', label: 'Semua status bayar' },
+                                            ...paymentStatuses.map((status) => ({
+                                                value: status.value,
+                                                label: status.label,
+                                            })),
+                                        ]}
+                                        onChange={(value) => set('payment_status', value)}
+                                    />
                                 </Field>
                             </div>
                             <FieldRoot orientation="horizontal">

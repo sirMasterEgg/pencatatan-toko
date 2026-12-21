@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { answerConfirm } from './helpers.js';
+import { answerConfirm, chooseOption } from './helpers.js';
 
 // Tugas 48: halaman pelanggan sebagai halaman React.
 test('pelanggan React: tambah, cari, harga khusus, dan hentikan', async ({ page }) => {
@@ -11,7 +11,7 @@ test('pelanggan React: tambah, cari, harga khusus, dan hentikan', async ({ page 
     const product = `Barang Khusus ${suffix}`;
     await page.goto('/products/create');
     await page.getByLabel('Nama').fill(product);
-    await page.getByLabel('Satuan').selectOption('pcs');
+    await chooseOption(page.getByLabel('Satuan'), 'pcs');
     await page.getByLabel('Harga jual').fill('5000');
     await page.getByRole('button', { name: 'Simpan', exact: true }).click();
     await page.waitForURL(/\/products$/);
@@ -24,7 +24,7 @@ test('pelanggan React: tambah, cari, harga khusus, dan hentikan', async ({ page 
 
     await page.getByLabel('Nama').fill(name);
     await page.getByLabel('Alamat').fill('jl. react');
-    await page.getByLabel('Jenis penjualan bawaan').selectOption('wholesale');
+    await chooseOption(page.getByLabel('Jenis penjualan bawaan'), 'wholesale');
     await page.getByRole('button', { name: 'Simpan', exact: true }).click();
     await page.waitForURL(/\/customers$/);
     await expect(page.getByText('Pelanggan berhasil ditambahkan.')).toBeVisible();

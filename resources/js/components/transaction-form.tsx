@@ -12,7 +12,7 @@ import { Command, CommandGroup, CommandItem, CommandList } from '@/components/ui
 import { FieldError, FieldLabel, FieldLegend, Field as FieldRoot, FieldSet } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group';
-import { NativeSelect } from '@/components/ui/native-select';
+import { Combobox } from '@/components/combobox';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Textarea } from '@/components/ui/textarea';
 import {
@@ -413,32 +413,20 @@ export function TransactionForm({ catalog, initial }: { catalog: FormCatalog; in
                         )}
                         <div className="grid grid-cols-2 items-start gap-3">
                             <Field id="saleType" label="Jenis penjualan" error={errors.sale_type}>
-                                <NativeSelect
+                                <Combobox
                                     id="saleType"
                                     value={state.saleType}
-                                    onChange={(e) => update({ saleType: e.target.value as FormState['saleType'] })}
-                                >
-                                    {SALE_TYPES.map((option) => (
-                                        <option key={option.value} value={option.value}>
-                                            {option.label}
-                                        </option>
-                                    ))}
-                                </NativeSelect>
+                                    options={SALE_TYPES}
+                                    onChange={(value) => update({ saleType: value as FormState['saleType'] })}
+                                />
                             </Field>
                             <Field id="paymentStatus" label="Status bayar">
-                                <NativeSelect
+                                <Combobox
                                     id="paymentStatus"
                                     value={state.paymentStatus}
-                                    onChange={(e) =>
-                                        update({ paymentStatus: e.target.value as FormState['paymentStatus'] })
-                                    }
-                                >
-                                    {PAYMENT_STATUSES.map((option) => (
-                                        <option key={option.value} value={option.value}>
-                                            {option.label}
-                                        </option>
-                                    ))}
-                                </NativeSelect>
+                                    options={PAYMENT_STATUSES}
+                                    onChange={(value) => update({ paymentStatus: value as FormState['paymentStatus'] })}
+                                />
                             </Field>
                         </div>
                         {state.paymentStatus === 'partial' && (
@@ -752,19 +740,15 @@ export function TransactionForm({ catalog, initial }: { catalog: FormCatalog; in
                                                         label="Satuan"
                                                         error={error('new_product.unit')}
                                                     >
-                                                        <NativeSelect
+                                                        <Combobox
                                                             id={`unit-${row.key}`}
                                                             value={row.unit}
-                                                            onChange={(e) =>
-                                                                updateRow(row.key, { unit: e.target.value })
-                                                            }
-                                                        >
-                                                            {config.units.map((unit) => (
-                                                                <option key={unit} value={unit}>
-                                                                    {unit}
-                                                                </option>
-                                                            ))}
-                                                        </NativeSelect>
+                                                            options={config.units.map((unit) => ({
+                                                                value: unit,
+                                                                label: unit,
+                                                            }))}
+                                                            onChange={(value) => updateRow(row.key, { unit: value })}
+                                                        />
                                                     </Field>
                                                     <Field
                                                         id={`cost-${row.key}`}

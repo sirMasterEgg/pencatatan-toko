@@ -1,11 +1,12 @@
 import { test, expect } from '@playwright/test';
+import { chooseOption } from './helpers.js';
 
 test('barang: tambah, lihat detail, tambah harga, ubah nama', async ({ page }) => {
     const name = `Gula E2E ${Date.now()}`;
 
     await page.goto('/products/create');
     await page.getByLabel('Nama').fill(name);
-    await page.getByLabel('Satuan').selectOption('kg');
+    await chooseOption(page.getByLabel('Satuan'), 'kg');
     await page.getByLabel('Harga jual').fill('15000');
     await page.getByRole('button', { name: 'Simpan', exact: true }).click();
 
@@ -41,7 +42,7 @@ test('barang: simpan dan tambah lagi membuka form kosong', async ({ page }) => {
 
     await page.goto('/products/create');
     await page.getByLabel('Nama').fill(name);
-    await page.getByLabel('Satuan').selectOption('pcs');
+    await chooseOption(page.getByLabel('Satuan'), 'pcs');
     await page.getByLabel('Harga jual').fill('5000');
     await page.getByRole('button', { name: 'Simpan dan tambah lagi' }).click();
 
@@ -62,7 +63,7 @@ test('barang: kolom harga langsung diberi titik ribuan', async ({ page }) => {
 
     await page.goto('/products/create');
     await page.getByLabel('Nama').fill(name);
-    await page.getByLabel('Satuan').selectOption('liter');
+    await chooseOption(page.getByLabel('Satuan'), 'liter');
 
     await page.getByLabel('Harga jual').pressSequentially('1500000');
     await expect(page.getByLabel('Harga jual')).toHaveValue('1.500.000');

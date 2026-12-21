@@ -12,7 +12,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { FieldGroup, FieldLabel, Field as FieldRoot } from '@/components/ui/field';
 import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group';
 import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemMedia, ItemTitle } from '@/components/ui/item';
-import { NativeSelect } from '@/components/ui/native-select';
+import { Combobox } from '@/components/combobox';
 import { Switch } from '@/components/ui/switch';
 import { rupiah } from '@/lib/format';
 import { cn } from '@/lib/utils';
@@ -191,14 +191,15 @@ function GroupCard({
 
                     <FieldGroup>
                         <Field id={id('direction')} label="Arah perubahan" error={error('direction')}>
-                            <NativeSelect
+                            <Combobox
                                 id={id('direction')}
                                 value={group.direction}
-                                onChange={(e) => onChange({ direction: e.target.value })}
-                            >
-                                <option value="up">Naik</option>
-                                <option value="down">Turun</option>
-                            </NativeSelect>
+                                options={[
+                                    { value: 'up', label: 'Naik' },
+                                    { value: 'down', label: 'Turun' },
+                                ]}
+                                onChange={(value) => onChange({ direction: value })}
+                            />
                         </Field>
                         <Field
                             id={id('sell_amount')}

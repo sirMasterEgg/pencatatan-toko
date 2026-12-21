@@ -12,7 +12,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { FieldGroup, Field as FieldRoot } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { NativeSelect } from '@/components/ui/native-select';
+import { Combobox } from '@/components/combobox';
 import { quantity, rupiah, thousands } from '@/lib/format';
 import type { Option, SharedProps, TransactionDetail } from '@/types';
 
@@ -31,17 +31,12 @@ function PaymentForm({ transaction, paymentStatuses }: { transaction: Transactio
         <form onSubmit={submit} className="mb-6">
             <FieldGroup>
                 <Field id="payment_status" label="Status bayar">
-                    <NativeSelect
+                    <Combobox
                         id="payment_status"
                         value={form.data.payment_status}
-                        onChange={(e) => form.setData('payment_status', e.target.value)}
-                    >
-                        {paymentStatuses.map((status) => (
-                            <option key={status.value} value={status.value}>
-                                {status.label}
-                            </option>
-                        ))}
-                    </NativeSelect>
+                        options={paymentStatuses}
+                        onChange={(value) => form.setData('payment_status', value)}
+                    />
                 </Field>
                 <Field
                     id="paid_amount"

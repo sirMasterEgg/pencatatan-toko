@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { chooseOption } from './helpers.js';
 
 // Mengisi baris barang baru ke-`row` (mulai 0). Menunggu sampai baris itu benar-benar tampil
 // sebelum mengisi harga, agar tidak mengenai baris lain.
@@ -53,8 +54,8 @@ test('jumlah dan diskon: kosong saat difokus pertama kali, kembali ke bawaan jik
 
     // Setelah form digambar ulang, kolom yang sudah pernah difokus tidak dikosongkan lagi.
     // Tugas 38: tombol "+ Tambah barang" sudah tidak ada, jadi form digambar ulang lewat Status bayar.
-    await page.getByLabel('Status bayar').selectOption('unpaid');
-    await page.getByLabel('Status bayar').selectOption('paid');
+    await chooseOption(page.getByLabel('Status bayar'), 'unpaid');
+    await chooseOption(page.getByLabel('Status bayar'), 'paid');
     await expect(page.getByPlaceholder('Ketik nama barang')).toHaveCount(1);
     await qty2.click();
     await expect(qty2).toHaveValue('1');

@@ -1,10 +1,10 @@
 import { test, expect } from '@playwright/test';
-import { answerConfirm } from './helpers.js';
+import { answerConfirm, chooseOption } from './helpers.js';
 
 async function createProduct(page, name, tag) {
     await page.goto('/products/create');
     await page.getByLabel('Nama').fill(name);
-    await page.getByLabel('Satuan').selectOption('pcs');
+    await chooseOption(page.getByLabel('Satuan'), 'pcs');
     await page.getByLabel('Harga jual').fill('1000');
     const chipText = page.getByRole('combobox', { name: 'Tag' });
     await chipText.fill(tag);
@@ -36,7 +36,7 @@ test('aksi massal: centang barang lalu tambah tag dan ubah status', async ({ pag
     await page.getByRole('checkbox', { name: `Pilih ${names[0]}` }).check();
     await page.getByRole('checkbox', { name: `Pilih ${names[1]}` }).check();
     await expect(page.getByText('2 barang dipilih')).toBeVisible();
-    await page.getByLabel('Aksi', { exact: true }).selectOption('add_tags');
+    await chooseOption(page.getByLabel('Aksi', { exact: true }), 'add_tags');
     await page.getByRole('combobox', { name: 'Tag' }).fill(`Promo ${suffix}`);
 
     // Rapi di layar HP.
@@ -51,8 +51,8 @@ test('aksi massal: centang barang lalu tambah tag dan ubah status', async ({ pag
 
     // Batal di dialog konfirmasi: tidak ada yang berubah.
     await page.getByRole('checkbox', { name: `Pilih ${names[2]}` }).check();
-    await page.getByLabel('Aksi', { exact: true }).selectOption('set_status');
-    await page.getByLabel('Status baru').selectOption('inactive');
+    await chooseOption(page.getByLabel('Aksi', { exact: true }), 'set_status');
+    await chooseOption(page.getByLabel('Status baru'), 'inactive');
     await submit.click();
     await answerConfirm(page, { accept: false });
     await expect(page.locator('[data-product-row]').getByText('Nonaktif')).toHaveCount(0);
@@ -76,9 +76,9 @@ test('aksi massal: ubah satuan, klik nama barang tetap membuka detail', async ({
     await openTag(page, group);
 
     await page.getByRole('checkbox', { name: `Pilih ${name}` }).check();
-    await page.getByLabel('Aksi', { exact: true }).selectOption('set_unit');
+    await chooseOption(page.getByLabel('Aksi', { exact: true }), 'set_unit');
     await expect(page.getByText('Barang yang sudah dipakai di transaksi dilewati.')).toBeVisible();
-    await page.getByLabel('Satuan baru').selectOption('dus');
+    await chooseOption(page.getByLabel('Satuan baru'), 'dus');
     await page.getByRole('button', { name: 'Terapkan' }).click();
     await answerConfirm(page);
     await expect(page.getByText('1 barang diubah.')).toBeVisible();

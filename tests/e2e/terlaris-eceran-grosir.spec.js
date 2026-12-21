@@ -1,8 +1,9 @@
 import { test, expect } from '@playwright/test';
+import { chooseOption } from './helpers.js';
 
 async function sell(page, product, saleType, price) {
     await page.goto('/transactions/create');
-    await page.getByLabel('Jenis penjualan').selectOption(saleType);
+    await chooseOption(page.getByLabel('Jenis penjualan'), saleType);
     await page.getByPlaceholder('Ketik nama barang').fill(product);
     await page.getByRole('button', { name: `+ Tambah "${product}" sebagai barang baru` }).click();
     await page.getByLabel('Harga jual').fill(price);
