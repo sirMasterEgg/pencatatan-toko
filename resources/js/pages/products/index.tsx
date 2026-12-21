@@ -264,6 +264,9 @@ export default function ProductIndex(props: Props) {
                 <h1 className="text-2xl font-semibold">Barang</h1>
                 <div className="flex flex-wrap gap-2">
                     <Button asChild variant="outline" size="sm">
+                        <Link href="/products/complete">Lengkapi data</Link>
+                    </Button>
+                    <Button asChild variant="outline" size="sm">
                         <Link href="/products/bulk-price">Ubah harga massal</Link>
                     </Button>
                     <Button asChild size="sm">

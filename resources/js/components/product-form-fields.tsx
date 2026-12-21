@@ -68,7 +68,7 @@ export function ProductFormFields({
                 id="tag-input"
                 label="Tag"
                 error={tagError}
-                hint="Bisa lebih dari satu. Tekan Enter atau koma setelah mengetik satu tag."
+                hint="Bisa lebih dari satu. Ketik lalu pilih saran, atau tekan Enter untuk menambah tag baru."
             >
                 <ChipInput
                     id="tag-input"
