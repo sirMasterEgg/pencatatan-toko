@@ -40,7 +40,7 @@ describe('batas jumlah dan harga', () => {
     it('input transaksi terlewat', () => {
         const row = newRow({
             date: '2026-12-01',
-            product_uuid: 'p',
+            product_id: 1,
             unit: 'pcs',
             quantity: '8991234567890',
             unit_price: '1.000.000.000',

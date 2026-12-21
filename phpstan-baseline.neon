@@ -133,30 +133,6 @@ parameters:
 			path: app/Http/Controllers/ProductController.php
 
 		-
-			message: '#^Method App\\Http\\Controllers\\TransactionController\:\:legacyBulkDraft\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: app/Http/Controllers/TransactionController.php
-
-		-
-			message: '#^Parameter \#1 \$array \(array\{\}\) to function array_filter is empty, call has no effect\.$#'
-			identifier: arrayFilter.empty
-			count: 2
-			path: app/Http/Controllers/TransactionController.php
-
-		-
-			message: '#^Parameter \#1 \$array of function array_column expects array, string given\.$#'
-			identifier: argument.type
-			count: 2
-			path: app/Http/Controllers/TransactionController.php
-
-		-
-			message: '#^Parameter \#2 \$array of function array_map expects array, string given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Http/Controllers/TransactionController.php
-
-		-
 			message: '#^Method App\\Models\\BulkTransactionDraft\:\:replaceWith\(\) has parameter \$rows with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1

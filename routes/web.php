@@ -34,7 +34,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/transactions', [TransactionController::class, 'index'])->name('transactions.index');
     Route::get('/transactions/create', [TransactionController::class, 'create'])->name('transactions.create');
     Route::post('/transactions', [TransactionController::class, 'store'])->name('transactions.store');
-    Route::get('/transactions/bulk', [TransactionController::class, 'bulk'])->name('transactions.bulk');
+    Route::get('/transactions/bulk', [BulkTransactionController::class, 'create'])->name('transactions.bulk');
     Route::post('/transactions/bulk', [BulkTransactionController::class, 'store'])->name('transactions.bulk.store');
     Route::put('/transactions/bulk/draft', [BulkTransactionController::class, 'storeDraft'])->name('transactions.bulk.draft.store');
     Route::delete('/transactions/bulk/draft', [BulkTransactionController::class, 'destroyDraft'])->name('transactions.bulk.draft.destroy');

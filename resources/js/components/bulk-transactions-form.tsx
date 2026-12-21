@@ -1,6 +1,5 @@
 import { router, usePage } from '@inertiajs/react';
-import { liveQuery } from 'dexie';
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { ClearDefaultInput, ProductResults } from '@/components/transaction-form';
 import { RupiahInput } from '@/components/rupiah-input';
 import { Alert } from '@/components/ui/alert';
@@ -9,14 +8,12 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { NativeSelect } from '@/components/ui/native-select';
-import { useSyncStatus } from '@/hooks/use-sync-status';
 import {
     addNota,
     changeDefaultPaymentStatus,
     changeNota,
     dateOnly,
     draftRows,
-    draftTimeLabel,
     ensureTrailingRow,
     filledRowCount,
     freshState,
@@ -32,31 +29,14 @@ import {
     type BulkRow,
     type BulkState,
 } from '@/lib/bulk-form';
-import {
-    discardDraft,
-    loadDraft,
-    mergePrices,
-    referencePrice,
-    refreshPrices,
-    saveDraft,
-    submitBulk,
-    type StoredDraft,
-} from '@/lib/bulk-save';
-import { db } from '@/lib/db';
+import { applyResult, checkNotas, referencePrice, refreshPrices, type BulkResult } from '@/lib/bulk-save';
+import { customerDisplayName, searchCustomers, searchProducts, type ProductOption } from '@/lib/catalog';
 import { rupiah, thousands } from '@/lib/format';
-import { setLocalFlash } from '@/lib/local-flash';
-import {
-    customerDisplayName,
-    searchCustomers,
-    searchProducts,
-    settings,
-    type ProductOption,
-    type Settings,
-} from '@/lib/local-queries';
-import { syncEngine } from '@/lib/sync-engine';
 import { cn } from '@/lib/utils';
-import type { SharedProps } from '@/types';
-import type { LocalCustomer } from '@/types/local';
+import type { CatalogCustomer, FormCatalog, SharedProps } from '@/types';
+
+/** Draf dari server (tugas 39 dan 84). saved_at sudah berupa teks "dd/mm/yyyy hh:mm". */
+export type BulkDraft = { saved_at: string; state: BulkState };
 
 const PAYMENT_STATUSES = [
     { value: 'paid', label: 'Lunas' },
@@ -69,151 +49,86 @@ const SALE_TYPES = [
 ] as const;
 
 /**
- * Tabel input transaksi terlewat (tugas 30, 38, 39; React dan offline-first sejak tugas 56).
- * Dipakai halaman /transactions/bulk dan mode offline (tugas 57).
- * legacyDraft: draf lama dari server (tabel bulk_transaction_drafts, tugas 39), dipakai sekali jika perangkat belum punya draf.
+ * Tabel input transaksi terlewat (tugas 30, 38, 39; React sejak tugas 56, disimpan langsung ke server sejak tugas 84).
+ * Barang, harga, dan pelanggan dicari di browser dari catalog yang dimuat bersama halaman.
  */
-export function BulkTransactionsForm({ legacyDraft }: { legacyDraft: StoredDraft | null }) {
-    const shop = usePage<SharedProps>().props.shop;
-    const syncing = useSyncStatus().state === 'syncing';
-    const [config, setConfig] = useState<Settings>(shop ?? { units: [], decimal_units: [] });
-    const [state, setState] = useState<BulkState>(() => freshState());
-    const [draftSavedAt, setDraftSavedAt] = useState<string | null>(null);
+export function BulkTransactionsForm({ catalog, draft }: { catalog: FormCatalog; draft: BulkDraft | null }) {
+    const config = usePage<SharedProps>().props.shop;
+    // Draf dimuat otomatis saat halaman dibuka (tugas 39).
+    const [state, setState] = useState<BulkState>(() => {
+        const initial = draft?.state ?? freshState();
+
+        return { ...initial, rows: ensureTrailingRow(initial) };
+    });
     const [errors, setErrors] = useState<BulkErrors>({});
-    const [message, setMessage] = useState<{ variant: 'success' | 'destructive'; text: string } | null>(null);
     const [tableError, setTableError] = useState<string | null>(null);
-    const [saved, setSaved] = useState<{ id: number; number: string }[]>([]);
+    const [saved, setSaved] = useState<BulkResult['saved']>([]);
     const [productResults, setProductResults] = useState<Record<string, { term: string; items: ProductOption[] }>>({});
-    const [customerResults, setCustomerResults] = useState<Record<string, LocalCustomer[]>>({});
+    const [customerResults, setCustomerResults] = useState<Record<string, CatalogCustomer[]>>({});
     const [saving, setSaving] = useState(false);
 
-    useEffect(() => {
-        if (!shop) {
-            void settings(db).then(setConfig);
-        }
-    }, [shop]);
-
-    // Draf di perangkat dimuat otomatis (tugas 39). Barang yang sudah tidak bisa dipilih dikosongkan.
-    useEffect(() => {
-        void (async () => {
-            let draft = await loadDraft(db);
-
-            if (!draft && legacyDraft && !(await db.meta.get('legacy_bulk_draft_imported'))) {
-                draft = await saveDraft(db, legacyDraft.state, new Date(legacyDraft.saved_at));
-                await db.meta.put({ key: 'legacy_bulk_draft_imported', value: '1' });
-            }
-
-            if (!draft) {
-                return;
-            }
-
-            const rows = await Promise.all(
-                draft.state.rows.map(async (row) => {
-                    const product = row.product_uuid ? await db.products.get(row.product_uuid) : undefined;
-                    const selectable = product && (product.status === 'active' || product.status === 'needs_review');
-
-                    return row.product_uuid && !selectable
-                        ? {
-                              ...row,
-                              product_search: row.name,
-                              product_uuid: null,
-                              name: '',
-                              unit: '',
-                              unit_price: '',
-                              reference_price: null,
-                          }
-                        : row;
-                }),
-            );
-            const loaded = { ...draft.state, rows: rows.length === 0 ? freshState().rows : rows };
-            setState({ ...loaded, rows: ensureTrailingRow(loaded) });
-            setDraftSavedAt(draft.saved_at);
-        })();
-    }, [legacyDraft]);
-
-    // Cari barang dan pelanggan per baris (300 ms, sejak huruf pertama), dari database lokal.
+    // Cari barang dan pelanggan per baris (300 ms, sejak huruf pertama).
     const searchKey = state.rows
         .map(
             (row) =>
-                `${row.key}:${row.product_uuid ?? ''}:${row.product_search}:${row.customer_uuid ?? ''}:${row.customer_search}`,
+                `${row.key}:${row.product_id ?? ''}:${row.product_search}:${row.customer_id ?? ''}:${row.customer_search}`,
         )
         .join('|');
     useEffect(() => {
-        const subscriptions: { unsubscribe(): void }[] = [];
         const timer = setTimeout(() => {
+            const products: typeof productResults = {};
+            const customers: typeof customerResults = {};
+
             state.rows.forEach((row) => {
-                if (row.product_uuid === null && row.product_search.trim() !== '') {
-                    subscriptions.push(
-                        liveQuery(() => searchProducts(db, row.product_search)).subscribe({
-                            next: (items) =>
-                                setProductResults((current) => ({
-                                    ...current,
-                                    [row.key]: { term: row.product_search, items },
-                                })),
-                        }),
-                    );
+                if (row.product_id === null && row.product_search.trim() !== '') {
+                    products[row.key] = {
+                        term: row.product_search,
+                        items: searchProducts(catalog, row.product_search, config.units),
+                    };
                 }
-                if (row.customer_uuid === null) {
-                    subscriptions.push(
-                        liveQuery(() => searchCustomers(db, row.customer_search)).subscribe({
-                            next: (items) => setCustomerResults((current) => ({ ...current, [row.key]: items })),
-                        }),
-                    );
+                if (row.customer_id === null) {
+                    customers[row.key] = searchCustomers(catalog, row.customer_search);
                 }
             });
+            setProductResults(products);
+            setCustomerResults(customers);
         }, 300);
 
-        return () => {
-            clearTimeout(timer);
-            subscriptions.forEach((subscription) => subscription.unsubscribe());
-        };
+        return () => clearTimeout(timer);
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [searchKey]);
-
-    // Keadaan terbaru untuk perubahan beruntun (harga acuan dihitung asinkron dari database lokal).
-    const stateRef = useRef(state);
-    stateRef.current = state;
+    }, [searchKey, catalog]);
 
     /**
-     * Ubah baris berdasarkan keadaan terbaru, lalu (jika diminta) perbarui harga acuan:
-     * setelah barang, tanggal, pelanggan, atau nota berubah.
+     * Ubah baris, lalu (jika diminta) perbarui harga acuan: setelah barang, tanggal, pelanggan, atau nota berubah.
      */
-    function updateRows(change: (rows: BulkRow[]) => BulkRow[], withPrices = false) {
-        const rows = change(stateRef.current.rows);
-        stateRef.current = { ...stateRef.current, rows };
-        setState(stateRef.current);
+    function updateRows(change: (state: BulkState) => BulkRow[], withPrices = false) {
+        setState((current) => {
+            const rows = change(current);
 
-        if (withPrices) {
-            void refreshPrices(db, rows).then((refreshed) => {
-                stateRef.current = { ...stateRef.current, rows: mergePrices(stateRef.current.rows, refreshed) };
-                setState(stateRef.current);
-            });
-        }
-    }
-
-    const setRow = (index: number, patch: Partial<BulkRow>, withPrices = false) =>
-        updateRows((rows) => rows.map((row, i) => (i === index ? { ...row, ...patch } : row)), withPrices);
-
-    function typeProduct(index: number, value: string) {
-        updateRows((current) => {
-            const rows = current.map((row, i) => (i === index ? { ...row, product_search: value } : row));
-
-            // Mengetik barang memunculkan baris kosong baru di bawah (tugas 38).
-            return value.trim() === '' ? rows : ensureTrailingRow({ ...stateRef.current, rows });
+            return { ...current, rows: withPrices ? refreshPrices(catalog, rows) : rows };
         });
     }
 
-    // Harga acuan dihitung dulu, lalu barang dan harganya tampil bersamaan, agar ketikan harga tidak tertimpa.
-    async function pickProduct(index: number, product: ProductOption) {
-        const rows = stateRef.current.rows;
-        const reference = await referencePrice(db, product.uuid, rows[headerIndexFor(rows, index)]);
+    const setRow = (index: number, patch: Partial<BulkRow>, withPrices = false) =>
+        updateRows(({ rows }) => rows.map((row, i) => (i === index ? { ...row, ...patch } : row)), withPrices);
 
+    function typeProduct(index: number, value: string) {
         updateRows((current) => {
-            const next = current.map((row, i) =>
+            const rows = current.rows.map((row, i) => (i === index ? { ...row, product_search: value } : row));
+
+            // Mengetik barang memunculkan baris kosong baru di bawah (tugas 38).
+            return value.trim() === '' ? rows : ensureTrailingRow({ ...current, rows });
+        });
+    }
+
+    function pickProduct(index: number, product: ProductOption) {
+        updateRows((current) => {
+            const reference = referencePrice(catalog, product.id, current.rows[headerIndexFor(current.rows, index)]);
+            const rows = current.rows.map((row, i) =>
                 i === index
                     ? {
                           ...row,
-                          product_uuid: product.uuid,
+                          product_id: product.id,
                           name: product.name,
                           unit: product.unit,
                           unit_price: thousands(reference),
@@ -223,15 +138,15 @@ export function BulkTransactionsForm({ legacyDraft }: { legacyDraft: StoredDraft
                     : row,
             );
 
-            return ensureTrailingRow({ ...stateRef.current, rows: next });
+            return ensureTrailingRow({ ...current, rows });
         });
     }
 
-    function pickCustomer(index: number, customer: LocalCustomer) {
+    function pickCustomer(index: number, customer: CatalogCustomer) {
         setRow(
             index,
             {
-                customer_uuid: customer.uuid,
+                customer_id: customer.id,
                 customer_label: customerDisplayName(customer),
                 customer_search: '',
                 sale_type: customer.sale_type,
@@ -240,8 +155,20 @@ export function BulkTransactionsForm({ legacyDraft }: { legacyDraft: StoredDraft
         );
     }
 
-    async function storeDraft() {
-        setMessage(null);
+    function sendDraft(rows: BulkRow[]) {
+        router.put(
+            '/transactions/bulk/draft',
+            { default_payment_status: state.defaultPaymentStatus, rows: draftRows(rows) },
+            {
+                preserveScroll: true,
+                onError: (received) => setTableError(Object.values(received)[0]),
+                onFinish: () => setSaving(false),
+            },
+        );
+        setSaving(true);
+    }
+
+    function storeDraft() {
         setTableError(null);
 
         if (filledRowCount(state.rows) === 0) {
@@ -250,26 +177,40 @@ export function BulkTransactionsForm({ legacyDraft }: { legacyDraft: StoredDraft
             return;
         }
 
-        const draft = await saveDraft(db, { ...state, rows: draftRows(state.rows) });
-        setDraftSavedAt(draft.saved_at);
+        sendDraft(state.rows);
     }
 
-    async function throwDraft() {
+    function throwDraft() {
         if (!window.confirm('Buang draf? Semua isian tabel akan dikosongkan.')) {
             return;
         }
 
-        await discardDraft(db);
-        setDraftSavedAt(null);
-        setErrors({});
-        setSaved([]);
-        setTableError(null);
-        setState(freshState());
+        router.delete('/transactions/bulk/draft', {
+            onSuccess: () => {
+                setErrors({});
+                setSaved([]);
+                setTableError(null);
+                setState(freshState());
+            },
+        });
     }
 
-    async function submit(event: FormEvent) {
+    // Nota yang belum tersimpan tetap di layar, nota lain sudah tersimpan.
+    function showResult(result: BulkResult, localErrors: BulkErrors) {
+        const left = applyResult(state.rows, result, localErrors);
+        const rows = ensureTrailingRow({ ...state, rows: left.rows });
+        setState({ ...state, rows });
+        setErrors(left.errors);
+        setSaved(result.saved);
+        setTableError('Nota yang ditandai merah belum tersimpan. Perbaiki lalu tekan "Simpan semua" lagi.');
+
+        if (draft !== null && result.saved.length > 0) {
+            sendDraft(rows);
+        }
+    }
+
+    function submit(event: FormEvent) {
         event.preventDefault();
-        setMessage(null);
         setTableError(null);
         setSaved([]);
 
@@ -280,42 +221,31 @@ export function BulkTransactionsForm({ legacyDraft }: { legacyDraft: StoredDraft
             return;
         }
 
-        setSaving(true);
-        const result = await submitBulk(db, syncEngine, state, config.decimal_units);
-        setSaving(false);
+        const { notas, errors: localErrors } = checkNotas(state.rows, config.decimal_units);
 
-        if (result.failedKeys.length === 0) {
-            await discardDraft(db);
-
-            if (result.queued === 0) {
-                setLocalFlash(`${result.saved.length} transaksi terlewat berhasil disimpan.`);
-                router.visit('/transactions');
-
-                return;
-            }
-
-            setDraftSavedAt(null);
-            setErrors({});
-            setState(freshState(new Date(), state.defaultPaymentStatus));
-            setMessage({
-                variant: 'success',
-                text: `${result.saved.length + result.queued} nota tersimpan di HP. Nomor transaksi dibuat saat terhubung ke internet.`,
-            });
+        if (notas.length === 0) {
+            showResult({ saved: [], failed: {} }, localErrors);
 
             return;
         }
 
-        // Nota yang belum tersimpan tetap di layar, nota lain sudah tersimpan.
-        const failed = state.rows.filter((row) => result.failedKeys.includes(row.key));
-        const rows = ensureTrailingRow({ ...state, rows: failed });
-        setState({ ...state, rows });
-        setErrors(result.errors);
-        setSaved(result.saved);
-        setTableError('Nota yang ditandai merah belum tersimpan. Perbaiki lalu tekan "Simpan semua" lagi.');
+        // Jika semua nota tersimpan, server membuka daftar transaksi. Jika tidak, hasilnya ada di prop result.
+        router.post(
+            '/transactions/bulk',
+            { complete: Object.keys(localErrors).length === 0, notas },
+            {
+                onSuccess: (page) => {
+                    const { result } = page.props as { result?: BulkResult | null };
 
-        if (draftSavedAt !== null && (result.saved.length > 0 || result.queued > 0)) {
-            setDraftSavedAt((await saveDraft(db, { ...state, rows: draftRows(rows) })).saved_at);
-        }
+                    if (result) {
+                        showResult(result, localErrors);
+                    }
+                },
+                onError: (received) => setTableError(Object.values(received)[0]),
+                onFinish: () => setSaving(false),
+            },
+        );
+        setSaving(true);
     }
 
     const headers = new Set(headerIndexes(state.rows).values());
@@ -349,26 +279,12 @@ export function BulkTransactionsForm({ legacyDraft }: { legacyDraft: StoredDraft
                 </CardContent>
             </Card>
 
-            {draftSavedAt !== null && (
+            {draft !== null && (
                 <Alert className="mb-3 flex flex-wrap items-center justify-between gap-2" data-draft-info>
-                    <span>
-                        Draf tersimpan {draftTimeLabel(draftSavedAt)}. Buka halaman ini lagi kapan saja untuk
-                        melanjutkan.
-                    </span>
-                    <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        className="text-destructive"
-                        onClick={() => void throwDraft()}
-                    >
+                    <span>Draf tersimpan {draft.saved_at}. Buka halaman ini lagi kapan saja untuk melanjutkan.</span>
+                    <Button type="button" variant="outline" size="sm" className="text-destructive" onClick={throwDraft}>
                         Buang draf
                     </Button>
-                </Alert>
-            )}
-            {message && (
-                <Alert variant={message.variant} className="mb-3">
-                    {message.text}
                 </Alert>
             )}
             {saved.length > 0 && (
@@ -403,7 +319,7 @@ export function BulkTransactionsForm({ legacyDraft }: { legacyDraft: StoredDraft
                 const n = i + 1;
                 const header = headers.has(i);
                 const searched = productResults[row.key];
-                const searchReady = searched?.term === row.product_search && !syncing;
+                const searchReady = searched?.term === row.product_search;
                 const invalid = (field: string) => (fieldError(row, field) ? 'border-destructive' : '');
 
                 return (
@@ -420,8 +336,8 @@ export function BulkTransactionsForm({ legacyDraft }: { legacyDraft: StoredDraft
                                 autoComplete="off"
                                 className={invalid('nota')}
                                 value={row.nota}
-                                onChange={(e) => updateRows((rows) => changeNota(rows, i, e.target.value))}
-                                onBlur={() => updateRows((rows) => rows, true)}
+                                onChange={(e) => updateRows(({ rows }) => changeNota(rows, i, e.target.value))}
+                                onBlur={() => updateRows(({ rows }) => rows, true)}
                             />
                             {fieldError(row, 'nota') && (
                                 <p className="text-xs text-destructive">{fieldError(row, 'nota')}</p>
@@ -431,7 +347,7 @@ export function BulkTransactionsForm({ legacyDraft }: { legacyDraft: StoredDraft
                                 variant="link"
                                 size="sm"
                                 className="h-auto px-0 text-destructive"
-                                onClick={() => updateRows((rows) => removeRow({ ...stateRef.current, rows }, i), true)}
+                                onClick={() => updateRows((current) => removeRow(current, i), true)}
                             >
                                 Hapus
                             </Button>
@@ -455,7 +371,7 @@ export function BulkTransactionsForm({ legacyDraft }: { legacyDraft: StoredDraft
                                 </div>
                                 <div className="col-span-12 lg:col-span-3">
                                     <span className="text-xs text-muted-foreground lg:hidden">Pelanggan</span>
-                                    {row.customer_uuid !== null ? (
+                                    {row.customer_id !== null ? (
                                         <div className="flex items-center justify-between gap-2">
                                             <span className="text-sm">{row.customer_label}</span>
                                             <Button
@@ -466,7 +382,7 @@ export function BulkTransactionsForm({ legacyDraft }: { legacyDraft: StoredDraft
                                                     setRow(
                                                         i,
                                                         {
-                                                            customer_uuid: null,
+                                                            customer_id: null,
                                                             customer_label: '',
                                                             customer_search: '',
                                                             sale_type: 'retail',
@@ -498,7 +414,7 @@ export function BulkTransactionsForm({ legacyDraft }: { legacyDraft: StoredDraft
                                                     <div className="mt-1 divide-y rounded-md border">
                                                         {customerResults[row.key].map((customer) => (
                                                             <button
-                                                                key={customer.uuid}
+                                                                key={customer.id}
                                                                 type="button"
                                                                 className="block w-full px-2 py-1 text-left text-sm hover:bg-accent"
                                                                 onClick={() => pickCustomer(i, customer)}
@@ -556,7 +472,7 @@ export function BulkTransactionsForm({ legacyDraft }: { legacyDraft: StoredDraft
 
                         <div className="col-span-12 lg:col-span-3">
                             <span className="text-xs text-muted-foreground lg:hidden">Barang</span>
-                            {row.product_uuid !== null ? (
+                            {row.product_id !== null ? (
                                 <div className="flex items-center justify-between gap-2">
                                     <span className="text-sm font-semibold">
                                         {row.name}{' '}
@@ -568,7 +484,7 @@ export function BulkTransactionsForm({ legacyDraft }: { legacyDraft: StoredDraft
                                         size="sm"
                                         onClick={() =>
                                             setRow(i, {
-                                                product_uuid: null,
+                                                product_id: null,
                                                 name: '',
                                                 unit: '',
                                                 unit_price: '',
@@ -589,16 +505,17 @@ export function BulkTransactionsForm({ legacyDraft }: { legacyDraft: StoredDraft
                                         value={row.product_search}
                                         onChange={(e) => typeProduct(i, e.target.value)}
                                     />
-                                    {fieldError(row, 'product_search') && (
-                                        <p className="text-xs text-destructive">{fieldError(row, 'product_search')}</p>
-                                    )}
                                     {row.product_search.trim() !== '' && searchReady && searched.items.length > 0 && (
                                         <ProductResults
                                             results={searched.items}
-                                            onPick={(product) => void pickProduct(i, product)}
+                                            onPick={(product) => pickProduct(i, product)}
                                         />
                                     )}
                                 </>
+                            )}
+                            {/* Juga untuk barang yang sudah dipilih: server bisa menolaknya, misalnya karena baru dinonaktifkan. */}
+                            {fieldError(row, 'product_search') && (
+                                <p className="text-xs text-destructive">{fieldError(row, 'product_search')}</p>
                             )}
                         </div>
 
@@ -640,7 +557,7 @@ export function BulkTransactionsForm({ legacyDraft }: { legacyDraft: StoredDraft
                     type="button"
                     variant="outline"
                     disabled={state.rows.length >= MAX_ROWS}
-                    onClick={() => updateRows((rows) => addNota({ ...stateRef.current, rows }))}
+                    onClick={() => updateRows(addNota)}
                 >
                     + Nota baru
                 </Button>
@@ -664,7 +581,7 @@ export function BulkTransactionsForm({ legacyDraft }: { legacyDraft: StoredDraft
                         variant="outline"
                         className="flex-1 max-md:keyboard:hidden"
                         disabled={saving}
-                        onClick={() => void storeDraft()}
+                        onClick={storeDraft}
                     >
                         Simpan draf
                     </Button>

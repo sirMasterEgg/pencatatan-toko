@@ -79,12 +79,12 @@ export function ClearDefaultInput({
     );
 }
 
-export function ProductResults<T extends { id: number | null; name: string; unit: string; price: number | null }>({
+export function ProductResults({
     results,
     onPick,
 }: {
-    results: T[];
-    onPick: (product: T) => void;
+    results: ProductOption[];
+    onPick: (product: ProductOption) => void;
 }) {
     let unit: string | null = null;
 
@@ -106,7 +106,7 @@ export function ProductResults<T extends { id: number | null; name: string; unit
                 return [
                     header,
                     <button
-                        key={product.id ?? product.name}
+                        key={product.id}
                         type="button"
                         className="flex w-full justify-between px-3 py-2 text-left hover:bg-accent"
                         onClick={() => onPick(product)}
