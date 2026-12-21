@@ -1,5 +1,5 @@
-// Pencarian barang tahan salah ketik di perangkat (tugas 54). Padanan persis App\Services\ProductSearchService,
-// agar hasil cari di form transaksi offline sama dengan hasil cari di server.
+// Pencarian barang tahan salah ketik di browser (tugas 54). Padanan persis App\Services\ProductSearchService,
+// agar hasil cari di form transaksi sama dengan hasil cari di daftar barang (server).
 //
 // 1. Kata kunci dan nama barang dipecah menjadi kata (huruf dan angka saja), huruf besar.
 // 2. Cocok persis: setiap kata kunci ada di dalam salah satu kata nama (atau kode), atau kata kunci

@@ -16,9 +16,7 @@ import {
 } from 'lucide-react';
 import { FlashMessages } from '@/components/flash-messages';
 import { ConnectionBanner } from '@/components/connection-banner';
-import { SyncStatus } from '@/components/sync-status';
 import { backTarget, isFullScreenForm } from '@/lib/navigation';
-import { syncEngine } from '@/lib/sync-engine';
 import { cn } from '@/lib/utils';
 import type { SharedProps } from '@/types';
 
@@ -301,17 +299,14 @@ function LaptopSidebar({ url, appName }: { url: string; appName: string }) {
 }
 
 // Tata letak halaman setelah masuk (tugas 44, tiga tampilan sejak tugas 61).
-// Navbar atas (kelas navbar dan navbar-brand, penanda tes e2e) hanya ada satu: gelap berisi nama aplikasi di HP,
-// terang berisi status sinkron di tablet dan laptop. Di halaman yang bukan halaman utama, nama aplikasi diganti tombol
-// "Kembali" ke satu tingkat di atasnya (tugas 66), karena aplikasi terpasang di iPhone tidak punya tombol kembali browser. SyncStatus juga hanya satu, karena tes mencarinya lewat [data-sync-status].
+// Navbar atas (kelas navbar dan navbar-brand, penanda tes e2e) hanya ada satu, berisi nama aplikasi di HP. Di halaman yang
+// bukan halaman utama, nama aplikasi diganti tombol "Kembali" ke satu tingkat di atasnya (tugas 66), karena aplikasi terpasang
+// di iPhone tidak punya tombol kembali browser. Di tablet dan laptop navbar hanya tampil jika ada tombol "Kembali" (tugas 85).
 // HP: menu bawah. Tablet: rail kiri. Laptop: sidebar kiri. Lebar isi bertambah mengikuti layar.
 export default function AppLayout({ children }: { children: ReactNode }) {
     const { props, url } = usePage<SharedProps>();
     const { appName } = props;
     const [open, setOpen] = useState(false);
-
-    // Sinkron database lokal setiap kali halaman dibuka (tugas 53). Proses yang bersamaan digabung.
-    useEffect(() => syncEngine.start(), []);
 
     // Lembar "Lainnya" tertutup setiap kali pindah halaman.
     useEffect(() => router.on('navigate', () => setOpen(false)), []);
@@ -337,9 +332,15 @@ export default function AppLayout({ children }: { children: ReactNode }) {
                 )}
             >
                 <div className="sticky top-0 z-20">
-                    {/* Navbar dan pita koneksi menempel bersama di atas layar (tugas 82). Navbar terang di semua ukuran sejak tugas 73. HP Android: abu sangat muda tanpa garis (Material 3).
+                    {/* Navbar dan pita koneksi menempel bersama di atas layar (tugas 82).
+                        Navbar terang di semua ukuran sejak tugas 73. HP Android: abu sangat muda tanpa garis (Material 3).
                         iPhone: tembus pandang dengan garis bawah (iOS). */}
-                    <nav className="navbar bg-slate-50/95 pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] text-foreground backdrop-blur max-md:pl-[env(safe-area-inset-left)] md:border-b md:bg-background md:backdrop-blur-none ios:border-b ios:bg-[#f9f9f9]/90">
+                    <nav
+                        className={cn(
+                            'navbar bg-slate-50/95 pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] text-foreground backdrop-blur max-md:pl-[env(safe-area-inset-left)] md:border-b md:bg-background md:backdrop-blur-none ios:border-b ios:bg-[#f9f9f9]/90',
+                            !back && 'md:hidden',
+                        )}
+                    >
                         <div className="flex h-14 items-center gap-2 px-3 md:h-12 md:px-6 xl:px-8">
                             {back && (
                                 <Link
@@ -360,7 +361,6 @@ export default function AppLayout({ children }: { children: ReactNode }) {
                                 {appName}
                             </Link>
                             <div className="ml-auto flex items-center gap-1">
-                                <SyncStatus />
                                 <Link
                                     href="/transactions/create"
                                     aria-label="Catat transaksi baru"

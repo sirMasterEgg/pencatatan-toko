@@ -1,14 +1,14 @@
 import { rupiah } from '@/lib/format';
 import { matchProducts } from '@/lib/search';
 
-// Pilihan barang dengan kolom cari (tugas 80), dipakai form harga khusus di halaman pelanggan dan mode offline.
+// Pilihan barang dengan kolom cari (tugas 80), dipakai form harga khusus di halaman pelanggan.
 
 export type PickerProduct = {
-    key: string; // id server sebagai teks, atau uuid di mode offline
+    key: string; // id barang sebagai teks
     name: string;
     unit: string;
     code?: string | null;
-    sell_price?: number | null; // tidak diisi di mode offline
+    sell_price?: number | null;
 };
 
 export const MAX_PICKER_RESULTS = 20;

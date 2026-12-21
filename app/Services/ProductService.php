@@ -50,12 +50,7 @@ class ProductService
             $ids[] = ($existing ?? Tag::create(['name' => $name]))->id;
         }
 
-        $changes = $product->tags()->sync($ids);
-
-        // Tag ada di tabel penghubung: tandai barangnya berubah agar ikut terkirim ke perangkat (tugas 51).
-        if (array_filter($changes) !== []) {
-            $product->markSyncChanged();
-        }
+        $product->tags()->sync($ids);
     }
 
     public function findByNameAndUnit(string $name, string $unit): ?Product
@@ -77,12 +72,10 @@ class ProductService
         ?int $sourceTransactionId = null,
         array $tags = [],
         ?string $code = null,
-        ?string $uuid = null,
         ?CarbonInterface $effectiveFrom = null,
     ): Product {
-        return DB::transaction(function () use ($name, $unit, $sellPrice, $costPrice, $status, $sourceTransactionId, $tags, $code, $uuid, $effectiveFrom) {
+        return DB::transaction(function () use ($name, $unit, $sellPrice, $costPrice, $status, $sourceTransactionId, $tags, $code, $effectiveFrom) {
             $product = Product::create([
-                'uuid' => $uuid,
                 'name' => self::normalizeName($name),
                 'unit' => $unit,
                 'code' => $code,

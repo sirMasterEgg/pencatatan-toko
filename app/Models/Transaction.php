@@ -6,24 +6,38 @@ use App\Enums\Channel;
 use App\Enums\PaymentStatus;
 use App\Enums\SaleType;
 use App\Enums\TransactionStatus;
-use App\Models\Concerns\Syncable;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Str;
 
 #[Fillable(['uuid', 'number', 'transacted_at', 'customer_id', 'channel', 'input_source', 'status', 'payment_status', 'total', 'paid_amount', 'note', 'cancelled_at', 'cancel_reason', 'sale_type', 'archived_at'])]
 class Transaction extends Model
 {
-    use Syncable;
-
     /**
      * Transaksi bawaannya Eceran (tugas 34).
      */
     protected $attributes = [
         'sale_type' => 'retail',
     ];
+
+    /**
+     * uuid: dibuat browser untuk form transaksi, agar kiriman ulang tidak menyimpan transaksi ganda (tugas 81).
+     * version: naik setiap perubahan, agar dua perangkat tidak saling menimpa (tugas 81).
+     */
+    protected static function booted(): void
+    {
+        static::creating(function (Transaction $transaction) {
+            $transaction->setAttribute('uuid', $transaction->getAttribute('uuid') ?? (string) Str::uuid());
+            $transaction->setAttribute('version', 1);
+        });
+
+        static::updating(function (Transaction $transaction) {
+            $transaction->setAttribute('version', (int) $transaction->getOriginal('version') + 1);
+        });
+    }
 
     /**
      * Get the attributes that should be cast.

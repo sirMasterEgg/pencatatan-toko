@@ -43,8 +43,8 @@ class AccessAndLoginTest extends TestCase
 
         $this->delete("/customers/{$customer->id}")->assertRedirect('/login');
         $this->post('/products', ['name' => 'GULA', 'unit' => 'kg', 'sell_price' => '1'])->assertRedirect('/login');
-        $this->getJson('/sync/pull')->assertUnauthorized();
-        $this->postJson('/sync/push', ['operations' => []])->assertUnauthorized();
+        $this->post('/transactions/bulk', ['complete' => true, 'notas' => []])->assertRedirect('/login');
+        $this->delete('/transactions/bulk/draft')->assertRedirect('/login');
 
         $this->assertModelExists($customer);
         $this->assertSame(0, Product::count());

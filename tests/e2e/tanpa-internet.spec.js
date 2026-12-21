@@ -38,7 +38,7 @@ test('internet putus: pita tampil dan halaman tidak berpindah', async ({ page, c
     await expect(banner).toHaveCount(0);
 });
 
-test('service worker dan cache versi lama dicopot', async ({ page, context }) => {
+test('service worker, cache, dan database lokal versi lama dihapus', async ({ page, context }) => {
     // Meniru HP yang pernah membuka versi lama: service worker terpasang dan cache terisi.
     await context.route('**/sw.js', (route) =>
         route.fulfill({
@@ -51,6 +51,13 @@ test('service worker dan cache versi lama dicopot', async ({ page, context }) =>
         await navigator.serviceWorker.register('/sw.js');
         await navigator.serviceWorker.ready;
         await caches.open('lama');
+        await new Promise((resolve) => {
+            const open = indexedDB.open('catatan-toko');
+            open.onsuccess = () => {
+                open.result.close();
+                resolve();
+            };
+        });
     });
 
     await page.reload();
@@ -60,8 +67,9 @@ test('service worker dan cache versi lama dicopot', async ({ page, context }) =>
             page.evaluate(async () => [
                 (await navigator.serviceWorker.getRegistrations()).length,
                 (await caches.keys()).length,
+                (await indexedDB.databases()).length,
             ]),
         )
-        .toEqual([0, 0]);
+        .toEqual([0, 0, 0]);
     await expect(page.getByRole('link', { name: 'Mode offline' })).toHaveCount(0);
 });

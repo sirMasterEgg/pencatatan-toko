@@ -31,11 +31,10 @@ export default defineConfig({
             ignored: ['**/storage/framework/views/**', '**/vendor/**', '**/.claude/**'],
         },
     },
-    // Tes unit TypeScript (sejak tugas 53): npm run test:unit (vp test). Berjalan di Node dengan IndexedDB tiruan (fake-indexeddb).
+    // Tes unit TypeScript (sejak tugas 53): npm run test:unit (vp test).
     test: {
         include: ['tests/js/**/*.test.ts'],
         environment: 'node',
-        setupFiles: ['fake-indexeddb/auto'],
     },
     lint: {
         ignorePatterns: ['vendor/**', 'node_modules/**', 'public/**', 'storage/**', 'resources/js/components/ui/*'],

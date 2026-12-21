@@ -3,20 +3,17 @@
 namespace App\Models;
 
 use App\Enums\SaleType;
-use App\Models\Concerns\Syncable;
 use Database\Factories\CustomerFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['uuid', 'name', 'phone', 'address', 'note', 'sale_type'])]
+#[Fillable(['name', 'phone', 'address', 'note', 'sale_type'])]
 class Customer extends Model
 {
     /** @use HasFactory<CustomerFactory> */
     use HasFactory;
-
-    use Syncable;
 
     /**
      * Pelanggan baru bawaannya Eceran (tugas 34).

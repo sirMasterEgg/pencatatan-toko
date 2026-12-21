@@ -7,7 +7,6 @@ use App\Models\BulkPriceChangeItem;
 use App\Models\CustomerPrice;
 use App\Models\Product;
 use App\Models\ProductPrice;
-use App\Models\SyncDeletion;
 use App\Support\Format;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Facades\DB;
@@ -272,7 +271,7 @@ class BulkPriceService
     }
 
     /**
-     * Belum berlaku: hapus baris yang dibuat log (pengecualian aturan bisnis 2) dan catat di sync_deletions.
+     * Belum berlaku: hapus baris yang dibuat log (pengecualian aturan bisnis 2).
      * Sudah berlaku: kembalikan harga sebelum perubahan dengan baris baru, berlaku sekarang.
      */
     private function cancelRow(BulkPriceChangeItem $item): void
@@ -282,11 +281,9 @@ class BulkPriceService
         if ($change->effective_from->isFuture()) {
             // Model ProductPrice dan CustomerPrice menolak delete(), jadi dihapus lewat query builder. Hanya di sini.
             DB::table('product_prices')->where('id', $item->product_price_id)->delete();
-            $this->recordDeletion('product_prices', $item->product_price_id);
 
             foreach ($item->customer_prices as $entry) {
                 DB::table('customer_prices')->where('id', $entry['customer_price_id'])->delete();
-                $this->recordDeletion('customer_prices', (int) $entry['customer_price_id']);
             }
 
             $item->update(['cancelled_at' => now(), 'cancel_note' => 'Jadwal perubahan dihapus.']);
@@ -335,14 +332,6 @@ class BulkPriceService
             ->value('id');
 
         return $id === null ? null : (int) $id;
-    }
-
-    /**
-     * Baris harga yang dihapus dikirim ke perangkat lewat /sync/pull. Kolom uuid berisi id baris.
-     */
-    private function recordDeletion(string $entity, int $id): void
-    {
-        SyncDeletion::create(['entity' => $entity, 'uuid' => (string) $id, 'deleted_at' => now()]);
     }
 
     /**

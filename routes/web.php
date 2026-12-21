@@ -10,7 +10,6 @@ use App\Http\Controllers\DailyReportController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProductPriceController;
-use App\Http\Controllers\SyncController;
 use App\Http\Controllers\TransactionController;
 use Illuminate\Support\Facades\Route;
 
@@ -23,10 +22,6 @@ Route::middleware('guest')->group(function () {
 
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
-
-    // Sinkronisasi database lokal di perangkat (tugas 51).
-    Route::get('/sync/pull', [SyncController::class, 'pull'])->name('sync.pull');
-    Route::post('/sync/push', [SyncController::class, 'push'])->name('sync.push');
 
     Route::get('/', DashboardController::class)->name('dashboard');
     Route::get('/reports/daily', DailyReportController::class)->name('reports.daily');

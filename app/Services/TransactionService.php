@@ -177,7 +177,6 @@ class TransactionService
                         costPrice: isset($new['cost_price']) && $new['cost_price'] !== '' ? (int) $new['cost_price'] : null,
                         status: ProductStatus::NeedsReview,
                         sourceTransactionId: $transaction->id,
-                        uuid: $new['uuid'] ?? null,
                     );
                     $listPrice = null;
                     $customerPrice = null;
@@ -352,7 +351,6 @@ class TransactionService
             $customer['phone'] ?? null,
             $customer['address'] ?? null,
             $saleType,
-            $customer['uuid'] ?? null,
         )->id;
     }
 
