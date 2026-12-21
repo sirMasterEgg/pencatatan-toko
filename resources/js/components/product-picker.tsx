@@ -1,11 +1,14 @@
 import { useState } from 'react';
+import { Search } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Command, CommandGroup, CommandItem, CommandList } from '@/components/ui/command';
-import { Input } from '@/components/ui/input';
+import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group';
+import { Item, ItemActions, ItemContent, ItemTitle } from '@/components/ui/item';
 import { pickerLabel, pickerResults, type PickerProduct } from '@/lib/product-picker';
 
 // Pilih satu barang dengan kolom cari, pengganti dropdown di form harga khusus (tugas 80).
 // id dipasang di kolom cari, agar <Field id> dan getByLabel('Barang') tetap menemukannya.
+// Sejak tugas 99: kolom cari memakai InputGroup resmi, barang terpilih memakai Item resmi.
 export function ProductPicker({
     id,
     products,
@@ -24,43 +27,52 @@ export function ProductPicker({
 
     if (selected) {
         return (
-            <div className="flex items-center justify-between gap-2 rounded-md border p-2" data-selected-product>
-                <span className="min-w-0 break-words">{pickerLabel(selected)}</span>
-                <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    onClick={() => {
-                        setSearch('');
-                        onChange('');
-                    }}
-                >
-                    Ganti
-                </Button>
-            </div>
+            <Item variant="outline" size="sm" data-selected-product>
+                <ItemContent>
+                    <ItemTitle className="wrap-anywhere">{pickerLabel(selected)}</ItemTitle>
+                </ItemContent>
+                <ItemActions>
+                    <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => {
+                            setSearch('');
+                            onChange('');
+                        }}
+                    >
+                        Ganti
+                    </Button>
+                </ItemActions>
+            </Item>
         );
     }
 
     const results = pickerResults(products, search);
 
     return (
-        <div className="grid gap-2">
-            <Input
-                id={id}
-                type="search"
-                placeholder="Ketik nama atau kode barang"
-                autoComplete="off"
-                value={search}
-                aria-invalid={invalid}
-                onChange={(e) => setSearch(e.target.value)}
-                onKeyDown={(e) => {
-                    // Enter tidak mengirim form. Jika hasilnya tepat satu, Enter memilih barang itu.
-                    if (e.key === 'Enter') {
-                        e.preventDefault();
-                        if (results.length === 1) onChange(results[0].key);
-                    }
-                }}
-            />
+        <div className="grid grid-cols-1 gap-2">
+            <InputGroup>
+                <InputGroupInput
+                    id={id}
+                    type="search"
+                    placeholder="Ketik nama atau kode barang"
+                    autoComplete="off"
+                    value={search}
+                    aria-invalid={invalid}
+                    onChange={(e) => setSearch(e.target.value)}
+                    onKeyDown={(e) => {
+                        // Enter tidak mengirim form. Jika hasilnya tepat satu, Enter memilih barang itu.
+                        if (e.key === 'Enter') {
+                            e.preventDefault();
+                            if (results.length === 1) onChange(results[0].key);
+                        }
+                    }}
+                />
+                <InputGroupAddon>
+                    <Search />
+                </InputGroupAddon>
+            </InputGroup>
             {search.trim() !== '' &&
                 (results.length === 0 ? (
                     <p className="text-sm text-muted-foreground">Tidak ada barang yang cocok.</p>

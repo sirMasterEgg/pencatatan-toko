@@ -3,12 +3,13 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { ClearDefaultInput, ProductResults } from '@/components/transaction-form';
 import { askConfirm } from '@/components/confirm-dialog';
 import { RupiahInput } from '@/components/rupiah-input';
-import { Alert } from '@/components/ui/alert';
+import { Field } from '@/components/field';
+import { StatusAlert } from '@/components/status-alert';
+import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Command, CommandGroup, CommandItem, CommandList } from '@/components/ui/command';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { NativeSelect } from '@/components/ui/native-select';
 import {
     addNota,
@@ -34,7 +35,6 @@ import {
 import { applyResult, checkNotas, referencePrice, refreshPrices, type BulkResult } from '@/lib/bulk-save';
 import { customerDisplayName, searchCustomers, searchProducts, type ProductOption } from '@/lib/catalog';
 import { rupiah, thousands } from '@/lib/format';
-import { cn } from '@/lib/utils';
 import type { CatalogCustomer, FormCatalog, SharedProps } from '@/types';
 
 /** Draf dari server (tugas 39 dan 84). saved_at sudah berupa teks "dd/mm/yyyy hh:mm". */
@@ -262,8 +262,7 @@ export function BulkTransactionsForm({ catalog, draft }: { catalog: FormCatalog;
                         Satu baris untuk satu barang. Baris dengan nomor nota yang sama menjadi satu transaksi. Tanggal,
                         pelanggan, jenis penjualan, dan status bayar diisi di baris pertama nota.
                     </p>
-                    <div className="grid max-w-xs gap-1">
-                        <Label htmlFor="defaultPaymentStatus">Status bayar bawaan</Label>
+                    <Field id="defaultPaymentStatus" label="Status bayar bawaan" className="max-w-xs">
                         <NativeSelect
                             id="defaultPaymentStatus"
                             value={state.defaultPaymentStatus}
@@ -277,34 +276,40 @@ export function BulkTransactionsForm({ catalog, draft }: { catalog: FormCatalog;
                                 </option>
                             ))}
                         </NativeSelect>
-                    </div>
+                    </Field>
                 </CardContent>
             </Card>
 
             {draft !== null && (
-                <Alert className="mb-3 flex flex-wrap items-center justify-between gap-2" data-draft-info>
-                    <span>Draf tersimpan {draft.saved_at}. Buka halaman ini lagi kapan saja untuk melanjutkan.</span>
-                    <Button type="button" variant="outline" size="sm" className="text-destructive" onClick={throwDraft}>
-                        Buang draf
-                    </Button>
+                <Alert className="mb-3" data-draft-info>
+                    <AlertDescription>
+                        <p>Draf tersimpan {draft.saved_at}. Buka halaman ini lagi kapan saja untuk melanjutkan.</p>
+                        <Button type="button" variant="outline" size="sm" onClick={throwDraft}>
+                            Buang draf
+                        </Button>
+                    </AlertDescription>
                 </Alert>
             )}
             {saved.length > 0 && (
-                <Alert variant="success" className="mb-3">
-                    {saved.length} transaksi tersimpan:{' '}
-                    {saved.map((t, i) => (
-                        <span key={t.id}>
-                            <a href={`/transactions/${t.id}`} className="underline">
-                                {t.number}
-                            </a>
-                            {i < saved.length - 1 ? ', ' : ''}
-                        </span>
-                    ))}
-                </Alert>
+                <StatusAlert variant="success" className="mb-3">
+                    <AlertDescription>
+                        <p>
+                            {saved.length} transaksi tersimpan:{' '}
+                            {saved.map((t, i) => (
+                                <span key={t.id}>
+                                    <a href={`/transactions/${t.id}`} className="underline">
+                                        {t.number}
+                                    </a>
+                                    {i < saved.length - 1 ? ', ' : ''}
+                                </span>
+                            ))}
+                        </p>
+                    </AlertDescription>
+                </StatusAlert>
             )}
             {tableError && (
                 <Alert variant="destructive" className="mb-3">
-                    {tableError}
+                    <AlertDescription>{tableError}</AlertDescription>
                 </Alert>
             )}
 
@@ -322,7 +327,6 @@ export function BulkTransactionsForm({ catalog, draft }: { catalog: FormCatalog;
                 const header = headers.has(i);
                 const searched = productResults[row.key];
                 const searchReady = searched?.term === row.product_search;
-                const invalid = (field: string) => (fieldError(row, field) ? 'border-destructive' : '');
 
                 return (
                     <div
@@ -336,7 +340,7 @@ export function BulkTransactionsForm({ catalog, draft }: { catalog: FormCatalog;
                                 aria-label={`Nota baris ${n}`}
                                 inputMode="numeric"
                                 autoComplete="off"
-                                className={invalid('nota')}
+                                aria-invalid={!!fieldError(row, 'nota')}
                                 value={row.nota}
                                 onChange={(e) => updateRows(({ rows }) => changeNota(rows, i, e.target.value))}
                                 onBlur={() => updateRows(({ rows }) => rows, true)}
@@ -348,7 +352,7 @@ export function BulkTransactionsForm({ catalog, draft }: { catalog: FormCatalog;
                                 type="button"
                                 variant="link"
                                 size="sm"
-                                className="h-auto px-0 text-destructive"
+                                className="h-auto px-0"
                                 onClick={() => updateRows((current) => removeRow(current, i), true)}
                             >
                                 Hapus
@@ -363,7 +367,7 @@ export function BulkTransactionsForm({ catalog, draft }: { catalog: FormCatalog;
                                         type="date"
                                         aria-label={`Tanggal baris ${n}`}
                                         max={today}
-                                        className={invalid('date')}
+                                        aria-invalid={!!fieldError(row, 'date')}
                                         value={row.date}
                                         onChange={(e) => setRow(i, { date: e.target.value }, true)}
                                     />
@@ -403,7 +407,7 @@ export function BulkTransactionsForm({ catalog, draft }: { catalog: FormCatalog;
                                                 aria-label={`Pelanggan baris ${n}`}
                                                 placeholder="Pembeli umum"
                                                 autoComplete="off"
-                                                className={invalid('customer_search')}
+                                                aria-invalid={!!fieldError(row, 'customer_search')}
                                                 value={row.customer_search}
                                                 onChange={(e) => setRow(i, { customer_search: e.target.value })}
                                             />
@@ -447,7 +451,8 @@ export function BulkTransactionsForm({ catalog, draft }: { catalog: FormCatalog;
                                     <div className="mt-1 grid grid-cols-2 gap-1">
                                         <NativeSelect
                                             aria-label={`Jenis penjualan baris ${n}`}
-                                            className={cn('h-8 text-sm', invalid('sale_type'))}
+                                            size="sm"
+                                            aria-invalid={!!fieldError(row, 'sale_type')}
                                             value={row.sale_type}
                                             onChange={(e) =>
                                                 setRow(i, { sale_type: e.target.value as BulkRow['sale_type'] })
@@ -461,7 +466,8 @@ export function BulkTransactionsForm({ catalog, draft }: { catalog: FormCatalog;
                                         </NativeSelect>
                                         <NativeSelect
                                             aria-label={`Status bayar baris ${n}`}
-                                            className={cn('h-8 text-sm', invalid('payment_status'))}
+                                            size="sm"
+                                            aria-invalid={!!fieldError(row, 'payment_status')}
                                             value={row.payment_status}
                                             onChange={(e) =>
                                                 setRow(i, { payment_status: e.target.value as BulkPaymentStatus })
@@ -514,7 +520,7 @@ export function BulkTransactionsForm({ catalog, draft }: { catalog: FormCatalog;
                                         aria-label={`Barang baris ${n}`}
                                         placeholder="Ketik nama barang"
                                         autoComplete="off"
-                                        className={invalid('product_search')}
+                                        aria-invalid={!!fieldError(row, 'product_search')}
                                         value={row.product_search}
                                         onChange={(e) => typeProduct(i, e.target.value)}
                                     />
@@ -539,7 +545,7 @@ export function BulkTransactionsForm({ catalog, draft }: { catalog: FormCatalog;
                                 defaultValue="1"
                                 inputMode={config.decimal_units.includes(row.unit) ? 'decimal' : 'numeric'}
                                 autoComplete="off"
-                                className={invalid('quantity')}
+                                aria-invalid={!!fieldError(row, 'quantity')}
                                 value={row.quantity}
                                 onValueChange={(value) => setRow(i, { quantity: value })}
                             />
@@ -552,7 +558,7 @@ export function BulkTransactionsForm({ catalog, draft }: { catalog: FormCatalog;
                             <span className="text-xs text-muted-foreground lg:hidden">Harga satuan</span>
                             <RupiahInput
                                 aria-label={`Harga baris ${n}`}
-                                className={invalid('unit_price')}
+                                aria-invalid={!!fieldError(row, 'unit_price')}
                                 value={row.unit_price}
                                 onValueChange={(value) => setRow(i, { unit_price: value })}
                             />
@@ -581,7 +587,7 @@ export function BulkTransactionsForm({ catalog, draft }: { catalog: FormCatalog;
 
             {/* Menempel di atas menu bawah HP (tugas 63). Di tablet dan laptop berbentuk kartu.
                 Selama keyboard HP terbuka (tugas 67) diringkas menjadi satu baris tanpa "Simpan draf". */}
-            <div className="sticky bottom-[var(--bottom-nav-h,0px)] z-10 -mx-3 border-t bg-background p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] md:mx-0 md:rounded-xl md:border md:shadow-sm max-md:keyboard:flex max-md:keyboard:items-center max-md:keyboard:gap-3 max-md:keyboard:py-2">
+            <div className="sticky bottom-0 z-10 -mx-4 border-t bg-background p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] md:mx-0 md:rounded-xl md:border md:shadow-sm max-md:keyboard:flex max-md:keyboard:items-center max-md:keyboard:gap-3 max-md:keyboard:py-2">
                 <div className="mb-2 flex items-center justify-between max-md:keyboard:mb-0 max-md:keyboard:flex-1 max-md:keyboard:gap-2">
                     <span>
                         {notaCount(state.rows)} nota, {filledRowCount(state.rows)} baris

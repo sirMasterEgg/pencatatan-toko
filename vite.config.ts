@@ -37,7 +37,15 @@ export default defineConfig({
         environment: 'node',
     },
     lint: {
-        ignorePatterns: ['vendor/**', 'node_modules/**', 'public/**', 'storage/**', 'resources/js/components/ui/*'],
+        ignorePatterns: [
+            'vendor/**',
+            'node_modules/**',
+            'public/**',
+            'storage/**',
+            'resources/js/components/ui/*',
+            // Hook resmi shadcn dari Sidebar (tugas 97), sama seperti components/ui: tidak dilint.
+            'resources/js/hooks/use-mobile.ts',
+        ],
         options: {
             typeAware: true,
         },
@@ -59,6 +67,7 @@ export default defineConfig({
             'storage/**',
             'resources/views/**',
             'resources/js/components/ui/*',
+            'resources/js/hooks/use-mobile.ts',
         ],
         sortTailwindcss: {
             functions: ['clsx', 'cn', 'cva'],

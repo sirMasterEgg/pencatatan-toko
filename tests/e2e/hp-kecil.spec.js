@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { answerConfirm, overflowingElements } from './helpers.js';
+import { answerConfirm, overflowingElements, rgbOf, sameColor } from './helpers.js';
 
 // Tugas 87 sampai 94: tema Modern Minimal, komponen shadcn, dan tampilan rapi di HP kecil (320px).
 // Proyek e2e memakai Pixel 5 (Android). iPhone ditiru dengan user agent saja (tanpa WebKit).
@@ -29,12 +29,14 @@ async function newProduct(page, name, price, unit = 'pcs') {
 test.describe('Tugas 87: tema Modern Minimal', () => {
     test('Android: warna biru #3b82f6, huruf Inter, sudut 6px, latar putih', async ({ page }) => {
         await page.goto('/transactions');
-        expect((await css(page.locator('html'), '--primary')).trim()).toBe('#3b82f6');
-        expect(await css(page.locator('body'), 'font-family')).toContain('Inter Variable');
-        expect(await css(page.locator('body'), 'background-color')).toBe('rgb(255, 255, 255)');
+        // Sejak tugas 95 warna ditulis tweakcn sebagai oklch (sama dengan #3b82f6), jadi dibandingkan sebagai RGB.
+        expect(sameColor(await rgbOf(page.locator('html'), '--primary'), [59, 130, 246])).toBe(true);
+        expect(await css(page.locator('body'), 'font-family')).toContain('Inter');
+        expect(sameColor(await rgbOf(page.locator('body')), [255, 255, 255])).toBe(true);
         await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#ffffff');
         const button = page.getByRole('main').getByRole('link', { name: 'Transaksi baru', exact: true });
-        expect(await radius(button)).toBe(6);
+        // Sejak tugas 96 tombol resmi shadcn: rounded-md (4px).
+        expect(await radius(button)).toBe(4);
         expect(await radius(page.locator('[data-slot="card"]').first())).toBe(10);
     });
 
@@ -43,11 +45,11 @@ test.describe('Tugas 87: tema Modern Minimal', () => {
 
         test('gaya sama dengan Android: sudut 6px, judul 24px, kartu bergaris', async ({ page }) => {
             await page.goto('/transactions');
-            await expect(page.locator('html')).toHaveAttribute('data-platform', 'ios');
             const button = page.getByRole('main').getByRole('link', { name: 'Transaksi baru', exact: true });
-            expect(await radius(button)).toBe(6);
+            // Sejak tugas 96 tombol resmi shadcn: rounded-md (4px).
+            expect(await radius(button)).toBe(4);
             expect(await css(page.locator('main h1'), 'font-size')).toBe('24px');
-            expect(await css(page.locator('body'), 'background-color')).toBe('rgb(255, 255, 255)');
+            expect(sameColor(await rgbOf(page.locator('body')), [255, 255, 255])).toBe(true);
             await page.goto('/products/create');
             expect(await css(page.locator('[data-slot="card"]').first(), 'border-top-color')).not.toBe(
                 'rgba(0, 0, 0, 0)',
@@ -61,49 +63,13 @@ test.describe('Tugas 87: tema Modern Minimal', () => {
         test('sudut tombol 6px', async ({ page }) => {
             await page.goto('/transactions');
             const button = page.getByRole('main').getByRole('link', { name: 'Transaksi baru', exact: true });
-            expect(await radius(button)).toBe(6);
+            // Sejak tugas 96 tombol resmi shadcn: rounded-md (4px).
+            expect(await radius(button)).toBe(4);
         });
     });
 });
 
-test.describe('Tugas 88: menu Lainnya memakai Sheet', () => {
-    test('Android: Sheet dari bawah, ditutup dengan Batal atau Escape', async ({ page }) => {
-        await page.goto('/');
-        const sheet = page.locator('#mainNav');
-        await expect(sheet).toHaveCount(0);
-
-        await page.getByRole('button', { name: 'Buka menu' }).click();
-        await expect(page.getByRole('dialog', { name: 'Menu lainnya' })).toBeVisible();
-        await expect(sheet).toHaveClass(/\bshow\b/);
-        await expect(sheet.getByRole('link', { name: 'Laporan', exact: true })).toBeVisible();
-        await expect(sheet.getByRole('link', { name: 'Input transaksi terlewat' })).toBeVisible();
-        await expect(sheet.getByRole('button', { name: 'Keluar' })).toBeVisible();
-        await sheet.getByRole('button', { name: 'Batal' }).click();
-        await expect(sheet).toHaveCount(0);
-
-        await page.getByRole('button', { name: 'Buka menu' }).click();
-        await expect(sheet).toBeVisible();
-        await page.keyboard.press('Escape');
-        await expect(sheet).toHaveCount(0);
-    });
-
-    test.describe('iPhone', () => {
-        test.use(iphone);
-
-        test('menu bawah sama dengan Android: label 12px, menu aktif berlatar biru muda', async ({ page }) => {
-            await page.goto('/');
-            const home = page
-                .getByRole('navigation', { name: 'Menu bawah' })
-                .getByRole('link', { name: 'Beranda', exact: true });
-            await expect(home).toHaveCSS('font-size', '12px');
-            // bg-accent = #e0f2fe.
-            await expect(home.locator('span').first()).toHaveCSS('background-color', 'rgb(224, 242, 254)');
-            await page.getByRole('button', { name: 'Buka menu' }).click();
-            await page.locator('#mainNav').getByRole('button', { name: 'Batal' }).click();
-            await expect(page.locator('#mainNav')).toHaveCount(0);
-        });
-    });
-});
+// Tugas 88 (lembar Lainnya dan menu bawah) diganti Sidebar resmi di tugas 97: lihat shadcn-resmi.spec.js.
 
 test.describe('Tugas 89: dialog konfirmasi', () => {
     test('hapus draf memakai AlertDialog, bukan window.confirm', async ({ page }) => {
@@ -132,27 +98,7 @@ test.describe('Tugas 89: dialog konfirmasi', () => {
     });
 });
 
-test.describe('Tugas 90: tabel bertumpuk di HP', () => {
-    test.use(small);
-
-    test('riwayat harga: kartu berlabel di HP, tabel biasa di tablet', async ({ page }) => {
-        const name = await newProduct(page, `Tabel Tumpuk ${Date.now()}`, '12500');
-        await page.goto(`/products?q=${encodeURIComponent(name)}`);
-        await page.getByRole('link', { name }).click();
-        await page.waitForURL(/\/products\/\d+$/);
-
-        const table = page.locator('table[data-stack]').first();
-        await expect(table.locator('thead')).toHaveCSS('position', 'absolute');
-        const cell = table.getByRole('cell', { name: 'Rp12.500', exact: true });
-        await expect(cell).toBeVisible();
-        expect(await cell.evaluate((el) => getComputedStyle(el, '::before').content)).toContain('Harga jual');
-        expect(await overflowingElements(page)).toEqual([]);
-
-        await page.setViewportSize({ width: 1024, height: 768 });
-        await expect(table.getByRole('columnheader', { name: 'Harga jual' })).toBeVisible();
-        expect(await cell.evaluate((el) => getComputedStyle(el, '::before').content)).toBe('none');
-    });
-});
+// Tugas 90 (tabel bertumpuk data-stack) diganti Table resmi yang digulir ke samping di tugas 101: lihat shadcn-resmi.spec.js.
 
 test.describe('Tugas 91: hasil cari memakai Command', () => {
     test('barang dan pelanggan dipilih dari daftar pilihan (option)', async ({ page }) => {

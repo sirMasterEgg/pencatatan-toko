@@ -5,6 +5,7 @@ import { withDraft } from '@/components/chip-input';
 import { ProductFormFields, type ProductFormData } from '@/components/product-form-fields';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
+import { Field, FieldGroup } from '@/components/ui/field';
 import type { Product } from '@/types';
 
 // Ubah barang (tugas 04, React sejak tugas 46). Harga diubah lewat "Tambah harga baru" di halaman detail.
@@ -48,21 +49,25 @@ export default function ProductEdit({
             {/* Tablet dan laptop (tugas 64): form tidak melebar melebihi 42rem. */}
             <Card className="md:max-w-2xl">
                 <CardContent>
-                    <form onSubmit={submit} className="grid gap-4">
-                        <ProductFormFields
-                            data={form.data}
-                            setData={form.setData}
-                            errors={form.errors}
-                            units={units}
-                            tagOptions={tagOptions}
-                            tagDraft={tagDraft}
-                            setTagDraft={setTagDraft}
-                            mode="edit"
-                            showStatus={showStatus}
-                        />
-                        <Button type="submit" disabled={form.processing}>
-                            Simpan
-                        </Button>
+                    <form onSubmit={submit}>
+                        <FieldGroup>
+                            <ProductFormFields
+                                data={form.data}
+                                setData={form.setData}
+                                errors={form.errors}
+                                units={units}
+                                tagOptions={tagOptions}
+                                tagDraft={tagDraft}
+                                setTagDraft={setTagDraft}
+                                mode="edit"
+                                showStatus={showStatus}
+                            />
+                            <Field>
+                                <Button type="submit" disabled={form.processing}>
+                                    Simpan
+                                </Button>
+                            </Field>
+                        </FieldGroup>
                     </form>
                 </CardContent>
             </Card>

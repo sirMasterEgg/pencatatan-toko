@@ -5,6 +5,7 @@ import { withDraft } from '@/components/chip-input';
 import { ProductFormFields, type ProductFormData } from '@/components/product-form-fields';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
+import { Field, FieldGroup } from '@/components/ui/field';
 
 const empty: ProductFormData = {
     name: '',
@@ -52,30 +53,32 @@ export default function ProductCreate({ units, tagOptions }: { units: string[]; 
             {/* Tablet dan laptop (tugas 64): form tidak melebar melebihi 42rem. */}
             <Card className="md:max-w-2xl">
                 <CardContent>
-                    <form onSubmit={submit} className="grid gap-4">
-                        <ProductFormFields
-                            data={form.data}
-                            setData={form.setData}
-                            errors={form.errors}
-                            units={units}
-                            tagOptions={tagOptions}
-                            tagDraft={tagDraft}
-                            setTagDraft={setTagDraft}
-                            mode="create"
-                        />
-                        <div className="grid gap-2">
-                            <Button type="submit" disabled={form.processing}>
-                                Simpan
-                            </Button>
-                            <Button
-                                type="button"
-                                variant="outline"
-                                disabled={form.processing}
-                                onClick={() => save('add_another')}
-                            >
-                                Simpan dan tambah lagi
-                            </Button>
-                        </div>
+                    <form onSubmit={submit}>
+                        <FieldGroup>
+                            <ProductFormFields
+                                data={form.data}
+                                setData={form.setData}
+                                errors={form.errors}
+                                units={units}
+                                tagOptions={tagOptions}
+                                tagDraft={tagDraft}
+                                setTagDraft={setTagDraft}
+                                mode="create"
+                            />
+                            <Field>
+                                <Button type="submit" disabled={form.processing}>
+                                    Simpan
+                                </Button>
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    disabled={form.processing}
+                                    onClick={() => save('add_another')}
+                                >
+                                    Simpan dan tambah lagi
+                                </Button>
+                            </Field>
+                        </FieldGroup>
                     </form>
                 </CardContent>
             </Card>

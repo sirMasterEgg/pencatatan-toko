@@ -4,6 +4,7 @@ import AppLayout from '@/layouts/app-layout';
 import { CustomerFormFields, type CustomerFormData } from '@/components/customer-form-fields';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
+import { Field, FieldGroup } from '@/components/ui/field';
 import type { Option } from '@/types';
 
 const empty: CustomerFormData = { name: '', phone: '', address: '', sale_type: 'retail', note: '' };
@@ -29,26 +30,28 @@ export default function CustomerCreate({ saleTypes }: { saleTypes: Option[] }) {
             {/* Tablet dan laptop (tugas 64): form tidak melebar melebihi 42rem. */}
             <Card className="md:max-w-2xl">
                 <CardContent>
-                    <form onSubmit={submit} className="grid gap-4">
-                        <CustomerFormFields
-                            data={form.data}
-                            setData={form.setData}
-                            errors={form.errors}
-                            saleTypes={saleTypes}
-                        />
-                        <div className="grid gap-2">
-                            <Button type="submit" disabled={form.processing}>
-                                Simpan
-                            </Button>
-                            <Button
-                                type="button"
-                                variant="outline"
-                                disabled={form.processing}
-                                onClick={() => save('add_another')}
-                            >
-                                Simpan dan tambah lagi
-                            </Button>
-                        </div>
+                    <form onSubmit={submit}>
+                        <FieldGroup>
+                            <CustomerFormFields
+                                data={form.data}
+                                setData={form.setData}
+                                errors={form.errors}
+                                saleTypes={saleTypes}
+                            />
+                            <Field>
+                                <Button type="submit" disabled={form.processing}>
+                                    Simpan
+                                </Button>
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    disabled={form.processing}
+                                    onClick={() => save('add_another')}
+                                >
+                                    Simpan dan tambah lagi
+                                </Button>
+                            </Field>
+                        </FieldGroup>
                     </form>
                 </CardContent>
             </Card>

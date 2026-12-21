@@ -1,16 +1,17 @@
 // Titik masuk halaman React (sejak tugas 43). Halaman ada di resources/js/pages/<Nama>.tsx,
 // dipanggil dari controller dengan Inertia::render('<Nama>', [...]).
-// Huruf Inter dari paket npm, tanpa CDN (tugas 87).
-import '@fontsource-variable/inter';
+// Huruf Inter dari paket npm, tanpa CDN (tugas 87). Sejak tugas 95 paket @fontsource/inter, karena tema tweakcn
+// memanggil nama huruf "Inter" (paket @fontsource-variable/inter mendaftarkan "Inter Variable").
+import '@fontsource/inter/400.css';
+import '@fontsource/inter/500.css';
+import '@fontsource/inter/600.css';
+import '@fontsource/inter/700.css';
 import { createInertiaApp } from '@inertiajs/react';
 import { createRoot } from 'react-dom/client';
 import type { ComponentType } from 'react';
 import { watchKeyboard } from '@/lib/keyboard';
-import { applyPlatform } from '@/lib/platform';
 import { removeOfflineData } from '@/lib/remove-offline-data';
 
-// Tandai platform di <html data-platform> sebelum halaman pertama digambar (tugas 66).
-applyPlatform();
 // Tandai <html data-keyboard="open"> selama keyboard HP terbuka (tugas 67).
 watchKeyboard();
 

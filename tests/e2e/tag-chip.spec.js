@@ -49,14 +49,14 @@ test('tag chip: banyak tag di form barang dan filter daftar barang', async ({ pa
     await page.getByRole('button', { name: 'Simpan', exact: true }).click();
     await page.waitForURL(/\/products$/);
 
-    // Filter: Sembako saja, lalu Sembako ATAU Dapur.
+    // Filter: Sembako saja, lalu Sembako ATAU Dapur. Sejak tugas 99 pilihan tag memakai ToggleGroup resmi (tombol).
     await page.getByRole('button', { name: 'Filter lainnya' }).click();
-    await page.locator('label', { hasText: sembako }).click();
+    await page.getByRole('button', { name: sembako, exact: true }).click();
     await page.getByRole('button', { name: 'Cari' }).click();
     await expect(page.getByText(name.toUpperCase())).toBeVisible();
     await expect(page.getByText(other.toUpperCase())).toHaveCount(0);
 
-    await page.locator('label', { hasText: dapur }).click();
+    await page.getByRole('button', { name: dapur, exact: true }).click();
     await page.getByRole('button', { name: 'Cari' }).click();
     await expect(page.getByText(name.toUpperCase())).toBeVisible();
     await expect(page.getByText(other.toUpperCase())).toBeVisible();

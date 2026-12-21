@@ -27,21 +27,16 @@ test.describe('Tugas 73: navigasi terang dan form layar penuh di HP', () => {
     // Terang: setiap kanal di atas 200 (bukan hitam atau biru tua).
     const isLight = (color) => color.every((n) => n > 200);
 
-    test('Android: navbar terang, menu aktif berlatar pil biru muda', async ({ page }) => {
+    // Sejak tugas 97: navbar ada di dalam Sidebar resmi, menu bawah dihapus.
+    test('Android: navbar terang', async ({ page }) => {
         await page.goto('/');
-        expect(isLight(await rgb(page.locator('nav.navbar')))).toBe(true);
+        expect(isLight(await rgb(page.locator('header.navbar').locator('xpath=..')))).toBe(true);
         await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#ffffff');
-        const active = page.getByRole('navigation', { name: 'Menu bawah' }).getByRole('link', { name: 'Beranda' });
-        // Pil biru muda: terang, tetapi kanal biru lebih tinggi dari merah.
-        const [r, , b] = await rgb(active.locator('span').first());
-        expect(isLight([r, b, b])).toBe(true);
-        expect(b).toBeGreaterThan(r);
     });
 
-    test('Android: form transaksi tanpa menu bawah, panel simpan menempel di bawah layar', async ({ page }) => {
+    test('Android: panel simpan form transaksi menempel di bawah layar', async ({ page }) => {
         for (const url of ['/transactions/create', '/transactions/bulk']) {
             await page.goto(url);
-            await expect(page.getByRole('navigation', { name: 'Menu bawah' })).toBeHidden();
             await expect(page.getByRole('link', { name: 'Kembali' })).toBeVisible();
         }
         await page.goto('/transactions/create');
@@ -49,20 +44,18 @@ test.describe('Tugas 73: navigasi terang dan form layar penuh di HP', () => {
         const box = await panel.boundingBox();
         expect(Math.round(box.y + box.height)).toBe(page.viewportSize().height);
 
-        // Halaman lain tetap punya menu bawah.
         await page.getByRole('link', { name: 'Kembali' }).click();
         await expect(page).toHaveURL(/\/transactions$/);
-        await expect(page.getByRole('navigation', { name: 'Menu bawah' })).toBeVisible();
     });
 
     test.describe('tablet', () => {
         test.use(tablet);
 
-        test('rail terang', async ({ page }) => {
+        test('menu samping terang, menu aktif bertanda', async ({ page }) => {
             await page.goto('/transactions');
-            const rail = page.getByRole('navigation', { name: 'Menu samping' });
-            expect(isLight(await rgb(rail))).toBe(true);
-            await expect(rail.getByRole('link', { name: 'Transaksi', exact: true })).toHaveAttribute(
+            const side = page.getByRole('navigation', { name: 'Menu samping' });
+            expect(isLight(await rgb(page.locator('[data-slot="sidebar-inner"]')))).toBe(true);
+            await expect(side.getByRole('link', { name: 'Transaksi', exact: true })).toHaveAttribute(
                 'aria-current',
                 'page',
             );
@@ -72,21 +65,6 @@ test.describe('Tugas 73: navigasi terang dan form layar penuh di HP', () => {
 
 test.describe('Tugas 74: gaya iPhone', () => {
     const fontSize = (locator) => locator.evaluate((el) => getComputedStyle(el).fontSize);
-
-    test.describe('iPhone', () => {
-        test.use(iphone);
-
-        test('lembar Lainnya bergaya action sheet, ditutup dengan Batal', async ({ page }) => {
-            await page.goto('/');
-            await page.getByRole('button', { name: 'Buka menu' }).click();
-            const sheet = page.locator('#mainNav');
-            await expect(sheet).toHaveClass(/\bshow\b/);
-            await expect(sheet.getByRole('link', { name: 'Laporan', exact: true })).toBeVisible();
-            await expect(sheet.getByRole('button', { name: 'Keluar' })).toBeVisible();
-            await sheet.getByRole('button', { name: 'Batal' }).click();
-            await expect(sheet).toHaveCount(0);
-        });
-    });
 
     test.describe('tablet', () => {
         test.use({ ...tablet, ...iphone });

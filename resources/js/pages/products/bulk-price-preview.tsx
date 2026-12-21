@@ -1,8 +1,9 @@
 import { Head, Link, router } from '@inertiajs/react';
 import { useState } from 'react';
 import AppLayout from '@/layouts/app-layout';
-import { Alert } from '@/components/ui/alert';
+import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
+import { Item, ItemGroup } from '@/components/ui/item';
 import { rupiah } from '@/lib/format';
 
 type Row = {
@@ -58,7 +59,9 @@ export default function BulkPricePreview({
             <Head title="Pratinjau perubahan harga" />
             <h1 className="mb-3 text-2xl font-semibold">Pratinjau perubahan harga</h1>
 
-            <Alert className="mb-3">Berlaku mulai {effectiveFrom}.</Alert>
+            <Alert className="mb-3">
+                <AlertDescription>Berlaku mulai {effectiveFrom}.</AlertDescription>
+            </Alert>
 
             {groups.map((group) => (
                 <section key={group.number} className="mb-3" data-preview-group={group.number}>
@@ -69,11 +72,11 @@ export default function BulkPricePreview({
                     {group.count === 0 ? (
                         <p className="text-muted-foreground">Tidak ada harga yang berubah di kelompok ini.</p>
                     ) : (
-                        <ul className="divide-y rounded-xl border bg-card">
+                        <ItemGroup className="gap-2">
                             {rows
                                 .filter((row) => row.group === group.number)
                                 .map((row) => (
-                                    <li key={row.product_id} className="p-3">
+                                    <Item key={row.product_id} variant="outline" size="sm" className="block">
                                         <div className="font-semibold">
                                             {row.name}{' '}
                                             <small className="font-normal text-muted-foreground">({row.unit})</small>
@@ -91,14 +94,14 @@ export default function BulkPricePreview({
                                                 Harga pelanggan ikut berubah: {row.customer_price_count} pelanggan
                                             </div>
                                         )}
-                                    </li>
+                                    </Item>
                                 ))}
-                        </ul>
+                        </ItemGroup>
                     )}
                 </section>
             ))}
 
-            <div className="grid gap-2">
+            <div className="grid grid-cols-1 gap-2 md:flex">
                 <Button type="button" onClick={save} disabled={saving}>
                     Simpan perubahan harga ({rows.length} barang)
                 </Button>

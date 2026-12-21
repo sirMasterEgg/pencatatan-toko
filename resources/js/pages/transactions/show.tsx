@@ -5,11 +5,13 @@ import { askConfirm } from '@/components/confirm-dialog';
 import { Field } from '@/components/field';
 import { PaymentBadge } from '@/components/payment-badge';
 import { RupiahInput } from '@/components/rupiah-input';
-import { Alert } from '@/components/ui/alert';
-import { Badge } from '@/components/ui/badge';
+import { StatusBadge } from '@/components/status-badge';
+import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
+import { FieldGroup, Field as FieldRoot } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
+import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { NativeSelect } from '@/components/ui/native-select';
 import { quantity, rupiah, thousands } from '@/lib/format';
 import type { Option, SharedProps, TransactionDetail } from '@/types';
@@ -26,36 +28,40 @@ function PaymentForm({ transaction, paymentStatuses }: { transaction: Transactio
     }
 
     return (
-        <form onSubmit={submit} className="mb-4 grid gap-2">
-            <Field id="payment_status" label="Status bayar">
-                <NativeSelect
-                    id="payment_status"
-                    value={form.data.payment_status}
-                    onChange={(e) => form.setData('payment_status', e.target.value)}
-                >
-                    {paymentStatuses.map((status) => (
-                        <option key={status.value} value={status.value}>
-                            {status.label}
-                        </option>
-                    ))}
-                </NativeSelect>
-            </Field>
-            <Field
-                id="paid_amount"
-                label="Nominal dibayar"
-                error={form.errors.paid_amount}
-                hint="Wajib diisi jika status bayar Sebagian. Isi total yang sudah dibayar sampai sekarang."
-            >
-                <RupiahInput
+        <form onSubmit={submit} className="mb-6">
+            <FieldGroup>
+                <Field id="payment_status" label="Status bayar">
+                    <NativeSelect
+                        id="payment_status"
+                        value={form.data.payment_status}
+                        onChange={(e) => form.setData('payment_status', e.target.value)}
+                    >
+                        {paymentStatuses.map((status) => (
+                            <option key={status.value} value={status.value}>
+                                {status.label}
+                            </option>
+                        ))}
+                    </NativeSelect>
+                </Field>
+                <Field
                     id="paid_amount"
-                    value={form.data.paid_amount}
-                    onValueChange={(value) => form.setData('paid_amount', value)}
-                    aria-invalid={!!form.errors.paid_amount}
-                />
-            </Field>
-            <Button type="submit" variant="outline" disabled={form.processing}>
-                Simpan status bayar
-            </Button>
+                    label="Nominal dibayar"
+                    error={form.errors.paid_amount}
+                    hint="Wajib diisi jika status bayar Sebagian. Isi total yang sudah dibayar sampai sekarang."
+                >
+                    <RupiahInput
+                        id="paid_amount"
+                        value={form.data.paid_amount}
+                        onValueChange={(value) => form.setData('paid_amount', value)}
+                        aria-invalid={!!form.errors.paid_amount}
+                    />
+                </Field>
+                <FieldRoot>
+                    <Button type="submit" variant="outline" disabled={form.processing}>
+                        Simpan status bayar
+                    </Button>
+                </FieldRoot>
+            </FieldGroup>
         </form>
     );
 }
@@ -72,16 +78,22 @@ function CancelForm({ transaction }: { transaction: TransactionDetail }) {
     }
 
     return (
-        <form onSubmit={submit} className="grid gap-2">
-            <Input
-                value={reason}
-                onChange={(e) => setReason(e.target.value)}
-                placeholder="Alasan pembatalan (opsional)"
-                aria-label="Alasan pembatalan"
-            />
-            <Button type="submit" variant="destructive">
-                Batalkan transaksi
-            </Button>
+        <form onSubmit={submit}>
+            <FieldGroup>
+                <Field id="cancel_reason" label="Alasan pembatalan" hideLabel>
+                    <Input
+                        id="cancel_reason"
+                        value={reason}
+                        onChange={(e) => setReason(e.target.value)}
+                        placeholder="Alasan pembatalan (opsional)"
+                    />
+                </Field>
+                <FieldRoot>
+                    <Button type="submit" variant="destructive">
+                        Batalkan transaksi
+                    </Button>
+                </FieldRoot>
+            </FieldGroup>
         </form>
     );
 }
@@ -113,24 +125,34 @@ export default function TransactionShow({
             <h1 className="mb-3 text-2xl font-semibold">{transaction.number}</h1>
 
             {draft && (
-                <Alert className="mb-3">Ini draf. Draf belum masuk laporan sampai disimpan sebagai transaksi.</Alert>
+                <Alert className="mb-3">
+                    <AlertDescription>
+                        Ini draf. Draf belum masuk laporan sampai disimpan sebagai transaksi.
+                    </AlertDescription>
+                </Alert>
             )}
             {cancelled && (
                 <Alert variant="destructive" className="mb-3">
-                    Dibatalkan pada {transaction.cancelled_at}
-                    {transaction.cancel_reason ? `: ${transaction.cancel_reason}` : ''}
+                    <AlertDescription>
+                        Dibatalkan pada {transaction.cancelled_at}
+                        {transaction.cancel_reason ? `: ${transaction.cancel_reason}` : ''}
+                    </AlertDescription>
                 </Alert>
             )}
             {transaction.archived && (
                 <Alert className="mb-3">
-                    Diarsipkan pada {transaction.archived_at}. Transaksi ini tidak tampil di daftar transaksi.
+                    <AlertDescription>
+                        Diarsipkan pada {transaction.archived_at}. Transaksi ini tidak tampil di daftar transaksi.
+                    </AlertDescription>
                 </Alert>
             )}
             {errorMessages.length > 0 && (
                 <Alert variant="destructive" className="mb-3">
-                    {errorMessages.map((message) => (
-                        <div key={message}>{message}</div>
-                    ))}
+                    <AlertDescription>
+                        {errorMessages.map((message) => (
+                            <p key={message}>{message}</p>
+                        ))}
+                    </AlertDescription>
                 </Alert>
             )}
 
@@ -138,7 +160,7 @@ export default function TransactionShow({
             <div className="md:grid md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] md:grid-rows-[auto_1fr] md:items-start md:gap-x-4 xl:gap-x-6">
                 <Card className="mb-3 md:col-start-2 md:row-start-1">
                     <CardContent>
-                        <dl className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-x-3 gap-y-2 [&>dd]:wrap-anywhere">
+                        <dl className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-x-3 gap-y-2 text-sm [&>dd]:wrap-anywhere">
                             <dt className="font-medium">Tanggal</dt>
                             <dd>{transaction.transacted_at}</dd>
                             <dt className="font-medium">Jenis penjualan</dt>
@@ -191,40 +213,58 @@ export default function TransactionShow({
                     </CardContent>
                 </Card>
 
-                <ul className="mb-3 divide-y rounded-xl border bg-card md:col-start-1 md:row-span-2 md:row-start-1">
-                    {transaction.items.map((item) => (
-                        <li key={item.id} className="flex justify-between gap-2 p-3" data-transaction-item>
-                            <div className="min-w-0 wrap-anywhere">
-                                <Link href={`/products/${item.product_id}`} className="font-semibold underline">
-                                    {item.product_name}
-                                </Link>
-                                <div>
-                                    {quantity(item.quantity)} {item.unit} × {rupiah(item.unit_price)}
-                                </div>
-                                {item.list_price === null ? (
-                                    <Badge variant="warning">Barang baru</Badge>
-                                ) : item.customer_price !== null ? (
-                                    <small className="text-muted-foreground">
-                                        Harga pelanggan: {rupiah(item.customer_price)} · Harga umum:{' '}
-                                        {rupiah(item.list_price)}
-                                    </small>
-                                ) : item.list_price !== item.unit_price ? (
-                                    <small className="text-muted-foreground">
-                                        Harga daftar: {rupiah(item.list_price)}
-                                    </small>
-                                ) : null}
-                                {item.discount > 0 && (
-                                    <div className="text-sm text-muted-foreground">Diskon: {rupiah(item.discount)}</div>
-                                )}
-                            </div>
-                            <div className="shrink-0 text-right font-semibold">{rupiah(item.subtotal)}</div>
-                        </li>
-                    ))}
-                    <li className="flex justify-between gap-2 p-3">
-                        <strong>Total</strong>
-                        <strong className="text-right wrap-anywhere">{rupiah(transaction.total)}</strong>
-                    </li>
-                </ul>
+                {/* Isi nota (sejak tugas 101): Table resmi shadcn, digulir ke samping di HP jika nama barang panjang. */}
+                <div className="mb-3 rounded-md border md:col-start-1 md:row-span-2 md:row-start-1">
+                    <Table>
+                        <TableHeader>
+                            <TableRow>
+                                <TableHead>Barang</TableHead>
+                                <TableHead className="text-right">Jumlah</TableHead>
+                                <TableHead className="text-right">Harga</TableHead>
+                                <TableHead className="text-right">Subtotal</TableHead>
+                            </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                            {transaction.items.map((item) => (
+                                <TableRow key={item.id} data-transaction-item>
+                                    <TableCell>
+                                        <Link href={`/products/${item.product_id}`} className="font-medium underline">
+                                            {item.product_name}
+                                        </Link>
+                                        {item.list_price === null ? (
+                                            <div>
+                                                <StatusBadge variant="warning">Barang baru</StatusBadge>
+                                            </div>
+                                        ) : item.customer_price !== null ? (
+                                            <div className="text-muted-foreground">
+                                                Harga pelanggan: {rupiah(item.customer_price)} · Harga umum:{' '}
+                                                {rupiah(item.list_price)}
+                                            </div>
+                                        ) : item.list_price !== item.unit_price ? (
+                                            <div className="text-muted-foreground">
+                                                Harga daftar: {rupiah(item.list_price)}
+                                            </div>
+                                        ) : null}
+                                        {item.discount > 0 && (
+                                            <div className="text-muted-foreground">Diskon: {rupiah(item.discount)}</div>
+                                        )}
+                                    </TableCell>
+                                    <TableCell className="text-right">
+                                        {quantity(item.quantity)} {item.unit}
+                                    </TableCell>
+                                    <TableCell className="text-right">{rupiah(item.unit_price)}</TableCell>
+                                    <TableCell className="text-right font-medium">{rupiah(item.subtotal)}</TableCell>
+                                </TableRow>
+                            ))}
+                        </TableBody>
+                        <TableFooter>
+                            <TableRow>
+                                <TableCell colSpan={3}>Total</TableCell>
+                                <TableCell className="text-right">{rupiah(transaction.total)}</TableCell>
+                            </TableRow>
+                        </TableFooter>
+                    </Table>
+                </div>
 
                 <div className="md:col-start-2">
                     {transaction.editable && (
@@ -261,12 +301,7 @@ export default function TransactionShow({
                         ))}
 
                     {draft ? (
-                        <Button
-                            type="button"
-                            variant="outline"
-                            className="w-full text-destructive"
-                            onClick={destroyDraft}
-                        >
+                        <Button type="button" variant="destructive" className="w-full" onClick={destroyDraft}>
                             Hapus draf
                         </Button>
                     ) : (

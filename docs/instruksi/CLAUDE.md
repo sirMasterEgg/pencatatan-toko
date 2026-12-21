@@ -4,7 +4,7 @@ Aplikasi pencatatan penjualan untuk satu toko kecil, dipakai pemilik lewat HP. P
 
 ## Cara kerja di proyek ini
 
-- Pekerjaan dibagi menjadi file tugas di `docs/instruksi/`, bernomor `01` sampai `94`. Kerjakan satu file tugas dalam satu waktu, sesuai urutan.
+- Pekerjaan dibagi menjadi file tugas di `docs/instruksi/`, bernomor `01` sampai `103`. Kerjakan satu file tugas dalam satu waktu, sesuai urutan.
 - Sebelum mengerjakan tugas, baca `docs/instruksi/00-aturan-umum.md`. File itu memuat kamus istilah lengkap dan daftar semua rute.
 - Untuk tugas 43 sampai 60 (migrasi ke Inertia + React + TypeScript + Tailwind/shadcn, PWA, dan offline-first), baca juga `docs/instruksi/00b-aturan-react-offline.md`. Jika bertentangan dengan file ini atau `00-aturan-umum.md`, `00b` yang berlaku.
 - Untuk tugas 61 sampai 71 (tiga tampilan: HP, tablet, laptop; panduan Android/iOS dan keyboard), baca juga `docs/instruksi/00c-aturan-tampilan-tiga-layar.md` setelah `00b`. Jika bertentangan, `00c` yang berlaku.
@@ -12,6 +12,7 @@ Aplikasi pencatatan penjualan untuk satu toko kecil, dipakai pemilik lewat HP. P
 - Untuk tugas 76 sampai 80 (ubah harga massal lanjutan: harga jual boleh kosong, kelompok, log, batalkan; cari barang di harga pelanggan), baca juga `docs/instruksi/00e-aturan-harga-massal-lanjutan.md` setelah `00d`. Jika bertentangan, `00e` yang berlaku.
 - Untuk tugas 81 sampai 86 (hapus fitur offline), baca `docs/instruksi/00f-aturan-tanpa-offline.md` setelah `00b`. Jika bertentangan dengan file mana pun, termasuk file ini, `00f` yang berlaku. Bagian di file ini yang menyebut database lokal, sinkron, atau mode offline hanya berlaku sampai tugas yang menghapusnya.
 - Untuk tugas 87 sampai 94 (tema Modern Minimal, komponen shadcn, tampilan HP kecil 320px), baca `docs/instruksi/00g-aturan-tema-dan-hp-kecil.md` setelah `00f`. Desain pemilik ada di `docs/instruksi/DESIGN.md`. Jika bertentangan dengan file mana pun, termasuk file ini, `00g` yang berlaku.
+- Untuk tugas 95 sampai 103 (komponen shadcn/ui resmi dan tema tweakcn apa adanya), baca `docs/instruksi/00h-aturan-shadcn-resmi.md` setelah `00g`. Jika bertentangan dengan file mana pun, termasuk file ini dan `DESIGN.md`, `00h` yang berlaku.
 - Kerjakan persis yang tertulis di file tugas. Jangan menambah fitur, paket, tabel, atau kolom.
 - Jika instruksi tidak bisa dijalankan atau saling bertentangan, berhenti dan laporkan. Jangan mengarang jalan keluar.
 - Setelah selesai, jalankan semua perintah di bagian "Kriteria selesai" pada file tugas, lalu tulis laporan sesuai format di bawah.
@@ -40,7 +41,7 @@ php artisan make:livewire Nama --class  # SELALU pakai --class (hanya sampai tug
 
 - Konfigurasi Vite, Vitest, lint, dan format ada di satu file `vite.config.ts` (impor dari `vite-plus`). `vite.config.js` dan `vitest.config.ts` yang disebut file tugas lama sudah tidak ada.
 - Tes TypeScript mengimpor dari `vite-plus/test`, bukan `vitest`.
-- Komponen shadcn/ui di `resources/js/components/ui/` dikecualikan dari lint dan format. `components.json` dipakai `npx shadcn add`.
+- Komponen shadcn/ui di `resources/js/components/ui/` dan `resources/js/hooks/use-mobile.ts` dikecualikan dari lint dan format. Sejak tugas 95 keduanya dipasang lewat `npx shadcn@4.24.1 add <nama> --overwrite -y`, lalu `node scripts/shadcn-perbaiki-cn.mjs` dan `npm uninstall cn`. Jangan diubah tangan.
 - `public/hot` yang tertinggal setelah `npm run dev` dihentikan membuat halaman memuat aset dari dev server yang sudah mati (tes e2e gagal di halaman login). Hapus file itu.
 
 ## Tech stack
@@ -190,6 +191,18 @@ Livewire 4:
 - Komponen shadcn baru: Sheet dan Separator (lembar "Lainnya", `#mainNav` hanya ada di DOM selama terbuka), AlertDialog (`askConfirm()` dari `components/confirm-dialog.tsx`, pengganti `window.confirm()`), Table (`<Table data-stack>` + `data-label`, kartu berlabel di HP), Command (`cmdk`, daftar hasil cari `role="option"`, selalu `shouldFilter={false}`). Ditulis di file tugas, bukan `npx shadcn add`. Popover tidak dipakai.
 - Semua halaman harus rapi di HP 320 x 568: teks panjang di `flex` diberi `min-w-0 wrap-anywhere`, tombol dan angka `shrink-0`, kolom `grid` memakai `minmax(0,...)`, paling banyak dua kolom isian di HP.
 - Tes e2e baru di `tests/e2e/hp-kecil.spec.js`. Pembantu `answerConfirm()` dan `overflowingElements()` di `tests/e2e/helpers.js`.
+
+## Sejak tugas 95 (ringkas, lengkapnya di `00h`)
+
+- Komponen shadcn/ui resmi apa adanya (gaya new-york, CLI `shadcn@4.24.1`) dan tema tweakcn "Modern Minimal" persis di `tailwind.css` (warna oklch). Tambahan hanya `--success` dan `--warning`.
+- Jangan mengubah file `components/ui/`. Extend dengan membungkus: `StatusBadge` dan `StatusAlert` (varian `success`, `warning`). Komponen yang tidak ada di shadcn: tanya pemilik dulu (kolom tag sudah disetujui).
+- `className` hanya untuk tata letak, bukan warna atau bentuk komponen resmi. Tombol merah: `variant="destructive"`.
+- Ukuran mengikuti komponen resmi (36px di semua layar). Aturan 44px dan gaya per platform tidak berlaku lagi.
+- Navigasi: `SidebarProvider` + `Sidebar collapsible="icon"` + `SidebarInset` (`main[data-app-main]`). Navbar `header.navbar`: tombol "Buka menu", nama aplikasi atau "Kembali", tombol "Catat transaksi baru". Tidak ada menu bawah, `#mainNav`, `data-platform`, atau `--bottom-nav-h`.
+- Pesan flash: toast Sonner (`<Toaster theme="light" />` sebelum `<FlashMessages />`).
+- Form: `form > FieldGroup > Field`, kolom cari `InputGroup`, kotak centang dan radio di `Field orientation="horizontal"`. Isi Alert selalu `AlertTitle`/`AlertDescription`.
+- Daftar: `ItemGroup` + `Item`. Tabel: `Table` resmi, digulir ke samping di HP. Hasil kosong: `Empty`. Halaman: `Pagination` dengan `Button asChild` + `Link`.
+- Tes e2e baru di `tests/e2e/shadcn-resmi.spec.js`. Pembantu `rgbOf()`, `sameColor()`, `closeMobileMenu()` di `tests/e2e/helpers.js`.
 
 ## Batas tanggung jawab kelas
 

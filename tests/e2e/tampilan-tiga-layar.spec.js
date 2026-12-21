@@ -85,20 +85,21 @@ for (const screen of screens) {
             expect(await overflow(page), `gulir mendatar di ${url} (${screen.name})`).toBe(false);
         }
 
-        // Navigasi yang tampil berbeda per ukuran layar.
+        // Navigasi (sejak tugas 97 Sidebar resmi): di HP tersembunyi dan dibuka dengan "Buka menu",
+        // di tablet dan laptop selalu tampil di kiri.
         await page.goto('/');
-        const bottom = page.getByRole('navigation', { name: 'Menu bawah' });
         const side = page.getByRole('navigation', { name: 'Menu samping' });
         if (screen.width < 768) {
-            await expect(bottom).toBeVisible();
             await expect(side).toHaveCount(0);
             await expect(page.locator('.navbar-brand')).toBeVisible();
+            await page.getByRole('button', { name: 'Buka menu' }).click();
         } else {
-            await expect(bottom).toBeHidden();
-            await expect(side).toBeVisible();
             await expect(page.locator('.navbar-brand')).toBeHidden();
-            await side.getByRole('link', { name: 'Barang', exact: true }).click();
-            await expect(page).toHaveURL(/\/products$/);
+        }
+        await expect(side).toBeVisible();
+        await side.getByRole('link', { name: 'Barang', exact: true }).click();
+        await expect(page).toHaveURL(/\/products$/);
+        if (screen.width >= 768) {
             await expect(side.getByRole('link', { name: 'Barang', exact: true })).toHaveAttribute(
                 'aria-current',
                 'page',

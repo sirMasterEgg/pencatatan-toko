@@ -1,4 +1,4 @@
-# Paket Instruksi: Aplikasi Pencatatan Barang dan Transaksi (Tahap 1, Migrasi React, Offline-First, Tiga Tampilan, Empat Tampilan sesuai Desain, Ubah Harga Massal Lanjutan, dan Hapus Fitur Offline)
+# Paket Instruksi: Aplikasi Pencatatan Barang dan Transaksi (Tahap 1, Migrasi React, Offline-First, Tiga Tampilan, Empat Tampilan sesuai Desain, Ubah Harga Massal Lanjutan, Hapus Fitur Offline, Tema dan HP Kecil, dan Komponen shadcn Resmi)
 
 File ini untuk Anda (pemilik proyek), bukan untuk model AI. Isinya cara memakai file instruksi lain di folder ini.
 
@@ -100,12 +100,32 @@ File ini untuk Anda (pemilik proyek), bukan untuk model AI. Isinya cara memakai 
 | `84-input-terlewat-langsung.md` | Input transaksi terlewat dan drafnya menyimpan langsung ke server | Model AI |
 | `85-copot-sinkronisasi.md` | Copot database lokal, mesin sinkron, rute `/sync/*`, tabel dan kolom sinkron | Model AI |
 | `86-pemeriksaan-tanpa-offline.md` | README proyek, pemeriksaan akhir, dan pemeriksaan manual | Model AI |
+| `00g-aturan-tema-dan-hp-kecil.md` | Aturan tambahan tugas 87 sampai 94: tema Modern Minimal, komponen shadcn, tampilan HP kecil 320px. Dibaca setelah `00f` | Model AI |
+| `DESIGN.md` | Desain tema "Modern Minimal" dari pemilik (tweakcn) | Model AI, acuan rupa |
+| `87-tema-modern-minimal.md` | Tema Modern Minimal: warna, huruf Inter, sudut, latar putih | Model AI |
+| `88-navigasi-dan-sheet.md` | Navigasi satu gaya, lembar "Lainnya" memakai Sheet | Model AI |
+| `89-dialog-konfirmasi.md` | Dialog konfirmasi AlertDialog menggantikan `window.confirm()` | Model AI |
+| `90-tabel-bertumpuk.md` | Tabel shadcn, di HP tampil sebagai kartu berlabel | Model AI |
+| `91-hasil-cari-command.md` | Hasil cari barang dan pelanggan memakai Command | Model AI |
+| `92-form-transaksi-hp-kecil.md` | Form transaksi dan input transaksi terlewat rapi di HP 320px | Model AI |
+| `93-halaman-lain-hp-kecil.md` | Halaman lain rapi di HP 320px | Model AI |
+| `94-pemeriksaan-hp-kecil.md` | Tes 320px semua halaman, README, pemeriksaan akhir | Model AI |
+| `00h-aturan-shadcn-resmi.md` | Aturan tambahan tugas 95 sampai 103: komponen shadcn/ui resmi lewat CLI dan tema tweakcn apa adanya, dan aturan lama mana yang tidak berlaku lagi. Dibaca setelah `00g` | Model AI |
+| `95-tema-tweakcn.md` | Tema tweakcn Modern Minimal persis, huruf `@fontsource/inter`, skrip perbaikan import `cn` | Model AI |
+| `96-komponen-resmi.md` | Komponen lama ditimpa versi resmi lewat CLI, `StatusBadge` dan `StatusAlert`, Field resmi | Model AI |
+| `97-sidebar-resmi.md` | Navigasi Sidebar resmi di semua ukuran; menu bawah dan tombol melayang dihapus | Model AI |
+| `98-toast-sonner.md` | Pesan flash menjadi toast Sonner, peringatan koneksi memakai Alert | Model AI |
+| `99-form-field-resmi.md` | Form memakai FieldGroup, InputGroup, ToggleGroup; kolom tag dari Badge | Model AI |
+| `100-daftar-item-resmi.md` | Daftar memakai Item, Empty, dan Pagination resmi | Model AI |
+| `101-detail-dan-tabel-resmi.md` | Halaman detail memakai Card, Item, dan Table resmi | Model AI |
+| `102-form-transaksi-resmi.md` | Form transaksi dan input transaksi terlewat memakai komponen resmi | Model AI |
+| `103-pemeriksaan-shadcn-resmi.md` | Tes form transaksi, README proyek, pemeriksaan akhir | Model AI |
 
 ## Cara pakai
 
 1. Salin folder ini ke dalam proyek, misalnya ke `docs/instruksi/`.
 2. Pindahkan `CLAUDE.md` ke akar proyek jika Anda memakai Claude Code. File itu ringkasan `00-aturan-umum.md` dan mengandaikan file tugas berada di `docs/instruksi/`. Untuk alat lain yang membaca file aturan otomatis, salin isinya ke file yang sesuai, misalnya `AGENTS.md`.
-3. Kerjakan tugas berurutan dari 01 sampai 86. Satu tugas satu sesi percakapan baru. Tugas 01 sampai 10 membangun tahap 1. Tugas 11 sampai 42 adalah perbaikan setelah tahap 1 selesai. Tugas 43 sampai 60 adalah migrasi ke React dan offline-first (lihat `00b-aturan-react-offline.md`). Tugas 61 sampai 65 membuat tiga tampilan untuk HP, tablet, dan laptop, dan tugas 66 sampai 67 menyesuaikan tampilan HP dengan panduan Android dan iOS serta keyboard (lihat `00c-aturan-tampilan-tiga-layar.md`). Tugas 68 sampai 71 memperbaiki tujuh bug yang ditemukan saat pemeriksaan, hampir semuanya di mode offline dan sinkronisasi. Tugas 72 sampai 75 menyelaraskan rupa aplikasi dengan desain empat tampilan (lihat `00d-aturan-empat-tampilan.md`). Tugas 76 sampai 80 menambah fitur ubah harga massal (harga jual boleh kosong, kelompok, log, batalkan) dan kolom cari barang di harga pelanggan (lihat `00e-aturan-harga-massal-lanjutan.md`). Tugas 81 sampai 86 menghapus fitur offline yang dibuat di tugas 51 sampai 58 (lihat `00f-aturan-tanpa-offline.md`).
+3. Kerjakan tugas berurutan dari 01 sampai 103. Satu tugas satu sesi percakapan baru. Tugas 01 sampai 10 membangun tahap 1. Tugas 11 sampai 42 adalah perbaikan setelah tahap 1 selesai. Tugas 43 sampai 60 adalah migrasi ke React dan offline-first (lihat `00b-aturan-react-offline.md`). Tugas 61 sampai 65 membuat tiga tampilan untuk HP, tablet, dan laptop, dan tugas 66 sampai 67 menyesuaikan tampilan HP dengan panduan Android dan iOS serta keyboard (lihat `00c-aturan-tampilan-tiga-layar.md`). Tugas 68 sampai 71 memperbaiki tujuh bug yang ditemukan saat pemeriksaan, hampir semuanya di mode offline dan sinkronisasi. Tugas 72 sampai 75 menyelaraskan rupa aplikasi dengan desain empat tampilan (lihat `00d-aturan-empat-tampilan.md`). Tugas 76 sampai 80 menambah fitur ubah harga massal (harga jual boleh kosong, kelompok, log, batalkan) dan kolom cari barang di harga pelanggan (lihat `00e-aturan-harga-massal-lanjutan.md`). Tugas 81 sampai 86 menghapus fitur offline yang dibuat di tugas 51 sampai 58 (lihat `00f-aturan-tanpa-offline.md`). Tugas 87 sampai 94 mengganti tema ke Modern Minimal dan merapikan tampilan HP kecil (lihat `00g-aturan-tema-dan-hp-kecil.md`). Tugas 95 sampai 103 mengganti semua komponen ke shadcn/ui resmi dengan tema tweakcn apa adanya (lihat `00h-aturan-shadcn-resmi.md`).
 4. Di awal setiap sesi, berikan perintah seperti ini:
 
    ```
@@ -176,6 +196,14 @@ File ini untuk Anda (pemilik proyek), bukan untuk model AI. Isinya cara memakai 
 - Tugas 85 menghapus tabel dan kolom. Salin `database/database.sqlite` sebelum menjalankan migrasinya jika datanya ingin disimpan. Perubahan yang masih menunggu di HP dan belum terkirim ikut hilang.
 - Tes `tampilan-tiga-layar.spec.js` yang kadang gagal (dicatat di tugas 67) sudah diketahui sebabnya: sinkron latar yang masih berjalan saat tes menghapus sesi login menghasilkan galat 401. Di keadaan setelah tugas 83 tes ini gagal sekali karena itu. Setelah tugas 85 sinkron latar sudah tidak ada.
 - Jika model mengusulkan menyimpan isian form di `localStorage`, membuat service worker baru, atau rute JSON untuk pencarian, tolak. Keputusannya ada di `00f` bagian 2.
+- Mulai tugas 87, perintah awal sesi menjadi: "Baca docs/instruksi/00-aturan-umum.md, docs/instruksi/00b-aturan-react-offline.md, docs/instruksi/00f-aturan-tanpa-offline.md, dan docs/instruksi/00g-aturan-tema-dan-hp-kecil.md, lalu kerjakan docs/instruksi/NN-....md."
+- Mulai tugas 95, perintah awal sesi menjadi: "Baca docs/instruksi/00-aturan-umum.md, docs/instruksi/00b-aturan-react-offline.md, docs/instruksi/00f-aturan-tanpa-offline.md, docs/instruksi/00g-aturan-tema-dan-hp-kecil.md, dan docs/instruksi/00h-aturan-shadcn-resmi.md, lalu kerjakan docs/instruksi/NN-....md."
+- Tugas 95 sampai 103 sudah diuji sebelum ditulis, di salinan proyek yang terpisah: kode tiap tugas diterapkan berurutan mulai dari keadaan setelah tugas 94, lalu semua pemeriksaan dijalankan. Setelah tugas 103: 393 tes PHPUnit, 77 tes Vitest, dan 113 tes e2e (termasuk `setup`) lulus, `npm run typecheck`, `npm run check` (0 galat, 9 peringatan), dan `composer types:check` tanpa galat. Potongan kode di file tugas dihasilkan dari hasil uji itu, dan sudah diperiksa bahwa menerapkannya ke keadaan tugas 94 menghasilkan kode yang sama persis.
+- Tugas 95 sampai 103 butuh internet, karena komponen dipasang dengan `npx shadcn@4.24.1 add` dari registry resmi. Versi CLI dikunci, tetapi isi registry bisa berubah. Saat file tugas ditulis, hasil CLI sama persis dengan versi yang diuji (kecuali baris `"use client"` di beberapa file, yang tidak berpengaruh). Jika model melaporkan tes gagal di komponen resmi, minta ia melaporkan `git diff` file `components/ui/` yang bersangkutan; jangan izinkan file itu diubah tangan.
+- Registry shadcn saat ini menulis `import { cn } from "cn"` dan memasang paket asing `cn`. Setiap pemasangan komponen di file tugas diikuti `node scripts/shadcn-perbaiki-cn.mjs` dan `npm uninstall cn` (`00h` bagian 3). Jika model melewatkannya, `npm run typecheck` gagal.
+- Tugas 96, 97, dan 99 paling berisiko (banyak file, potongan "Ganti ... menjadi ..." panjang). Jika model mulai menulis ulang seluruh file atau menyingkat kode, hentikan dan pakai model yang lebih kuat.
+- Tugas 96 sampai 101 meminta beberapa tes lama diubah, karena perilakunya memang berubah (menu bawah dihapus, ukuran 44px dihapus, tabel bertumpuk dihapus). Semuanya disebut satu per satu di file tugasnya. Vitest berkurang dari 82 menjadi 77 karena tes deteksi platform dan form layar penuh dihapus bersama fiturnya (tugas 97).
+- Jika model mengusulkan mengubah file di `components/ui/`, menambah varian ke komponen resmi, atau memasang komponen dari registry lain, tolak. Keputusannya di `00h` bagian 2.
 - Beberapa tes PHPUnit lama (sebelum tugas 43) bergantung pada jam dan bisa gagal jika dijalankan antara pukul 00:00 dan 01:00 WIB. Itu bukan kesalahan tugas baru; jalankan ulang di jam lain. Tes baru sudah memakai waktu tetap.
 
 ## Keputusan yang sudah diambil
@@ -239,6 +267,10 @@ File ini untuk Anda (pemilik proyek), bukan untuk model AI. Isinya cara memakai 
 | Galat server saat sinkron (dihapus di tugas 85) | Operasi yang galat masuk "Perlu ditinjau", operasi lain tetap jalan. Tidak dicoba ulang otomatis, kecuali database sedang terkunci (tugas 68) |
 | Panduan Android dan iOS | Tombol Catat melayang di kanan bawah (Android) atau `+` di navbar (iOS). Menu bawah Beranda, Transaksi, Barang, Pelanggan, Lainnya. Tombol "Kembali" di navbar. Saat keyboard terbuka, menu bawah disembunyikan dan panel simpan diringkas. Kolom dan tombol 44px di HP. Mode gelap belum (tugas 66 dan 67) |
 | Tiga tampilan | HP di bawah 768px: menu bawah dengan tombol "Catat". Tablet 768px sampai 1279px: rail ikon di kiri, form transaksi dua kolom untuk kasir. Laptop 1280px ke atas: sidebar dengan submenu, daftar berbentuk tabel, untuk merapikan data. Tema, teks, dan data tidak berubah (tugas 61 sampai 65) |
+| Tampilan (sejak tugas 95) | Komponen shadcn/ui resmi apa adanya (CLI `shadcn@4.24.1`, gaya new-york), tema tweakcn "Modern Minimal" persis. Extend hanya `StatusBadge` dan `StatusAlert` untuk warna hijau dan kuning. Komponen yang tidak ada di shadcn ditanyakan ke pemilik dulu; yang sudah disetujui hanya kolom tag (Badge + InputGroup). Menggantikan baris Warna, Rupa per platform, Navbar dan rail, Panduan Android dan iOS (bagian ukuran 44px), dan Tiga tampilan di atas |
+| Navigasi (sejak tugas 97) | Sidebar resmi di semua ukuran. HP: tombol menu di kiri atas, menu muncul dari kiri. Tablet dan laptop: menu di kiri, bisa diciutkan menjadi ikon. Tombol Catat di kanan atas halaman utama. Tidak ada menu bawah dan tombol melayang |
+| Pesan berhasil dan gagal (sejak tugas 98) | Toast Sonner di bawah layar |
+| Daftar dan tabel (sejak tugas 100 dan 101) | Daftar memakai Item di semua ukuran (dua kolom di tablet). Riwayat harga dan isi nota memakai tabel resmi yang digulir ke samping di HP |
 
 ## Yang sengaja belum dibuat
 

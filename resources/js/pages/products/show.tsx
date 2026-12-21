@@ -6,8 +6,10 @@ import { ProductStatusBadge } from '@/components/product-status-badge';
 import { RupiahInput } from '@/components/rupiah-input';
 import { TagList } from '@/components/tag-list';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
+import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import { FieldGroup, Field as FieldRoot } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
+import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemTitle } from '@/components/ui/item';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { quantity, rupiah, thousands } from '@/lib/format';
 import type { Product } from '@/types';
@@ -32,34 +34,40 @@ function NewPriceForm({ product }: { product: Product }) {
     }
 
     return (
-        <form onSubmit={submit} className="grid gap-3">
-            <Field id="sell_price" label="Harga jual" error={form.errors.sell_price}>
-                <RupiahInput
-                    id="sell_price"
-                    value={form.data.sell_price}
-                    onValueChange={(value) => form.setData('sell_price', value)}
-                    aria-invalid={!!form.errors.sell_price}
-                    required
-                />
-            </Field>
-            <Field id="cost_price" label="Harga modal" error={form.errors.cost_price}>
-                <RupiahInput
-                    id="cost_price"
-                    value={form.data.cost_price}
-                    onValueChange={(value) => form.setData('cost_price', value)}
-                />
-            </Field>
-            <Field id="note" label="Catatan" error={form.errors.note}>
-                <Input id="note" value={form.data.note} onChange={(e) => form.setData('note', e.target.value)} />
-            </Field>
-            <Button type="submit" disabled={form.processing}>
-                Simpan harga
-            </Button>
+        <form onSubmit={submit}>
+            <FieldGroup>
+                <Field id="sell_price" label="Harga jual" error={form.errors.sell_price}>
+                    <RupiahInput
+                        id="sell_price"
+                        value={form.data.sell_price}
+                        onValueChange={(value) => form.setData('sell_price', value)}
+                        aria-invalid={!!form.errors.sell_price}
+                        required
+                    />
+                </Field>
+                <Field id="cost_price" label="Harga modal" error={form.errors.cost_price}>
+                    <RupiahInput
+                        id="cost_price"
+                        value={form.data.cost_price}
+                        onValueChange={(value) => form.setData('cost_price', value)}
+                    />
+                </Field>
+                <Field id="note" label="Catatan" error={form.errors.note}>
+                    <Input id="note" value={form.data.note} onChange={(e) => form.setData('note', e.target.value)} />
+                </Field>
+                <FieldRoot>
+                    <Button type="submit" disabled={form.processing}>
+                        Simpan harga
+                    </Button>
+                </FieldRoot>
+            </FieldGroup>
         </form>
     );
 }
 
 // Detail barang (tugas 04, React sejak tugas 46).
+// Sejak tugas 101: Card resmi dengan CardHeader, riwayat harga memakai Table resmi (digulir ke samping di HP),
+// transaksi terakhir memakai ItemGroup resmi.
 export default function ProductShow({
     product,
     prices,
@@ -87,7 +95,7 @@ export default function ProductShow({
                 <div>
                     <Card className="mb-3">
                         <CardContent>
-                            <dl className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-x-3 gap-y-2 [&>dd]:wrap-anywhere">
+                            <dl className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-x-3 gap-y-2 text-sm [&>dd]:wrap-anywhere">
                                 <dt className="font-medium">Satuan</dt>
                                 <dd>{product.unit}</dd>
                                 <dt className="font-medium">Tag</dt>
@@ -97,10 +105,12 @@ export default function ProductShow({
                                 <dt className="font-medium">Harga jual saat ini</dt>
                                 <dd>{product.sell_price === null ? '-' : rupiah(product.sell_price)}</dd>
                             </dl>
-                            {product.status === 'needs_review' && (
+                        </CardContent>
+                        {product.status === 'needs_review' && (
+                            <CardFooter>
                                 <Button
                                     type="button"
-                                    className="mt-3 w-full bg-warning text-black hover:bg-warning/90"
+                                    className="w-full"
                                     onClick={() =>
                                         router.post(
                                             `/products/${product.id}/mark-reviewed`,
@@ -111,13 +121,17 @@ export default function ProductShow({
                                 >
                                     Tandai sudah diperiksa
                                 </Button>
-                            )}
-                        </CardContent>
+                            </CardFooter>
+                        )}
                     </Card>
 
                     <Card className="mb-3">
+                        <CardHeader>
+                            <CardTitle>
+                                <h2>Tambah harga baru</h2>
+                            </CardTitle>
+                        </CardHeader>
                         <CardContent>
-                            <h2 className="mb-2 font-semibold">Tambah harga baru</h2>
                             {/* key: form kembali kosong setelah harga baru tersimpan. */}
                             <NewPriceForm key={prices.length} product={product} />
                         </CardContent>
@@ -125,8 +139,8 @@ export default function ProductShow({
                 </div>
                 <div>
                     <h2 className="mb-2 font-semibold">Riwayat harga</h2>
-                    <div className="mb-3 rounded-xl border bg-card">
-                        <Table data-stack>
+                    <div className="mb-3 rounded-md border">
+                        <Table>
                             <TableHeader>
                                 <TableRow>
                                     <TableHead>Berlaku sejak</TableHead>
@@ -145,14 +159,12 @@ export default function ProductShow({
                                 )}
                                 {prices.map((price) => (
                                     <TableRow key={price.id}>
-                                        <TableCell data-label="Berlaku sejak">{price.effective_from}</TableCell>
-                                        <TableCell data-label="Harga jual">{rupiah(price.sell_price)}</TableCell>
-                                        <TableCell data-label="Harga modal">
+                                        <TableCell>{price.effective_from}</TableCell>
+                                        <TableCell>{rupiah(price.sell_price)}</TableCell>
+                                        <TableCell>
                                             {price.cost_price === null ? '-' : rupiah(price.cost_price)}
                                         </TableCell>
-                                        <TableCell data-label="Catatan" className="md:whitespace-normal">
-                                            {price.note || '-'}
-                                        </TableCell>
+                                        <TableCell>{price.note || '-'}</TableCell>
                                     </TableRow>
                                 ))}
                             </TableBody>
@@ -161,39 +173,23 @@ export default function ProductShow({
 
                     <h2 className="mb-2 font-semibold">Transaksi terakhir</h2>
                     {recentItems.length === 0 ? (
-                        <p className="text-muted-foreground">Belum ada transaksi.</p>
+                        <p className="text-sm text-muted-foreground">Belum ada transaksi.</p>
                     ) : (
-                        <div className="rounded-xl border bg-card">
-                            <Table data-stack>
-                                <TableHeader>
-                                    <TableRow>
-                                        <TableHead>Tanggal</TableHead>
-                                        <TableHead>Nomor</TableHead>
-                                        <TableHead>Jumlah</TableHead>
-                                        <TableHead>Harga satuan</TableHead>
-                                    </TableRow>
-                                </TableHeader>
-                                <TableBody>
-                                    {recentItems.map((item) => (
-                                        <TableRow key={item.id}>
-                                            <TableCell data-label="Tanggal">{item.date}</TableCell>
-                                            <TableCell data-label="Nomor">
-                                                <Link
-                                                    href={`/transactions/${item.transaction_id}`}
-                                                    className="text-primary underline"
-                                                >
-                                                    {item.number}
-                                                </Link>
-                                            </TableCell>
-                                            <TableCell data-label="Jumlah">
-                                                {quantity(item.quantity)} {item.unit}
-                                            </TableCell>
-                                            <TableCell data-label="Harga satuan">{rupiah(item.unit_price)}</TableCell>
-                                        </TableRow>
-                                    ))}
-                                </TableBody>
-                            </Table>
-                        </div>
+                        <ItemGroup className="gap-2">
+                            {recentItems.map((item) => (
+                                <Item key={item.id} asChild variant="outline" size="sm">
+                                    <Link href={`/transactions/${item.transaction_id}`}>
+                                        <ItemContent>
+                                            <ItemTitle>{item.number}</ItemTitle>
+                                            <ItemDescription>{item.date}</ItemDescription>
+                                        </ItemContent>
+                                        <ItemActions className="text-sm whitespace-nowrap">
+                                            {quantity(item.quantity)} {item.unit} × {rupiah(item.unit_price)}
+                                        </ItemActions>
+                                    </Link>
+                                </Item>
+                            ))}
+                        </ItemGroup>
                     )}
                 </div>
             </div>

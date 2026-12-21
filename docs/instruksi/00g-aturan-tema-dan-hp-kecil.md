@@ -2,6 +2,8 @@
 
 Baca file ini setelah `00-aturan-umum.md`, `00b-aturan-react-offline.md`, dan `00f-aturan-tanpa-offline.md`, setiap kali mengerjakan tugas 87 atau sesudahnya. Jika file ini bertentangan dengan `00`, `00b`, `00c`, `00d`, `00e`, atau `00f`, **file ini yang berlaku**.
 
+> Sejak tugas 95 sebagian aturan file ini diganti `00h-aturan-shadcn-resmi.md` (komponen shadcn resmi lewat CLI, tema tweakcn persis, Sidebar, tanpa tabel bertumpuk). Daftarnya ada di `00h` bagian 4.
+
 `00c` dan `00d` tidak wajib dibaca: bagian yang masih penting diulang di bagian 3 dan 4 file ini. Desain dari pemilik ada di `DESIGN.md` (folder yang sama). Cara memakainya di aplikasi ini ada di bagian 2; jika `DESIGN.md` bertentangan dengan file ini, file ini yang berlaku.
 
 ## 1. Gambaran besar

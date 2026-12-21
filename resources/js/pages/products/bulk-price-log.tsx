@@ -1,9 +1,11 @@
 import { Head, Link, router } from '@inertiajs/react';
 import AppLayout from '@/layouts/app-layout';
 import { askConfirm } from '@/components/confirm-dialog';
+import { StatusBadge } from '@/components/status-badge';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
+import { Item, ItemGroup } from '@/components/ui/item';
 import { rupiah } from '@/lib/format';
 import { groupChange, statusVariant, type BulkPriceLog } from '@/lib/bulk-price-log';
 
@@ -44,7 +46,7 @@ export default function BulkPriceLogShow({ log, items }: { log: BulkPriceLog; it
             <Head title={`Log ubah harga massal #${log.id}`} />
             <div className="mb-3 flex flex-wrap items-center gap-2">
                 <h1 className="text-2xl font-semibold">Log ubah harga massal #{log.id}</h1>
-                <Badge variant={statusVariant(log.status)}>{log.status_label}</Badge>
+                <StatusBadge variant={statusVariant(log.status)}>{log.status_label}</StatusBadge>
             </div>
 
             <Card className="mb-3">
@@ -66,7 +68,7 @@ export default function BulkPriceLogShow({ log, items }: { log: BulkPriceLog; it
                                     ? 'Perubahan ini belum berlaku. Membatalkan akan menghapus jadwal harganya.'
                                     : 'Membatalkan akan mengembalikan harga sebelum perubahan, mulai sekarang.'}
                             </p>
-                            <Button type="button" variant="outline" className="text-destructive" onClick={cancelAll}>
+                            <Button type="button" variant="destructive" onClick={cancelAll}>
                                 Batalkan semua ({cancellable} barang)
                             </Button>
                         </div>
@@ -80,11 +82,11 @@ export default function BulkPriceLogShow({ log, items }: { log: BulkPriceLog; it
                         Kelompok {group.number} <small className="font-normal">({group.count} barang)</small>
                     </h2>
                     <p className="mb-2 text-sm text-muted-foreground">{groupChange(group)}</p>
-                    <ul className="divide-y rounded-xl border bg-card">
+                    <ItemGroup className="gap-2">
                         {items
                             .filter((item) => item.group === group.number)
                             .map((item) => (
-                                <li key={item.id} className="p-3" data-log-item>
+                                <Item key={item.id} variant="outline" size="sm" className="block" data-log-item>
                                     <Link href={`/products/${item.product_id}`} className="font-semibold underline">
                                         {item.name}
                                     </Link>{' '}
@@ -112,9 +114,9 @@ export default function BulkPriceLogShow({ log, items }: { log: BulkPriceLog; it
                                     ) : item.cancel_blocker === null ? (
                                         <Button
                                             type="button"
-                                            variant="link"
+                                            variant="outline"
                                             size="sm"
-                                            className="h-auto p-0 text-destructive"
+                                            className="mt-2"
                                             onClick={() => cancelItem(item)}
                                         >
                                             Batalkan
@@ -122,9 +124,9 @@ export default function BulkPriceLogShow({ log, items }: { log: BulkPriceLog; it
                                     ) : (
                                         <div className="mt-1 text-sm text-muted-foreground">{item.cancel_blocker}</div>
                                     )}
-                                </li>
+                                </Item>
                             ))}
-                    </ul>
+                    </ItemGroup>
                 </section>
             ))}
         </AppLayout>

@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { closeMobileMenu } from './helpers.js';
 
 // Tugas 82: aplikasi butuh internet. Saat internet putus, halaman yang terbuka tetap ada dan pita peringatan tampil.
 
@@ -28,12 +29,17 @@ test('internet putus: pita tampil dan halaman tidak berpindah', async ({ page, c
     await expect(banner).toHaveText('Tidak ada internet. Data belum bisa disimpan sampai terhubung lagi.');
 
     // Pindah halaman gagal: tetap di beranda, tanpa halaman offline.
-    await page.getByRole('navigation', { name: 'Menu bawah' }).getByRole('link', { name: 'Barang' }).click();
+    // Sejak tugas 97 menu ada di menu samping (Sidebar resmi), di HP dibuka dengan "Buka menu".
+    const menu = page.getByRole('navigation', { name: 'Menu samping' });
+    await page.getByRole('button', { name: 'Buka menu' }).click();
+    await menu.getByRole('link', { name: 'Barang' }).click();
     await expect(page).toHaveURL(/\/$/);
+    await closeMobileMenu(page);
     await expect(page.getByRole('heading', { name: 'Beranda', level: 1 })).toBeVisible();
 
     await context.setOffline(false);
-    await page.getByRole('navigation', { name: 'Menu bawah' }).getByRole('link', { name: 'Barang' }).click();
+    await page.getByRole('button', { name: 'Buka menu' }).click();
+    await menu.getByRole('link', { name: 'Barang' }).click();
     await expect(page).toHaveURL(/\/products$/);
     await expect(banner).toHaveCount(0);
 });

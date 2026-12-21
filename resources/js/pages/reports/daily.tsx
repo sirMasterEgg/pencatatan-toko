@@ -1,14 +1,23 @@
 import { Head, Link, router, usePage } from '@inertiajs/react';
-import { useState, type FormEvent } from 'react';
+import { Fragment, useState, type FormEvent } from 'react';
 import AppLayout from '@/layouts/app-layout';
 import { OutstandingWarning } from '@/components/outstanding-warning';
 import { ReportSummary } from '@/components/report-summary';
 import { TransactionList } from '@/components/transaction-list';
-import { Alert } from '@/components/ui/alert';
+import { StatusAlert } from '@/components/status-alert';
+import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import {
+    Item,
+    ItemActions,
+    ItemContent,
+    ItemDescription,
+    ItemGroup,
+    ItemSeparator,
+    ItemTitle,
+} from '@/components/ui/item';
 import { quantity, rupiah } from '@/lib/format';
 import type { DailyReport, Outstanding, SharedProps, TopProduct } from '@/types';
 
@@ -23,35 +32,34 @@ type Props = {
 function TopProductsCard({ title, rows }: { title: string; rows: TopProduct[] }) {
     return (
         <Card className="h-full">
+            <CardHeader>
+                <CardTitle>
+                    <h2>{title}</h2>
+                </CardTitle>
+            </CardHeader>
             <CardContent>
-                <h2 className="mb-2 font-semibold">{title}</h2>
                 {rows.length === 0 ? (
-                    <p className="text-muted-foreground">Belum ada penjualan.</p>
+                    <p className="text-sm text-muted-foreground">Belum ada penjualan.</p>
                 ) : (
-                    <Table data-stack>
-                        <TableHeader>
-                            <TableRow>
-                                <TableHead className="px-0">Barang</TableHead>
-                                <TableHead>Jumlah</TableHead>
-                                <TableHead className="px-0 text-right">Omzet</TableHead>
-                            </TableRow>
-                        </TableHeader>
-                        <TableBody>
-                            {rows.map((row) => (
-                                <TableRow key={row.product_id} className="max-md:px-0">
-                                    <TableCell className="px-0 font-medium whitespace-normal max-md:text-left">
-                                        {row.name}
-                                    </TableCell>
-                                    <TableCell data-label="Jumlah">
-                                        {quantity(row.quantity)} {row.unit}
-                                    </TableCell>
-                                    <TableCell data-label="Omzet" className="px-0 text-right">
+                    // Sejak tugas 101: ItemGroup resmi, satu Item per barang (nama, jumlah, omzet).
+                    <ItemGroup>
+                        {rows.map((row, index) => (
+                            <Fragment key={row.product_id}>
+                                {index > 0 && <ItemSeparator />}
+                                <Item size="sm" className="px-0">
+                                    <ItemContent className="min-w-0">
+                                        <ItemTitle className="wrap-anywhere">{row.name}</ItemTitle>
+                                        <ItemDescription>
+                                            {quantity(row.quantity)} {row.unit}
+                                        </ItemDescription>
+                                    </ItemContent>
+                                    <ItemActions className="text-sm font-semibold whitespace-nowrap">
                                         {rupiah(row.revenue)}
-                                    </TableCell>
-                                </TableRow>
-                            ))}
-                        </TableBody>
-                    </Table>
+                                    </ItemActions>
+                                </Item>
+                            </Fragment>
+                        ))}
+                    </ItemGroup>
                 )}
             </CardContent>
         </Card>
@@ -96,7 +104,7 @@ export default function DailyReportPage({ report, outstanding, previousDate, nex
             </div>
             {errors.date && (
                 <Alert variant="destructive" className="mb-3">
-                    {errors.date}
+                    <AlertDescription>{errors.date}</AlertDescription>
                 </Alert>
             )}
 
@@ -109,12 +117,16 @@ export default function DailyReportPage({ report, outstanding, previousDate, nex
                     <OutstandingWarning outstanding={outstanding} />
 
                     {report.new_products_count > 0 && (
-                        <Alert variant="warning" className="mb-3">
-                            {report.new_products_count} barang baru perlu dirapikan.{' '}
-                            <Link href="/products?status=needs_review" className="underline">
-                                Lihat
-                            </Link>
-                        </Alert>
+                        <StatusAlert variant="warning" className="mb-3">
+                            <AlertDescription>
+                                <p>
+                                    {report.new_products_count} barang baru perlu dirapikan.{' '}
+                                    <Link href="/products?status=needs_review" className="underline">
+                                        Lihat
+                                    </Link>
+                                </p>
+                            </AlertDescription>
+                        </StatusAlert>
                     )}
 
                     {/* Barang terlaris dipisah per jenis penjualan (tugas 37). Bertumpuk, juga di kolom kanan tablet dan laptop. */}
@@ -125,10 +137,14 @@ export default function DailyReportPage({ report, outstanding, previousDate, nex
                 </div>
 
                 <Card className="mb-3 md:col-start-1 md:row-start-1">
+                    <CardHeader>
+                        <CardTitle>
+                            <h2>Transaksi</h2>
+                        </CardTitle>
+                    </CardHeader>
                     <CardContent>
-                        <h2 className="mb-2 font-semibold">Transaksi</h2>
                         {report.transactions.length === 0 ? (
-                            <p className="text-muted-foreground">Belum ada transaksi pada tanggal ini.</p>
+                            <p className="text-sm text-muted-foreground">Belum ada transaksi pada tanggal ini.</p>
                         ) : (
                             <TransactionList transactions={report.transactions} />
                         )}

@@ -1,15 +1,19 @@
 import { router, usePage } from '@inertiajs/react';
 import { useEffect, useRef, useState, type ComponentProps, type FormEvent } from 'react';
+import { Search } from 'lucide-react';
 import { Field } from '@/components/field';
 import { RupiahInput } from '@/components/rupiah-input';
-import { Alert } from '@/components/ui/alert';
-import { Badge } from '@/components/ui/badge';
+import { StatusAlert } from '@/components/status-alert';
+import { StatusBadge } from '@/components/status-badge';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Command, CommandGroup, CommandItem, CommandList } from '@/components/ui/command';
+import { FieldError, FieldLabel, FieldLegend, Field as FieldRoot, FieldSet } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group';
 import { NativeSelect } from '@/components/ui/native-select';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Textarea } from '@/components/ui/textarea';
 import {
     customerDisplayName,
@@ -365,15 +369,19 @@ export function TransactionForm({ catalog, initial }: { catalog: FormCatalog; in
             <div className="order-1 md:order-none md:col-span-2">
                 {alert && (
                     <Alert variant="destructive" className="mb-3">
-                        {alert}
+                        <AlertDescription>{alert}</AlertDescription>
                     </Alert>
                 )}
             </div>
 
             <div className="contents md:sticky md:top-16 md:col-start-2 md:row-start-2 md:block md:max-h-[calc(100svh-5rem)] md:overflow-y-auto">
                 <Card className="order-2 mb-3 md:order-none">
-                    <CardContent className="grid gap-3">
-                        <h2 className="font-semibold">Data transaksi</h2>
+                    <CardHeader>
+                        <CardTitle>
+                            <h2>Data transaksi</h2>
+                        </CardTitle>
+                    </CardHeader>
+                    <CardContent className="flex flex-col gap-6">
                         <Field
                             id="transactedAt"
                             label="Tanggal"
@@ -402,7 +410,7 @@ export function TransactionForm({ catalog, initial }: { catalog: FormCatalog; in
                                 Pakai waktu sekarang
                             </Button>
                         )}
-                        <div className="grid grid-cols-2 items-start gap-2">
+                        <div className="grid grid-cols-2 items-start gap-3">
                             <Field id="saleType" label="Jenis penjualan" error={errors.sale_type}>
                                 <NativeSelect
                                     id="saleType"
@@ -454,8 +462,12 @@ export function TransactionForm({ catalog, initial }: { catalog: FormCatalog; in
                 </Card>
 
                 <Card className="order-4 mb-3 md:order-none">
-                    <CardContent className="grid gap-2">
-                        <h2 className="font-semibold">Catatan</h2>
+                    <CardHeader>
+                        <CardTitle>
+                            <h2>Catatan</h2>
+                        </CardTitle>
+                    </CardHeader>
+                    <CardContent>
                         <Textarea
                             rows={2}
                             aria-label="Catatan"
@@ -469,7 +481,7 @@ export function TransactionForm({ catalog, initial }: { catalog: FormCatalog; in
                     lalu "Simpan & transaksi baru" selebar panel di bawahnya. "Simpan draf" ada di atas panel (order-5).
                     Selama keyboard terbuka (tugas 67) "Simpan & transaksi baru" dan "Simpan draf" disembunyikan, jadi panel
                     tinggal satu baris. Tablet dan laptop: semuanya di kolom kanan. */}
-                <div className="sticky bottom-[var(--bottom-nav-h,0px)] z-10 order-6 -mx-3 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 border-t bg-background p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] md:static md:order-none md:mx-0 md:block md:rounded-xl md:border max-md:keyboard:py-2">
+                <div className="sticky bottom-0 z-10 order-6 -mx-4 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 border-t bg-background p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] md:static md:order-none md:mx-0 md:block md:rounded-xl md:border max-md:keyboard:py-2">
                     <div className="min-w-0 md:mb-2 md:flex md:items-center md:justify-between md:gap-2">
                         <span className="block text-xs text-muted-foreground md:text-base md:text-foreground">
                             Total
@@ -508,16 +520,25 @@ export function TransactionForm({ catalog, initial }: { catalog: FormCatalog; in
 
             <div className="order-3 md:order-none md:col-start-1 md:row-start-2">
                 <Card className="mb-3">
-                    <CardContent className="grid gap-2">
-                        <h2 className="font-semibold">Pelanggan</h2>
+                    <CardHeader>
+                        <CardTitle>
+                            <h2>Pelanggan</h2>
+                        </CardTitle>
+                    </CardHeader>
+                    <CardContent className="flex flex-col gap-3">
                         {state.customerMode === 'none' && (
                             <>
-                                <Input
-                                    aria-label="Cari pelanggan"
-                                    placeholder="Cari nama atau nomor HP (kosongkan untuk pembeli umum)"
-                                    value={customerSearch}
-                                    onChange={(e) => setCustomerSearch(e.target.value)}
-                                />
+                                <InputGroup>
+                                    <InputGroupInput
+                                        aria-label="Cari pelanggan"
+                                        placeholder="Cari nama atau nomor HP (kosongkan untuk pembeli umum)"
+                                        value={customerSearch}
+                                        onChange={(e) => setCustomerSearch(e.target.value)}
+                                    />
+                                    <InputGroupAddon>
+                                        <Search />
+                                    </InputGroupAddon>
+                                </InputGroup>
                                 {customerResults.length > 0 && (
                                     <Command shouldFilter={false} value="" onValueChange={() => {}} className="border">
                                         <CommandList label="Hasil cari pelanggan">
@@ -633,7 +654,7 @@ export function TransactionForm({ catalog, initial }: { catalog: FormCatalog; in
 
                     return (
                         <Card key={row.key} className="mb-3" data-item-row>
-                            <CardContent className="grid gap-2">
+                            <CardContent className="grid grid-cols-1 gap-2">
                                 {row.mode === 'search' ? (
                                     <>
                                         <Input
@@ -701,7 +722,7 @@ export function TransactionForm({ catalog, initial }: { catalog: FormCatalog; in
                                         ) : (
                                             <>
                                                 <div className="flex items-center justify-between">
-                                                    <Badge variant="warning">Barang baru</Badge>
+                                                    <StatusBadge variant="warning">Barang baru</StatusBadge>
                                                     <Button
                                                         type="button"
                                                         variant="outline"
@@ -759,13 +780,15 @@ export function TransactionForm({ catalog, initial }: { catalog: FormCatalog; in
                                                     </Field>
                                                 </div>
                                                 {rowResults.length > 0 && (
-                                                    <Alert variant="warning">
-                                                        <strong>Barang yang mirip:</strong>
-                                                        <ProductResults
-                                                            results={rowResults}
-                                                            onPick={(product) => pickProduct(row, product)}
-                                                        />
-                                                    </Alert>
+                                                    <StatusAlert variant="warning">
+                                                        <AlertTitle>Barang yang mirip:</AlertTitle>
+                                                        <AlertDescription>
+                                                            <ProductResults
+                                                                results={rowResults}
+                                                                onPick={(product) => pickProduct(row, product)}
+                                                            />
+                                                        </AlertDescription>
+                                                    </StatusAlert>
                                                 )}
                                             </>
                                         )}
@@ -773,8 +796,9 @@ export function TransactionForm({ catalog, initial }: { catalog: FormCatalog; in
                                             <p className="text-sm text-destructive">{error('product_id')}</p>
                                         )}
 
-                                        {/* HP: Jumlah dan Harga sejajar, Diskon di bawahnya (tugas 92). Tablet ke atas: tiga kolom. */}
-                                        <div className="grid grid-cols-2 items-start gap-2 md:grid-cols-3">
+                                        {/* HP: Jumlah dan Harga sejajar, Diskon di bawahnya (tugas 92). Tablet ke atas: tiga kolom.
+                                            Sejak tugas 96 kolom Harga lebih lebar (2:3), karena isi Card resmi berjarak 24px. */}
+                                        <div className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] items-start gap-2 md:grid-cols-3">
                                             <Field
                                                 id={`qty-${row.key}`}
                                                 label="Jumlah"
@@ -815,37 +839,41 @@ export function TransactionForm({ catalog, initial }: { catalog: FormCatalog; in
                                         </div>
 
                                         {needsPriceChoice(row) && (
-                                            <div className="grid gap-1">
-                                                {(
-                                                    [
-                                                        ['this_only', 'Hanya nota ini'],
-                                                        ['new_price', 'Jadikan harga baru'],
-                                                        ...(state.customerMode !== 'none'
-                                                            ? [['customer_price', 'Jadikan harga pelanggan']]
-                                                            : []),
-                                                    ] as [PriceMode, string][]
-                                                ).map(([value, label]) => (
-                                                    <div key={value} className="flex items-center gap-2">
-                                                        <input
-                                                            type="radio"
-                                                            id={`pm-${value}-${row.key}`}
-                                                            name={`pm-${row.key}`}
-                                                            className="accent-primary"
-                                                            checked={row.price_mode === value}
-                                                            onChange={() => updateRow(row.key, { price_mode: value })}
-                                                        />
-                                                        <Label
-                                                            htmlFor={`pm-${value}-${row.key}`}
-                                                            className="font-normal"
-                                                        >
-                                                            {label}
-                                                        </Label>
-                                                    </div>
-                                                ))}
-                                                {error('price_mode') && (
-                                                    <p className="text-sm text-destructive">{error('price_mode')}</p>
-                                                )}
-                                            </div>
+                                            <FieldSet>
+                                                <FieldLegend variant="label" className="sr-only">
+                                                    Harga untuk
+                                                </FieldLegend>
+                                                <RadioGroup
+                                                    value={row.price_mode}
+                                                    onValueChange={(value) =>
+                                                        updateRow(row.key, { price_mode: value as PriceMode })
+                                                    }
+                                                >
+                                                    {(
+                                                        [
+                                                            ['this_only', 'Hanya nota ini'],
+                                                            ['new_price', 'Jadikan harga baru'],
+                                                            ...(state.customerMode !== 'none'
+                                                                ? [['customer_price', 'Jadikan harga pelanggan']]
+                                                                : []),
+                                                        ] as [PriceMode, string][]
+                                                    ).map(([value, label]) => (
+                                                        <FieldRoot key={value} orientation="horizontal">
+                                                            <RadioGroupItem
+                                                                value={value}
+                                                                id={`pm-${value}-${row.key}`}
+                                                            />
+                                                            <FieldLabel
+                                                                htmlFor={`pm-${value}-${row.key}`}
+                                                                className="font-normal"
+                                                            >
+                                                                {label}
+                                                            </FieldLabel>
+                                                        </FieldRoot>
+                                                    ))}
+                                                </RadioGroup>
+                                                {error('price_mode') && <FieldError>{error('price_mode')}</FieldError>}
+                                            </FieldSet>
                                         )}
 
                                         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -856,7 +884,6 @@ export function TransactionForm({ catalog, initial }: { catalog: FormCatalog; in
                                                 type="button"
                                                 variant="outline"
                                                 size="sm"
-                                                className="text-destructive"
                                                 onClick={() => removeRow(row)}
                                             >
                                                 Hapus baris
