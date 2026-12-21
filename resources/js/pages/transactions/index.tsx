@@ -10,13 +10,13 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Empty, EmptyHeader, EmptyTitle } from '@/components/ui/empty';
 import { FieldGroup, Field as FieldRoot } from '@/components/ui/field';
-import { Input } from '@/components/ui/input';
 import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group';
 import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemTitle } from '@/components/ui/item';
 import { NativeSelect } from '@/components/ui/native-select';
 import { rupiah } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import type { Option, Paginated, TransactionRow } from '@/types';
+import { DatePicker } from '@/components/date-time-picker';
 
 type Filters = { q: string; from: string; to: string; status: string; payment_status: string };
 
@@ -74,20 +74,15 @@ export default function TransactionIndex({
                             </InputGroup>
                             <div className="grid grid-cols-2 items-end gap-3 md:grid-cols-4">
                                 <Field id="from" label="Dari">
-                                    <Input
+                                    <DatePicker
                                         id="from"
-                                        type="date"
+                                        clearable
                                         value={values.from}
-                                        onChange={(e) => set('from', e.target.value)}
+                                        onChange={(v) => set('from', v)}
                                     />
                                 </Field>
                                 <Field id="to" label="Sampai">
-                                    <Input
-                                        id="to"
-                                        type="date"
-                                        value={values.to}
-                                        onChange={(e) => set('to', e.target.value)}
-                                    />
+                                    <DatePicker id="to" clearable value={values.to} onChange={(v) => set('to', v)} />
                                 </Field>
                                 <Field id="filter-status" label="Status" hideLabel>
                                     <NativeSelect

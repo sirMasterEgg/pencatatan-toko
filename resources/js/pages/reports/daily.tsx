@@ -8,7 +8,6 @@ import { StatusAlert } from '@/components/status-alert';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
 import {
     Item,
     ItemActions,
@@ -20,6 +19,7 @@ import {
 } from '@/components/ui/item';
 import { quantity, rupiah } from '@/lib/format';
 import type { DailyReport, Outstanding, SharedProps, TopProduct } from '@/types';
+import { DatePicker } from '@/components/date-time-picker';
 
 type Props = {
     report: DailyReport;
@@ -87,13 +87,7 @@ export default function DailyReportPage({ report, outstanding, previousDate, nex
                     <Button asChild variant="outline">
                         <Link href={`/reports/daily?date=${previousDate}`}>‹ Sebelumnya</Link>
                     </Button>
-                    <Input
-                        type="date"
-                        value={date}
-                        onChange={(e) => setDate(e.target.value)}
-                        className="w-auto"
-                        aria-label="Tanggal"
-                    />
+                    <DatePicker value={date} onChange={setDate} className="w-40" aria-label="Tanggal" />
                     <Button type="submit">Lihat</Button>
                     {!isToday && (
                         <Button asChild variant="outline">
