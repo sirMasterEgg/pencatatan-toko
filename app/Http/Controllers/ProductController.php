@@ -258,6 +258,7 @@ class ProductController extends Controller
             'tags' => ['nullable', 'array', 'max:10'],
             'tags.*' => ['nullable', 'string', 'max:50'],
             'code' => ['nullable', 'string', 'max:255', 'unique:products,code'],
+            'include_handling_cost' => ['nullable', 'boolean'],
         ], self::TAG_MESSAGES);
 
         if ($this->products->findByNameAndUnit($data['name'], $data['unit'])) {
@@ -272,6 +273,7 @@ class ProductController extends Controller
             status: ProductStatus::Active,
             tags: $data['tags'] ?? [],
             code: $data['code'] ?? null,
+            includeHandlingCost: (bool) ($data['include_handling_cost'] ?? false),
         );
 
         $route = $request->input('after_save') === 'add_another' ? 'products.create' : 'products.index';
@@ -319,6 +321,7 @@ class ProductController extends Controller
             'tags.*' => ['nullable', 'string', 'max:50'],
             'code' => ['nullable', 'string', 'max:255', Rule::unique('products', 'code')->ignore($product->id)],
             'status' => ['nullable', Rule::in([ProductStatus::Active->value, ProductStatus::Inactive->value])],
+            'include_handling_cost' => ['nullable', 'boolean'],
         ], self::TAG_MESSAGES);
 
         $unitChanged = $data['unit'] !== $product->unit;
@@ -339,6 +342,7 @@ class ProductController extends Controller
             'name' => ProductService::normalizeName($data['name']),
             'unit' => $data['unit'],
             'code' => $data['code'] ?? null,
+            'include_handling_cost' => (bool) ($data['include_handling_cost'] ?? false),
         ]);
 
         if ($product->status !== ProductStatus::NeedsReview && ! empty($data['status'])) {

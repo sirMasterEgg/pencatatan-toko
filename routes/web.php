@@ -8,6 +8,7 @@ use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\CustomerPriceController;
 use App\Http\Controllers\DailyReportController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\HandlingCostController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProductPriceController;
 use App\Http\Controllers\TransactionController;
@@ -53,6 +54,9 @@ Route::middleware('auth')->group(function () {
     Route::get('/products/bulk-price/logs/{bulkPriceChange}', [BulkPriceLogController::class, 'show'])->name('products.bulk-price.logs.show');
     Route::post('/products/bulk-price/logs/{bulkPriceChange}/cancel', [BulkPriceLogController::class, 'cancel'])->name('products.bulk-price.logs.cancel');
     Route::post('/products/bulk-price/logs/{bulkPriceChange}/items/{bulkPriceChangeItem}/cancel', [BulkPriceLogController::class, 'cancelItem'])->name('products.bulk-price.logs.items.cancel');
+
+    Route::get('/products/handling-costs', [HandlingCostController::class, 'edit'])->name('products.handling-costs.edit');
+    Route::put('/products/handling-costs', [HandlingCostController::class, 'update'])->name('products.handling-costs.update');
 
     Route::post('/products/bulk-action', [ProductController::class, 'bulkAction'])->name('products.bulk-action');
     Route::resource('products', ProductController::class)->except(['destroy']);

@@ -104,6 +104,26 @@ export default function ProductShow({
                                 <dd>{product.code || '-'}</dd>
                                 <dt className="font-medium">Harga jual saat ini</dt>
                                 <dd>{product.sell_price === null ? '-' : rupiah(product.sell_price)}</dd>
+                                <dt className="font-medium">Harga modal</dt>
+                                <dd>{product.cost_price === null ? '-' : rupiah(product.cost_price)}</dd>
+                                <dt className="font-medium">Ongkos bongkar + kendaraan</dt>
+                                <dd data-handling-cost>
+                                    {product.include_handling_cost ? (
+                                        <>
+                                            {rupiah(product.handling_cost)}
+                                            <span className="block text-xs text-muted-foreground">
+                                                Bongkar {rupiah(product.unloading_cost)} + kendaraan{' '}
+                                                {rupiah(product.vehicle_cost)}
+                                            </span>
+                                        </>
+                                    ) : (
+                                        <span className="text-muted-foreground">Tidak dipakai</span>
+                                    )}
+                                </dd>
+                                <dt className="font-medium">Harga modal + ongkos</dt>
+                                <dd data-cost-with-handling className="font-semibold">
+                                    {product.cost_with_handling === null ? '-' : rupiah(product.cost_with_handling)}
+                                </dd>
                             </dl>
                         </CardContent>
                         {product.status === 'needs_review' && (

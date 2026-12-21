@@ -26,6 +26,7 @@ export default function ProductEdit({
         sell_price: '',
         cost_price: '',
         status: product.status === 'inactive' ? 'inactive' : 'active',
+        include_handling_cost: product.include_handling_cost,
     });
     const [tagDraft, setTagDraft] = useState('');
     const showStatus = product.status !== 'needs_review';
@@ -37,6 +38,7 @@ export default function ProductEdit({
             unit: data.unit,
             tags: withDraft(data.tags, tagDraft),
             code: data.code,
+            include_handling_cost: data.include_handling_cost,
             ...(showStatus ? { status: data.status } : {}),
         }));
         form.put(`/products/${product.id}`);

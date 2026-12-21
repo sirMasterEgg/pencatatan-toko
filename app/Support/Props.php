@@ -8,6 +8,7 @@ use App\Models\BulkPriceChange;
 use App\Models\BulkPriceChangeItem;
 use App\Models\Customer;
 use App\Models\CustomerPrice;
+use App\Models\HandlingCost;
 use App\Models\Product;
 use App\Models\ProductPrice;
 use App\Models\Transaction;
@@ -118,9 +119,14 @@ class Props
 
     /**
      * Barang untuk halaman detail dan form ubah (tugas 46). Butuh relasi currentPrice dan tags sudah dimuat.
+     * Ongkos bongkar + kendaraan dari HandlingCost::current() hanya dihitung jika barang menyalakannya.
      */
-    public static function product(Product $product): array
+    public static function product(Product $product, ?HandlingCost $handlingCost = null): array
     {
+        $handlingCost ??= HandlingCost::current();
+        $costPrice = $product->currentPrice?->cost_price;
+        $extra = $product->include_handling_cost ? $handlingCost->total() : 0;
+
         return [
             'id' => $product->id,
             'name' => $product->name,
@@ -130,7 +136,12 @@ class Props
             'status_label' => $product->status->label(),
             'tags' => $product->tags->pluck('name')->all(),
             'sell_price' => $product->currentPrice?->sell_price,
-            'cost_price' => $product->currentPrice?->cost_price,
+            'cost_price' => $costPrice,
+            'include_handling_cost' => $product->include_handling_cost,
+            'unloading_cost' => $handlingCost->unloading_cost,
+            'vehicle_cost' => $handlingCost->vehicle_cost,
+            'handling_cost' => $extra,
+            'cost_with_handling' => $costPrice === null ? null : $costPrice + $extra,
         ];
     }
 
