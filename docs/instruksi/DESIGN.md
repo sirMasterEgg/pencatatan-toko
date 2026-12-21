@@ -138,6 +138,10 @@ Cara memakainya di aplikasi ini ada di 00g-aturan-tema-dan-hp-kecil.md bagian 2.
 mode gelap (warna dark-*), huruf Source Serif 4 dan JetBrains Mono, perintah `npx shadcn add @shadcnblocks/...`
 (tema ditulis tangan di resources/css/tailwind.css), dan padding kartu 24px (di HP tetap 16px agar muat di layar 320px).
 Jika file ini bertentangan dengan 00g, 00g yang berlaku.
+
+Sejak tugas 95 (00h-aturan-shadcn-resmi.md): tema dipasang persis dari tweakcn (nilai oklch, bayangan, tracking) dan komponen
+shadcn/ui dipakai apa adanya (sudut tombol 4px, isi kartu 24px). Catatan di atas soal tema ditulis tangan dan padding
+kartu 16px tidak berlaku lagi. Jika file ini bertentangan dengan 00h, 00h yang berlaku.
 -->
 
 # Modern Minimal
