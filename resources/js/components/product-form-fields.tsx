@@ -2,7 +2,7 @@ import { ChipInput } from '@/components/chip-input';
 import { Field } from '@/components/field';
 import { RupiahInput } from '@/components/rupiah-input';
 import { Input } from '@/components/ui/input';
-import { NativeSelect } from '@/components/ui/native-select';
+import { Combobox } from '@/components/combobox';
 
 export type ProductFormData = {
     name: string;
@@ -53,20 +53,16 @@ export function ProductFormFields({
                 />
             </Field>
             <Field id="unit" label="Satuan" error={errors.unit}>
-                <NativeSelect
+                <Combobox
                     id="unit"
-                    value={data.unit}
-                    onChange={(e) => setData('unit', e.target.value)}
                     aria-invalid={!!errors.unit}
-                    required
-                >
-                    <option value="">Pilih satuan</option>
-                    {units.map((unit) => (
-                        <option key={unit} value={unit}>
-                            {unit}
-                        </option>
-                    ))}
-                </NativeSelect>
+                    value={data.unit}
+                    options={[
+                        { value: '', label: 'Pilih satuan' },
+                        ...units.map((unit) => ({ value: unit, label: unit })),
+                    ]}
+                    onChange={(value) => setData('unit', value)}
+                />
             </Field>
             <Field
                 id="tag-input"
@@ -115,10 +111,15 @@ export function ProductFormFields({
             )}
             {showStatus && (
                 <Field id="status" label="Status" error={errors.status}>
-                    <NativeSelect id="status" value={data.status} onChange={(e) => setData('status', e.target.value)}>
-                        <option value="active">Aktif</option>
-                        <option value="inactive">Nonaktif</option>
-                    </NativeSelect>
+                    <Combobox
+                        id="status"
+                        value={data.status}
+                        options={[
+                            { value: 'active', label: 'Aktif' },
+                            { value: 'inactive', label: 'Nonaktif' },
+                        ]}
+                        onChange={(value) => setData('status', value)}
+                    />
                 </Field>
             )}
         </>

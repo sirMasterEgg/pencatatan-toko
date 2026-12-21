@@ -1,6 +1,6 @@
 import { Field } from '@/components/field';
 import { Input } from '@/components/ui/input';
-import { NativeSelect } from '@/components/ui/native-select';
+import { Combobox } from '@/components/combobox';
 import type { Option } from '@/types';
 
 export type CustomerFormData = {
@@ -67,17 +67,12 @@ export function CustomerFormFields({
                 error={errors.sale_type}
                 hint="Otomatis dipilih di form transaksi saat pelanggan ini dipilih. Tetap bisa diganti per nota."
             >
-                <NativeSelect
+                <Combobox
                     id="sale_type"
                     value={data.sale_type}
-                    onChange={(e) => setData('sale_type', e.target.value)}
-                >
-                    {saleTypes.map((type) => (
-                        <option key={type.value} value={type.value}>
-                            {type.label}
-                        </option>
-                    ))}
-                </NativeSelect>
+                    options={saleTypes}
+                    onChange={(value) => setData('sale_type', value)}
+                />
             </Field>
             <Field id="note" label="Catatan" error={errors.note}>
                 <Input

@@ -1,10 +1,10 @@
 import { test, expect } from '@playwright/test';
-import { answerConfirm } from './helpers.js';
+import { answerConfirm, chooseOption } from './helpers.js';
 
 async function createProduct(page, name, price) {
     await page.goto('/products/create');
     await page.getByLabel('Nama').fill(name);
-    await page.getByLabel('Satuan').selectOption('pcs');
+    await chooseOption(page.getByLabel('Satuan'), 'pcs');
     await page.getByLabel('Harga jual').fill(price);
     await page.getByRole('button', { name: 'Simpan', exact: true }).click();
     await page.waitForURL(/\/products$/);

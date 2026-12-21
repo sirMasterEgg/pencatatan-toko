@@ -201,4 +201,11 @@
         @apply bg-background font-sans wrap-break-word text-foreground;
         letter-spacing: var(--tracking-normal);
     }
+    /* Placeholder seukuran teks lain (14px, ukuran bawaan shadcn mulai tablet). Input dan Textarea resmi memakai 16px di HP
+       (text-base md:text-sm) agar iPhone tidak memperbesar layar saat mengetik; isian yang diketik tetap 16px,
+       hanya teks placeholder yang disamakan. */
+    input::placeholder,
+    textarea::placeholder {
+        font-size: var(--text-sm);
+    }
 }

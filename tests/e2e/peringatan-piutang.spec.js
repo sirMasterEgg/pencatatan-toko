@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { pickDateTime } from './helpers.js';
+import { pickDateTime, chooseOption } from './helpers.js';
 
 test('peringatan belum lunas tampil di laporan dan beranda dari tanggal berapa pun', async ({ page }) => {
     const name = `Piutang ${Date.now()}`;
@@ -10,7 +10,7 @@ test('peringatan belum lunas tampil di laporan dan beranda dari tanggal berapa p
     const pad = (n) => String(n).padStart(2, '0');
     const local = `${threeDaysAgo.getFullYear()}-${pad(threeDaysAgo.getMonth() + 1)}-${pad(threeDaysAgo.getDate())}T10:00`;
     await pickDateTime(page, 'Tanggal', local);
-    await page.getByLabel('Status bayar').selectOption('unpaid');
+    await chooseOption(page.getByLabel('Status bayar'), 'unpaid');
     await page.getByPlaceholder('Ketik nama barang').fill(name);
     await page.getByRole('button', { name: `+ Tambah "${name}" sebagai barang baru` }).click();
     await page.getByLabel('Harga jual').fill('7500');
@@ -36,7 +36,7 @@ test('peringatan belum lunas tampil di laporan dan beranda dari tanggal berapa p
         .locator('[data-outstanding]')
         .getByRole('link', { name: new RegExp(number) })
         .click();
-    await page.getByLabel('Status bayar', { exact: true }).selectOption('paid');
+    await chooseOption(page.getByLabel('Status bayar', { exact: true }), 'paid');
     await page.getByRole('button', { name: 'Simpan status bayar' }).click();
     await page.goto('/reports/daily');
     await expect(page.getByRole('link', { name: new RegExp(number) })).toHaveCount(0);

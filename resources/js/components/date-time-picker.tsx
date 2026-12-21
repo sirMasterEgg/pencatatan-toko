@@ -1,23 +1,20 @@
 import { useState } from 'react';
 import { ChevronDownIcon } from 'lucide-react';
 import { id as localeId } from 'react-day-picker/locale';
-import { Combobox, type ComboboxOption } from '@/components/combobox';
 import { Button } from '@/components/ui/button';
 import { Calendar } from '@/components/ui/calendar';
+import { Input } from '@/components/ui/input';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { cn } from '@/lib/utils';
 
 // Date picker, time picker, dan gabungannya, dari pola resmi shadcn (https://ui.shadcn.com/docs/components/date-picker):
-// Button + Popover + Calendar untuk tanggal, Combobox (Button + Popover + Command) untuk jam dan menit.
+// Button + Popover + Calendar untuk tanggal, dan kolom waktu dari bagian "Time Picker" contoh yang sama.
 // Pengganti <input type="date">, <input type="time">, dan <input type="datetime-local"> bawaan browser,
 // yang rupa dan cara pakainya berbeda di Safari, Chrome, dan Firefox.
 // Nilainya tetap teks yang sama dengan kolom bawaan: tanggal "2026-12-21", jam "15:04", gabungan "2026-12-21T15:04".
 // Tombol tanggal dan wadah DateTimePicker membawa data-value berisi nilai itu, untuk tes e2e.
 
 const pad = (n: number) => String(n).padStart(2, '0');
-
-const HOURS: ComboboxOption[] = Array.from({ length: 24 }, (_, i) => ({ value: pad(i), label: pad(i) }));
-const MINUTES: ComboboxOption[] = Array.from({ length: 60 }, (_, i) => ({ value: pad(i), label: pad(i) }));
 
 /** "2026-12-21" menjadi Date setempat; kosong atau tidak sah menjadi undefined. */
 function parseDate(value: string): Date | undefined {
@@ -118,51 +115,36 @@ export function DatePicker({
     );
 }
 
-// Jam dan menit dari dua Combobox. Pilihannya bisa dicari dengan mengetik, misalnya "45".
+// Jam dan menit: kolom waktu dari contoh resmi shadcn "Date Picker", bagian "Time Picker"
+// (https://ui.shadcn.com/docs/components/date-picker#time-picker): Input type="time" dengan ikon jam bawaan disembunyikan.
 export function TimePicker({
     id,
     value,
     onChange,
     className,
+    'aria-label': ariaLabel = 'Jam',
     'aria-invalid': ariaInvalid,
 }: {
     id?: string;
     value: string;
     onChange: (value: string) => void;
     className?: string;
+    'aria-label'?: string;
     'aria-invalid'?: boolean;
 }) {
-    const [hour = '', minute = ''] = value.split(':');
-
     return (
-        <div className={cn('flex shrink-0 items-center gap-1', className)}>
-            <Combobox
-                id={id}
-                aria-label="Jam"
-                aria-invalid={ariaInvalid}
-                value={hour}
-                options={HOURS}
-                onChange={(next) => onChange(`${next}:${minute || '00'}`)}
-                placeholder="--"
-                searchPlaceholder="Jam"
-                emptyText="-"
-                className="w-20"
-                contentClassName="w-32"
-            />
-            <span aria-hidden="true">:</span>
-            <Combobox
-                aria-label="Menit"
-                aria-invalid={ariaInvalid}
-                value={minute}
-                options={MINUTES}
-                onChange={(next) => onChange(`${hour || '00'}:${next}`)}
-                placeholder="--"
-                searchPlaceholder="Menit"
-                emptyText="-"
-                className="w-20"
-                contentClassName="w-32"
-            />
-        </div>
+        <Input
+            type="time"
+            id={id}
+            aria-label={ariaLabel}
+            aria-invalid={ariaInvalid}
+            value={value}
+            onChange={(e) => onChange(e.target.value)}
+            className={cn(
+                'appearance-none bg-background [&::-webkit-calendar-picker-indicator]:hidden [&::-webkit-calendar-picker-indicator]:appearance-none',
+                className,
+            )}
+        />
     );
 }
 
@@ -201,6 +183,7 @@ export function DateTimePicker({
                 value={time.slice(0, 5)}
                 aria-invalid={ariaInvalid}
                 onChange={(next) => combine(date || toDateValue(new Date()), next)}
+                className="w-32"
             />
         </div>
     );

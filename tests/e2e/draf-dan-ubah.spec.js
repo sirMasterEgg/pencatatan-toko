@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { answerConfirm } from './helpers.js';
+import { answerConfirm, chooseOption } from './helpers.js';
 
 const noOverflow = async (page) => {
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
@@ -10,7 +10,7 @@ async function newDraft(page, name) {
     await page.goto('/transactions/create');
     await page.getByPlaceholder('Ketik nama barang').fill(name);
     await page.getByRole('button', { name: `+ Tambah "${name}" sebagai barang baru` }).click();
-    await page.getByLabel('Satuan').selectOption('kg');
+    await chooseOption(page.getByLabel('Satuan'), 'kg');
     await page.getByLabel('Harga jual').fill('10000');
     await page.getByLabel('Jumlah').fill('2');
     await page.getByLabel('Diskon').click();
@@ -42,7 +42,7 @@ test('draf: simpan, ubah, lalu jadikan transaksi; kunci setelah dibayar', async 
     await page.getByLabel('Jumlah').fill('2,5');
     await page.getByLabel('Diskon').click();
     await expect(page.getByText('Rp25.000').first()).toBeVisible();
-    await page.getByLabel('Status bayar').selectOption('unpaid');
+    await chooseOption(page.getByLabel('Status bayar'), 'unpaid');
     await page.getByRole('button', { name: 'Simpan transaksi' }).click();
     await page.waitForURL(/\/transactions\/\d+$/);
     await expect(page.getByText(/Transaksi TRX-\d{8}-\d{3} berhasil disimpan\./)).toBeVisible();
@@ -60,7 +60,7 @@ test('draf: simpan, ubah, lalu jadikan transaksi; kunci setelah dibayar', async 
     await expect(page.getByText('Rp30.000').first()).toBeVisible();
 
     // Setelah dibayar: terkunci.
-    await page.getByLabel('Status bayar', { exact: true }).selectOption('paid');
+    await chooseOption(page.getByLabel('Status bayar', { exact: true }), 'paid');
     await page.getByRole('button', { name: 'Simpan status bayar' }).click();
     await expect(page.getByText('Status bayar diperbarui.')).toBeVisible();
     await expect(page.getByRole('link', { name: 'Ubah transaksi' })).toHaveCount(0);

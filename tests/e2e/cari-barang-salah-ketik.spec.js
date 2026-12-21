@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { chooseOption } from './helpers.js';
 
 test('cari barang tahan salah ketik di form transaksi dan daftar barang', async ({ page }) => {
     const tag = `Q${Date.now()}`;
@@ -6,7 +7,7 @@ test('cari barang tahan salah ketik di form transaksi dan daftar barang', async 
 
     await page.goto('/products/create');
     await page.getByLabel('Nama').fill(name);
-    await page.getByLabel('Satuan').selectOption('pak');
+    await chooseOption(page.getByLabel('Satuan'), 'pak');
     await page.getByLabel('Harga jual').fill('12000');
     await page.getByRole('button', { name: 'Simpan', exact: true }).click();
     await page.waitForURL(/\/products$/);

@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { chooseOption } from './helpers.js';
 
 test('tag chip: banyak tag di form barang dan filter daftar barang', async ({ page }) => {
     const suffix = Date.now();
@@ -10,7 +11,7 @@ test('tag chip: banyak tag di form barang dan filter daftar barang', async ({ pa
 
     await page.goto('/products/create');
     await page.getByLabel('Nama').fill(name);
-    await page.getByLabel('Satuan').selectOption('pcs');
+    await chooseOption(page.getByLabel('Satuan'), 'pcs');
     await page.getByLabel('Harga jual').fill('1000');
 
     const chipText = page.getByRole('combobox', { name: 'Tag' });
@@ -42,7 +43,7 @@ test('tag chip: banyak tag di form barang dan filter daftar barang', async ({ pa
     await expect(page.getByText('Barang berhasil ditambahkan.')).toBeVisible();
 
     await page.getByLabel('Nama').fill(other);
-    await page.getByLabel('Satuan').selectOption('pcs');
+    await chooseOption(page.getByLabel('Satuan'), 'pcs');
     await page.getByLabel('Harga jual').fill('2000');
     await chipText.fill(dapur);
     await chipText.press('Enter');

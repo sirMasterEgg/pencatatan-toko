@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { closeMobileMenu } from './helpers.js';
+import { closeMobileMenu, chooseOption } from './helpers.js';
 
 // Tugas 10: semua halaman di layar HP (Pixel 5 = 393px; lalu 375px) tanpa gulir mendatar dan tanpa galat konsol.
 test('semua halaman rapi di lebar 375px', async ({ page }) => {
@@ -19,7 +19,7 @@ test('semua halaman rapi di lebar 375px', async ({ page }) => {
     // Data uji: barang, pelanggan, transaksi.
     await page.goto('/products/create');
     await page.getByLabel('Nama').fill(`Barang HP ${suffix}`);
-    await page.getByLabel('Satuan').selectOption('pcs');
+    await chooseOption(page.getByLabel('Satuan'), 'pcs');
     await page.getByLabel('Harga jual').fill('12000');
     await page.getByRole('button', { name: 'Simpan', exact: true }).click();
     await page.waitForURL(/\/products$/);

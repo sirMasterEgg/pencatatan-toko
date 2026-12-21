@@ -1,11 +1,12 @@
 import { test, expect } from '@playwright/test';
+import { chooseOption } from './helpers.js';
 
 // Tugas 80: kolom cari barang di form harga khusus.
 
 async function newProduct(page, name, price, code = '') {
     await page.goto('/products/create');
     await page.getByLabel('Nama').fill(name);
-    await page.getByLabel('Satuan').selectOption('kg');
+    await chooseOption(page.getByLabel('Satuan'), 'kg');
     if (code) {
         await page.getByLabel('Kode').fill(code);
     }

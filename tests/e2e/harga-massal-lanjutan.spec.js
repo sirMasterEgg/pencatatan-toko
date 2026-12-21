@@ -1,12 +1,12 @@
 import { test, expect } from '@playwright/test';
-import { answerConfirm } from './helpers.js';
+import { answerConfirm, chooseOption } from './helpers.js';
 
 // Tugas 76 sampai 79: ubah harga massal lanjutan.
 
 async function newProduct(page, name, price, cost = '') {
     await page.goto('/products/create');
     await page.getByLabel('Nama').fill(name);
-    await page.getByLabel('Satuan').selectOption('pcs');
+    await chooseOption(page.getByLabel('Satuan'), 'pcs');
     await page.getByLabel('Harga jual').fill(price);
     if (cost) {
         await page.getByLabel('Harga modal').fill(cost);

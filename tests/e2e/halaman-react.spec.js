@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { chooseOption } from './helpers.js';
 
 // Tugas 50: semua halaman React (tugas 43 sampai 49) di lebar 375px:
 // judul tab "<halaman> - Catatan Toko", tanpa gulir mendatar, tanpa galat konsol,
@@ -14,7 +15,7 @@ test('semua halaman React rapi di 375px tanpa galat', async ({ page }) => {
     // Data uji: satu barang, satu pelanggan, satu transaksi.
     await page.goto('/products/create');
     await page.getByLabel('Nama').fill(`Barang Cek ${suffix}`);
-    await page.getByLabel('Satuan').selectOption('pcs');
+    await chooseOption(page.getByLabel('Satuan'), 'pcs');
     await page.getByLabel('Harga jual').fill('5000');
     await page.getByRole('button', { name: 'Simpan', exact: true }).click();
     await page.waitForURL(/\/products$/);

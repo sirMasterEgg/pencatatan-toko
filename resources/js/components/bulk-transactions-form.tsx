@@ -10,7 +10,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Command, CommandGroup, CommandItem, CommandList } from '@/components/ui/command';
 import { Input } from '@/components/ui/input';
-import { NativeSelect } from '@/components/ui/native-select';
+import { Combobox } from '@/components/combobox';
 import {
     addNota,
     changeDefaultPaymentStatus,
@@ -264,19 +264,14 @@ export function BulkTransactionsForm({ catalog, draft }: { catalog: FormCatalog;
                         pelanggan, jenis penjualan, dan status bayar diisi di baris pertama nota.
                     </p>
                     <Field id="defaultPaymentStatus" label="Status bayar bawaan" className="max-w-xs">
-                        <NativeSelect
+                        <Combobox
                             id="defaultPaymentStatus"
                             value={state.defaultPaymentStatus}
-                            onChange={(e) =>
-                                setState(changeDefaultPaymentStatus(state, e.target.value as BulkPaymentStatus))
+                            options={PAYMENT_STATUSES}
+                            onChange={(value) =>
+                                setState(changeDefaultPaymentStatus(state, value as BulkPaymentStatus))
                             }
-                        >
-                            {PAYMENT_STATUSES.map((option) => (
-                                <option key={option.value} value={option.value}>
-                                    {option.label}
-                                </option>
-                            ))}
-                        </NativeSelect>
+                        />
                     </Field>
                 </CardContent>
             </Card>
@@ -449,37 +444,26 @@ export function BulkTransactionsForm({ catalog, draft }: { catalog: FormCatalog;
                                                 )}
                                         </>
                                     )}
-                                    <div className="mt-1 grid grid-cols-2 gap-1">
-                                        <NativeSelect
+                                    {/* Jenis penjualan dan status bayar sama lebar, berdua selebar kartu. */}
+                                    <div className="mt-1 grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-1">
+                                        <Combobox
                                             aria-label={`Jenis penjualan baris ${n}`}
-                                            size="sm"
                                             aria-invalid={!!fieldError(row, 'sale_type')}
                                             value={row.sale_type}
-                                            onChange={(e) =>
-                                                setRow(i, { sale_type: e.target.value as BulkRow['sale_type'] })
+                                            options={SALE_TYPES}
+                                            onChange={(value) =>
+                                                setRow(i, { sale_type: value as BulkRow['sale_type'] })
                                             }
-                                        >
-                                            {SALE_TYPES.map((option) => (
-                                                <option key={option.value} value={option.value}>
-                                                    {option.label}
-                                                </option>
-                                            ))}
-                                        </NativeSelect>
-                                        <NativeSelect
+                                        />
+                                        <Combobox
                                             aria-label={`Status bayar baris ${n}`}
-                                            size="sm"
                                             aria-invalid={!!fieldError(row, 'payment_status')}
                                             value={row.payment_status}
-                                            onChange={(e) =>
-                                                setRow(i, { payment_status: e.target.value as BulkPaymentStatus })
+                                            options={PAYMENT_STATUSES}
+                                            onChange={(value) =>
+                                                setRow(i, { payment_status: value as BulkPaymentStatus })
                                             }
-                                        >
-                                            {PAYMENT_STATUSES.map((option) => (
-                                                <option key={option.value} value={option.value}>
-                                                    {option.label}
-                                                </option>
-                                            ))}
-                                        </NativeSelect>
+                                        />
                                     </div>
                                 </div>
                             </>

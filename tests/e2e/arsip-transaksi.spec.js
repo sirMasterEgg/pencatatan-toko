@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { answerConfirm } from './helpers.js';
+import { answerConfirm, chooseOption } from './helpers.js';
 
 test('arsip: transaksi dibatalkan diarsipkan, tersembunyi, lalu dikeluarkan lagi', async ({ page }) => {
     const name = `Arsip ${Date.now()}`;
@@ -25,7 +25,7 @@ test('arsip: transaksi dibatalkan diarsipkan, tersembunyi, lalu dikeluarkan lagi
     await expect(page.getByText(`Transaksi ${number} dipindah ke arsip.`)).toBeVisible();
     await expect(page.getByRole('link', { name: new RegExp(number) })).toHaveCount(0);
 
-    await page.getByLabel('Status', { exact: true }).selectOption('archived');
+    await chooseOption(page.getByLabel('Status', { exact: true }), 'archived');
     await page.getByRole('button', { name: 'Terapkan' }).click();
     await expect(page.getByRole('link', { name: new RegExp(number) })).toBeVisible();
 

@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { chooseOption } from './helpers.js';
 
 test('jenis penjualan: mengikuti setelan pelanggan, bisa diganti per nota', async ({ page }) => {
     const suffix = Date.now();
@@ -7,16 +8,16 @@ test('jenis penjualan: mengikuti setelan pelanggan, bisa diganti per nota', asyn
 
     await page.goto('/customers/create');
     await page.getByLabel('Nama').fill(customer);
-    await page.getByLabel('Jenis penjualan bawaan').selectOption('wholesale');
+    await chooseOption(page.getByLabel('Jenis penjualan bawaan'), 'wholesale');
     await page.getByRole('button', { name: 'Simpan', exact: true }).click();
     await page.waitForURL(/\/customers$/);
 
     await page.goto('/transactions/create');
-    await expect(page.getByLabel('Jenis penjualan')).toHaveValue('retail');
+    await expect(page.getByLabel('Jenis penjualan')).toHaveAttribute('data-value', 'retail');
 
     await page.getByPlaceholder(/Cari nama atau nomor HP/).fill(customer);
     await page.getByRole('option', { name: new RegExp(customer, 'i') }).click();
-    await expect(page.getByLabel('Jenis penjualan')).toHaveValue('wholesale');
+    await expect(page.getByLabel('Jenis penjualan')).toHaveAttribute('data-value', 'wholesale');
 
     await page.getByPlaceholder('Ketik nama barang').fill(product);
     await page.getByRole('button', { name: `+ Tambah "${product}" sebagai barang baru` }).click();
@@ -34,5 +35,5 @@ test('jenis penjualan: mengikuti setelan pelanggan, bisa diganti per nota', asyn
     await page.getByPlaceholder(/Cari nama atau nomor HP/).fill(customer);
     await page.getByRole('option', { name: new RegExp(customer, 'i') }).click();
     await page.getByRole('button', { name: 'Ganti' }).click();
-    await expect(page.getByLabel('Jenis penjualan')).toHaveValue('retail');
+    await expect(page.getByLabel('Jenis penjualan')).toHaveAttribute('data-value', 'retail');
 });

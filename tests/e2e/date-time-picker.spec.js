@@ -1,18 +1,14 @@
 import { test, expect } from '@playwright/test';
-import { dateTimeField, overflowingElements, pickDate } from './helpers.js';
+import { chooseOption, dateTimeField, overflowingElements, pickDate } from './helpers.js';
 
-// Kolom tanggal dan waktu bawaan browser diganti date picker dan time picker (pola resmi shadcn),
+// Kolom tanggal dan pilihan bawaan browser diganti date picker, time picker, dan combobox (pola resmi shadcn),
 // agar rupanya sama di Safari, Chrome, dan Firefox.
 test.describe('date picker dan time picker', () => {
     test.use({ viewport: { width: 320, height: 568 } });
 
-    test('form transaksi: tanggal dan jam dipilih lewat kalender dan combobox, tetap muat di HP 320px', async ({
-        page,
-    }) => {
+    test('form transaksi: tanggal lewat kalender, jam lewat time picker, tetap muat di HP 320px', async ({ page }) => {
         await page.goto('/transactions/create');
-        await expect(page.locator('input[type="date"], input[type="time"], input[type="datetime-local"]')).toHaveCount(
-            0,
-        );
+        await expect(page.locator('input[type="date"], input[type="datetime-local"], select')).toHaveCount(0);
 
         const field = dateTimeField(page, 'Tanggal');
         await page.getByLabel('Tanggal', { exact: true }).click();
@@ -20,14 +16,36 @@ test.describe('date picker dan time picker', () => {
         expect(await overflowingElements(page)).toEqual([]);
         await page.keyboard.press('Escape');
 
-        await field.getByRole('combobox', { name: 'Jam' }).click();
-        expect(await overflowingElements(page)).toEqual([]);
-        await page.getByRole('option', { name: '07', exact: true }).click();
-        await field.getByRole('combobox', { name: 'Menit' }).click();
-        await page.getByRole('option', { name: '45', exact: true }).click();
-
+        await field.getByLabel('Jam').fill('07:45');
         await expect(field).toHaveAttribute('data-value', /T07:45$/);
         await expect(page.getByRole('button', { name: 'Pakai waktu sekarang' })).toBeVisible();
+    });
+
+    test('pilihan memakai combobox, bukan select bawaan', async ({ page }) => {
+        await page.goto('/transactions/create');
+        const payment = page.getByLabel('Status bayar', { exact: true });
+        await expect(payment).toHaveAttribute('role', 'combobox');
+        await chooseOption(payment, 'unpaid');
+        await expect(payment).toHaveText('Belum bayar');
+        expect(await overflowingElements(page)).toEqual([]);
+    });
+
+    test('placeholder seukuran teks lain (14px)', async ({ page }) => {
+        await page.goto('/transactions/create');
+        const size = await page
+            .getByPlaceholder('Ketik nama barang')
+            .evaluate((el) => getComputedStyle(el, '::placeholder').fontSize);
+        expect(size).toBe('14px');
+    });
+
+    test('input transaksi terlewat: jenis penjualan dan status bayar sama lebar, selebar kartu', async ({ page }) => {
+        await page.goto('/transactions/bulk');
+        const sale = await page.getByLabel('Jenis penjualan baris 1').boundingBox();
+        const payment = await page.getByLabel('Status bayar baris 1').boundingBox();
+        const row = await page.getByLabel('Pelanggan baris 1').boundingBox();
+        expect(Math.abs(sale.width - payment.width)).toBeLessThan(1);
+        expect(Math.abs(sale.x - row.x)).toBeLessThan(1);
+        expect(Math.abs(payment.x + payment.width - (row.x + row.width))).toBeLessThan(1);
     });
 
     test('saringan transaksi: tanggal Dari bisa dipilih lalu dikosongkan', async ({ page }) => {

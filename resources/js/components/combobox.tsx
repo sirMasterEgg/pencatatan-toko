@@ -7,9 +7,13 @@ import { cn } from '@/lib/utils';
 
 export type ComboboxOption = { value: string; label: string };
 
+// cmdk tidak bisa memakai nilai kosong untuk pilihan, jadi pilihan "semua" (value "") diberi nilai pengganti ini di daftar.
+const EMPTY = '__kosong__';
+
 // Combobox dari pola resmi shadcn (https://ui.shadcn.com/docs/components/combobox): Button + Popover + Command.
-// Dipakai TimePicker untuk jam dan menit, pengganti <input type="time"> yang rupanya berbeda di Safari, Chrome, dan Firefox.
-// Tombolnya role="combobox" dan pilihannya role="option", jadi tes cukup klik tombol lalu klik pilihan.
+// Pengganti semua <select> bawaan (NativeSelect), yang daftar pilihannya berbeda di Safari, Chrome, dan Firefox.
+// Tombolnya role="combobox" dengan data-value berisi nilai terpilih; pilihannya role="option" dengan data-value.
+// Tes memakai chooseOption() di tests/e2e/helpers.js.
 // className hanya untuk tata letak (lebar), sesuai aturan 00h bagian 6.
 export function Combobox({
     id,
@@ -26,7 +30,7 @@ export function Combobox({
 }: {
     id?: string;
     value: string;
-    options: ComboboxOption[];
+    options: readonly ComboboxOption[];
     onChange: (value: string) => void;
     placeholder?: string;
     searchPlaceholder?: string;
@@ -50,19 +54,24 @@ export function Combobox({
                     aria-expanded={open}
                     aria-label={ariaLabel}
                     aria-invalid={ariaInvalid}
-                    className={cn('justify-between font-normal', className)}
+                    data-value={value}
+                    className={cn(
+                        'w-full justify-between font-normal',
+                        !selected && 'text-muted-foreground',
+                        className,
+                    )}
                 >
-                    {selected ? selected.label : placeholder}
+                    <span className="truncate">{selected ? selected.label : placeholder}</span>
                     <ChevronsUpDownIcon className="opacity-50" />
                 </Button>
             </PopoverTrigger>
             <PopoverContent
-                className={cn('p-0', contentClassName)}
+                className={cn('w-(--radix-popover-trigger-width) min-w-40 p-0', contentClassName)}
                 align="start"
                 // Di HP keyboard tidak langsung muncul: pilihan cukup diketuk. Kolom cari tetap bisa diketuk.
                 onOpenAutoFocus={(event) => event.preventDefault()}
             >
-                <Command defaultValue={value}>
+                <Command defaultValue={value || EMPTY}>
                     <CommandInput placeholder={searchPlaceholder} />
                     <CommandList>
                         <CommandEmpty>{emptyText}</CommandEmpty>
@@ -70,7 +79,7 @@ export function Combobox({
                             {options.map((option) => (
                                 <CommandItem
                                     key={option.value}
-                                    value={option.value}
+                                    value={option.value || EMPTY}
                                     keywords={[option.label]}
                                     onSelect={() => {
                                         onChange(option.value);
