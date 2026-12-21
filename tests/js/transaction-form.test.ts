@@ -1,15 +1,14 @@
-import { beforeEach, describe, expect, it } from 'vite-plus/test';
-import { LocalDatabase } from '@/lib/db';
-import { enqueue } from '@/lib/sync';
+import { describe, expect, it } from 'vite-plus/test';
 import {
     applyCustomerPrices,
     emptyForm,
     emptyRow,
     ensureTrailingRow,
     filledRows,
+    formFromTransaction,
+    formPayload,
     needsPriceChoice,
     newCustomerFromSearch,
-    operationData,
     remaining,
     rowSubtotal,
     total,
@@ -17,18 +16,14 @@ import {
     type FormRow,
     type FormState,
 } from '@/lib/transaction-form';
-import { formFromTransaction } from '@/lib/transaction-load';
-import { saveLocal, submitTransaction, successMessage } from '@/lib/transaction-save';
-import type { LocalTransaction } from '@/types/local';
+import type { TransactionFormData } from '@/types';
 
-// Tugas 55: logika form transaksi React. Menggantikan tes Livewire TransactionForm
-// (TransactionFormTest, TransactionTimeTest, TransactionSaveAndNewTest, dan sebagian AutoRowTest,
-// CustomerPriceTransactionTest, PartialPaymentTest, SaleTypeTest).
+// Tugas 55: logika form transaksi React. Sejak tugas 83 kiriman langsung ke server (lihat TransactionStoreTest).
 
 const row = (patch: Partial<FormRow>): FormRow => ({
     ...emptyRow(),
     mode: 'existing',
-    product_uuid: 'gula',
+    product_id: 1,
     name: 'GULA',
     unit: 'kg',
     list_price: 18000,
@@ -153,19 +148,19 @@ describe('harga pelanggan (tugas 18)', () => {
     });
 
     it('ganti pelanggan: harga yang belum diubah mengikuti acuan baru, harga ketikan tetap', () => {
-        const untouched = row({ key: 'a', product_uuid: 'gula' });
-        const typed = row({ key: 'b', product_uuid: 'teh', list_price: 5000, unit_price: '4.500' });
-        const withCustomer = applyCustomerPrices(form({ customerMode: 'existing', items: [untouched, typed] }), {
-            gula: 17000,
-            teh: 4000,
-        });
+        const untouched = row({ key: 'a', product_id: 1 });
+        const typed = row({ key: 'b', product_id: 2, list_price: 5000, unit_price: '4.500' });
+        const withCustomer = applyCustomerPrices(
+            form({ customerMode: 'existing', items: [untouched, typed] }),
+            (productId) => (productId === 1 ? 17000 : 4000),
+        );
 
         expect(withCustomer[0]).toMatchObject({ unit_price: '17.000', customer_price: 17000 });
         expect(withCustomer[1]).toMatchObject({ unit_price: '4.500', customer_price: 4000 });
 
         const cleared = applyCustomerPrices(
             form({ customerMode: 'none', items: [{ ...withCustomer[0], price_mode: 'customer_price' }] }),
-            {},
+            () => null,
         );
         expect(cleared[0]).toMatchObject({ unit_price: '18.000', customer_price: null, price_mode: 'this_only' });
     });
@@ -176,240 +171,139 @@ describe('harga pelanggan (tugas 18)', () => {
     });
 });
 
-describe('isian operasi untuk /sync/push', () => {
-    it('waktu otomatis memakai waktu saat simpan, waktu manual memakai isian', () => {
-        const saved = new Date('2026-12-17T10:30:00');
-        expect(operationData(form({ autoTime: true, items: [row({})] }), saved).transacted_at).toBe(
-            saved.toISOString(),
-        );
+describe('kiriman ke server', () => {
+    it('tanggal berjalan dikirim kosong, tanggal manual dikirim apa adanya', () => {
+        expect(formPayload(form({ items: [row({})] }), 'confirmed').transacted_at).toBeNull();
         expect(
-            operationData(form({ autoTime: false, transactedAt: '2026-12-15T08:00', items: [row({})] }), saved)
+            formPayload(form({ autoTime: false, transactedAt: '2026-12-15T08:00', items: [row({})] }), 'confirmed')
                 .transacted_at,
-        ).toBe(new Date('2026-12-15T08:00').toISOString());
+        ).toBe('2026-12-15T08:00');
     });
 
     it('barang lama, barang baru, pelanggan baru, dan nominal bayar', () => {
-        const data = operationData(
-            form({
-                paymentStatus: 'partial',
-                paidAmount: '10.000',
-                customerMode: 'new',
-                customerUuid: 'c-baru',
-                customerName: 'Bu Sari',
-                customerPhone: '0812',
-                customerAddress: 'Jl. A',
-                items: [
-                    row({ quantity: '1,5', price_mode: 'new_price' }),
-                    row({
-                        mode: 'new',
-                        product_uuid: 'p-baru',
-                        name: 'Kopi',
-                        unit: 'pak',
-                        cost_price: '1.500',
-                        unit_price: '2.000',
-                    }),
-                    emptyRow(),
-                ],
-            }),
-        );
-
-        expect(data.paid_amount).toBe(10000);
-        expect(data.customer).toEqual({ uuid: 'c-baru', name: 'Bu Sari', phone: '0812', address: 'Jl. A' });
-        expect(data.items).toEqual([
-            { quantity: '1.5', unit_price: 18000, discount: 0, product_uuid: 'gula', price_mode: 'new_price' },
-            {
-                quantity: '1',
-                unit_price: 2000,
-                discount: 0,
-                new_product: { uuid: 'p-baru', name: 'Kopi', unit: 'pak', cost_price: 1500 },
-            },
-        ]);
-    });
-});
-
-describe('simpan lokal dan kirim', () => {
-    let db: LocalDatabase;
-    let counter = 0;
-
-    beforeEach(async () => {
-        db = new LocalDatabase(`tes-form-${++counter}`);
-        await db.open();
-    });
-
-    it('menulis transaksi, barang baru, dan pelanggan baru ke database lokal, lalu mencatat operasi', async () => {
         const state = form({
+            paymentStatus: 'partial',
+            paidAmount: '10.000',
+            note: ' ',
             customerMode: 'new',
-            customerUuid: 'c-baru',
-            customerName: 'bu sari',
-            customerPhone: '0812-1',
+            customerName: 'Bu Sari',
+            customerPhone: '0812',
+            customerAddress: 'Jl. A',
             items: [
-                row({ mode: 'new', product_uuid: 'p-baru', name: 'kopi  bubuk', unit: 'pak', unit_price: '2.000' }),
+                row({ quantity: '1,5', price_mode: 'new_price' }),
+                row({
+                    mode: 'new',
+                    product_id: null,
+                    name: 'Kopi',
+                    unit: 'pak',
+                    cost_price: '1.500',
+                    unit_price: '2.000',
+                }),
                 emptyRow(),
             ],
         });
 
-        await saveLocal(db, state, 'draft');
-
-        const local = await db.transactions.get(state.uuid);
-        expect(local).toMatchObject({ id: null, number: null, status: 'draft', total: 2000, customer_uuid: 'c-baru' });
-        expect(await db.products.get('p-baru')).toMatchObject({ name: 'KOPI BUBUK', status: 'needs_review', id: null });
-        expect(await db.customers.get('c-baru')).toMatchObject({ name: 'BU SARI', phone: '628121' });
-        const [op] = await db.outbox.toArray();
-        expect(op).toMatchObject({ type: 'transaction.create', entity_uuid: state.uuid });
-        expect(op.payload).toMatchObject({ uuid: state.uuid, status: 'draft', input_source: 'form' });
-    });
-
-    it('offline: tersimpan dan menunggu dikirim', async () => {
-        const engine = { syncNow: async () => undefined };
-        const result = await submitTransaction(db, engine, form({ items: [row({})] }), 'confirmed', false);
-
-        expect(result).toEqual({ kind: 'queued' });
-        expect(await db.outbox.count()).toBe(1);
-    });
-
-    it('online diterima: nomor dari server dipakai untuk pesan sukses', async () => {
-        const state = form({ items: [row({})] });
-        const engine = {
-            syncNow: async () => {
-                await db.outbox.clear();
-                await db.transactions.update(state.uuid, { id: 7, number: 'TRX-20261217-007' });
-            },
-        };
-
-        const result = await submitTransaction(db, engine, state, 'confirmed', true);
-
-        expect(result.kind).toBe('saved');
-        if (result.kind === 'saved') {
-            expect(successMessage(result.record, 'confirmed', null)).toBe(
-                'Transaksi TRX-20261217-007 berhasil disimpan.',
-            );
-            expect(successMessage(result.record, 'draft', null)).toBe('Draf TRX-20261217-007 berhasil disimpan.');
-            expect(successMessage(result.record, 'confirmed', 'confirmed')).toBe(
-                'Transaksi TRX-20261217-007 berhasil diperbarui.',
-            );
-        }
-    });
-
-    it('online ditolak: perubahan lokal dibatalkan dan galat dikembalikan per kolom', async () => {
-        const state = form({ items: [row({ mode: 'new', product_uuid: 'p-baru', name: 'X', unit: 'pak' })] });
-        const engine = {
-            syncNow: async () => {
-                const [op] = await db.outbox.toArray();
-                await db.outbox.clear();
-                await db.problems.add({
-                    op_id: op.id,
-                    type: op.type,
-                    status: 'rejected',
-                    message: 'Diskon melebihi nilai baris.',
-                    errors: { 'items.0.discount': ['Diskon melebihi nilai baris.'] },
-                    payload: op.payload,
-                    created_at: new Date().toISOString(),
-                });
-            },
-        };
-
-        const result = await submitTransaction(db, engine, state, 'confirmed', true);
-
-        expect(result).toEqual({
-            kind: 'rejected',
-            errors: { 'items.0.discount': 'Diskon melebihi nilai baris.' },
-            message: 'Diskon melebihi nilai baris.',
-        });
-        expect(await db.transactions.count()).toBe(0);
-        expect(await db.products.count()).toBe(0);
-        expect(await db.problems.count()).toBe(0);
-    });
-
-    it('ubah draf yang belum terkirim digabung ke operasi pembuatannya', async () => {
-        const state = form({ items: [row({})] });
-        await saveLocal(db, state, 'draft');
-        await saveLocal(
-            db,
-            { ...state, editing: true, originalStatus: 'draft', baseVersion: 1, note: 'ubah' },
-            'confirmed',
-        );
-
-        const ops = await db.outbox.toArray();
-        expect(ops).toHaveLength(1);
-        expect(ops[0].type).toBe('transaction.create');
-        expect(ops[0].payload).toMatchObject({ status: 'confirmed', data: { note: 'ubah' } });
-        await enqueue(db, 'transaction.delete_draft', state.uuid, { uuid: state.uuid });
-        expect(await db.outbox.count()).toBe(0);
-    });
-
-    it('form ubah diisi dari transaksi lokal: waktu asli, jenis penjualan nota, nominal sebagian, baris kosong', async () => {
-        const base = { id: 1, code: null, tags: [], version: 1, created_at: null };
-        await db.products.put({ ...base, uuid: 'gula', name: 'GULA', unit: 'kg', status: 'active' });
-        await db.productPrices.put({
-            key: 's:1',
-            id: 1,
-            product_uuid: 'gula',
-            sell_price: 19000,
-            cost_price: null,
-            effective_from: '2026-01-01T00:00:00Z',
-            note: null,
-        });
-        await db.customers.put({
-            uuid: 'c1',
-            id: 1,
-            name: 'BU SARI',
-            phone: null,
-            address: 'JL. A',
-            note: null,
+        expect(formPayload(state, 'draft', true)).toEqual({
+            uuid: state.uuid,
+            version: null,
+            status: 'draft',
+            start_new: true,
+            transacted_at: null,
             sale_type: 'retail',
-            version: 1,
-        });
-        const transaction: LocalTransaction = {
-            uuid: 't1',
-            id: 5,
-            number: 'TRX-1',
-            transacted_at: '2026-12-15T08:00:00+07:00',
-            customer_uuid: 'c1',
-            sale_type: 'wholesale',
-            status: 'confirmed',
             payment_status: 'partial',
-            total: 27000,
             paid_amount: 10000,
-            note: 'catatan',
-            input_source: 'form',
-            archived: false,
-            version: 4,
+            note: null,
+            customer: { name: 'Bu Sari', phone: '0812', address: 'Jl. A' },
             items: [
+                { quantity: '1.5', unit_price: 18000, discount: 0, product_id: 1, price_mode: 'new_price' },
                 {
-                    product_uuid: 'gula',
-                    quantity: 1.5,
-                    unit: 'kg',
-                    unit_price: 18000,
-                    list_price: 18000,
-                    customer_price: null,
+                    quantity: '1',
+                    unit_price: 2000,
                     discount: 0,
-                    subtotal: 27000,
+                    new_product: { name: 'Kopi', unit: 'pak', cost_price: 1500 },
                 },
             ],
-        };
+        });
+    });
 
-        const state = await formFromTransaction(db, transaction);
+    it('pelanggan lama dikirim dengan id, pembeli umum kosong', () => {
+        const existing = form({ customerMode: 'existing', customerId: 7, items: [row({})] });
+        expect(formPayload(existing, 'confirmed').customer).toEqual({ id: 7 });
+        expect(formPayload(form({ items: [row({})] }), 'confirmed').customer).toBeNull();
+    });
+});
+
+describe('form ubah', () => {
+    const transaction: TransactionFormData = {
+        id: 5,
+        uuid: 't1',
+        version: 4,
+        number: 'TRX-1',
+        status: 'confirmed',
+        transacted_at: '2026-12-15T08:00',
+        sale_type: 'wholesale',
+        payment_status: 'partial',
+        paid_amount: 10000,
+        note: 'catatan',
+        customer: { id: 7, display_name: 'BU SARI - JL. A', phone: '62812' },
+        items: [
+            {
+                product_id: 1,
+                product_name: 'GULA',
+                unit: 'kg',
+                quantity: 1.5,
+                unit_price: 18000,
+                discount: 1000,
+                list_price: 19000,
+                customer_price: null,
+            },
+        ],
+    };
+
+    it('diisi dari transaksi: waktu asli, jenis penjualan nota, nominal sebagian, baris kosong', () => {
+        const state = formFromTransaction(transaction);
 
         expect(state).toMatchObject({
             uuid: 't1',
-            editing: true,
+            transactionId: 5,
             originalStatus: 'confirmed',
-            baseVersion: 4,
+            version: 4,
+            transactedAt: '2026-12-15T08:00',
             autoTime: false,
             saleType: 'wholesale',
             paymentStatus: 'partial',
             paidAmount: '10.000',
             note: 'catatan',
             customerMode: 'existing',
-            customerUuid: 'c1',
-            customerLabel: 'BU SARI - JL. A',
+            customerId: 7,
+            customerLabel: 'BU SARI - JL. A (62812)',
         });
         expect(state.items).toHaveLength(2);
         expect(state.items[0]).toMatchObject({
+            mode: 'existing',
+            product_id: 1,
             quantity: '1,5',
             unit_price: '18.000',
+            discount: '1.000',
             list_price: 19000,
             name: 'GULA',
+        });
+    });
+
+    it('kiriman ubah membawa versi saat form dibuka', () => {
+        expect(formPayload(formFromTransaction(transaction), 'confirmed')).toMatchObject({
+            version: 4,
+            transacted_at: '2026-12-15T08:00',
+            customer: { id: 7 },
+            items: [{ product_id: 1, quantity: '1.5', unit_price: 18000, discount: 1000, price_mode: 'this_only' }],
+        });
+    });
+
+    it('pembeli umum', () => {
+        expect(formFromTransaction({ ...transaction, customer: null })).toMatchObject({
+            customerMode: 'none',
+            customerId: null,
+            customerLabel: '',
         });
     });
 });

@@ -2,7 +2,7 @@
 
 export type SharedProps = {
     appName: string;
-    shop?: { units: string[]; decimal_units: string[] }; // tidak ada di cangkang halaman offline
+    shop: { units: string[]; decimal_units: string[] };
     auth: { user: { id: number; name: string } | null };
     flash: { success: string | null; error: string | null };
     errors: Record<string, string>;
@@ -144,4 +144,57 @@ export type TransactionDetail = TransactionRow & {
     archived_at: string | null;
     editable: boolean;
     items: TransactionItemDetail[];
+};
+
+/** Barang yang bisa dipilih di form transaksi (tugas 83). prices urut dari yang terbaru. */
+export type CatalogProduct = {
+    id: number;
+    name: string;
+    unit: string;
+    prices: { sell_price: number; effective_from: string }[];
+};
+
+export type CatalogCustomer = {
+    id: number;
+    name: string;
+    phone: string | null;
+    address: string | null;
+    sale_type: 'retail' | 'wholesale';
+};
+
+/** Barang, pelanggan, dan harga pelanggan dari App\Services\FormCatalogService (tugas 81 dan 83). */
+export type FormCatalog = {
+    products: CatalogProduct[];
+    customers: CatalogCustomer[];
+    customer_prices: {
+        customer_id: number;
+        product_id: number;
+        sell_price: number | null; // null: harga khusus dihentikan
+        effective_from: string;
+    }[];
+};
+
+/** Transaksi untuk form ubah dari App\Support\Props::transactionForm() (tugas 83). */
+export type TransactionFormData = {
+    id: number;
+    uuid: string;
+    version: number;
+    number: string;
+    status: 'draft' | 'confirmed';
+    transacted_at: string; // "YYYY-MM-DDTHH:mm"
+    sale_type: 'retail' | 'wholesale';
+    payment_status: 'paid' | 'partial' | 'unpaid';
+    paid_amount: number;
+    note: string | null;
+    customer: { id: number; display_name: string; phone: string | null } | null;
+    items: {
+        product_id: number;
+        product_name: string;
+        unit: string;
+        quantity: number;
+        unit_price: number;
+        discount: number;
+        list_price: number | null; // harga umum saat ini
+        customer_price: number | null; // harga pelanggan saat ini
+    }[];
 };

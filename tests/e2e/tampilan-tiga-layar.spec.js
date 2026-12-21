@@ -78,7 +78,6 @@ for (const screen of screens) {
             '/transactions/create',
             '/transactions/bulk',
             transactionUrl,
-            '/offline',
         ]) {
             await page.goto(url);
             await expect(page.locator('h1').first()).toBeVisible();

@@ -1,11 +1,10 @@
-// Logika tabel input transaksi terlewat (tugas 30, 38, 39; React dan offline-first sejak tugas 56).
-// Padanan App\Livewire\BulkTransactionForm yang dihapus di tugas 56. Tidak menyentuh database.
+// Logika tabel input transaksi terlewat (tugas 30, 38, 39; React sejak tugas 56, disimpan langsung ke server sejak tugas 84).
 //
 // Satu baris = satu barang. Baris dengan nomor nota yang sama menjadi satu transaksi. Baris pertama
 // sebuah nomor nota adalah "baris kepala": tanggal, pelanggan, jenis penjualan, dan status bayar nota diambil dari sana.
 import { parseQuantity, parseRupiah } from '@/lib/format';
 import { MAX_PRICE, MAX_QUANTITY, priceTooHigh, QUANTITY_TOO_HIGH } from '@/lib/limits';
-import { calculateSubtotal, localDateTime } from '@/lib/transaction-form';
+import { calculateSubtotal } from '@/lib/transaction-form';
 
 export const MAX_ROWS = 100;
 
@@ -15,13 +14,13 @@ export type BulkRow = {
     key: string;
     nota: string;
     date: string; // "YYYY-MM-DD"
-    customer_uuid: string | null;
+    customer_id: number | null;
     customer_label: string;
     customer_search: string;
     sale_type: 'retail' | 'wholesale';
     payment_status: BulkPaymentStatus;
     product_search: string;
-    product_uuid: string | null;
+    product_id: number | null;
     name: string;
     unit: string;
     quantity: string;
@@ -55,13 +54,13 @@ export function newRow(values: Partial<BulkRow> = {}, defaultPaymentStatus: Bulk
         key: crypto.randomUUID(),
         nota: '1',
         date: '',
-        customer_uuid: null,
+        customer_id: null,
         customer_label: '',
         customer_search: '',
         sale_type: 'retail',
         payment_status: defaultPaymentStatus,
         product_search: '',
-        product_uuid: null,
+        product_id: null,
         name: '',
         unit: '',
         quantity: '1',
@@ -109,15 +108,15 @@ export function isHeader(rows: BulkRow[], index: number): boolean {
 
 /** Baris yang barangnya belum dipilih dan belum diketik. */
 export function isBlankRow(row: BulkRow): boolean {
-    return row.product_uuid === null && row.product_search.trim() === '';
+    return row.product_id === null && row.product_search.trim() === '';
 }
 
 function headerValues(
     row: BulkRow,
-): Pick<BulkRow, 'date' | 'customer_uuid' | 'customer_label' | 'sale_type' | 'payment_status'> {
+): Pick<BulkRow, 'date' | 'customer_id' | 'customer_label' | 'sale_type' | 'payment_status'> {
     return {
         date: row.date,
-        customer_uuid: row.customer_uuid,
+        customer_id: row.customer_id,
         customer_label: row.customer_label,
         sale_type: row.sale_type,
         payment_status: row.payment_status,
@@ -260,7 +259,7 @@ export function notaGroups(rows: BulkRow[]): BulkRow[][] {
     return [...groups.values()];
 }
 
-/** Validasi satu nota di perangkat. Pesan sama dengan BulkTransactionForm dan TransactionService. */
+/** Validasi satu nota di browser. Pesan sama dengan TransactionService. Server tetap memvalidasi ulang. */
 export function validateNota(rows: BulkRow[], decimalUnits: string[], now: Date = new Date()): BulkErrors {
     const header = rows[0];
     const errors: BulkErrors = {};
@@ -280,7 +279,7 @@ export function validateNota(rows: BulkRow[], decimalUnits: string[], now: Date 
     }
 
     rows.forEach((row) => {
-        if (row.product_uuid === null) {
+        if (row.product_id === null) {
             add(row, 'product_search', 'Pilih barang dari daftar.');
 
             return;
@@ -314,19 +313,21 @@ export function validateNota(rows: BulkRow[], decimalUnits: string[], now: Date 
     return errors;
 }
 
-/** Isian "data" untuk transaction.create dengan input_source "bulk". */
-export function notaOperationData(rows: BulkRow[], now: Date = new Date()): Record<string, unknown> {
+/**
+ * Satu nota untuk POST /transactions/bulk. uuid memakai key baris kepala, jadi kiriman ulang nota yang sama
+ * tidak membuat transaksi ganda. transacted_at null: nota hari ini, server memakai waktunya sendiri.
+ */
+export function notaPayload(rows: BulkRow[], now: Date = new Date()) {
     const header = rows[0];
 
     return {
-        transacted_at: (transactedAtFor(header.date, now) ?? now).toISOString(),
+        uuid: header.key,
+        transacted_at: header.date === dateOnly(now) ? null : `${header.date}T12:00`,
         sale_type: header.sale_type,
         payment_status: header.payment_status,
-        paid_amount: null,
-        note: null,
-        customer: header.customer_uuid ? { uuid: header.customer_uuid } : null,
+        customer: header.customer_id === null ? null : { id: header.customer_id },
         items: rows.map((row) => ({
-            product_uuid: row.product_uuid,
+            product_id: row.product_id,
             quantity: String(parseQuantity(row.quantity)),
             unit_price: parseRupiah(row.unit_price),
             discount: 0,
@@ -334,9 +335,10 @@ export function notaOperationData(rows: BulkRow[], now: Date = new Date()): Reco
     };
 }
 
+export type NotaPayload = ReturnType<typeof notaPayload>;
+
 /**
  * Galat dari server ("items.0.quantity", "transacted_at", ...) menjadi [key baris, kolom].
- * Padanan BulkTransactionForm::errorTarget.
  */
 export function errorTarget(field: string, rows: BulkRow[]): [string, string] {
     const headerKey = rows[0].key;
@@ -354,11 +356,4 @@ export function errorTarget(field: string, rows: BulkRow[]): [string, string] {
     if (field === 'sale_type') return [headerKey, 'sale_type'];
 
     return [headerKey, 'nota'];
-}
-
-/** Waktu draf disimpan, untuk teks "Draf tersimpan dd/mm/yyyy hh:mm". */
-export function draftTimeLabel(iso: string): string {
-    const value = localDateTime(new Date(iso));
-
-    return `${value.slice(8, 10)}/${value.slice(5, 7)}/${value.slice(0, 4)} ${value.slice(11, 16)}`;
 }

@@ -8,7 +8,6 @@ use App\Models\Customer;
 use App\Models\CustomerPrice;
 use App\Models\Product;
 use App\Models\ProductPrice;
-use App\Models\SyncDeletion;
 use App\Models\User;
 use App\Services\CustomerPriceService;
 use App\Services\ProductService;
@@ -81,14 +80,13 @@ class BulkPriceCancelTest extends TestCase
         $this->assertSame(2000, $kopi->fresh()->currentPrice->sell_price);
         // Riwayat tetap utuh: harga awal, perubahan massal, pembatalan.
         $this->assertSame(3, $gula->prices()->count());
-        $this->assertSame(0, SyncDeletion::count());
 
         $item = BulkPriceChangeItem::where('product_id', $gula->id)->sole();
         $this->assertNotNull($item->cancelled_at);
         $this->assertSame('Dikembalikan ke harga sebelum perubahan.', $item->cancel_note);
     }
 
-    public function test_cancel_scheduled_change_deletes_rows_and_records_sync_deletion(): void
+    public function test_cancel_scheduled_change_deletes_rows(): void
     {
         $gula = $this->product('GULA', 16000);
         $sari = Customer::factory()->create();
@@ -104,28 +102,12 @@ class BulkPriceCancelTest extends TestCase
         $this->assertNull(ProductPrice::find($item->product_price_id));
         $this->assertNull(CustomerPrice::find($customerPriceId));
         $this->assertSame(1, $gula->prices()->count());
-        $this->assertTrue(SyncDeletion::where('entity', 'product_prices')->where('uuid', (string) $item->product_price_id)->exists());
-        $this->assertTrue(SyncDeletion::where('entity', 'customer_prices')->where('uuid', (string) $customerPriceId)->exists());
         $this->assertSame('Jadwal perubahan dihapus.', $item->fresh()->cancel_note);
 
         // Setelah tanggalnya lewat, harga tetap yang lama.
         $this->travelTo(now()->addDays(3));
         $this->assertSame(16000, $gula->fresh()->currentPrice->sell_price);
         $this->assertSame(15000, $prices->priceAt($sari->id, $gula->id));
-    }
-
-    public function test_pull_sends_deleted_price_rows(): void
-    {
-        $gula = $this->product('GULA', 16000);
-        $log = $this->bulk([$gula->id], '500', now()->addDay());
-        $since = now()->subMinute()->format('Y-m-d H:i:s');
-        $priceId = BulkPriceChangeItem::sole()->product_price_id;
-
-        $this->cancelAll($log);
-
-        $this->getJson('/sync/pull?since='.urlencode($since))
-            ->assertOk()
-            ->assertJsonFragment(['entity' => 'product_prices', 'uuid' => (string) $priceId]);
     }
 
     public function test_cancel_active_change_restores_customer_prices(): void

@@ -1,12 +1,9 @@
 import { describe, expect, it } from 'vite-plus/test';
-import { LocalDatabase } from '@/lib/db';
-import { customerDisplayName, customerPriceAt, priceAt, searchCustomers, searchProducts } from '@/lib/local-queries';
 import { normalizePhone } from '@/lib/phone';
 import { allowedTypos, distance, matchProducts, productSearchResults } from '@/lib/search';
-import type { LocalProductPrice } from '@/types/local';
 
-// Tugas 54: pencarian dan harga di perangkat. Kasus disalin dari tests/Feature/ProductSearchTest.php,
-// agar hasil di perangkat sama dengan hasil di server.
+// Tugas 54: pencarian di browser. Kasus disalin dari tests/Feature/ProductSearchTest.php,
+// agar hasilnya sama dengan hasil di server.
 
 const names = (list: string[], term: string) =>
     matchProducts(
@@ -84,87 +81,11 @@ describe('matchProducts (sama dengan ProductSearchService)', () => {
     });
 });
 
-describe('harga dan pelanggan', () => {
-    const price = (id: number | null, sell: number, at: string): LocalProductPrice => ({
-        key: id === null ? 'l:x' : `s:${id}`,
-        id,
-        product_uuid: 'p',
-        sell_price: sell,
-        cost_price: null,
-        effective_from: at,
-        note: null,
-    });
-
-    it('harga berlaku: terbaru yang tidak melewati waktu; harga lokal menang jika waktunya sama', () => {
-        const prices = [
-            price(1, 1000, '2026-01-01T00:00:00+07:00'),
-            price(2, 2000, '2026-06-01T00:00:00+07:00'),
-            price(3, 3000, '2099-01-01T00:00:00+07:00'),
-        ];
-        expect(priceAt(prices, new Date('2026-07-01'))?.sell_price).toBe(2000);
-        expect(priceAt(prices, new Date('2025-01-01'))).toBeNull();
-        expect(priceAt(prices, new Date('2025-01-01'), true)?.sell_price).toBe(1000);
-        expect(
-            priceAt(
-                [price(5, 1, '2026-01-01T00:00:00Z'), price(null, 2, '2026-01-01T00:00:00Z')],
-                new Date('2026-02-01'),
-            )?.sell_price,
-        ).toBe(2);
-    });
-
-    it('harga pelanggan yang dihentikan menjadi null', () => {
-        const rows = [
-            {
-                key: 's:1',
-                id: 1,
-                customer_uuid: 'c',
-                product_uuid: 'p',
-                sell_price: 900,
-                effective_from: '2026-01-01T00:00:00Z',
-                note: null,
-            },
-            {
-                key: 's:2',
-                id: 2,
-                customer_uuid: 'c',
-                product_uuid: 'p',
-                sell_price: null,
-                effective_from: '2026-02-01T00:00:00Z',
-                note: null,
-            },
-        ];
-        expect(customerPriceAt(rows, new Date('2026-01-15'))).toBe(900);
-        expect(customerPriceAt(rows, new Date('2026-03-01'))).toBeNull();
-    });
-
-    it('nomor HP dan nama tampilan sama dengan server', () => {
+describe('normalizePhone', () => {
+    it('sama dengan App\\Support\\Phone', () => {
         expect(normalizePhone('0812-3456-7890')).toBe('6281234567890');
         expect(normalizePhone('812 3456')).toBe('628123456');
         expect(normalizePhone('+62 812')).toBe('62812');
         expect(normalizePhone('---')).toBeNull();
-        expect(customerDisplayName({ name: 'BU SARI', address: 'JL. MAWAR' })).toBe('BU SARI - JL. MAWAR');
-        expect(customerDisplayName({ name: 'BU SARI', address: null })).toBe('BU SARI');
-    });
-
-    it('cari di database lokal: barang aktif dengan harga, pelanggan lewat nama atau nomor HP', async () => {
-        const db = new LocalDatabase('tes-cari');
-        await db.meta.put({ key: 'settings', value: JSON.stringify({ units: ['kg', 'pcs'], decimal_units: ['kg'] }) });
-        const base = { id: 1, code: null, tags: [], version: 1, created_at: null };
-        await db.products.bulkPut([
-            { ...base, uuid: 'a', name: 'GULA PASIR', unit: 'kg', status: 'active' },
-            { ...base, uuid: 'b', name: 'GULA LAMA', unit: 'kg', status: 'inactive' },
-        ]);
-        await db.productPrices.put({ ...price(1, 18000, '2026-01-01T00:00:00Z'), product_uuid: 'a' });
-        const customer = { id: 1, address: null, note: null, sale_type: 'retail' as const, version: 1 };
-        await db.customers.bulkPut([
-            { ...customer, uuid: 'c1', name: 'BU SARI', phone: '6281211112222' },
-            { ...customer, uuid: 'c2', name: 'PAK BUDI', phone: null },
-        ]);
-
-        const found = await searchProducts(db, 'gula');
-        expect(found.map((p) => [p.name, p.price])).toEqual([['GULA PASIR', 18000]]);
-        expect((await searchCustomers(db, 'sari')).map((c) => c.uuid)).toEqual(['c1']);
-        expect((await searchCustomers(db, '0812-1111')).map((c) => c.uuid)).toEqual(['c1']);
-        expect(await searchCustomers(db, '  ')).toEqual([]);
     });
 });

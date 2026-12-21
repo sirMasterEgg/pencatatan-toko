@@ -1,6 +1,8 @@
 # Aturan Tambahan: Migrasi ke Inertia + React dan Offline-First (Tugas 43 sampai 60)
 
 > **Tugas 61 dan sesudahnya:** setelah file ini, baca juga `00c-aturan-tampilan-tiga-layar.md`. File itu menambah aturan tampilan untuk HP, tablet, dan laptop, dan mengganti lebar isi `max-w-5xl` serta navbar dari tugas 44. Jika bertentangan, `00c` yang berlaku.
+>
+> **Tugas 81 dan sesudahnya:** fitur offline (PWA, database lokal, sinkronisasi) dihapus. Setelah file ini, baca juga `00f-aturan-tanpa-offline.md`. Bagian 3 file itu menyebut aturan mana di sini yang tidak berlaku lagi. Jika bertentangan, `00f` yang berlaku.
 
 Baca file ini setelah `00-aturan-umum.md`, setiap kali mengerjakan tugas 43 atau sesudahnya. Jika file ini bertentangan dengan `00-aturan-umum.md`, **file ini yang berlaku** untuk tugas 43 dan sesudahnya. Untuk hal yang tidak disebut di sini, `00-aturan-umum.md` tetap berlaku, termasuk semua aturan bisnis inti (bagian 8) dan kamus istilah (bagian 7).
 

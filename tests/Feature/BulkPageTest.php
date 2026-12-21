@@ -2,11 +2,11 @@
 
 namespace Tests\Feature;
 
+use App\Enums\ProductStatus;
 use App\Models\BulkTransactionDraft;
 use App\Models\Customer;
 use App\Models\Product;
 use App\Models\ProductPrice;
-use App\Models\Transaction;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -14,7 +14,7 @@ use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
-// Tugas 56: input transaksi terlewat sebagai halaman React, disimpan lewat /sync/push.
+// Tugas 56 dan 84: halaman input transaksi terlewat beserta data dan drafnya. Simpan diuji di BulkTransactionStoreTest.
 class BulkPageTest extends TestCase
 {
     use RefreshDatabase;
@@ -38,60 +38,56 @@ class BulkPageTest extends TestCase
         parent::tearDown();
     }
 
-    public function test_page_is_react_without_legacy_draft(): void
+    public function test_page_brings_price_history_without_draft(): void
     {
         $this->get('/transactions/bulk')->assertOk()->assertInertia(fn (Assert $page) => $page
             ->component('transactions/bulk')
-            ->where('legacyDraft', null));
+            ->where('draft', null)
+            ->where('result', null)
+            ->where('catalog.products.0.id', $this->gula->id)
+            ->where('catalog.products.0.prices.0.sell_price', 18000)
+            ->where('catalog.products.0.prices.1.sell_price', 15000));
     }
 
-    public function test_old_server_draft_is_sent_with_uuids(): void
+    public function test_draft_is_sent_to_the_form(): void
     {
         $customer = Customer::factory()->create();
-        BulkTransactionDraft::replaceWith([
-            ['nota' => '1', 'date' => '2026-12-01', 'customer_id' => $customer->id, 'customer_label' => 'BU SARI', 'customer_search' => '',
-                'sale_type' => 'wholesale', 'payment_status' => 'unpaid', 'product_search' => '', 'product_id' => $this->gula->id,
-                'name' => 'GULA PASIR', 'unit' => 'kg', 'quantity' => '3', 'unit_price' => '15.000', 'reference_price' => 15000],
-            ['nota' => '1', 'date' => '', 'customer_id' => 999, 'customer_label' => 'HILANG', 'product_id' => 999, 'name' => 'HILANG', 'unit' => 'pcs'],
-        ], 'unpaid');
+        $key = (string) Str::uuid();
+        $row = ['key' => $key, 'nota' => '1', 'date' => '2026-12-01', 'customer_id' => $customer->id, 'customer_label' => 'BU SARI', 'customer_search' => '',
+            'sale_type' => 'wholesale', 'payment_status' => 'unpaid', 'product_search' => '', 'product_id' => $this->gula->id,
+            'name' => 'GULA PASIR', 'unit' => 'kg', 'quantity' => '3', 'unit_price' => '15.000', 'reference_price' => 15000];
+        BulkTransactionDraft::replaceWith([$row], 'unpaid');
 
-        $this->get('/transactions/bulk')->assertOk()->assertInertia(fn (Assert $page) => $page
-            ->where('legacyDraft.state.defaultPaymentStatus', 'unpaid')
-            ->where('legacyDraft.state.rows.0.product_uuid', $this->gula->uuid)
-            ->where('legacyDraft.state.rows.0.customer_uuid', $customer->uuid)
-            ->where('legacyDraft.state.rows.0.customer_label', 'BU SARI')
-            ->where('legacyDraft.state.rows.0.sale_type', 'wholesale')
-            ->where('legacyDraft.state.rows.0.quantity', '3')
-            ->where('legacyDraft.state.rows.1.product_uuid', null)
-            ->where('legacyDraft.state.rows.1.customer_uuid', null)
-            ->where('legacyDraft.state.rows.1.customer_label', ''));
+        $this->get('/transactions/bulk')->assertInertia(fn (Assert $page) => $page
+            ->where('draft.saved_at', '05/12/2026 09:30')
+            ->where('draft.state.defaultPaymentStatus', 'unpaid')
+            ->where('draft.state.rows', [$row]));
     }
 
-    public function test_bulk_nota_from_device_uses_prices_on_that_date_without_new_price_history(): void
+    public function test_missing_product_and_customer_in_draft_are_emptied(): void
     {
-        $result = $this->postJson('/sync/push', ['operations' => [[
-            'id' => (string) Str::uuid(),
-            'type' => 'transaction.create',
-            'payload' => [
-                'uuid' => (string) Str::uuid(),
-                'status' => 'confirmed',
-                'input_source' => 'bulk',
-                'data' => [
-                    'transacted_at' => Carbon::parse('2026-12-01 12:00')->toIso8601String(),
-                    'sale_type' => 'retail',
-                    'payment_status' => 'paid',
-                    'customer' => null,
-                    'items' => [['product_uuid' => $this->gula->uuid, 'quantity' => '2', 'unit_price' => 14000, 'discount' => 0]],
-                ],
-            ],
-        ]]])->assertOk()->json('results.0');
+        $this->gula->update(['status' => ProductStatus::Inactive]);
+        // Baris tanpa key: draf yang disimpan sebelum tugas 84.
+        BulkTransactionDraft::replaceWith([
+            ['nota' => '1', 'date' => '2026-12-01', 'customer_id' => 999, 'customer_label' => 'HILANG', 'product_id' => $this->gula->id,
+                'name' => 'GULA PASIR', 'unit' => 'kg', 'quantity' => '3', 'unit_price' => '15.000', 'reference_price' => 15000],
+        ], 'paid');
 
-        $this->assertSame('applied', $result['status']);
-        $transaction = Transaction::with('items')->sole();
-        $this->assertSame('bulk', $transaction->input_source);
-        $this->assertSame(15000, $transaction->items->first()->list_price);
-        $this->assertSame(28000, $transaction->total);
-        $this->assertSame(2, $this->gula->prices()->count());
+        $this->get('/transactions/bulk')->assertInertia(fn (Assert $page) => $page
+            ->where('draft.state.rows.0.key', fn (string $key) => Str::isUuid($key))
+            ->where('draft.state.rows.0.product_id', null)
+            ->where('draft.state.rows.0.product_search', 'GULA PASIR')
+            ->where('draft.state.rows.0.unit_price', '')
+            ->where('draft.state.rows.0.quantity', '3')
+            ->where('draft.state.rows.0.customer_id', null)
+            ->where('draft.state.rows.0.customer_label', ''));
+    }
+
+    public function test_result_is_shown_once(): void
+    {
+        $this->withSession(['bulk_result' => ['saved' => [], 'failed' => []], '_flash' => ['new' => [], 'old' => ['bulk_result']]])
+            ->get('/transactions/bulk')->assertInertia(fn (Assert $page) => $page->has('result.saved'));
+        $this->get('/transactions/bulk')->assertInertia(fn (Assert $page) => $page->where('result', null));
     }
 
     public function test_livewire_is_no_longer_used_by_any_page(): void

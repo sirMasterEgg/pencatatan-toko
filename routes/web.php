@@ -3,13 +3,13 @@
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\BulkPriceController;
 use App\Http\Controllers\BulkPriceLogController;
+use App\Http\Controllers\BulkTransactionController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\CustomerPriceController;
 use App\Http\Controllers\DailyReportController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProductPriceController;
-use App\Http\Controllers\SyncController;
 use App\Http\Controllers\TransactionController;
 use Illuminate\Support\Facades\Route;
 
@@ -23,20 +23,18 @@ Route::middleware('guest')->group(function () {
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
 
-    // Halaman offline (tugas 52). Saat offline, service worker menampilkan salinan halaman ini.
-    Route::inertia('/offline', 'offline')->name('offline');
-
-    // Sinkronisasi database lokal di perangkat (tugas 51).
-    Route::get('/sync/pull', [SyncController::class, 'pull'])->name('sync.pull');
-    Route::post('/sync/push', [SyncController::class, 'push'])->name('sync.push');
-
     Route::get('/', DashboardController::class)->name('dashboard');
     Route::get('/reports/daily', DailyReportController::class)->name('reports.daily');
 
     Route::get('/transactions', [TransactionController::class, 'index'])->name('transactions.index');
     Route::get('/transactions/create', [TransactionController::class, 'create'])->name('transactions.create');
-    Route::get('/transactions/bulk', [TransactionController::class, 'bulk'])->name('transactions.bulk');
+    Route::post('/transactions', [TransactionController::class, 'store'])->name('transactions.store');
+    Route::get('/transactions/bulk', [BulkTransactionController::class, 'create'])->name('transactions.bulk');
+    Route::post('/transactions/bulk', [BulkTransactionController::class, 'store'])->name('transactions.bulk.store');
+    Route::put('/transactions/bulk/draft', [BulkTransactionController::class, 'storeDraft'])->name('transactions.bulk.draft.store');
+    Route::delete('/transactions/bulk/draft', [BulkTransactionController::class, 'destroyDraft'])->name('transactions.bulk.draft.destroy');
     Route::get('/transactions/{transaction}', [TransactionController::class, 'show'])->name('transactions.show');
+    Route::put('/transactions/{transaction}', [TransactionController::class, 'update'])->name('transactions.update');
     Route::get('/transactions/{transaction}/edit', [TransactionController::class, 'edit'])->name('transactions.edit');
     Route::delete('/transactions/{transaction}', [TransactionController::class, 'destroy'])->name('transactions.destroy');
     Route::post('/transactions/{transaction}/cancel', [TransactionController::class, 'cancel'])->name('transactions.cancel');

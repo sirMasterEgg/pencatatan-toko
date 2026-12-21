@@ -1,5 +1,7 @@
 # Aturan Tambahan: Ubah Harga Massal Lanjutan dan Cari Barang di Harga Pelanggan (Tugas 76 sampai 80)
 
+> **Tugas 81 dan sesudahnya:** fitur offline (PWA, database lokal, sinkronisasi) dihapus. Setelah file ini, baca juga `00f-aturan-tanpa-offline.md`. Bagian 3 file itu menyebut aturan mana di sini yang tidak berlaku lagi. Jika bertentangan, `00f` yang berlaku.
+
 Baca file ini setelah `00-aturan-umum.md`, `00b-aturan-react-offline.md`, `00c-aturan-tampilan-tiga-layar.md`, dan `00d-aturan-empat-tampilan.md`, setiap kali mengerjakan tugas 76 atau sesudahnya. Jika file ini bertentangan dengan file-file itu, **file ini yang berlaku** untuk tugas 76 sampai 80.
 
 ## 1. Gambaran besar

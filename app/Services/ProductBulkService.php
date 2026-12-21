@@ -112,7 +112,6 @@ class ProductBulkService
         }
 
         $product->tags()->detach($ids);
-        $product->markSyncChanged();
 
         return true;
     }

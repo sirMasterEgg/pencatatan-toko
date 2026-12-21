@@ -5,6 +5,8 @@ Baca file ini sampai habis sebelum mengerjakan file tugas mana pun. Aturan di si
 > **Tugas 43 dan sesudahnya:** setelah file ini, baca juga `00b-aturan-react-offline.md`. File itu mengubah sebagian aturan di sini (tech stack, paket, Tailwind, Livewire, mode offline) untuk migrasi ke Inertia + React dan offline-first. Jika bertentangan, `00b` yang berlaku.
 >
 > **Tugas 61 dan sesudahnya:** setelah `00b`, baca juga `00c-aturan-tampilan-tiga-layar.md` (tiga tampilan untuk HP, tablet, dan laptop). Jika bertentangan, `00c` yang berlaku.
+>
+> **Tugas 81 dan sesudahnya:** fitur offline (PWA, database lokal, sinkronisasi) dihapus. Setelah `00b`, baca juga `00f-aturan-tanpa-offline.md`. Bagian 3 file itu menyebut aturan mana di sini yang tidak berlaku lagi. Jika bertentangan, `00f` yang berlaku.
 
 ## 1. Peran Anda
 
@@ -48,8 +50,8 @@ Yang TIDAK dibuat. Jangan membuatnya walaupun terlihat berguna:
 - Gabung barang.
 - Ekspor CSV, cetak struk.
 - Pendaftaran pengguna, lupa kata sandi, peran dan hak akses.
-- Mode offline, PWA (sampai tugas 50; dibuat di tugas 51 sampai 58, lihat `00b-aturan-react-offline.md`).
-- API JSON (kecuali `/sync/pull` dan `/sync/push` sejak tugas 51).
+- Mode offline dan PWA (dibuat di tugas 51 sampai 58, dihapus lagi di tugas 82 sampai 85, lihat `00f-aturan-tanpa-offline.md`).
+- API JSON (pengecualian `/sync/pull` dan `/sync/push` hanya dari tugas 51 sampai 84).
 - Menghapus transaksi yang sudah dikonfirmasi atau dibatalkan. Yang boleh dihapus hanya draf.
 - Mesin atau layanan pencarian luar (Algolia, Meilisearch, Typesense, Laravel Scout) dan full text search khusus database.
 - Harga pelanggan dalam bentuk potongan atau persen, dan perubahan harga massal dalam persen.
@@ -248,8 +250,13 @@ Semua rute selain login wajib memakai middleware `auth`.
 | POST | `/customers/{customer}/prices/{product}/stop` | `customers.prices.stop` | 17 |
 | GET | `/transactions` | `transactions.index` | 08 |
 | GET | `/transactions/create` | `transactions.create` | 07 |
+| POST | `/transactions` | `transactions.store` | 81 |
 | GET | `/transactions/bulk` | `transactions.bulk` | 30 |
+| POST | `/transactions/bulk` | `transactions.bulk.store` | 81 |
+| PUT | `/transactions/bulk/draft` | `transactions.bulk.draft.store` | 81 |
+| DELETE | `/transactions/bulk/draft` | `transactions.bulk.draft.destroy` | 81 |
 | GET | `/transactions/{transaction}` | `transactions.show` | 08 |
+| PUT | `/transactions/{transaction}` | `transactions.update` | 81 |
 | GET | `/transactions/{transaction}/edit` | `transactions.edit` | 15 |
 | DELETE | `/transactions/{transaction}` | `transactions.destroy` | 15 |
 | POST | `/transactions/{transaction}/cancel` | `transactions.cancel` | 08 |

@@ -1,5 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vite-plus/test';
-import { LocalDatabase } from '@/lib/db';
+import { describe, expect, it } from 'vite-plus/test';
 import {
     addNota,
     changeDefaultPaymentStatus,
@@ -15,7 +14,7 @@ import {
     newRow,
     notaCount,
     notaGroups,
-    notaOperationData,
+    notaPayload,
     removeRow,
     total,
     transactedAtFor,
@@ -23,22 +22,14 @@ import {
     type BulkRow,
     type BulkState,
 } from '@/lib/bulk-form';
-import {
-    discardDraft,
-    loadDraft,
-    mergePrices,
-    referencePrice,
-    refreshPrices,
-    saveDraft,
-    submitBulk,
-} from '@/lib/bulk-save';
+import { applyResult, checkNotas, referencePrice, refreshPrices } from '@/lib/bulk-save';
+import type { FormCatalog } from '@/types';
 
-// Tugas 56: input transaksi terlewat. Menggantikan tes Livewire BulkTransactionForm
-// (BulkTransactionTest, BulkTransactionDraftTest, dan bagian bulk AutoRowTest).
+// Tugas 56: input transaksi terlewat. Sejak tugas 84 disimpan langsung ke server (lihat BulkTransactionStoreTest).
 
 const NOW = new Date('2026-12-05T09:30:00');
 const filled = (values: Partial<BulkRow>): BulkRow =>
-    newRow({ product_uuid: 'gula', name: 'GULA PASIR', unit: 'kg', unit_price: '18.000', ...values });
+    newRow({ product_id: 1, name: 'GULA PASIR', unit: 'kg', unit_price: '18.000', ...values });
 const state = (rows: BulkRow[], defaultPaymentStatus: 'paid' | 'unpaid' = 'paid'): BulkState => ({
     defaultPaymentStatus,
     rows,
@@ -55,7 +46,7 @@ describe('tabel nota', () => {
         const header = filled({
             nota: '1',
             date: '2026-12-01',
-            customer_uuid: 'c1',
+            customer_id: 7,
             customer_label: 'BU SARI',
             sale_type: 'wholesale',
             payment_status: 'unpaid',
@@ -65,10 +56,10 @@ describe('tabel nota', () => {
         expect(rows[1]).toMatchObject({
             nota: '1',
             date: '2026-12-01',
-            customer_uuid: 'c1',
+            customer_id: 7,
             sale_type: 'wholesale',
             payment_status: 'unpaid',
-            product_uuid: null,
+            product_id: null,
         });
         expect(isHeader(rows, 1)).toBe(false);
         expect(ensureTrailingRow(state(rows))).toHaveLength(2);
@@ -78,7 +69,7 @@ describe('tabel nota', () => {
         const rows = ensureTrailingRow(state([filled({ nota: '1', date: '2026-12-01' })]));
         const next = addNota(state(rows));
         expect(next).toHaveLength(2);
-        expect(next[1]).toMatchObject({ nota: '2', date: '2026-12-01', customer_uuid: null });
+        expect(next[1]).toMatchObject({ nota: '2', date: '2026-12-01', customer_id: null });
         expect(isHeader(next, 1)).toBe(true);
     });
 
@@ -90,11 +81,11 @@ describe('tabel nota', () => {
 
     it('menghapus baris kepala mewariskan data kepala ke baris berikutnya; tabel tidak pernah kosong', () => {
         const rows = [
-            filled({ key: 'a', nota: '1', date: '2026-12-01', customer_uuid: 'c1' }),
+            filled({ key: 'a', nota: '1', date: '2026-12-01', customer_id: 7 }),
             filled({ key: 'b', nota: '1', date: '' }),
         ];
         const left = removeRow(state(rows), 0, NOW);
-        expect(left[0]).toMatchObject({ key: 'b', date: '2026-12-01', customer_uuid: 'c1' });
+        expect(left[0]).toMatchObject({ key: 'b', date: '2026-12-01', customer_id: 7 });
 
         expect(removeRow(state([filled({})]), 0, NOW)).toHaveLength(1);
     });
@@ -131,7 +122,7 @@ describe('tabel nota', () => {
     });
 });
 
-describe('validasi dan isian operasi', () => {
+describe('validasi dan kiriman', () => {
     it('hari ini memakai jam sekarang, tanggal lain jam 12:00', () => {
         expect(transactedAtFor('2026-12-05', NOW)).toBe(NOW);
         expect(transactedAtFor('2026-12-03', NOW)?.getHours()).toBe(12);
@@ -158,24 +149,33 @@ describe('validasi dan isian operasi', () => {
         });
     });
 
-    it('isian operasi memakai data kepala nota', () => {
+    it('kiriman memakai data kepala nota; uuid-nya key baris kepala', () => {
         const rows = [
             filled({
+                key: 'kepala',
                 date: '2026-12-03',
-                customer_uuid: 'c1',
+                customer_id: 7,
                 payment_status: 'unpaid',
                 sale_type: 'wholesale',
                 quantity: '1,5',
             }),
+            filled({ key: 'kedua' }),
         ];
-        expect(notaOperationData(rows, NOW)).toEqual({
-            transacted_at: new Date('2026-12-03T12:00:00').toISOString(),
+        expect(notaPayload(rows, NOW)).toEqual({
+            uuid: 'kepala',
+            transacted_at: '2026-12-03T12:00',
             sale_type: 'wholesale',
             payment_status: 'unpaid',
-            paid_amount: null,
-            note: null,
-            customer: { uuid: 'c1' },
-            items: [{ product_uuid: 'gula', quantity: '1.5', unit_price: 18000, discount: 0 }],
+            customer: { id: 7 },
+            items: [
+                { product_id: 1, quantity: '1.5', unit_price: 18000, discount: 0 },
+                { product_id: 1, quantity: '1', unit_price: 18000, discount: 0 },
+            ],
+        });
+        // Nota hari ini: waktunya dari server. Pembeli umum: tanpa pelanggan.
+        expect(notaPayload([filled({ date: '2026-12-05' })], NOW)).toMatchObject({
+            transacted_at: null,
+            customer: null,
         });
     });
 
@@ -190,127 +190,78 @@ describe('validasi dan isian operasi', () => {
     });
 });
 
-describe('database lokal', () => {
-    let db: LocalDatabase;
-    let counter = 0;
-
-    beforeEach(async () => {
-        db = new LocalDatabase(`tes-bulk-${++counter}`);
-        await db.open();
-        // Harga gula: 15.000 sejak 30 hari lalu, 18.000 sejak 2 hari lalu (sama dengan BulkTransactionTest).
-        await db.productPrices.bulkPut([
+describe('harga acuan', () => {
+    // Harga gula: 15.000 sejak 30 hari lalu, 18.000 sejak 2 hari lalu (sama dengan BulkTransactionTest).
+    const catalog: FormCatalog = {
+        products: [
             {
-                key: 's:1',
                 id: 1,
-                product_uuid: 'gula',
-                sell_price: 15000,
-                cost_price: null,
-                effective_from: '2026-11-05T09:30:00',
-                note: null,
+                name: 'GULA PASIR',
+                unit: 'kg',
+                prices: [
+                    { sell_price: 18000, effective_from: '2026-12-03T09:30:00' },
+                    { sell_price: 15000, effective_from: '2026-11-05T09:30:00' },
+                ],
             },
-            {
-                key: 's:2',
-                id: 2,
-                product_uuid: 'gula',
-                sell_price: 18000,
-                cost_price: null,
-                effective_from: '2026-12-03T09:30:00',
-                note: null,
-            },
-        ]);
+        ],
+        customers: [],
+        customer_prices: [{ customer_id: 7, product_id: 1, sell_price: 14000, effective_from: '2026-11-20T00:00:00' }],
+    };
+
+    it('harga pada tanggal nota, harga pelanggan lebih dulu', () => {
+        expect(referencePrice(catalog, 1, newRow({ date: '2026-12-01' }), NOW)).toBe(15000);
+        expect(referencePrice(catalog, 1, newRow({ date: '2026-12-04' }), NOW)).toBe(18000);
+        expect(referencePrice(catalog, 1, newRow({ date: '2026-10-01' }), NOW)).toBe(15000);
+        expect(referencePrice(catalog, 1, newRow({ date: '' }), NOW)).toBe(18000);
+
+        expect(referencePrice(catalog, 1, newRow({ date: '2026-12-01', customer_id: 7 }), NOW)).toBe(14000);
+        expect(referencePrice(catalog, 1, newRow({ date: '2026-11-10', customer_id: 7 }), NOW)).toBe(15000);
     });
 
-    it('harga acuan pada tanggal nota, harga pelanggan lebih dulu', async () => {
-        expect(await referencePrice(db, 'gula', newRow({ date: '2026-12-01' }), NOW)).toBe(15000);
-        expect(await referencePrice(db, 'gula', newRow({ date: '2026-12-04' }), NOW)).toBe(18000);
-        expect(await referencePrice(db, 'gula', newRow({ date: '2026-10-01' }), NOW)).toBe(15000);
-
-        await db.customerPrices.put({
-            key: 's:9',
-            id: 9,
-            customer_uuid: 'c1',
-            product_uuid: 'gula',
-            sell_price: 14000,
-            effective_from: '2026-11-20T00:00:00',
-            note: null,
-        });
-        expect(await referencePrice(db, 'gula', newRow({ date: '2026-12-01', customer_uuid: 'c1' }), NOW)).toBe(14000);
-        expect(await referencePrice(db, 'gula', newRow({ date: '2026-11-10', customer_uuid: 'c1' }), NOW)).toBe(15000);
+    it('nota hari ini memakai harga terbaru walaupun jam HP lebih lambat dari server', () => {
+        const slow = new Date('2026-12-03T09:00:00');
+        expect(referencePrice(catalog, 1, newRow({ date: '2026-12-03' }), slow)).toBe(18000);
     });
 
-    it('harga ketikan tidak berubah saat tanggal berubah; harga bawaan mengikuti', async () => {
+    it('harga ketikan tidak berubah saat tanggal berubah; harga bawaan mengikuti', () => {
         const auto = filled({ key: 'a', date: '2026-12-01', unit_price: '', reference_price: null });
-        const [filledAuto] = await refreshPrices(db, [auto], NOW);
+        const [filledAuto] = refreshPrices(catalog, [auto], NOW);
         expect(filledAuto).toMatchObject({ unit_price: '15.000', reference_price: 15000 });
 
-        const [moved] = await refreshPrices(db, [{ ...filledAuto, date: '2026-12-04' }], NOW);
+        const [moved] = refreshPrices(catalog, [{ ...filledAuto, date: '2026-12-04' }], NOW);
         expect(moved.unit_price).toBe('18.000');
 
-        const [typed] = await refreshPrices(db, [{ ...filledAuto, unit_price: '16.000', date: '2026-12-04' }], NOW);
-        expect(typed.unit_price).toBe('16.000');
+        const [typed] = refreshPrices(catalog, [{ ...filledAuto, unit_price: '16.000', date: '2026-12-04' }], NOW);
+        expect(typed).toMatchObject({ unit_price: '16.000', reference_price: 18000 });
+    });
+});
 
-        // Pengguna mengetik harga selama harga dihitung: ketikannya tidak ditimpa.
-        expect(mergePrices([{ ...filledAuto, unit_price: '9.000' }], [moved])[0].unit_price).toBe('9.000');
+describe('simpan semua', () => {
+    const good = filled({ key: 'g', nota: '1', date: '2026-12-04' });
+    const bad = newRow({ key: 'b', nota: '2', date: '2026-12-04', product_search: 'tidak dipilih' });
+
+    it('nota yang salah tidak dikirim', () => {
+        const { notas, errors } = checkNotas([good, bad, newRow()], ['kg'], NOW);
+        expect(notas.map((nota) => nota.uuid)).toEqual(['g']);
+        expect(errors).toEqual({ b: { product_search: 'Pilih barang dari daftar.' } });
     });
 
-    it('draf disimpan, dimuat, dan dibuang di perangkat', async () => {
-        const draftState = state([filled({ quantity: '3' })], 'unpaid');
-        await saveDraft(db, draftState, NOW);
-        expect(await loadDraft(db)).toEqual({ saved_at: NOW.toISOString(), state: draftState });
-
-        await discardDraft(db);
-        expect(await loadDraft(db)).toBeNull();
-    });
-
-    it('simpan semua: nota benar dikirim, nota salah tetap; offline menunggu', async () => {
-        const good = filled({ key: 'g', nota: '1', date: '2026-12-04' });
-        const bad = newRow({ key: 'b', nota: '2', date: '2026-12-04', product_search: 'tidak dipilih' });
-
-        const offline = await submitBulk(
-            db,
-            { syncNow: async () => undefined },
-            state([good, bad, newRow()]),
-            ['kg'],
-            false,
-            NOW,
-        );
-        expect(offline).toMatchObject({
-            saved: [],
-            queued: 1,
-            failedKeys: ['b'],
-            errors: { b: { product_search: 'Pilih barang dari daftar.' } },
-        });
-        const [op] = await db.outbox.toArray();
-        expect(op.payload).toMatchObject({ input_source: 'bulk', status: 'confirmed' });
-        expect(await db.transactions.count()).toBe(1);
-    });
-
-    it('simpan semua online: nomor dari server, nota yang ditolak server tetap di layar', async () => {
-        const first = filled({ key: 'a', nota: '1', date: '2026-12-04' });
-        const second = filled({ key: 'b', nota: '2', date: '2026-12-04', quantity: '2' });
-        const engine = {
-            syncNow: async () => {
-                const ops = await db.outbox.orderBy('seq').toArray();
-                await db.outbox.clear();
-                await db.transactions.update(ops[0].entity_uuid, { id: 11, number: 'TRX-20261204-001' });
-                await db.problems.add({
-                    op_id: ops[1].id,
-                    type: 'transaction.create',
-                    status: 'rejected',
-                    message: 'Jumlah salah.',
-                    errors: { 'items.0.quantity': ['Jumlah salah.'] },
-                    payload: ops[1].payload,
-                    created_at: new Date().toISOString(),
-                });
+    it('setelah server menjawab: nota tersimpan hilang, nota salah dan galatnya tetap', () => {
+        const refused = filled({ key: 's', nota: '3', date: '2026-12-04' });
+        const follower = filled({ key: 's2', nota: '3' });
+        const left = applyResult(
+            [good, bad, refused, follower, newRow()],
+            {
+                saved: [{ uuid: 'g', id: 11, number: 'TRX-20261204-001' }],
+                failed: { s: { 'items.1.product_id': 'Barang ini sudah tidak aktif.' } },
             },
-        };
+            { b: { product_search: 'Pilih barang dari daftar.' } },
+        );
 
-        const result = await submitBulk(db, engine, state([first, second]), ['kg'], true, new Date());
-
-        expect(result.saved).toEqual([{ id: 11, number: 'TRX-20261204-001' }]);
-        expect(result.failedKeys).toEqual(['b']);
-        expect(result.errors).toEqual({ b: { quantity: 'Jumlah salah.' } });
-        expect(await db.transactions.count()).toBe(1);
-        expect(await db.problems.count()).toBe(0);
+        expect(left.rows.map((row) => row.key)).toEqual(['b', 's', 's2']);
+        expect(left.errors).toEqual({
+            b: { product_search: 'Pilih barang dari daftar.' },
+            s2: { product_search: 'Barang ini sudah tidak aktif.' },
+        });
     });
 });

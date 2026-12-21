@@ -1,4 +1,4 @@
-# Paket Instruksi: Aplikasi Pencatatan Barang dan Transaksi (Tahap 1, Migrasi React, Offline-First, Tiga Tampilan, Empat Tampilan sesuai Desain, dan Ubah Harga Massal Lanjutan)
+# Paket Instruksi: Aplikasi Pencatatan Barang dan Transaksi (Tahap 1, Migrasi React, Offline-First, Tiga Tampilan, Empat Tampilan sesuai Desain, Ubah Harga Massal Lanjutan, dan Hapus Fitur Offline)
 
 File ini untuk Anda (pemilik proyek), bukan untuk model AI. Isinya cara memakai file instruksi lain di folder ini.
 
@@ -93,12 +93,19 @@ File ini untuk Anda (pemilik proyek), bukan untuk model AI. Isinya cara memakai 
 | `78-log-harga-massal.md` | Log ubah harga massal: tabel, halaman daftar, dan detail | Model AI |
 | `79-batalkan-harga-massal.md` | Batalkan perubahan harga massal dari detail log, seluruhnya atau per barang | Model AI |
 | `80-cari-barang-harga-pelanggan.md` | Kolom cari barang (bukan dropdown) di form harga pelanggan, termasuk mode offline | Model AI |
+| `00f-aturan-tanpa-offline.md` | Aturan tambahan tugas 81 sampai 86: keputusan menghapus fitur offline, dan aturan lama mana yang tidak berlaku lagi. Dibaca setelah `00b` | Model AI |
+| `81-simpan-transaksi-ke-server.md` | Rute simpan transaksi, input transaksi terlewat, dan drafnya di server. Cegah simpan ganda dan saling timpa | Model AI |
+| `82-hapus-layar-offline.md` | Hapus halaman mode offline, "Perlu ditinjau", dan service worker. Pita peringatan saat internet putus | Model AI |
+| `83-form-transaksi-langsung.md` | Form transaksi menyimpan langsung ke server | Model AI |
+| `84-input-terlewat-langsung.md` | Input transaksi terlewat dan drafnya menyimpan langsung ke server | Model AI |
+| `85-copot-sinkronisasi.md` | Copot database lokal, mesin sinkron, rute `/sync/*`, tabel dan kolom sinkron | Model AI |
+| `86-pemeriksaan-tanpa-offline.md` | README proyek, pemeriksaan akhir, dan pemeriksaan manual | Model AI |
 
 ## Cara pakai
 
 1. Salin folder ini ke dalam proyek, misalnya ke `docs/instruksi/`.
 2. Pindahkan `CLAUDE.md` ke akar proyek jika Anda memakai Claude Code. File itu ringkasan `00-aturan-umum.md` dan mengandaikan file tugas berada di `docs/instruksi/`. Untuk alat lain yang membaca file aturan otomatis, salin isinya ke file yang sesuai, misalnya `AGENTS.md`.
-3. Kerjakan tugas berurutan dari 01 sampai 80. Satu tugas satu sesi percakapan baru. Tugas 01 sampai 10 membangun tahap 1. Tugas 11 sampai 42 adalah perbaikan setelah tahap 1 selesai. Tugas 43 sampai 60 adalah migrasi ke React dan offline-first (lihat `00b-aturan-react-offline.md`). Tugas 61 sampai 65 membuat tiga tampilan untuk HP, tablet, dan laptop, dan tugas 66 sampai 67 menyesuaikan tampilan HP dengan panduan Android dan iOS serta keyboard (lihat `00c-aturan-tampilan-tiga-layar.md`). Tugas 68 sampai 71 memperbaiki tujuh bug yang ditemukan saat pemeriksaan, hampir semuanya di mode offline dan sinkronisasi. Tugas 72 sampai 75 menyelaraskan rupa aplikasi dengan desain empat tampilan (lihat `00d-aturan-empat-tampilan.md`). Tugas 76 sampai 80 menambah fitur ubah harga massal (harga jual boleh kosong, kelompok, log, batalkan) dan kolom cari barang di harga pelanggan (lihat `00e-aturan-harga-massal-lanjutan.md`).
+3. Kerjakan tugas berurutan dari 01 sampai 86. Satu tugas satu sesi percakapan baru. Tugas 01 sampai 10 membangun tahap 1. Tugas 11 sampai 42 adalah perbaikan setelah tahap 1 selesai. Tugas 43 sampai 60 adalah migrasi ke React dan offline-first (lihat `00b-aturan-react-offline.md`). Tugas 61 sampai 65 membuat tiga tampilan untuk HP, tablet, dan laptop, dan tugas 66 sampai 67 menyesuaikan tampilan HP dengan panduan Android dan iOS serta keyboard (lihat `00c-aturan-tampilan-tiga-layar.md`). Tugas 68 sampai 71 memperbaiki tujuh bug yang ditemukan saat pemeriksaan, hampir semuanya di mode offline dan sinkronisasi. Tugas 72 sampai 75 menyelaraskan rupa aplikasi dengan desain empat tampilan (lihat `00d-aturan-empat-tampilan.md`). Tugas 76 sampai 80 menambah fitur ubah harga massal (harga jual boleh kosong, kelompok, log, batalkan) dan kolom cari barang di harga pelanggan (lihat `00e-aturan-harga-massal-lanjutan.md`). Tugas 81 sampai 86 menghapus fitur offline yang dibuat di tugas 51 sampai 58 (lihat `00f-aturan-tanpa-offline.md`).
 4. Di awal setiap sesi, berikan perintah seperti ini:
 
    ```
@@ -161,6 +168,14 @@ File ini untuk Anda (pemilik proyek), bukan untuk model AI. Isinya cara memakai 
 - Tugas 73 paling berisiko di rangkaian ini, karena mengubah `app-layout.tsx` dan menyembunyikan menu bawah di form transaksi HP. Dua baris di `keyboard-dan-sentuh.spec.js` memang diminta diubah dari `toBeVisible()` menjadi `toBeHidden()`; itu bukan pelemahan tes.
 - Tugas 72 sampai 75 hanya mengubah tampilan. Jika model mengusulkan perubahan di `app/`, `routes/`, `database/`, atau halaman di `resources/js/pages/` (selain `offline.tsx`), tolak.
 - Saat merapikan format, model hanya boleh menjalankan `npx vp fmt <file>` untuk file yang diubah. `npm run check:fix` untuk seluruh proyek ikut mengubah file lain.
+- Mulai tugas 81, perintah awal sesi menjadi: "Baca docs/instruksi/00-aturan-umum.md, docs/instruksi/00b-aturan-react-offline.md, dan docs/instruksi/00f-aturan-tanpa-offline.md, lalu kerjakan docs/instruksi/NN-....md." Aturan `00c`, `00d`, dan `00e` tidak wajib dibaca untuk tugas 81 sampai 86.
+- Tugas 81 sampai 86 sudah diuji sebelum ditulis, di salinan proyek yang terpisah: kode tiap tugas diterapkan berurutan mulai dari keadaan setelah tugas 80, lalu semua pemeriksaan dijalankan. Setelah tugas 86: 393 tes PHPUnit, 82 tes Vitest, dan 100 tes e2e (termasuk `setup`) lulus, `composer types:check`, `npm run typecheck`, dan `npm run check` tanpa galat. Potongan kode di file tugas dihasilkan dari hasil uji itu, dan sudah diperiksa bahwa menerapkannya menghasilkan kode yang sama persis.
+- Jumlah tes berkurang dari 404 PHPUnit, 138 Vitest, dan 106 e2e, karena tes sinkronisasi dan mode offline ikut dihapus bersama fiturnya. Setiap tes yang dihapus disebut di file tugasnya. Jika model menghapus tes lain, tolak.
+- Jangan menukar urutan tugas 81 sampai 86. Jangan memakai aplikasi untuk data sungguhan di antara tugas 82 dan 84.
+- Tugas 83 dan 84 paling berisiko di rangkaian ini, karena mengubah form transaksi dan input transaksi terlewat. Kodenya berupa potongan "Ganti ... menjadi ..." (25 dan 23 potongan untuk komponen terbesar). Jika model mulai menulis ulang seluruh file atau menyingkat kode, hentikan dan pakai model yang lebih kuat.
+- Tugas 85 menghapus tabel dan kolom. Salin `database/database.sqlite` sebelum menjalankan migrasinya jika datanya ingin disimpan. Perubahan yang masih menunggu di HP dan belum terkirim ikut hilang.
+- Tes `tampilan-tiga-layar.spec.js` yang kadang gagal (dicatat di tugas 67) sudah diketahui sebabnya: sinkron latar yang masih berjalan saat tes menghapus sesi login menghasilkan galat 401. Di keadaan setelah tugas 83 tes ini gagal sekali karena itu. Setelah tugas 85 sinkron latar sudah tidak ada.
+- Jika model mengusulkan menyimpan isian form di `localStorage`, membuat service worker baru, atau rute JSON untuk pencarian, tolak. Keputusannya ada di `00f` bagian 2.
 - Beberapa tes PHPUnit lama (sebelum tugas 43) bergantung pada jam dan bisa gagal jika dijalankan antara pukul 00:00 dan 01:00 WIB. Itu bukan kesalahan tugas baru; jalankan ulang di jam lain. Tes baru sudah memakai waktu tetap.
 
 ## Keputusan yang sudah diambil
@@ -171,7 +186,7 @@ File ini untuk Anda (pemilik proyek), bukan untuk model AI. Isinya cara memakai 
 | Framework | Laravel 13, PHP 8.3 atau lebih baru |
 | Tampilan | Blade dan Bootstrap 5.3 lewat Vite, tanpa Sass |
 | Interaksi form | Livewire 4, gaya class-based, hanya untuk form transaksi dan input transaksi terlewat (sejak tugas 30) |
-| Koneksi | Online saja sampai tugas 50. Offline-first sejak tugas 51 sampai 58 |
+| Koneksi | Online saja sampai tugas 50. Offline-first sejak tugas 51 sampai 58. Online saja lagi sejak tugas 81 sampai 85 |
 | Penamaan kode | Bahasa Inggris. Teks di layar bahasa Indonesia |
 | Database | SQLite (bawaan Laravel). Bisa diganti MySQL lewat `.env` tanpa mengubah kode |
 | Pengguna | Satu akun pemilik, tanpa pendaftaran |
@@ -205,26 +220,29 @@ File ini untuk Anda (pemilik proyek), bukan untuk model AI. Isinya cara memakai 
 | Peringatan belum lunas | Transaksi dikonfirmasi berstatus "Belum bayar" atau "Sebagian" dari semua tanggal, terlama di atas, maksimal 10 ditampilkan dengan tautan ke daftar lengkap. Tampil di beranda dan laporan harian (tugas 36) |
 | Barang terlaris | Dua daftar di laporan harian: eceran dan grosir, menurut jenis penjualan nota (tugas 37) |
 | Tambah baris barang | Tanpa tombol. Baris kosong baru muncul sendiri saat barang diketik, di form transaksi dan input transaksi terlewat. "+ Nota baru" tetap ada (tugas 38) |
-| Draf input transaksi terlewat | Satu draf, disimpan lewat tombol "Simpan draf", dimuat otomatis saat halaman dibuka. Terhapus setelah semua nota tersimpan atau lewat "Buang draf". Bukan transaksi draf dari tugas 15 (tugas 39) |
+| Draf input transaksi terlewat | Satu draf, disimpan lewat tombol "Simpan draf", dimuat otomatis saat halaman dibuka. Terhapus setelah semua nota tersimpan atau lewat "Buang draf". Bukan transaksi draf dari tugas 15 (tugas 39). Disimpan per perangkat di tugas 56 sampai 83, di server lagi sejak tugas 84 |
 | Migrasi tampilan | Inertia + React + TypeScript + Tailwind v4 dan shadcn/ui yang ditulis lengkap, bertahap per halaman (tugas 43 sampai 50). Livewire, Bootstrap, dan Blade dicopot di tugas 59 |
-| Offline-first | PWA dan database lokal Dexie. Transaksi, input transaksi terlewat, barang, pelanggan, dan harga bisa dicatat tanpa internet, di beberapa perangkat. Halaman lain menampilkan "butuh internet" (tugas 51 sampai 58) |
-| Nomor transaksi offline | "Nomor menyusul" di perangkat, nomor final dari server saat sinkron |
-| Konflik antar perangkat | Yang pertama sinkron menang. Perubahan yang kalah atau ditolak masuk "Perlu ditinjau" (tugas 58) |
-| Harga yang diubah offline | Berlaku sejak waktu di perangkat |
-| Data di perangkat | Semua barang, harga, tag, pelanggan, harga khusus. Transaksi 90 hari terakhir ditambah semua yang belum lunas dan semua draf |
+| Offline-first (dihapus di tugas 82 sampai 85) | PWA dan database lokal Dexie. Transaksi, input transaksi terlewat, barang, pelanggan, dan harga bisa dicatat tanpa internet, di beberapa perangkat. Halaman lain menampilkan "butuh internet" (tugas 51 sampai 58) |
+| Nomor transaksi offline (dihapus di tugas 83) | "Nomor menyusul" di perangkat, nomor final dari server saat sinkron |
+| Konflik antar perangkat | Sejak tugas 83: transaksi yang disimpan lebih dulu berlaku, perangkat kedua ditolak dan diminta memuat ulang halaman. (Tugas 58 sampai 82: yang kalah masuk "Perlu ditinjau") |
+| Simpan ganda (sejak tugas 81) | Setiap form transaksi dan nota membawa `uuid`. Menekan simpan lagi setelah internet putus tidak membuat transaksi kedua |
+| Internet putus (sejak tugas 82) | Pita peringatan di bawah navbar. Isian form tetap di layar dan bisa dikirim lagi. Aplikasi tetap bisa dipasang di layar utama HP |
+| Pencarian di form transaksi (sejak tugas 83) | Barang, harga, dan pelanggan dimuat bersama halaman, lalu dicari di browser. Untuk 2.000 barang datanya sekitar 350 KB (19 KB setelah dikompresi) di form transaksi, dan sekitar 1,5 MB (87 KB setelah dikompresi) di input transaksi terlewat dengan 10 harga per barang |
+| Harga yang diubah offline (dihapus di tugas 82) | Berlaku sejak waktu di perangkat |
+| Data di perangkat (dihapus di tugas 85) | Semua barang, harga, tag, pelanggan, harga khusus. Transaksi 90 hari terakhir ditambah semua yang belum lunas dan semua draf |
 | Hosting | Server/VPS dengan HTTPS |
 | Warna (sejak tugas 72) | Biru `#1D4ED8`, abu kebiruan untuk teks dan garis. Tanpa mode gelap |
 | Rupa per platform (sejak tugas 72) | Android: tombol pil, menu aktif berlatar pil biru muda. iPhone: judul besar 34px, latar abu iOS, kartu tanpa garis, menu aktif biru, lembar "Lainnya" bergaya action sheet dengan "Batal" (tugas 72 sampai 74) |
 | Navbar dan rail (sejak tugas 73) | Terang di semua ukuran |
 | Form transaksi di HP (sejak tugas 73) | Layar penuh tanpa menu bawah, tombol Kembali di navbar, panel simpan menempel di tepi bawah layar |
 | Batas angka | Jumlah paling banyak 999.999 per baris, harga paling banyak Rp999.999.999. Lebih dari itu ditolak di form dan di server (tugas 68) |
-| Galat server saat sinkron | Operasi yang galat masuk "Perlu ditinjau", operasi lain tetap jalan. Tidak dicoba ulang otomatis, kecuali database sedang terkunci (tugas 68) |
+| Galat server saat sinkron (dihapus di tugas 85) | Operasi yang galat masuk "Perlu ditinjau", operasi lain tetap jalan. Tidak dicoba ulang otomatis, kecuali database sedang terkunci (tugas 68) |
 | Panduan Android dan iOS | Tombol Catat melayang di kanan bawah (Android) atau `+` di navbar (iOS). Menu bawah Beranda, Transaksi, Barang, Pelanggan, Lainnya. Tombol "Kembali" di navbar. Saat keyboard terbuka, menu bawah disembunyikan dan panel simpan diringkas. Kolom dan tombol 44px di HP. Mode gelap belum (tugas 66 dan 67) |
 | Tiga tampilan | HP di bawah 768px: menu bawah dengan tombol "Catat". Tablet 768px sampai 1279px: rail ikon di kiri, form transaksi dua kolom untuk kasir. Laptop 1280px ke atas: sidebar dengan submenu, daftar berbentuk tabel, untuk merapikan data. Tema, teks, dan data tidak berubah (tugas 61 sampai 65) |
 
 ## Yang sengaja belum dibuat
 
-Input dari foto nota dan chat WhatsApp, saluran pemesanan selain Toko, harga terpisah eceran/grosir, antrean review, gabung barang, analisis margin, stok, mode kasir, dan ekspor CSV. Mode offline dibuat di tugas 51 sampai 58, tetapi ubah status bayar, batal, arsip, laporan, ubah harga massal, aksi massal barang, dan hapus pelanggan tetap butuh internet. Skema database sudah menyiapkan kolom untuk sebagian fitur itu, tetapi layarnya belum ada.
+Input dari foto nota dan chat WhatsApp, saluran pemesanan selain Toko, harga terpisah eceran/grosir, antrean review, gabung barang, analisis margin, stok, mode kasir, dan ekspor CSV. Mode offline pernah dibuat di tugas 51 sampai 58 dan dihapus di tugas 82 sampai 85. Skema database sudah menyiapkan kolom untuk sebagian fitur itu, tetapi layarnya belum ada.
 
 ## Perbedaan dari dokumentasi desain
 

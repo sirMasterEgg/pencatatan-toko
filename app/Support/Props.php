@@ -274,6 +274,51 @@ class Props
     }
 
     /**
+     * Transaksi untuk form ubah (tugas 83). Butuh relasi items.product.currentPrice dan customer.
+     * list_price dan customer_price adalah harga saat ini, bukan salinan di nota.
+     *
+     * @param  array<int, int>  $customerPrices  harga pelanggan saat ini: [product_id => sell_price]
+     * @return array<string, mixed>
+     */
+    public static function transactionForm(Transaction $transaction, array $customerPrices): array
+    {
+        $customer = $transaction->getRelation('customer');
+        $items = [];
+
+        foreach ($transaction->getRelation('items') as $item) {
+            $items[] = [
+                'product_id' => $item->product_id,
+                'product_name' => $item->product->name,
+                'unit' => $item->product->unit,
+                'quantity' => (float) $item->quantity,
+                'unit_price' => $item->unit_price,
+                'discount' => $item->discount,
+                'list_price' => $item->product->currentPrice?->sell_price,
+                'customer_price' => $customerPrices[$item->product_id] ?? null,
+            ];
+        }
+
+        return [
+            'id' => $transaction->id,
+            'uuid' => $transaction->getAttribute('uuid'),
+            'version' => $transaction->getAttribute('version'),
+            'number' => $transaction->number,
+            'status' => $transaction->getAttribute('status')->value,
+            'transacted_at' => $transaction->getAttribute('transacted_at')->format('Y-m-d\TH:i'),
+            'sale_type' => $transaction->getAttribute('sale_type')->value,
+            'payment_status' => $transaction->getAttribute('payment_status')->value,
+            'paid_amount' => $transaction->paid_amount,
+            'note' => $transaction->note,
+            'customer' => $customer ? [
+                'id' => $customer->id,
+                'display_name' => $customer->displayName(),
+                'phone' => $customer->phone,
+            ] : null,
+            'items' => $items,
+        ];
+    }
+
+    /**
      * Pilihan status bayar (Lunas, Sebagian, Belum bayar) untuk <select> (tugas 49).
      */
     public static function paymentStatuses(): array

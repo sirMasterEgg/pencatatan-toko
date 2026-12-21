@@ -1,4 +1,4 @@
-// Membuat ikon PWA (tugas 52) tanpa paket tambahan: kotak gelap berisi gambar nota putih.
+// Membuat ikon aplikasi untuk layar utama HP (tugas 52) tanpa paket tambahan: kotak gelap berisi gambar nota putih.
 // Jalankan sekali: node scripts/make-icons.mjs. Hasilnya di public/icons/ dan ikut di-commit.
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { deflateSync } from 'node:zlib';

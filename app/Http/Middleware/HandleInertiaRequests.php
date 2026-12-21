@@ -22,7 +22,7 @@ class HandleInertiaRequests extends Middleware
         return [
             ...parent::share($request),
             'appName' => config('shop.name'),
-            // Daftar satuan untuk form React (tugas 55). Saat offline, form memakai salinan dari /sync/pull.
+            // Daftar satuan untuk form React (tugas 55).
             'shop' => [
                 'units' => config('shop.units'),
                 'decimal_units' => config('shop.decimal_units'),
