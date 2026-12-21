@@ -89,6 +89,13 @@ export type Product = {
     tags: string[];
     sell_price: number | null;
     cost_price: number | null;
+    /** Ongkos bongkar + kendaraan ditambahkan ke harga modal barang ini. */
+    include_handling_cost: boolean;
+    unloading_cost: number;
+    vehicle_cost: number;
+    /** Ongkos yang ditambahkan: bongkar + kendaraan jika dinyalakan, 0 jika tidak. */
+    handling_cost: number;
+    cost_with_handling: number | null;
 };
 
 /** Pelanggan dari App\Support\Props::customer() (tugas 48). */

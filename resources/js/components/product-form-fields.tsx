@@ -1,7 +1,9 @@
 import { ChipInput } from '@/components/chip-input';
 import { Field } from '@/components/field';
 import { RupiahInput } from '@/components/rupiah-input';
+import { FieldContent, FieldDescription, FieldLabel, Field as FieldRoot } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
+import { Switch } from '@/components/ui/switch';
 import { Combobox } from '@/components/combobox';
 
 export type ProductFormData = {
@@ -12,6 +14,7 @@ export type ProductFormData = {
     sell_price: string;
     cost_price: string;
     status: string;
+    include_handling_cost: boolean;
 };
 
 // Isian form tambah dan ubah barang (padanan products/_form.blade.php, React sejak tugas 46).
@@ -26,6 +29,7 @@ export function ProductFormFields({
     setTagDraft,
     mode,
     showStatus = false,
+    showHandlingCost = false,
 }: {
     data: ProductFormData;
     setData: <K extends keyof ProductFormData>(key: K, value: ProductFormData[K]) => void;
@@ -36,6 +40,7 @@ export function ProductFormFields({
     setTagDraft: (draft: string) => void;
     mode: 'create' | 'edit';
     showStatus?: boolean;
+    showHandlingCost?: boolean;
 }) {
     const tagError = errors.tags ?? Object.entries(errors).find(([key]) => key.startsWith('tags.'))?.[1];
 
@@ -108,6 +113,22 @@ export function ProductFormFields({
                         />
                     </Field>
                 </>
+            )}
+            {showHandlingCost && (
+                <FieldRoot orientation="horizontal">
+                    <Switch
+                        id="include_handling_cost"
+                        checked={data.include_handling_cost}
+                        onCheckedChange={(checked) => setData('include_handling_cost', checked)}
+                    />
+                    <FieldContent>
+                        <FieldLabel htmlFor="include_handling_cost">Tambahkan ongkos bongkar + kendaraan</FieldLabel>
+                        <FieldDescription>
+                            Harga modal ditambah ongkos dari halaman Ongkos bongkar &amp; kendaraan, jadi harga modal
+                            tidak perlu ditambah ongkir lagi.
+                        </FieldDescription>
+                    </FieldContent>
+                </FieldRoot>
             )}
             {showStatus && (
                 <Field id="status" label="Status" error={errors.status}>

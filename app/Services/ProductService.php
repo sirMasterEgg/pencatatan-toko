@@ -86,6 +86,11 @@ class ProductService
                 'code' => $data['code'] ?? null,
             ]);
 
+            // Hanya form ubah barang yang mengirim pilihan ongkos; halaman lain tidak mengubahnya.
+            if (array_key_exists('include_handling_cost', $data)) {
+                $product->include_handling_cost = (bool) $data['include_handling_cost'];
+            }
+
             if ($product->status !== ProductStatus::NeedsReview && ! empty($data['status'])) {
                 $product->status = ProductStatus::from($data['status']);
             }
@@ -115,14 +120,16 @@ class ProductService
         array $tags = [],
         ?string $code = null,
         ?CarbonInterface $effectiveFrom = null,
+        bool $includeHandlingCost = false,
     ): Product {
-        return DB::transaction(function () use ($name, $unit, $sellPrice, $costPrice, $status, $sourceTransactionId, $tags, $code, $effectiveFrom) {
+        return DB::transaction(function () use ($name, $unit, $sellPrice, $costPrice, $status, $sourceTransactionId, $tags, $code, $effectiveFrom, $includeHandlingCost) {
             $product = Product::create([
                 'name' => self::normalizeName($name),
                 'unit' => $unit,
                 'code' => $code,
                 'status' => $status,
                 'created_from_transaction_id' => $sourceTransactionId,
+                'include_handling_cost' => $includeHandlingCost,
             ]);
 
             $this->addPrice($product, $sellPrice, $costPrice, null, $sourceTransactionId, $effectiveFrom);

@@ -12,7 +12,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
-#[Fillable(['name', 'unit', 'code', 'status', 'merged_into_id', 'created_from_transaction_id'])]
+#[Fillable(['name', 'unit', 'code', 'status', 'merged_into_id', 'created_from_transaction_id', 'include_handling_cost'])]
 class Product extends Model
 {
     /** @use HasFactory<ProductFactory> */
@@ -27,6 +27,7 @@ class Product extends Model
     {
         return [
             'status' => ProductStatus::class,
+            'include_handling_cost' => 'boolean',
         ];
     }
 

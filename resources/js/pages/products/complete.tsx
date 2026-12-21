@@ -93,6 +93,7 @@ function CompletionCard({
         sell_price: '',
         cost_price: item.form.cost_price,
         status: '',
+        include_handling_cost: false,
     });
     const [tagDraft, setTagDraft] = useState('');
     const [skipping, setSkipping] = useState(false);

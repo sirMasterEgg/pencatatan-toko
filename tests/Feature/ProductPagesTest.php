@@ -47,6 +47,11 @@ class ProductPagesTest extends TestCase
                 'tags' => ['SEMBAKO'],
                 'sell_price' => 16000,
                 'cost_price' => 12500,
+                'include_handling_cost' => false,
+                'unloading_cost' => 0,
+                'vehicle_cost' => 0,
+                'handling_cost' => 0,
+                'cost_with_handling' => 12500,
             ])
             ->has('prices', 2)
             ->where('prices.0.sell_price', 16000)
