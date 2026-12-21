@@ -36,7 +36,7 @@ class ProductIndexPageTest extends TestCase
     public function test_row_shape(): void
     {
         $gula = $this->product('GULA', 18000, ProductStatus::NeedsReview);
-        app(ProductService::class)->syncTags($gula, ['Sembako']);
+        app(ProductService::class)->syncTags($gula, ['SEMBAKO']);
 
         $this->get('/products')->assertOk()->assertInertia(fn (Assert $page) => $page
             ->component('products/index')
@@ -47,7 +47,7 @@ class ProductIndexPageTest extends TestCase
                 'status' => 'needs_review',
                 'status_label' => 'Perlu dirapikan',
                 'sell_price' => 18000,
-                'tags' => ['Sembako'],
+                'tags' => ['SEMBAKO'],
                 'sold_quantity' => null,
             ]));
     }
@@ -61,19 +61,19 @@ class ProductIndexPageTest extends TestCase
 
     public function test_filters_and_options_are_sent(): void
     {
-        $this->get('/products?q=gul&unit=kg&min_price=1000&sort=price_desc&tags[]=Sembako')
+        $this->get('/products?q=gul&unit=kg&min_price=1000&sort=price_desc&tags[]=SEMBAKO')
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
                 ->where('filters', [
                     'q' => 'gul',
                     'status' => '',
                     'unit' => 'kg',
-                    'tags' => ['Sembako'],
+                    'tags' => ['SEMBAKO'],
                     'min_price' => '1.000',
                     'max_price' => '',
                     'sort' => 'price_desc',
                 ])
-                ->where('filterQuery', 'q=gul&unit=kg&min_price=1000&sort=price_desc&tags%5B0%5D=Sembako')
+                ->where('filterQuery', 'q=gul&unit=kg&min_price=1000&sort=price_desc&tags%5B0%5D=SEMBAKO')
                 ->where('units', config('shop.units'))
                 ->where('statuses.0', ['value' => 'active', 'label' => 'Aktif'])
                 ->has('statuses', 3)
@@ -117,12 +117,12 @@ class ProductIndexPageTest extends TestCase
             'action' => 'add_tags',
             'scope' => 'selected',
             'product_ids' => [$gula->id],
-            'tags' => ['Promo'],
+            'tags' => ['PROMO'],
             'filter_query' => 'q=gula&page=3',
         ])->assertRedirect('/products?q=gula');
 
         $this->get('/products?q=gula')->assertInertia(fn (Assert $page) => $page
-            ->where('products.data.0.tags', ['Promo']));
+            ->where('products.data.0.tags', ['PROMO']));
     }
 
     public function test_old_blade_view_is_removed(): void

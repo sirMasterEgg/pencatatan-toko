@@ -52,6 +52,45 @@ class ProductCompletionService
     }
 
     /**
+     * Barang tertentu untuk dibuka dari daftar draf. Null jika tidak ada atau sudah digabung.
+     */
+    public function find(int $id): ?Product
+    {
+        return Product::query()
+            ->whereKey($id)
+            ->where('status', '!=', ProductStatus::Merged)
+            ->with('currentPrice', 'tags', 'completion')
+            ->first();
+    }
+
+    /**
+     * Barang yang punya draf dan datanya masih belum lengkap, draf terbaru di atas.
+     *
+     * @return list<array{id: int, name: string, unit: string, draft_name: string, tags: list<string>, cost_price: string, saved_at: string}>
+     */
+    public function drafts(): array
+    {
+        return ProductCompletion::query()
+            ->whereNotNull('draft')
+            ->whereIn('product_id', $this->incomplete()->select('products.id'))
+            ->with('product')
+            ->orderByDesc('updated_at')
+            ->orderByDesc('id')
+            ->get()
+            ->map(fn (ProductCompletion $completion) => [
+                'id' => (int) $completion->product_id,
+                'name' => (string) $completion->product?->name,
+                'unit' => (string) $completion->product?->unit,
+                'draft_name' => (string) ($completion->draft['name'] ?? ''),
+                'tags' => array_values($completion->draft['tags'] ?? []),
+                'cost_price' => (string) ($completion->draft['cost_price'] ?? ''),
+                'saved_at' => $completion->updated_at?->format('d/m/Y H:i') ?? '',
+            ])
+            ->values()
+            ->all();
+    }
+
+    /**
      * Jumlah barang yang belum lengkap, berapa yang punya draf, dan berapa yang pernah dilewati.
      *
      * @return array{remaining: int, drafts: int, skipped: int}

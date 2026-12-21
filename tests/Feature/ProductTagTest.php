@@ -36,19 +36,19 @@ class ProductTagTest extends TestCase
         return Product::where('name', 'GULA PASIR')->firstOrFail();
     }
 
-    public function test_normalize_tags_trims_and_removes_duplicates(): void
+    public function test_normalize_tags_trims_uppercases_and_removes_duplicates(): void
     {
         $this->assertSame(
-            ['Sembako', 'Minuman Dingin'],
+            ['SEMBAKO', 'MINUMAN DINGIN'],
             ProductService::normalizeTags([' Sembako ', '', 'sembako', 'Minuman   Dingin', null]),
         );
     }
 
     public function test_store_with_several_tags(): void
     {
-        $product = $this->storeProduct(['tags' => ['Sembako', ' Kebutuhan Dapur ', 'sembako']]);
+        $product = $this->storeProduct(['tags' => ['SEMBAKO', ' KEBUTUHAN DAPUR ', 'sembako']]);
 
-        $this->assertSame(['Kebutuhan Dapur', 'Sembako'], $product->tags->pluck('name')->all());
+        $this->assertSame(['KEBUTUHAN DAPUR', 'SEMBAKO'], $product->tags->pluck('name')->all());
         $this->assertSame(2, Tag::count());
     }
 
@@ -71,15 +71,15 @@ class ProductTagTest extends TestCase
 
     public function test_update_replaces_tags(): void
     {
-        $product = $this->storeProduct(['tags' => ['Sembako', 'Dapur']]);
+        $product = $this->storeProduct(['tags' => ['SEMBAKO', 'DAPUR']]);
 
         $this->put('/products/'.$product->id, [
             'name' => 'Gula Pasir',
             'unit' => 'kg',
-            'tags' => ['Dapur', 'Promo'],
+            'tags' => ['DAPUR', 'PROMO'],
         ])->assertSessionHasNoErrors();
 
-        $this->assertSame(['Dapur', 'Promo'], $product->fresh()->tags->pluck('name')->all());
+        $this->assertSame(['DAPUR', 'PROMO'], $product->fresh()->tags->pluck('name')->all());
 
         $this->put('/products/'.$product->id, ['name' => 'Gula Pasir', 'unit' => 'kg'])->assertSessionHasNoErrors();
 
@@ -105,25 +105,25 @@ class ProductTagTest extends TestCase
 
     public function test_form_shows_chips_and_suggestions(): void
     {
-        $product = $this->storeProduct(['tags' => ['Sembako']]);
-        $this->storeProduct(['name' => 'Teh', 'unit' => 'pak', 'tags' => ['Minuman']]);
+        $product = $this->storeProduct(['tags' => ['SEMBAKO']]);
+        $this->storeProduct(['name' => 'Teh', 'unit' => 'pak', 'tags' => ['MINUMAN']]);
 
         // Form barang React (sejak tugas 46): saran tag dan chip terisi dikirim sebagai props.
         $this->get('/products/create')
             ->assertOk()
-            ->assertInertia(fn (Assert $page) => $page->component('products/create')->where('tagOptions', ['Minuman', 'Sembako']));
+            ->assertInertia(fn (Assert $page) => $page->component('products/create')->where('tagOptions', ['MINUMAN', 'SEMBAKO']));
 
         $this->get('/products/'.$product->id.'/edit')
             ->assertOk()
-            ->assertInertia(fn (Assert $page) => $page->component('products/edit')->where('product.tags', ['Sembako']));
+            ->assertInertia(fn (Assert $page) => $page->component('products/edit')->where('product.tags', ['SEMBAKO']));
     }
 
     public function test_detail_and_list_show_tag_chips(): void
     {
-        $product = $this->storeProduct(['tags' => ['Sembako', 'Dapur']]);
+        $product = $this->storeProduct(['tags' => ['SEMBAKO', 'DAPUR']]);
 
-        $this->get('/products/'.$product->id)->assertOk()->assertInertia(fn (Assert $page) => $page->where('product.tags', ['Dapur', 'Sembako']));
-        $this->get('/products')->assertOk()->assertInertia(fn (Assert $page) => $page->where('products.data.0.tags', ['Dapur', 'Sembako']));
+        $this->get('/products/'.$product->id)->assertOk()->assertInertia(fn (Assert $page) => $page->where('product.tags', ['DAPUR', 'SEMBAKO']));
+        $this->get('/products')->assertOk()->assertInertia(fn (Assert $page) => $page->where('products.data.0.tags', ['DAPUR', 'SEMBAKO']));
     }
 
     public function test_old_category_column_ends_up_as_tags(): void
@@ -180,16 +180,35 @@ class ProductTagTest extends TestCase
         $this->assertSame(['Minuman', 'Sembako'], $teh->tags()->pluck('name')->all());
 
         // Tag baru tetap bisa dibuat setelah id disalin.
+        // Tag baru selalu huruf kapital; tag lama yang cocok tetap dengan ejaan lamanya.
         app(ProductService::class)->syncTags($gula, ['Sembako', 'Promo']);
-        $this->assertSame(['Promo', 'Sembako'], $gula->fresh()->tags->pluck('name')->all());
+        $this->assertSame(['PROMO', 'Sembako'], $gula->fresh()->tags->pluck('name')->all());
     }
 
     public function test_old_category_url_parameter_is_ignored(): void
     {
-        $product = $this->storeProduct(['tags' => ['Sembako']]);
-        $this->storeProduct(['name' => 'Sabun', 'unit' => 'pcs', 'tags' => ['Kebersihan']]);
+        $product = $this->storeProduct(['tags' => ['SEMBAKO']]);
+        $this->storeProduct(['name' => 'Sabun', 'unit' => 'pcs', 'tags' => ['KEBERSIHAN']]);
 
-        $this->get('/products?tags[]=Sembako')->assertOk()->assertSee($product->name)->assertDontSee('SABUN');
-        $this->get('/products?categories[]=Sembako')->assertOk()->assertSee('SABUN');
+        $this->get('/products?tags[]=SEMBAKO')->assertOk()->assertSee($product->name)->assertDontSee('SABUN');
+        $this->get('/products?categories[]=SEMBAKO')->assertOk()->assertSee('SABUN');
+    }
+
+    public function test_migration_uppercases_tags_and_merges_same_names(): void
+    {
+        $gula = app(ProductService::class)->create('Gula', 'kg', 1000);
+        $teh = app(ProductService::class)->create('Teh', 'pak', 1000);
+        $lower = Tag::create(['name' => 'sembako']);
+        $mixed = Tag::create(['name' => 'Sembako']);
+        $other = Tag::create(['name' => 'Bumbu Dapur']);
+        $gula->tags()->attach([$lower->id, $mixed->id]);
+        $teh->tags()->attach([$mixed->id, $other->id]);
+
+        $migration = require database_path('migrations/2026_12_23_000002_uppercase_tag_names.php');
+        $migration->up();
+
+        $this->assertSame([$lower->id => 'SEMBAKO', $other->id => 'BUMBU DAPUR'], Tag::orderBy('id')->pluck('name', 'id')->all());
+        $this->assertSame(['SEMBAKO'], $gula->fresh()->tags->pluck('name')->all());
+        $this->assertSame(['BUMBU DAPUR', 'SEMBAKO'], $teh->fresh()->tags->pluck('name')->all());
     }
 }

@@ -20,7 +20,7 @@ async function openTag(page, tag) {
 
 test('aksi massal: centang barang lalu tambah tag dan ubah status', async ({ page }) => {
     const suffix = Date.now();
-    const group = `Massal ${suffix}`;
+    const group = `MASSAL ${suffix}`;
     const names = [`Massal A ${suffix}`, `Massal B ${suffix}`, `Massal C ${suffix}`].map((n) => n.toUpperCase());
 
     for (const name of names) {
@@ -39,7 +39,7 @@ test('aksi massal: centang barang lalu tambah tag dan ubah status', async ({ pag
     await page.getByRole('checkbox', { name: `Pilih ${names[1]}` }).check();
     await expect(page.getByText('2 barang dipilih')).toBeVisible();
     await chooseOption(page.getByLabel('Aksi', { exact: true }), 'add_tags');
-    await page.getByRole('combobox', { name: 'Tag' }).fill(`Promo ${suffix}`);
+    await page.getByRole('combobox', { name: 'Tag' }).fill(`PROMO ${suffix}`);
 
     // Rapi di layar HP.
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
@@ -48,8 +48,8 @@ test('aksi massal: centang barang lalu tambah tag dan ubah status', async ({ pag
     await submit.click();
     await answerConfirm(page, { message: 'Tambah tag untuk 2 barang?' });
     await expect(page.getByText('2 barang diubah.')).toBeVisible();
-    await expect(page).toHaveURL(new RegExp(`tags%5B0%5D=Massal`));
-    await expect(page.locator('[data-product-row]').getByText(`Promo ${suffix}`, { exact: true })).toHaveCount(2);
+    await expect(page).toHaveURL(new RegExp(`tags%5B0%5D=MASSAL`));
+    await expect(page.locator('[data-product-row]').getByText(`PROMO ${suffix}`, { exact: true })).toHaveCount(2);
 
     // Batal di dialog konfirmasi: tidak ada yang berubah.
     await page.getByRole('checkbox', { name: `Pilih ${names[2]}` }).check();
@@ -71,7 +71,7 @@ test('aksi massal: centang barang lalu tambah tag dan ubah status', async ({ pag
 
 test('aksi massal: ubah satuan, klik nama barang tetap membuka detail', async ({ page }) => {
     const suffix = Date.now();
-    const group = `Satuan ${suffix}`;
+    const group = `SATUAN ${suffix}`;
     const name = `Satuan A ${suffix}`.toUpperCase();
 
     await createProduct(page, name, group);
