@@ -8,6 +8,7 @@ import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { quantity, rupiah } from '@/lib/format';
 import type { DailyReport, Outstanding, SharedProps, TopProduct } from '@/types';
 
@@ -27,28 +28,30 @@ function TopProductsCard({ title, rows }: { title: string; rows: TopProduct[] })
                 {rows.length === 0 ? (
                     <p className="text-muted-foreground">Belum ada penjualan.</p>
                 ) : (
-                    <div className="overflow-x-auto">
-                        <table className="w-full text-sm">
-                            <thead>
-                                <tr className="border-b text-left">
-                                    <th className="py-1">Barang</th>
-                                    <th className="py-1">Jumlah</th>
-                                    <th className="py-1 text-right">Omzet</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {rows.map((row) => (
-                                    <tr key={row.product_id} className="border-b last:border-0">
-                                        <td className="py-1">{row.name}</td>
-                                        <td className="py-1">
-                                            {quantity(row.quantity)} {row.unit}
-                                        </td>
-                                        <td className="py-1 text-right">{rupiah(row.revenue)}</td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
-                    </div>
+                    <Table data-stack>
+                        <TableHeader>
+                            <TableRow>
+                                <TableHead className="px-0">Barang</TableHead>
+                                <TableHead>Jumlah</TableHead>
+                                <TableHead className="px-0 text-right">Omzet</TableHead>
+                            </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                            {rows.map((row) => (
+                                <TableRow key={row.product_id} className="max-md:px-0">
+                                    <TableCell className="px-0 font-medium whitespace-normal max-md:text-left">
+                                        {row.name}
+                                    </TableCell>
+                                    <TableCell data-label="Jumlah">
+                                        {quantity(row.quantity)} {row.unit}
+                                    </TableCell>
+                                    <TableCell data-label="Omzet" className="px-0 text-right">
+                                        {rupiah(row.revenue)}
+                                    </TableCell>
+                                </TableRow>
+                            ))}
+                        </TableBody>
+                    </Table>
                 )}
             </CardContent>
         </Card>
@@ -115,7 +118,7 @@ export default function DailyReportPage({ report, outstanding, previousDate, nex
                     )}
 
                     {/* Barang terlaris dipisah per jenis penjualan (tugas 37). Bertumpuk, juga di kolom kanan tablet dan laptop. */}
-                    <div className="mb-3 grid gap-3">
+                    <div className="mb-3 grid grid-cols-1 gap-3">
                         <TopProductsCard title="Barang terlaris eceran" rows={report.top_products_retail} />
                         <TopProductsCard title="Barang terlaris grosir" rows={report.top_products_wholesale} />
                     </div>

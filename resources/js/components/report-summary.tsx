@@ -7,7 +7,7 @@ function Stat({ label, value, note }: { label: string; value: string; note?: str
         <Card className="py-3">
             <CardContent className="px-3">
                 <div className="text-sm text-muted-foreground">{label}</div>
-                <div className="text-lg font-semibold md:text-xl xl:text-2xl">{value}</div>
+                <div className="text-lg font-semibold wrap-anywhere md:text-xl xl:text-2xl">{value}</div>
                 {note && <div className="text-sm text-muted-foreground">{note}</div>}
             </CardContent>
         </Card>

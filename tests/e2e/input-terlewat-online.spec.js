@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { answerConfirm } from './helpers.js';
 
 // Tugas 84: input transaksi terlewat dan drafnya disimpan langsung ke server.
 
@@ -13,7 +14,7 @@ async function createProduct(page, name, price) {
 
 async function pickProduct(page, row, name) {
     await page.getByLabel(`Barang baris ${row}`).fill(name);
-    await page.getByRole('button', { name: new RegExp(name, 'i') }).click();
+    await page.getByRole('option', { name: new RegExp(name, 'i') }).click();
     await expect(page.getByLabel(`Barang baris ${row}`)).toHaveCount(0);
 }
 
@@ -83,8 +84,8 @@ test('nota yang ditolak server tetap di layar, draf berisi sisanya', async ({ pa
     await expect(page.getByLabel('Barang baris 1')).toHaveValue(gone.toUpperCase());
     await expect(page.getByText('1 nota, 1 baris')).toBeVisible();
 
-    page.once('dialog', (dialog) => dialog.accept());
     await page.getByRole('button', { name: 'Buang draf' }).click();
+    await answerConfirm(page);
     await expect(page.getByLabel('Barang baris 1')).toHaveValue('');
 });
 

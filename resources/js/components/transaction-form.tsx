@@ -6,6 +6,7 @@ import { Alert } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
+import { Command, CommandGroup, CommandItem, CommandList } from '@/components/ui/command';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { NativeSelect } from '@/components/ui/native-select';
@@ -79,6 +80,8 @@ export function ClearDefaultInput({
     );
 }
 
+// Hasil cari barang (tugas 23), dikelompokkan per satuan. Command shadcn sejak tugas 91: tiap barang role="option".
+// value="" dan onValueChange kosong: tidak ada barang yang tampak terpilih sebelum diketuk.
 export function ProductResults({
     results,
     onPick,
@@ -86,38 +89,37 @@ export function ProductResults({
     results: ProductOption[];
     onPick: (product: ProductOption) => void;
 }) {
-    let unit: string | null = null;
+    const groups: { unit: string; products: ProductOption[] }[] = [];
+    for (const product of results) {
+        const last = groups[groups.length - 1];
+        if (last && last.unit === product.unit) {
+            last.products.push(product);
+        } else {
+            groups.push({ unit: product.unit, products: [product] });
+        }
+    }
 
     return (
-        <div className="mt-2 divide-y rounded-md border" data-product-results>
-            {results.flatMap((product) => {
-                const header =
-                    product.unit !== unit ? (
-                        <div
-                            key={`unit-${product.unit}`}
-                            className="bg-muted px-3 py-1 text-sm font-semibold"
-                            data-result-line
-                        >
-                            {product.unit}
-                        </div>
-                    ) : null;
-                unit = product.unit;
-
-                return [
-                    header,
-                    <button
-                        key={product.id}
-                        type="button"
-                        className="flex w-full justify-between px-3 py-2 text-left hover:bg-accent"
-                        onClick={() => onPick(product)}
-                        data-result-line
-                    >
-                        <span>{product.name}</span>
-                        <small className="text-muted-foreground">{rupiah(product.price)}</small>
-                    </button>,
-                ];
-            })}
-        </div>
+        <Command shouldFilter={false} value="" onValueChange={() => {}} className="mt-2 border" data-product-results>
+            <CommandList label="Hasil cari barang">
+                {groups.map((group) => (
+                    <CommandGroup key={group.unit} heading={<span data-result-line>{group.unit}</span>}>
+                        {group.products.map((product) => (
+                            <CommandItem
+                                key={product.id}
+                                value={String(product.id)}
+                                onSelect={() => onPick(product)}
+                                className="justify-between"
+                                data-result-line
+                            >
+                                <span className="min-w-0 wrap-anywhere">{product.name}</span>
+                                <small className="shrink-0 text-muted-foreground">{rupiah(product.price)}</small>
+                            </CommandItem>
+                        ))}
+                    </CommandGroup>
+                ))}
+            </CommandList>
+        </Command>
     );
 }
 
@@ -400,7 +402,7 @@ export function TransactionForm({ catalog, initial }: { catalog: FormCatalog; in
                                 Pakai waktu sekarang
                             </Button>
                         )}
-                        <div className="grid grid-cols-2 gap-2">
+                        <div className="grid grid-cols-2 items-start gap-2">
                             <Field id="saleType" label="Jenis penjualan" error={errors.sale_type}>
                                 <NativeSelect
                                     id="saleType"
@@ -463,41 +465,27 @@ export function TransactionForm({ catalog, initial }: { catalog: FormCatalog; in
                     </CardContent>
                 </Card>
 
-                {/* Selama keyboard HP terbuka (tugas 67) panel diringkas menjadi satu baris: total dan "Simpan transaksi". */}
-                <div className="sticky bottom-[var(--bottom-nav-h,0px)] z-10 order-5 -mx-3 border-t bg-background p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] md:static md:order-none md:mx-0 md:rounded-xl md:border md:shadow-sm max-md:keyboard:flex max-md:keyboard:items-center max-md:keyboard:gap-3 max-md:keyboard:py-2">
-                    <div className="mb-2 flex items-center justify-between max-md:keyboard:mb-0 max-md:keyboard:flex-1 max-md:keyboard:gap-2">
-                        <span>Total</span>
-                        <strong data-form-total className="md:text-2xl">
+                {/* Tugas 92: di HP panel yang menempel di bawah berisi total dan "Simpan transaksi" dalam satu baris,
+                    lalu "Simpan & transaksi baru" selebar panel di bawahnya. "Simpan draf" ada di atas panel (order-5).
+                    Selama keyboard terbuka (tugas 67) "Simpan & transaksi baru" dan "Simpan draf" disembunyikan, jadi panel
+                    tinggal satu baris. Tablet dan laptop: semuanya di kolom kanan. */}
+                <div className="sticky bottom-[var(--bottom-nav-h,0px)] z-10 order-6 -mx-3 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 border-t bg-background p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] md:static md:order-none md:mx-0 md:block md:rounded-xl md:border max-md:keyboard:py-2">
+                    <div className="min-w-0 md:mb-2 md:flex md:items-center md:justify-between md:gap-2">
+                        <span className="block text-xs text-muted-foreground md:text-base md:text-foreground">
+                            Total
+                        </span>
+                        <strong data-form-total className="block wrap-anywhere md:text-2xl">
                             {rupiah(total(state))}
                         </strong>
                     </div>
-                    <div className="flex gap-2">
-                        {editingConfirmed ? (
-                            <Button type="submit" className="flex-1" disabled={saving}>
-                                Simpan perubahan
-                            </Button>
-                        ) : (
-                            <>
-                                <Button
-                                    type="button"
-                                    variant="outline"
-                                    className="flex-1 max-md:keyboard:hidden"
-                                    disabled={saving}
-                                    onClick={() => save('draft')}
-                                >
-                                    Simpan draf
-                                </Button>
-                                <Button type="submit" className="flex-1" disabled={saving}>
-                                    Simpan transaksi
-                                </Button>
-                            </>
-                        )}
-                    </div>
+                    <Button type="submit" className="md:w-full" disabled={saving}>
+                        {editingConfirmed ? 'Simpan perubahan' : 'Simpan transaksi'}
+                    </Button>
                     {!editingConfirmed && (
                         <Button
                             type="button"
                             variant="outline"
-                            className="mt-2 w-full max-md:keyboard:hidden"
+                            className="col-span-2 md:mt-2 md:w-full max-md:keyboard:hidden"
                             disabled={saving}
                             onClick={() => save('confirmed', true)}
                         >
@@ -505,6 +493,17 @@ export function TransactionForm({ catalog, initial }: { catalog: FormCatalog; in
                         </Button>
                     )}
                 </div>
+                {!editingConfirmed && (
+                    <Button
+                        type="button"
+                        variant="outline"
+                        className="order-5 mb-3 w-full md:order-none md:mt-2 md:mb-0 max-md:keyboard:hidden"
+                        disabled={saving}
+                        onClick={() => save('draft')}
+                    >
+                        Simpan draf
+                    </Button>
+                )}
             </div>
 
             <div className="order-3 md:order-none md:col-start-1 md:row-start-2">
@@ -520,21 +519,28 @@ export function TransactionForm({ catalog, initial }: { catalog: FormCatalog; in
                                     onChange={(e) => setCustomerSearch(e.target.value)}
                                 />
                                 {customerResults.length > 0 && (
-                                    <div className="divide-y rounded-md border">
-                                        {customerResults.map((customer) => (
-                                            <button
-                                                key={customer.id}
-                                                type="button"
-                                                className="block w-full px-3 py-2 text-left hover:bg-accent"
-                                                onClick={() => selectCustomer(customer)}
-                                            >
-                                                {customerDisplayName(customer)}
-                                                {customer.phone && (
-                                                    <small className="text-muted-foreground"> ({customer.phone})</small>
-                                                )}
-                                            </button>
-                                        ))}
-                                    </div>
+                                    <Command shouldFilter={false} value="" onValueChange={() => {}} className="border">
+                                        <CommandList label="Hasil cari pelanggan">
+                                            <CommandGroup>
+                                                {customerResults.map((customer) => (
+                                                    <CommandItem
+                                                        key={customer.id}
+                                                        value={String(customer.id)}
+                                                        onSelect={() => selectCustomer(customer)}
+                                                        className="block wrap-anywhere"
+                                                    >
+                                                        {customerDisplayName(customer)}
+                                                        {customer.phone && (
+                                                            <small className="text-muted-foreground">
+                                                                {' '}
+                                                                ({customer.phone})
+                                                            </small>
+                                                        )}
+                                                    </CommandItem>
+                                                ))}
+                                            </CommandGroup>
+                                        </CommandList>
+                                    </Command>
                                 )}
                                 {customerSearch.trim() !== '' && (
                                     <Button
@@ -551,8 +557,14 @@ export function TransactionForm({ catalog, initial }: { catalog: FormCatalog; in
                         )}
                         {state.customerMode === 'existing' && (
                             <div className="flex items-center justify-between gap-2">
-                                <span>{state.customerLabel}</span>
-                                <Button type="button" variant="outline" size="sm" onClick={clearCustomer}>
+                                <span className="min-w-0 wrap-anywhere">{state.customerLabel}</span>
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    size="sm"
+                                    className="shrink-0"
+                                    onClick={clearCustomer}
+                                >
                                     Ganti
                                 </Button>
                             </div>
@@ -659,7 +671,7 @@ export function TransactionForm({ catalog, initial }: { catalog: FormCatalog; in
                                     <>
                                         {row.mode === 'existing' ? (
                                             <div className="flex items-start justify-between gap-2">
-                                                <div>
+                                                <div className="min-w-0 wrap-anywhere">
                                                     <div className="font-semibold">
                                                         {row.name}{' '}
                                                         <small className="font-normal text-muted-foreground">
@@ -680,6 +692,7 @@ export function TransactionForm({ catalog, initial }: { catalog: FormCatalog; in
                                                     type="button"
                                                     variant="outline"
                                                     size="sm"
+                                                    className="shrink-0"
                                                     onClick={() => resetRow(row)}
                                                 >
                                                     Ganti barang
@@ -711,7 +724,7 @@ export function TransactionForm({ catalog, initial }: { catalog: FormCatalog; in
                                                         onChange={(e) => updateRow(row.key, { name: e.target.value })}
                                                     />
                                                 </Field>
-                                                <div className="grid grid-cols-2 gap-2">
+                                                <div className="grid grid-cols-2 items-start gap-2">
                                                     <Field
                                                         id={`unit-${row.key}`}
                                                         label="Satuan"
@@ -760,7 +773,8 @@ export function TransactionForm({ catalog, initial }: { catalog: FormCatalog; in
                                             <p className="text-sm text-destructive">{error('product_id')}</p>
                                         )}
 
-                                        <div className="grid grid-cols-3 gap-2">
+                                        {/* HP: Jumlah dan Harga sejajar, Diskon di bawahnya (tugas 92). Tablet ke atas: tiga kolom. */}
+                                        <div className="grid grid-cols-2 items-start gap-2 md:grid-cols-3">
                                             <Field
                                                 id={`qty-${row.key}`}
                                                 label="Jumlah"
@@ -834,8 +848,8 @@ export function TransactionForm({ catalog, initial }: { catalog: FormCatalog; in
                                             </div>
                                         )}
 
-                                        <div className="flex items-center justify-between">
-                                            <span>
+                                        <div className="flex flex-wrap items-center justify-between gap-2">
+                                            <span className="min-w-0 wrap-anywhere">
                                                 Subtotal: <strong>{rupiah(rowSubtotal(row))}</strong>
                                             </span>
                                             <Button

@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { answerConfirm } from './helpers.js';
 
 async function createProduct(page, name, tag) {
     await page.goto('/products/create');
@@ -42,11 +43,8 @@ test('aksi massal: centang barang lalu tambah tag dan ubah status', async ({ pag
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
     expect(overflow).toBe(false);
 
-    page.once('dialog', (dialog) => {
-        expect(dialog.message()).toBe('Tambah tag untuk 2 barang?');
-        dialog.accept();
-    });
     await submit.click();
+    await answerConfirm(page, { message: 'Tambah tag untuk 2 barang?' });
     await expect(page.getByText('2 barang diubah.')).toBeVisible();
     await expect(page).toHaveURL(new RegExp(`tags%5B0%5D=Massal`));
     await expect(page.locator('[data-product-row]').getByText(`Promo ${suffix}`, { exact: true })).toHaveCount(2);
@@ -55,19 +53,16 @@ test('aksi massal: centang barang lalu tambah tag dan ubah status', async ({ pag
     await page.getByRole('checkbox', { name: `Pilih ${names[2]}` }).check();
     await page.getByLabel('Aksi', { exact: true }).selectOption('set_status');
     await page.getByLabel('Status baru').selectOption('inactive');
-    page.once('dialog', (dialog) => dialog.dismiss());
     await submit.click();
+    await answerConfirm(page, { accept: false });
     await expect(page.locator('[data-product-row]').getByText('Nonaktif')).toHaveCount(0);
 
     // Semua hasil filter: ketiga barang menjadi Nonaktif.
     await page.getByLabel(/Pilih semua 3 barang hasil filter/).check();
     await expect(page.getByText('3 barang dipilih')).toBeVisible();
     await expect(page.getByRole('checkbox', { name: `Pilih ${names[0]}` })).toBeDisabled();
-    page.once('dialog', (dialog) => {
-        expect(dialog.message()).toBe('Ubah status untuk 3 barang?');
-        dialog.accept();
-    });
     await submit.click();
+    await answerConfirm(page, { message: 'Ubah status untuk 3 barang?' });
     await expect(page.getByText('3 barang diubah.')).toBeVisible();
     await expect(page.locator('[data-product-row]').getByText('Nonaktif')).toHaveCount(3);
 });
@@ -84,8 +79,8 @@ test('aksi massal: ubah satuan, klik nama barang tetap membuka detail', async ({
     await page.getByLabel('Aksi', { exact: true }).selectOption('set_unit');
     await expect(page.getByText('Barang yang sudah dipakai di transaksi dilewati.')).toBeVisible();
     await page.getByLabel('Satuan baru').selectOption('dus');
-    page.once('dialog', (dialog) => dialog.accept());
     await page.getByRole('button', { name: 'Terapkan' }).click();
+    await answerConfirm(page);
     await expect(page.getByText('1 barang diubah.')).toBeVisible();
 
     await page.getByText(name, { exact: true }).click();

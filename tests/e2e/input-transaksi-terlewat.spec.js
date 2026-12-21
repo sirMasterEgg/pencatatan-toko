@@ -16,7 +16,7 @@ async function createProduct(page, name, price) {
 
 async function pickProduct(page, row, search, name) {
     await page.getByLabel(`Barang baris ${row}`).fill(search);
-    await page.getByRole('button', { name: new RegExp(name, 'i') }).click();
+    await page.getByRole('option', { name: new RegExp(name, 'i') }).click();
     await expect(page.getByLabel(`Barang baris ${row}`)).toHaveCount(0);
 }
 
@@ -51,7 +51,7 @@ test('input transaksi terlewat: beberapa nota sekali simpan', async ({ page }) =
     await page.getByRole('button', { name: '+ Nota baru' }).click();
     await expect(page.getByLabel('Nota baris 3')).toHaveValue('2');
     await page.getByLabel('Pelanggan baris 3').fill(customer);
-    await page.getByRole('button', { name: new RegExp(customer, 'i') }).click();
+    await page.getByRole('option', { name: new RegExp(customer, 'i') }).click();
     await page.getByLabel('Status bayar baris 3').selectOption('unpaid');
     await pickProduct(page, 3, `kopi terlewat ${suffix}`, kopi);
     await page.getByLabel('Harga baris 3').fill('2800');

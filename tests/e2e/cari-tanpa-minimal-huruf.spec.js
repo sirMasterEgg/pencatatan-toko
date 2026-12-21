@@ -15,7 +15,7 @@ test('form transaksi: cari barang dan pelanggan langsung jalan dari huruf pertam
     await page.getByPlaceholder('Ketik nama barang').fill('w');
     await expect(page.getByRole('button', { name: '+ Tambah "w" sebagai barang baru' })).toBeVisible();
     // Form React (sejak tugas 55): hasil cari ditandai data-product-results.
-    await expect(page.locator('[data-product-results]').first().getByRole('button').first()).toBeVisible();
+    await expect(page.locator('[data-product-results]').first().getByRole('option').first()).toBeVisible();
 
     await page.getByPlaceholder(/Cari nama atau nomor HP/).fill('b');
     await expect(page.getByRole('button', { name: '+ Pelanggan baru' })).toBeVisible();

@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { answerConfirm } from './helpers.js';
 
 // Tugas 76 sampai 79: ubah harga massal lanjutan.
 
@@ -134,18 +135,15 @@ test('harga massal: batalkan dari detail log (tugas 79)', async ({ page }) => {
 
     // Batalkan satu barang.
     const satu = page.locator('[data-log-item]').filter({ hasText: `BATAL SATU ${suffix}` });
-    page.once('dialog', (dialog) => {
-        expect(dialog.message()).toBe('Batalkan perubahan harga barang ini?');
-        void dialog.accept();
-    });
     await satu.getByRole('button', { name: 'Batalkan' }).click();
+    await answerConfirm(page, { message: 'Batalkan perubahan harga barang ini?' });
     await expect(page.getByText(`Perubahan harga BATAL SATU ${suffix} dibatalkan.`)).toBeVisible();
     await expect(satu.getByText('Dibatalkan', { exact: true })).toBeVisible();
     await expect(page.getByText('Sebagian dibatalkan')).toBeVisible();
 
     // Batalkan sisanya.
-    page.once('dialog', (dialog) => void dialog.accept());
     await page.getByRole('button', { name: 'Batalkan semua (1 barang)' }).click();
+    await answerConfirm(page);
     await expect(page.getByText('1 barang dibatalkan.')).toBeVisible();
     await expect(page.getByRole('button', { name: /Batalkan semua/ })).toHaveCount(0);
 

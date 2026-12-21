@@ -13,7 +13,7 @@ test('cari barang tahan salah ketik di form transaksi dan daftar barang', async 
 
     await page.goto('/transactions/create');
     await page.getByPlaceholder('Ketik nama barang').fill(`krupuk udnag ${tag}`);
-    const result = page.getByRole('button', { name: new RegExp(`KERUPUK UDANG ${tag}`) });
+    const result = page.getByRole('option', { name: new RegExp(`KERUPUK UDANG ${tag}`) });
     await expect(result).toBeVisible();
     await result.click();
     await expect(page.getByLabel('Harga satuan')).toHaveValue('12.000');

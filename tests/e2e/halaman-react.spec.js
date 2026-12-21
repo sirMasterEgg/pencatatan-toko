@@ -35,7 +35,7 @@ test('semua halaman React rapi di 375px tanpa galat', async ({ page }) => {
     await page.goto('/transactions/create');
     await page.getByPlaceholder('Ketik nama barang').fill(`Barang Cek ${suffix}`);
     await page
-        .getByRole('button', { name: new RegExp(`Barang Cek ${suffix}`, 'i') })
+        .getByRole('option', { name: new RegExp(`Barang Cek ${suffix}`, 'i') })
         .first()
         .click();
     await page.getByRole('button', { name: 'Simpan transaksi' }).click();
@@ -79,11 +79,14 @@ test('semua halaman React rapi di 375px tanpa galat', async ({ page }) => {
         ['Transaksi', /\/transactions$/],
         ['Laporan', /\/reports\/daily$/],
     ]) {
-        await page.getByRole('button', { name: 'Buka menu' }).click();
+        // Sejak tugas 88 hanya Laporan yang ada di lembar Lainnya; yang lain di menu bawah.
+        if (label === 'Laporan') {
+            await page.getByRole('button', { name: 'Buka menu' }).click();
+        }
         await page.getByRole('link', { name: label, exact: true }).click();
         await expect(page).toHaveURL(path);
         // Menu tertutup lagi setelah dipilih.
-        await expect(page.locator('#mainNav')).not.toHaveClass(/\bshow\b/);
+        await expect(page.locator('#mainNav')).toHaveCount(0);
     }
     expect(await page.evaluate(() => window.__tetap)).toBe(true);
 

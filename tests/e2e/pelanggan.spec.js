@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { answerConfirm } from './helpers.js';
 
 test('pelanggan: tambah, cari, ubah, hapus', async ({ page }) => {
     const name = `Bu Sari ${Date.now()}`;
@@ -23,8 +24,8 @@ test('pelanggan: tambah, cari, ubah, hapus', async ({ page }) => {
     await page.getByRole('button', { name: 'Simpan' }).click();
     await expect(page.getByText('Pelanggan berhasil diperbarui.')).toBeVisible();
 
-    page.once('dialog', (dialog) => dialog.accept());
     await page.getByRole('button', { name: 'Hapus' }).click();
+    await answerConfirm(page);
     await expect(page.getByText('Pelanggan berhasil dihapus.')).toBeVisible();
 
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);

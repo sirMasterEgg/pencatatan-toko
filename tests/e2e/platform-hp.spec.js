@@ -76,12 +76,11 @@ test.describe('iOS', () => {
         await expect(add).toBeVisible();
         expect(await add.evaluate((el) => !!el.closest('nav.navbar'))).toBe(true);
 
-        // Label 10px dan menu aktif tanpa pil (Human Interface Guidelines).
+        // Sejak tugas 88 menu bawah iPhone sama dengan Android: label 12px.
         const home = page
             .getByRole('navigation', { name: 'Menu bawah' })
             .getByRole('link', { name: 'Beranda', exact: true });
-        await expect(home).toHaveCSS('font-size', '10px');
-        await expect(home.locator('span').first()).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+        await expect(home).toHaveCSS('font-size', '12px');
 
         await add.click();
         await expect(page).toHaveURL(/\/transactions\/create$/);

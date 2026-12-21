@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { answerConfirm } from './helpers.js';
 
 async function createProduct(page, name, price) {
     await page.goto('/products/create');
@@ -16,7 +17,7 @@ test('input transaksi terlewat: simpan draf, lanjutkan, lalu simpan semua', asyn
 
     await page.goto('/transactions/bulk');
     await page.getByLabel('Barang baris 1').fill(`susu draf ${suffix}`);
-    await page.getByRole('button', { name: new RegExp(susu, 'i') }).click();
+    await page.getByRole('option', { name: new RegExp(susu, 'i') }).click();
     await page.getByLabel('Jumlah baris 1').fill('3');
     await page.getByLabel('Jumlah baris 1').blur();
     await expect(page.getByText('Rp18.000').first()).toBeVisible();
@@ -51,12 +52,12 @@ test('input transaksi terlewat: buang draf mengosongkan tabel', async ({ page })
 
     await page.goto('/transactions/bulk');
     await page.getByLabel('Barang baris 1').fill(`teh draf ${suffix}`);
-    await page.getByRole('button', { name: new RegExp(teh, 'i') }).click();
+    await page.getByRole('option', { name: new RegExp(teh, 'i') }).click();
     await page.getByRole('button', { name: 'Simpan draf' }).click();
     await expect(page.getByText(/Draf tersimpan/)).toBeVisible();
 
-    page.once('dialog', (dialog) => dialog.accept());
     await page.getByRole('button', { name: 'Buang draf' }).click();
+    await answerConfirm(page);
     await expect(page.getByText(/Draf tersimpan/)).toHaveCount(0);
     await expect(page.getByLabel('Barang baris 1')).toHaveValue('');
 

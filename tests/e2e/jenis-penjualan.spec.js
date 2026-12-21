@@ -15,7 +15,7 @@ test('jenis penjualan: mengikuti setelan pelanggan, bisa diganti per nota', asyn
     await expect(page.getByLabel('Jenis penjualan')).toHaveValue('retail');
 
     await page.getByPlaceholder(/Cari nama atau nomor HP/).fill(customer);
-    await page.getByRole('button', { name: new RegExp(customer, 'i') }).click();
+    await page.getByRole('option', { name: new RegExp(customer, 'i') }).click();
     await expect(page.getByLabel('Jenis penjualan')).toHaveValue('wholesale');
 
     await page.getByPlaceholder('Ketik nama barang').fill(product);
@@ -32,7 +32,7 @@ test('jenis penjualan: mengikuti setelan pelanggan, bisa diganti per nota', asyn
     // Pelanggan diganti ke pembeli umum: kembali ke Eceran.
     await page.goto('/transactions/create');
     await page.getByPlaceholder(/Cari nama atau nomor HP/).fill(customer);
-    await page.getByRole('button', { name: new RegExp(customer, 'i') }).click();
+    await page.getByRole('option', { name: new RegExp(customer, 'i') }).click();
     await page.getByRole('button', { name: 'Ganti' }).click();
     await expect(page.getByLabel('Jenis penjualan')).toHaveValue('retail');
 });

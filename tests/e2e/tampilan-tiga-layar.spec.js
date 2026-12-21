@@ -3,6 +3,7 @@ import { test, expect } from '@playwright/test';
 // Tugas 65: tiga tampilan. HP (375px) memakai menu bawah, tablet (1024px) rail kiri, laptop (1440px) sidebar kiri.
 // Semua halaman tanpa gulir mendatar dan tanpa galat konsol, dan tombol simpan form transaksi selalu terlihat.
 const screens = [
+    { name: 'HP kecil', width: 320, height: 568 },
     { name: 'HP', width: 375, height: 800 },
     { name: 'tablet', width: 1024, height: 768 },
     { name: 'laptop', width: 1440, height: 900 },
@@ -53,7 +54,7 @@ for (const screen of screens) {
         await expect(page.getByRole('button', { name: 'Simpan transaksi' })).toBeInViewport();
         await page.getByPlaceholder('Ketik nama barang').fill(`Barang Layar ${suffix}`);
         await page
-            .getByRole('button', { name: new RegExp(`Barang Layar ${suffix}`, 'i') })
+            .getByRole('option', { name: new RegExp(`Barang Layar ${suffix}`, 'i') })
             .first()
             .click();
         await expect(page.locator('[data-form-total]')).toHaveText('Rp7.000');
@@ -88,7 +89,7 @@ for (const screen of screens) {
         await page.goto('/');
         const bottom = page.getByRole('navigation', { name: 'Menu bawah' });
         const side = page.getByRole('navigation', { name: 'Menu samping' });
-        if (screen.name === 'HP') {
+        if (screen.width < 768) {
             await expect(bottom).toBeVisible();
             await expect(side).toHaveCount(0);
             await expect(page.locator('.navbar-brand')).toBeVisible();

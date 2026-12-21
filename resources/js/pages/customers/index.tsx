@@ -59,7 +59,7 @@ export default function CustomerIndex({ customers, q }: { customers: Paginated<C
                                 className={listRowClass(COLUMNS, 'hover:bg-accent')}
                                 data-customer-row
                             >
-                                <div className="font-semibold">{customer.display_name}</div>
+                                <div className="font-semibold wrap-anywhere">{customer.display_name}</div>
                                 <small className="text-muted-foreground xl:text-sm">
                                     {customer.phone || 'Tanpa nomor HP'}
                                 </small>

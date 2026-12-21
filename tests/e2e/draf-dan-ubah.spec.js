@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { answerConfirm } from './helpers.js';
 
 const noOverflow = async (page) => {
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
@@ -71,8 +72,8 @@ test('draf: simpan, ubah, lalu jadikan transaksi; kunci setelah dibayar', async 
 test('draf: hapus draf', async ({ page }) => {
     await newDraft(page, `Hapus ${Date.now()}`);
 
-    page.once('dialog', (dialog) => dialog.accept());
     await page.getByRole('button', { name: 'Hapus draf' }).click();
+    await answerConfirm(page);
     await page.waitForURL(/\/transactions$/);
     await expect(page.getByText(/Draf TRX-\d{8}-\d{3} berhasil dihapus\./)).toBeVisible();
 });

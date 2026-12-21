@@ -40,7 +40,7 @@ test('semua halaman rapi di lebar 375px', async ({ page }) => {
     await page.goto('/transactions/create');
     await page.getByPlaceholder('Ketik nama barang').fill(`Barang HP ${suffix}`);
     await page
-        .getByRole('button', { name: new RegExp(`Barang HP ${suffix}`, 'i') })
+        .getByRole('option', { name: new RegExp(`Barang HP ${suffix}`, 'i') })
         .first()
         .click();
     await page.getByRole('button', { name: 'Simpan transaksi' }).click();
@@ -72,8 +72,9 @@ test('semua halaman rapi di lebar 375px', async ({ page }) => {
     await toggler.click();
     await expect(page.locator('#mainNav')).toHaveClass(/\bshow\b/);
     await expect(page.getByRole('link', { name: 'Laporan', exact: true })).toBeVisible();
-    await toggler.click();
-    await expect(page.locator('#mainNav')).not.toHaveClass(/\bshow\b/);
+    // Sejak tugas 88 lembar ditutup dengan tombol Batal di dalamnya.
+    await page.locator('#mainNav').getByRole('button', { name: 'Batal' }).click();
+    await expect(page.locator('#mainNav')).toHaveCount(0);
     await expect(page.getByRole('link', { name: 'Laporan', exact: true })).toBeHidden();
 
     // Halaman login (tamu).

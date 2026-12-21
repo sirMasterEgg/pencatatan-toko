@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { answerConfirm } from './helpers.js';
 
 test('arsip: transaksi dibatalkan diarsipkan, tersembunyi, lalu dikeluarkan lagi', async ({ page }) => {
     const name = `Arsip ${Date.now()}`;
@@ -15,8 +16,8 @@ test('arsip: transaksi dibatalkan diarsipkan, tersembunyi, lalu dikeluarkan lagi
     // Transaksi aktif tidak punya tombol Arsipkan.
     await expect(page.getByRole('button', { name: 'Arsipkan' })).toHaveCount(0);
 
-    page.once('dialog', (dialog) => dialog.accept());
     await page.getByRole('button', { name: 'Batalkan transaksi' }).click();
+    await answerConfirm(page);
     await expect(page.getByText('Transaksi dibatalkan.')).toBeVisible();
 
     await page.getByRole('button', { name: 'Arsipkan' }).click();

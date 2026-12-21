@@ -1,10 +1,12 @@
 import { router, usePage } from '@inertiajs/react';
 import { useEffect, useState, type FormEvent } from 'react';
 import { ClearDefaultInput, ProductResults } from '@/components/transaction-form';
+import { askConfirm } from '@/components/confirm-dialog';
 import { RupiahInput } from '@/components/rupiah-input';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
+import { Command, CommandGroup, CommandItem, CommandList } from '@/components/ui/command';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { NativeSelect } from '@/components/ui/native-select';
@@ -180,8 +182,8 @@ export function BulkTransactionsForm({ catalog, draft }: { catalog: FormCatalog;
         sendDraft(state.rows);
     }
 
-    function throwDraft() {
-        if (!window.confirm('Buang draf? Semua isian tabel akan dikosongkan.')) {
+    async function throwDraft() {
+        if (!(await askConfirm('Buang draf? Semua isian tabel akan dikosongkan.'))) {
             return;
         }
 
@@ -373,11 +375,12 @@ export function BulkTransactionsForm({ catalog, draft }: { catalog: FormCatalog;
                                     <span className="text-xs text-muted-foreground lg:hidden">Pelanggan</span>
                                     {row.customer_id !== null ? (
                                         <div className="flex items-center justify-between gap-2">
-                                            <span className="text-sm">{row.customer_label}</span>
+                                            <span className="min-w-0 text-sm wrap-anywhere">{row.customer_label}</span>
                                             <Button
                                                 type="button"
                                                 variant="outline"
                                                 size="sm"
+                                                className="shrink-0"
                                                 onClick={() =>
                                                     setRow(
                                                         i,
@@ -411,24 +414,33 @@ export function BulkTransactionsForm({ catalog, draft }: { catalog: FormCatalog;
                                             )}
                                             {row.customer_search.trim() !== '' &&
                                                 (customerResults[row.key] ?? []).length > 0 && (
-                                                    <div className="mt-1 divide-y rounded-md border">
-                                                        {customerResults[row.key].map((customer) => (
-                                                            <button
-                                                                key={customer.id}
-                                                                type="button"
-                                                                className="block w-full px-2 py-1 text-left text-sm hover:bg-accent"
-                                                                onClick={() => pickCustomer(i, customer)}
-                                                            >
-                                                                {customerDisplayName(customer)}
-                                                                {customer.phone && (
-                                                                    <span className="text-muted-foreground">
-                                                                        {' '}
-                                                                        ({customer.phone})
-                                                                    </span>
-                                                                )}
-                                                            </button>
-                                                        ))}
-                                                    </div>
+                                                    <Command
+                                                        shouldFilter={false}
+                                                        value=""
+                                                        onValueChange={() => {}}
+                                                        className="mt-1 border"
+                                                    >
+                                                        <CommandList label="Hasil cari pelanggan">
+                                                            <CommandGroup>
+                                                                {customerResults[row.key].map((customer) => (
+                                                                    <CommandItem
+                                                                        key={customer.id}
+                                                                        value={String(customer.id)}
+                                                                        onSelect={() => pickCustomer(i, customer)}
+                                                                        className="block wrap-anywhere"
+                                                                    >
+                                                                        {customerDisplayName(customer)}
+                                                                        {customer.phone && (
+                                                                            <span className="text-muted-foreground">
+                                                                                {' '}
+                                                                                ({customer.phone})
+                                                                            </span>
+                                                                        )}
+                                                                    </CommandItem>
+                                                                ))}
+                                                            </CommandGroup>
+                                                        </CommandList>
+                                                    </Command>
                                                 )}
                                         </>
                                     )}
@@ -474,7 +486,7 @@ export function BulkTransactionsForm({ catalog, draft }: { catalog: FormCatalog;
                             <span className="text-xs text-muted-foreground lg:hidden">Barang</span>
                             {row.product_id !== null ? (
                                 <div className="flex items-center justify-between gap-2">
-                                    <span className="text-sm font-semibold">
+                                    <span className="min-w-0 text-sm font-semibold wrap-anywhere">
                                         {row.name}{' '}
                                         <span className="font-normal text-muted-foreground">({row.unit})</span>
                                     </span>
@@ -482,6 +494,7 @@ export function BulkTransactionsForm({ catalog, draft }: { catalog: FormCatalog;
                                         type="button"
                                         variant="outline"
                                         size="sm"
+                                        className="shrink-0"
                                         onClick={() =>
                                             setRow(i, {
                                                 product_id: null,

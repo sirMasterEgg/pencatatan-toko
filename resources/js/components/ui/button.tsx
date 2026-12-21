@@ -4,10 +4,10 @@ import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from '@/lib/utils';
 
 // Tombol shadcn/ui. Pakai asChild untuk membungkus <Link> atau <a>.
-// Sudut per platform (tugas 72): Android berbentuk pil (Material 3), iPhone/iPad rounded-xl, laptop dan lainnya rounded-lg.
+// Sudut 6px (rounded-lg) di semua perangkat sejak tugas 87 (tema Modern Minimal).
 // Di HP tinggi tombol 44px (h-11), ukuran sentuh minimal iOS dan mendekati 48dp Android (tugas 67). Mulai tablet kembali ke ukuran shadcn.
 const buttonVariants = cva(
-    "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg android:rounded-full ios:rounded-xl text-sm font-medium transition-all disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]",
+    "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-medium transition-all disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]",
     {
         variants: {
             variant: {
