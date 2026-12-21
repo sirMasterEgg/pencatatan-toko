@@ -465,7 +465,6 @@ menjadi:
 Ganti (3 dari 3):
 
 ```js
-    test.describe('iPhone', () => {
         test.use(iphone);
 
         test('judul besar, latar abu iOS, dan kartu tanpa garis', async ({ page }) => {
@@ -481,15 +480,16 @@ Ganti (3 dari 3):
         });
 
         test('lembar Lainnya bergaya action sheet, ditutup dengan Batal', async ({ page }) => {
+            await page.goto('/');
 ```
 
 menjadi:
 
 ```js
-    test.describe('iPhone', () => {
         test.use(iphone);
 
         test('lembar Lainnya bergaya action sheet, ditutup dengan Batal', async ({ page }) => {
+            await page.goto('/');
 ```
 
 ### 6. Tes baru

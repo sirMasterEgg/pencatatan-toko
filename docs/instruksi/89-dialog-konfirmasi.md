@@ -570,12 +570,14 @@ menjadi:
 Ganti:
 
 ```js
+    await page.waitForURL('/');
 }
 ```
 
 menjadi:
 
 ```js
+    await page.waitForURL('/');
 }
 
 // Tugas 89: jawab dialog konfirmasi (AlertDialog) yang menggantikan window.confirm().
