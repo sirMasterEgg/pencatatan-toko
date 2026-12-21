@@ -66,7 +66,7 @@ class ProductCompletionService
     /**
      * Barang yang punya draf dan datanya masih belum lengkap, draf terbaru di atas.
      *
-     * @return list<array{id: int, name: string, unit: string, draft_name: string, tags: list<string>, cost_price: string, saved_at: string}>
+     * @return array<int, array{id: int, name: string, unit: string, draft_name: string, tags: list<string>, cost_price: string, saved_at: string}>
      */
     public function drafts(): array
     {
@@ -82,7 +82,7 @@ class ProductCompletionService
                 'name' => (string) $completion->product?->name,
                 'unit' => (string) $completion->product?->unit,
                 'draft_name' => (string) ($completion->draft['name'] ?? ''),
-                'tags' => array_values($completion->draft['tags'] ?? []),
+                'tags' => $completion->draft['tags'] ?? [],
                 'cost_price' => (string) ($completion->draft['cost_price'] ?? ''),
                 'saved_at' => $completion->updated_at?->format('d/m/Y H:i') ?? '',
             ])
