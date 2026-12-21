@@ -9,6 +9,7 @@ import '@fontsource/inter/700.css';
 import { createInertiaApp } from '@inertiajs/react';
 import { createRoot } from 'react-dom/client';
 import type { ComponentType } from 'react';
+import { waitForFonts } from '@/lib/fonts';
 import { watchKeyboard } from '@/lib/keyboard';
 import { removeOfflineData } from '@/lib/remove-offline-data';
 
@@ -30,7 +31,8 @@ createInertiaApp({
         return (await page()).default;
     },
     setup({ el, App, props }) {
-        createRoot(el).render(<App {...props} />);
+        // Halaman pertama digambar setelah huruf Inter siap, agar tidak berkedip saat aplikasi dibuka.
+        void waitForFonts(document.fonts).then(() => createRoot(el).render(<App {...props} />));
     },
     progress: { color: '#3b82f6' },
 });
