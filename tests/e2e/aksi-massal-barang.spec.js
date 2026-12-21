@@ -29,8 +29,10 @@ test('aksi massal: centang barang lalu tambah tag dan ubah status', async ({ pag
 
     await openTag(page, group);
     const submit = page.getByRole('button', { name: 'Terapkan' });
+    // Sebelum ada barang yang dipilih, pilihan aksi dan tombol Terapkan disembunyikan.
     await expect(page.getByText('0 barang dipilih')).toBeVisible();
-    await expect(submit).toBeDisabled();
+    await expect(page.getByLabel('Aksi', { exact: true })).toHaveCount(0);
+    await expect(submit).toHaveCount(0);
 
     // Centang dua barang, pilih aksi "Tambah tag".
     await page.getByRole('checkbox', { name: `Pilih ${names[0]}` }).check();
