@@ -3,7 +3,7 @@ import { useState, type FormEvent } from 'react';
 import { CheckIcon, FileTextIcon, SkipForwardIcon } from 'lucide-react';
 import AppLayout from '@/layouts/app-layout';
 import { withDraft } from '@/components/chip-input';
-import { ProductFormFields, type ProductFormData } from '@/components/product-form-fields';
+import { HandlingCostSwitch, ProductFormFields, type ProductFormData } from '@/components/product-form-fields';
 import { StatusBadge } from '@/components/status-badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
@@ -11,7 +11,7 @@ import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from '
 import { Field } from '@/components/field';
 import { RupiahInput } from '@/components/rupiah-input';
 import { FieldGroup } from '@/components/ui/field';
-import { rupiah } from '@/lib/format';
+import { parseRupiah, rupiah } from '@/lib/format';
 import type { Product } from '@/types';
 
 /** Hasil App\Support\Props::productCompletion(). */
@@ -21,7 +21,14 @@ type CompletionProduct = {
     used_in_transactions: boolean;
     is_draft: boolean;
     was_skipped: boolean;
-    form: { name: string; unit: string; code: string; tags: string[]; cost_price: string };
+    form: {
+        name: string;
+        unit: string;
+        code: string;
+        tags: string[];
+        cost_price: string;
+        include_handling_cost: boolean;
+    };
 };
 
 type Counts = { remaining: number; drafts: number; skipped: number };
@@ -93,12 +100,19 @@ function CompletionCard({
         sell_price: '',
         cost_price: item.form.cost_price,
         status: '',
-        include_handling_cost: false,
+        include_handling_cost: item.form.include_handling_cost,
     });
     const [tagDraft, setTagDraft] = useState('');
     const [skipping, setSkipping] = useState(false);
     const busy = form.processing || skipping;
     const errors: Partial<Record<string, string>> = form.errors;
+    const handlingTotal = product.unloading_cost + product.vehicle_cost;
+    const typedCost = parseRupiah(form.data.cost_price);
+    const handlingHint =
+        `Ongkos ${rupiah(handlingTotal)} per ${form.data.unit || product.unit}.` +
+        (form.data.include_handling_cost && typedCost !== null
+            ? ` Harga modal + ongkos: ${rupiah(typedCost + handlingTotal)}.`
+            : '');
 
     function payload(data: ProductFormData) {
         return {
@@ -107,6 +121,7 @@ function CompletionCard({
             code: data.code,
             tags: withDraft(data.tags, tagDraft),
             cost_price: data.cost_price,
+            include_handling_cost: data.include_handling_cost,
         };
     }
 
@@ -182,6 +197,11 @@ function CompletionCard({
                                 aria-invalid={!!errors.cost_price}
                             />
                         </Field>
+                        <HandlingCostSwitch
+                            checked={form.data.include_handling_cost}
+                            onCheckedChange={(checked) => form.setData('include_handling_cost', checked)}
+                            description={handlingHint}
+                        />
                     </FieldGroup>
                     {item.used_in_transactions && (
                         <p className="mt-3 text-sm text-muted-foreground">

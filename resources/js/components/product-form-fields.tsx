@@ -115,20 +115,10 @@ export function ProductFormFields({
                 </>
             )}
             {showHandlingCost && (
-                <FieldRoot orientation="horizontal">
-                    <Switch
-                        id="include_handling_cost"
-                        checked={data.include_handling_cost}
-                        onCheckedChange={(checked) => setData('include_handling_cost', checked)}
-                    />
-                    <FieldContent>
-                        <FieldLabel htmlFor="include_handling_cost">Tambahkan ongkos bongkar + kendaraan</FieldLabel>
-                        <FieldDescription>
-                            Harga modal ditambah ongkos dari halaman Ongkos bongkar &amp; kendaraan, jadi harga modal
-                            tidak perlu ditambah ongkir lagi.
-                        </FieldDescription>
-                    </FieldContent>
-                </FieldRoot>
+                <HandlingCostSwitch
+                    checked={data.include_handling_cost}
+                    onCheckedChange={(checked) => setData('include_handling_cost', checked)}
+                />
             )}
             {showStatus && (
                 <Field id="status" label="Status" error={errors.status}>
@@ -144,5 +134,26 @@ export function ProductFormFields({
                 </Field>
             )}
         </>
+    );
+}
+
+// Sakelar "Tambahkan ongkos bongkar + kendaraan" ke harga modal. Dipakai form barang dan halaman Lengkapi data.
+export function HandlingCostSwitch({
+    checked,
+    onCheckedChange,
+    description = 'Harga modal ditambah ongkos dari halaman Ongkos bongkar & kendaraan, jadi harga modal tidak perlu ditambah ongkir lagi.',
+}: {
+    checked: boolean;
+    onCheckedChange: (checked: boolean) => void;
+    description?: string;
+}) {
+    return (
+        <FieldRoot orientation="horizontal">
+            <Switch id="include_handling_cost" checked={checked} onCheckedChange={onCheckedChange} />
+            <FieldContent>
+                <FieldLabel htmlFor="include_handling_cost">Tambahkan ongkos bongkar + kendaraan</FieldLabel>
+                <FieldDescription>{description}</FieldDescription>
+            </FieldContent>
+        </FieldRoot>
     );
 }
