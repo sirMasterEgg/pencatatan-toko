@@ -4,7 +4,7 @@ import AppLayout from '@/layouts/app-layout';
 import { askConfirm } from '@/components/confirm-dialog';
 import { Field } from '@/components/field';
 import { RupiahInput } from '@/components/rupiah-input';
-import { Badge } from '@/components/ui/badge';
+import { StatusBadge } from '@/components/status-badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -277,9 +277,9 @@ export default function CustomerShow({
                                             </TableCell>
                                             <TableCell data-label="Total">{rupiah(transaction.total)}</TableCell>
                                             <TableCell data-label="Status">
-                                                <Badge variant={statusVariant(transaction.status)}>
+                                                <StatusBadge variant={statusVariant(transaction.status)}>
                                                     {transaction.status_label}
-                                                </Badge>
+                                                </StatusBadge>
                                             </TableCell>
                                         </TableRow>
                                     ))}

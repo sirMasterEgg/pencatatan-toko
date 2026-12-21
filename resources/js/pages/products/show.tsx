@@ -100,7 +100,7 @@ export default function ProductShow({
                             {product.status === 'needs_review' && (
                                 <Button
                                     type="button"
-                                    className="mt-3 w-full bg-warning text-black hover:bg-warning/90"
+                                    className="mt-3 w-full"
                                     onClick={() =>
                                         router.post(
                                             `/products/${product.id}/mark-reviewed`,

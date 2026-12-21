@@ -3,7 +3,8 @@ import AppLayout from '@/layouts/app-layout';
 import { OutstandingWarning } from '@/components/outstanding-warning';
 import { ReportSummary } from '@/components/report-summary';
 import { TransactionList } from '@/components/transaction-list';
-import { Alert } from '@/components/ui/alert';
+import { StatusAlert } from '@/components/status-alert';
+import { AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import type { DailyReport, Outstanding } from '@/types';
@@ -39,12 +40,16 @@ export default function Dashboard({ report, outstanding, needsReviewCount }: Pro
                     <OutstandingWarning outstanding={outstanding} />
 
                     {needsReviewCount > 0 && (
-                        <Alert variant="warning" className="mb-3">
-                            {needsReviewCount} barang perlu dirapikan.{' '}
-                            <Link href="/products?status=needs_review" className="underline">
-                                Lihat
-                            </Link>
-                        </Alert>
+                        <StatusAlert variant="warning" className="mb-3">
+                            <AlertDescription>
+                                <p>
+                                    {needsReviewCount} barang perlu dirapikan.{' '}
+                                    <Link href="/products?status=needs_review" className="underline">
+                                        Lihat
+                                    </Link>
+                                </p>
+                            </AlertDescription>
+                        </StatusAlert>
                     )}
                 </div>
 

@@ -5,8 +5,8 @@ import { askConfirm } from '@/components/confirm-dialog';
 import { Field } from '@/components/field';
 import { PaymentBadge } from '@/components/payment-badge';
 import { RupiahInput } from '@/components/rupiah-input';
-import { Alert } from '@/components/ui/alert';
-import { Badge } from '@/components/ui/badge';
+import { StatusBadge } from '@/components/status-badge';
+import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -113,24 +113,34 @@ export default function TransactionShow({
             <h1 className="mb-3 text-2xl font-semibold">{transaction.number}</h1>
 
             {draft && (
-                <Alert className="mb-3">Ini draf. Draf belum masuk laporan sampai disimpan sebagai transaksi.</Alert>
+                <Alert className="mb-3">
+                    <AlertDescription>
+                        Ini draf. Draf belum masuk laporan sampai disimpan sebagai transaksi.
+                    </AlertDescription>
+                </Alert>
             )}
             {cancelled && (
                 <Alert variant="destructive" className="mb-3">
-                    Dibatalkan pada {transaction.cancelled_at}
-                    {transaction.cancel_reason ? `: ${transaction.cancel_reason}` : ''}
+                    <AlertDescription>
+                        Dibatalkan pada {transaction.cancelled_at}
+                        {transaction.cancel_reason ? `: ${transaction.cancel_reason}` : ''}
+                    </AlertDescription>
                 </Alert>
             )}
             {transaction.archived && (
                 <Alert className="mb-3">
-                    Diarsipkan pada {transaction.archived_at}. Transaksi ini tidak tampil di daftar transaksi.
+                    <AlertDescription>
+                        Diarsipkan pada {transaction.archived_at}. Transaksi ini tidak tampil di daftar transaksi.
+                    </AlertDescription>
                 </Alert>
             )}
             {errorMessages.length > 0 && (
                 <Alert variant="destructive" className="mb-3">
-                    {errorMessages.map((message) => (
-                        <div key={message}>{message}</div>
-                    ))}
+                    <AlertDescription>
+                        {errorMessages.map((message) => (
+                            <p key={message}>{message}</p>
+                        ))}
+                    </AlertDescription>
                 </Alert>
             )}
 
@@ -202,7 +212,7 @@ export default function TransactionShow({
                                     {quantity(item.quantity)} {item.unit} × {rupiah(item.unit_price)}
                                 </div>
                                 {item.list_price === null ? (
-                                    <Badge variant="warning">Barang baru</Badge>
+                                    <StatusBadge variant="warning">Barang baru</StatusBadge>
                                 ) : item.customer_price !== null ? (
                                     <small className="text-muted-foreground">
                                         Harga pelanggan: {rupiah(item.customer_price)} · Harga umum:{' '}

@@ -3,7 +3,7 @@ import { useRef, useState, type FormEvent } from 'react';
 import AppLayout from '@/layouts/app-layout';
 import { Field } from '@/components/field';
 import { RupiahInput } from '@/components/rupiah-input';
-import { Alert } from '@/components/ui/alert';
+import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -11,6 +11,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { NativeSelect } from '@/components/ui/native-select';
+import { Switch } from '@/components/ui/switch';
 import { rupiah } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import type { SharedProps } from '@/types';
@@ -99,7 +100,7 @@ function GroupCard({
                 </div>
                 {error('product_ids') && (
                     <Alert variant="destructive" className="mb-3">
-                        {error('product_ids')}
+                        <AlertDescription>{error('product_ids')}</AlertDescription>
                     </Alert>
                 )}
 
@@ -123,11 +124,8 @@ function GroupCard({
                             <div className="flex items-center gap-2">
                                 <Checkbox
                                     id={id('check-all')}
-                                    checked={allVisibleChecked}
-                                    ref={(el) => {
-                                        if (el) el.indeterminate = checkedVisible > 0 && !allVisibleChecked;
-                                    }}
-                                    onChange={toggleVisible}
+                                    checked={allVisibleChecked ? true : checkedVisible > 0 ? 'indeterminate' : false}
+                                    onCheckedChange={toggleVisible}
                                 />
                                 <Label htmlFor={id('check-all')} className="font-semibold">
                                     Pilih semua ({selectableIds.length})
@@ -136,12 +134,7 @@ function GroupCard({
                             <Badge data-selected-count>{selected.size} barang dipilih</Badge>
                         </div>
                         <div className="mb-2 flex items-center gap-2">
-                            <Checkbox
-                                id={id('only-selected')}
-                                role="switch"
-                                checked={onlySelected}
-                                onChange={(e) => setOnlySelected(e.target.checked)}
-                            />
+                            <Switch id={id('only-selected')} checked={onlySelected} onCheckedChange={setOnlySelected} />
                             <Label htmlFor={id('only-selected')}>Tampilkan hanya yang dipilih</Label>
                         </div>
                         <div className="max-h-[60vh] divide-y overflow-y-auto rounded-md border">
@@ -163,7 +156,7 @@ function GroupCard({
                                             value={product.id}
                                             checked={selected.has(product.id)}
                                             disabled={other !== null}
-                                            onChange={() => toggle(product.id)}
+                                            onCheckedChange={() => toggle(product.id)}
                                         />
                                         <span className="min-w-0 flex-1 wrap-anywhere">
                                             <span className="font-semibold">{product.name}</span>{' '}
@@ -292,9 +285,11 @@ export default function BulkPrice({
 
             {pageErrors.length > 0 && (
                 <Alert variant="destructive" className="mb-3">
-                    {pageErrors.map((message) => (
-                        <div key={message}>{message}</div>
-                    ))}
+                    <AlertDescription>
+                        {pageErrors.map((message) => (
+                            <p key={message}>{message}</p>
+                        ))}
+                    </AlertDescription>
                 </Alert>
             )}
 
@@ -342,7 +337,9 @@ export default function BulkPrice({
                                 <Checkbox
                                     id="include_customer_prices"
                                     checked={form.data.include_customer_prices}
-                                    onChange={(e) => form.setData('include_customer_prices', e.target.checked)}
+                                    onCheckedChange={(checked) =>
+                                        form.setData('include_customer_prices', checked === true)
+                                    }
                                 />
                                 <Label htmlFor="include_customer_prices">Ubah juga harga pelanggan</Label>
                             </div>

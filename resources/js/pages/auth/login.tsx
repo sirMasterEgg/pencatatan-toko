@@ -49,7 +49,7 @@ export default function Login() {
                             <Checkbox
                                 id="remember"
                                 checked={form.data.remember}
-                                onChange={(e) => form.setData('remember', e.target.checked)}
+                                onCheckedChange={(checked) => form.setData('remember', checked === true)}
                             />
                             <Label htmlFor="remember">Ingat saya</Label>
                         </div>

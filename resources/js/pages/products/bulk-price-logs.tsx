@@ -2,7 +2,7 @@ import { Head, Link } from '@inertiajs/react';
 import AppLayout from '@/layouts/app-layout';
 import { Pagination } from '@/components/pagination';
 import { ResponsiveList, listRowClass } from '@/components/responsive-list';
-import { Badge } from '@/components/ui/badge';
+import { StatusBadge } from '@/components/status-badge';
 import { groupChange, statusVariant, type BulkPriceLog } from '@/lib/bulk-price-log';
 import type { Paginated } from '@/types';
 
@@ -42,7 +42,9 @@ export default function BulkPriceLogs({ logs }: { logs: Paginated<BulkPriceLog> 
                                 <div className="flex justify-between xl:contents">
                                     <span className="font-semibold xl:col-start-1 xl:row-start-1">#{log.id}</span>
                                     <span className="xl:col-start-6 xl:row-start-1">
-                                        <Badge variant={statusVariant(log.status)}>{log.status_label}</Badge>
+                                        <StatusBadge variant={statusVariant(log.status)}>
+                                            {log.status_label}
+                                        </StatusBadge>
                                     </span>
                                 </div>
                                 <div className="text-sm text-muted-foreground xl:contents">

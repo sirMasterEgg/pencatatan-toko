@@ -1,7 +1,7 @@
 import { Head, Link, router } from '@inertiajs/react';
 import { useState } from 'react';
 import AppLayout from '@/layouts/app-layout';
-import { Alert } from '@/components/ui/alert';
+import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { rupiah } from '@/lib/format';
 
@@ -58,7 +58,9 @@ export default function BulkPricePreview({
             <Head title="Pratinjau perubahan harga" />
             <h1 className="mb-3 text-2xl font-semibold">Pratinjau perubahan harga</h1>
 
-            <Alert className="mb-3">Berlaku mulai {effectiveFrom}.</Alert>
+            <Alert className="mb-3">
+                <AlertDescription>Berlaku mulai {effectiveFrom}.</AlertDescription>
+            </Alert>
 
             {groups.map((group) => (
                 <section key={group.number} className="mb-3" data-preview-group={group.number}>

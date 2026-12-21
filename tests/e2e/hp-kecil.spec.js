@@ -35,7 +35,8 @@ test.describe('Tugas 87: tema Modern Minimal', () => {
         expect(sameColor(await rgbOf(page.locator('body')), [255, 255, 255])).toBe(true);
         await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#ffffff');
         const button = page.getByRole('main').getByRole('link', { name: 'Transaksi baru', exact: true });
-        expect(await radius(button)).toBe(6);
+        // Sejak tugas 96 tombol resmi shadcn: rounded-md (4px).
+        expect(await radius(button)).toBe(4);
         expect(await radius(page.locator('[data-slot="card"]').first())).toBe(10);
     });
 
@@ -46,7 +47,8 @@ test.describe('Tugas 87: tema Modern Minimal', () => {
             await page.goto('/transactions');
             await expect(page.locator('html')).toHaveAttribute('data-platform', 'ios');
             const button = page.getByRole('main').getByRole('link', { name: 'Transaksi baru', exact: true });
-            expect(await radius(button)).toBe(6);
+            // Sejak tugas 96 tombol resmi shadcn: rounded-md (4px).
+            expect(await radius(button)).toBe(4);
             expect(await css(page.locator('main h1'), 'font-size')).toBe('24px');
             expect(sameColor(await rgbOf(page.locator('body')), [255, 255, 255])).toBe(true);
             await page.goto('/products/create');
@@ -62,7 +64,8 @@ test.describe('Tugas 87: tema Modern Minimal', () => {
         test('sudut tombol 6px', async ({ page }) => {
             await page.goto('/transactions');
             const button = page.getByRole('main').getByRole('link', { name: 'Transaksi baru', exact: true });
-            expect(await radius(button)).toBe(6);
+            // Sejak tugas 96 tombol resmi shadcn: rounded-md (4px).
+            expect(await radius(button)).toBe(4);
         });
     });
 });

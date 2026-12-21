@@ -1,18 +1,29 @@
-import * as React from 'react';
-import { cn } from '@/lib/utils';
+import * as React from "react"
+import { cn } from "@/lib/utils"
+import { CheckIcon } from "lucide-react"
+import { Checkbox as CheckboxPrimitive } from "radix-ui"
 
-// Kotak centang bawaan browser dengan gaya shadcn/ui. Sengaja bukan Checkbox Radix,
-// agar tetap <input type="checkbox"> (tes e2e memakai check() dan getByLabel()).
-// Di HP sedikit lebih besar (20px, tugas 67). Labelnya ikut bisa diketuk.
-function Checkbox({ className, ...props }: Omit<React.ComponentProps<'input'>, 'type'>) {
-    return (
-        <input
-            type="checkbox"
-            data-slot="checkbox"
-            className={cn('size-5 shrink-0 md:size-4 rounded border-input accent-primary disabled:cursor-not-allowed disabled:opacity-50', className)}
-            {...props}
-        />
-    );
+function Checkbox({
+  className,
+  ...props
+}: React.ComponentProps<typeof CheckboxPrimitive.Root>) {
+  return (
+    <CheckboxPrimitive.Root
+      data-slot="checkbox"
+      className={cn(
+        "peer size-4 shrink-0 rounded-[4px] border border-input shadow-xs transition-shadow outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 data-[state=checked]:border-primary data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground dark:bg-input/30 dark:aria-invalid:ring-destructive/40 dark:data-[state=checked]:bg-primary",
+        className
+      )}
+      {...props}
+    >
+      <CheckboxPrimitive.Indicator
+        data-slot="checkbox-indicator"
+        className="grid place-content-center text-current transition-none"
+      >
+        <CheckIcon className="size-3.5" />
+      </CheckboxPrimitive.Indicator>
+    </CheckboxPrimitive.Root>
+  )
 }
 
-export { Checkbox };
+export { Checkbox }

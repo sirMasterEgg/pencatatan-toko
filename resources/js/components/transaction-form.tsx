@@ -2,8 +2,9 @@ import { router, usePage } from '@inertiajs/react';
 import { useEffect, useRef, useState, type ComponentProps, type FormEvent } from 'react';
 import { Field } from '@/components/field';
 import { RupiahInput } from '@/components/rupiah-input';
-import { Alert } from '@/components/ui/alert';
-import { Badge } from '@/components/ui/badge';
+import { StatusAlert } from '@/components/status-alert';
+import { StatusBadge } from '@/components/status-badge';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Command, CommandGroup, CommandItem, CommandList } from '@/components/ui/command';
@@ -365,7 +366,7 @@ export function TransactionForm({ catalog, initial }: { catalog: FormCatalog; in
             <div className="order-1 md:order-none md:col-span-2">
                 {alert && (
                     <Alert variant="destructive" className="mb-3">
-                        {alert}
+                        <AlertDescription>{alert}</AlertDescription>
                     </Alert>
                 )}
             </div>
@@ -701,7 +702,7 @@ export function TransactionForm({ catalog, initial }: { catalog: FormCatalog; in
                                         ) : (
                                             <>
                                                 <div className="flex items-center justify-between">
-                                                    <Badge variant="warning">Barang baru</Badge>
+                                                    <StatusBadge variant="warning">Barang baru</StatusBadge>
                                                     <Button
                                                         type="button"
                                                         variant="outline"
@@ -759,13 +760,15 @@ export function TransactionForm({ catalog, initial }: { catalog: FormCatalog; in
                                                     </Field>
                                                 </div>
                                                 {rowResults.length > 0 && (
-                                                    <Alert variant="warning">
-                                                        <strong>Barang yang mirip:</strong>
-                                                        <ProductResults
-                                                            results={rowResults}
-                                                            onPick={(product) => pickProduct(row, product)}
-                                                        />
-                                                    </Alert>
+                                                    <StatusAlert variant="warning">
+                                                        <AlertTitle>Barang yang mirip:</AlertTitle>
+                                                        <AlertDescription>
+                                                            <ProductResults
+                                                                results={rowResults}
+                                                                onPick={(product) => pickProduct(row, product)}
+                                                            />
+                                                        </AlertDescription>
+                                                    </StatusAlert>
                                                 )}
                                             </>
                                         )}
@@ -773,8 +776,9 @@ export function TransactionForm({ catalog, initial }: { catalog: FormCatalog; in
                                             <p className="text-sm text-destructive">{error('product_id')}</p>
                                         )}
 
-                                        {/* HP: Jumlah dan Harga sejajar, Diskon di bawahnya (tugas 92). Tablet ke atas: tiga kolom. */}
-                                        <div className="grid grid-cols-2 items-start gap-2 md:grid-cols-3">
+                                        {/* HP: Jumlah dan Harga sejajar, Diskon di bawahnya (tugas 92). Tablet ke atas: tiga kolom.
+                                            Sejak tugas 96 kolom Harga lebih lebar (2:3), karena isi Card resmi berjarak 24px. */}
+                                        <div className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] items-start gap-2 md:grid-cols-3">
                                             <Field
                                                 id={`qty-${row.key}`}
                                                 label="Jumlah"

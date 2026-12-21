@@ -9,7 +9,7 @@ import { ProductStatusBadge } from '@/components/product-status-badge';
 import { ResponsiveList, listRowClass } from '@/components/responsive-list';
 import { RupiahInput } from '@/components/rupiah-input';
 import { TagList } from '@/components/tag-list';
-import { Alert } from '@/components/ui/alert';
+import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -281,8 +281,8 @@ export default function ProductIndex(props: Props) {
                                         </span>
                                     </div>
                                     {bulkError && (
-                                        <Alert variant="destructive" className="py-2">
-                                            {bulkError}
+                                        <Alert variant="destructive">
+                                            <AlertDescription>{bulkError}</AlertDescription>
                                         </Alert>
                                     )}
                                     <div className="flex items-center gap-2">
@@ -290,7 +290,7 @@ export default function ProductIndex(props: Props) {
                                             id="bulk-check-page"
                                             checked={allPageChecked}
                                             disabled={filtered}
-                                            onChange={togglePage}
+                                            onCheckedChange={togglePage}
                                         />
                                         <Label htmlFor="bulk-check-page">Pilih semua di halaman ini</Label>
                                     </div>
@@ -298,8 +298,8 @@ export default function ProductIndex(props: Props) {
                                         <Checkbox
                                             id="bulk-scope-filtered"
                                             checked={filtered}
-                                            onChange={(e) =>
-                                                form.setData('scope', e.target.checked ? 'filtered' : 'selected')
+                                            onCheckedChange={(checked) =>
+                                                form.setData('scope', checked === true ? 'filtered' : 'selected')
                                             }
                                         />
                                         <Label htmlFor="bulk-scope-filtered">
@@ -400,7 +400,7 @@ export default function ProductIndex(props: Props) {
                                         className="mt-1 xl:mt-0"
                                         checked={filtered || form.data.product_ids.includes(product.id)}
                                         disabled={filtered}
-                                        onChange={() => toggleProduct(product.id)}
+                                        onCheckedChange={() => toggleProduct(product.id)}
                                         aria-label={`Pilih ${product.name}`}
                                     />
                                     <Link

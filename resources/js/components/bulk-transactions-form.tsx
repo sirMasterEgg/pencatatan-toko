@@ -3,7 +3,8 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { ClearDefaultInput, ProductResults } from '@/components/transaction-form';
 import { askConfirm } from '@/components/confirm-dialog';
 import { RupiahInput } from '@/components/rupiah-input';
-import { Alert } from '@/components/ui/alert';
+import { StatusAlert } from '@/components/status-alert';
+import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Command, CommandGroup, CommandItem, CommandList } from '@/components/ui/command';
@@ -282,29 +283,35 @@ export function BulkTransactionsForm({ catalog, draft }: { catalog: FormCatalog;
             </Card>
 
             {draft !== null && (
-                <Alert className="mb-3 flex flex-wrap items-center justify-between gap-2" data-draft-info>
-                    <span>Draf tersimpan {draft.saved_at}. Buka halaman ini lagi kapan saja untuk melanjutkan.</span>
-                    <Button type="button" variant="outline" size="sm" className="text-destructive" onClick={throwDraft}>
-                        Buang draf
-                    </Button>
+                <Alert className="mb-3" data-draft-info>
+                    <AlertDescription>
+                        <p>Draf tersimpan {draft.saved_at}. Buka halaman ini lagi kapan saja untuk melanjutkan.</p>
+                        <Button type="button" variant="outline" size="sm" onClick={throwDraft}>
+                            Buang draf
+                        </Button>
+                    </AlertDescription>
                 </Alert>
             )}
             {saved.length > 0 && (
-                <Alert variant="success" className="mb-3">
-                    {saved.length} transaksi tersimpan:{' '}
-                    {saved.map((t, i) => (
-                        <span key={t.id}>
-                            <a href={`/transactions/${t.id}`} className="underline">
-                                {t.number}
-                            </a>
-                            {i < saved.length - 1 ? ', ' : ''}
-                        </span>
-                    ))}
-                </Alert>
+                <StatusAlert variant="success" className="mb-3">
+                    <AlertDescription>
+                        <p>
+                            {saved.length} transaksi tersimpan:{' '}
+                            {saved.map((t, i) => (
+                                <span key={t.id}>
+                                    <a href={`/transactions/${t.id}`} className="underline">
+                                        {t.number}
+                                    </a>
+                                    {i < saved.length - 1 ? ', ' : ''}
+                                </span>
+                            ))}
+                        </p>
+                    </AlertDescription>
+                </StatusAlert>
             )}
             {tableError && (
                 <Alert variant="destructive" className="mb-3">
-                    {tableError}
+                    <AlertDescription>{tableError}</AlertDescription>
                 </Alert>
             )}
 

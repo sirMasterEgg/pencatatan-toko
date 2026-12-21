@@ -1,6 +1,7 @@
 import { Head, Link, router } from '@inertiajs/react';
 import AppLayout from '@/layouts/app-layout';
 import { askConfirm } from '@/components/confirm-dialog';
+import { StatusBadge } from '@/components/status-badge';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -44,7 +45,7 @@ export default function BulkPriceLogShow({ log, items }: { log: BulkPriceLog; it
             <Head title={`Log ubah harga massal #${log.id}`} />
             <div className="mb-3 flex flex-wrap items-center gap-2">
                 <h1 className="text-2xl font-semibold">Log ubah harga massal #{log.id}</h1>
-                <Badge variant={statusVariant(log.status)}>{log.status_label}</Badge>
+                <StatusBadge variant={statusVariant(log.status)}>{log.status_label}</StatusBadge>
             </div>
 
             <Card className="mb-3">

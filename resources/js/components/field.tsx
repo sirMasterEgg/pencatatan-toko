@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
-import { Label } from '@/components/ui/label';
-import { cn } from '@/lib/utils';
+import { FieldDescription, FieldError, FieldLabel, Field as FieldRoot } from '@/components/ui/field';
 
 // Satu isian form: label, kolom (children), pesan galat, dan teks bantuan (tugas 43).
+// Sejak tugas 96 disusun dari komponen resmi shadcn: Field, FieldLabel, FieldError, FieldDescription.
 // id kolom wajib sama dengan htmlFor agar getByLabel() di tes e2e menemukannya.
 export function Field({
     id,
@@ -20,14 +20,10 @@ export function Field({
     children: ReactNode;
 }) {
     return (
-        <div className={cn('grid gap-1.5', className)}>
-            <Label htmlFor={id}>{label}</Label>
+        <FieldRoot className={className} data-invalid={error ? true : undefined}>
+            <FieldLabel htmlFor={id}>{label}</FieldLabel>
             {children}
-            {error ? (
-                <p className="text-sm text-destructive">{error}</p>
-            ) : hint ? (
-                <p className="text-sm text-muted-foreground">{hint}</p>
-            ) : null}
-        </div>
+            {error ? <FieldError>{error}</FieldError> : hint ? <FieldDescription>{hint}</FieldDescription> : null}
+        </FieldRoot>
     );
 }

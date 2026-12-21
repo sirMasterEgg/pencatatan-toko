@@ -29,3 +29,35 @@ test.describe('Tugas 95: tema tweakcn Modern Minimal', () => {
         expect(loaded).toBe(true);
     });
 });
+
+test.describe('Tugas 96: komponen resmi dipasang ulang', () => {
+    const height = async (locator) => Math.round((await locator.boundingBox()).height);
+    const radius = (locator) => locator.evaluate((el) => parseFloat(getComputedStyle(el).borderTopLeftRadius));
+
+    test('tinggi dan sudut mengikuti shadcn resmi di HP dan tablet', async ({ page }) => {
+        for (const width of [393, 1024]) {
+            await page.setViewportSize({ width, height: 800 });
+            await page.goto('/products/create');
+            // Input, NativeSelect, dan Button ukuran default: h-9 (36px), sudut rounded-md (4px). Card: rounded-xl (10px).
+            expect(await height(page.getByLabel('Nama'))).toBe(36);
+            expect(await height(page.getByLabel('Satuan'))).toBe(36);
+            const save = page.getByRole('button', { name: 'Simpan', exact: true });
+            expect(await height(save)).toBe(36);
+            expect(await radius(save)).toBe(4);
+            expect(await radius(page.locator('[data-slot="card"]').first())).toBe(10);
+            await expect(page.locator('[data-slot="field"]').first()).toBeVisible();
+        }
+    });
+
+    test('lencana status hijau dan kuning dari StatusBadge, kotak centang Radix', async ({ page }) => {
+        await page.goto('/products');
+        const badge = page.locator('[data-slot="badge"][data-status]').first();
+        await expect(badge).toBeVisible();
+        await expect(page.getByRole('checkbox', { name: 'Pilih semua di halaman ini' })).toHaveAttribute(
+            'data-slot',
+            'checkbox',
+        );
+        await page.getByRole('checkbox', { name: 'Pilih semua di halaman ini' }).check();
+        await expect(page.getByText(/^[1-9]\d* barang dipilih$/)).toBeVisible();
+    });
+});

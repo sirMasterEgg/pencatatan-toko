@@ -4,7 +4,8 @@ import AppLayout from '@/layouts/app-layout';
 import { OutstandingWarning } from '@/components/outstanding-warning';
 import { ReportSummary } from '@/components/report-summary';
 import { TransactionList } from '@/components/transaction-list';
-import { Alert } from '@/components/ui/alert';
+import { StatusAlert } from '@/components/status-alert';
+import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -96,7 +97,7 @@ export default function DailyReportPage({ report, outstanding, previousDate, nex
             </div>
             {errors.date && (
                 <Alert variant="destructive" className="mb-3">
-                    {errors.date}
+                    <AlertDescription>{errors.date}</AlertDescription>
                 </Alert>
             )}
 
@@ -109,12 +110,16 @@ export default function DailyReportPage({ report, outstanding, previousDate, nex
                     <OutstandingWarning outstanding={outstanding} />
 
                     {report.new_products_count > 0 && (
-                        <Alert variant="warning" className="mb-3">
-                            {report.new_products_count} barang baru perlu dirapikan.{' '}
-                            <Link href="/products?status=needs_review" className="underline">
-                                Lihat
-                            </Link>
-                        </Alert>
+                        <StatusAlert variant="warning" className="mb-3">
+                            <AlertDescription>
+                                <p>
+                                    {report.new_products_count} barang baru perlu dirapikan.{' '}
+                                    <Link href="/products?status=needs_review" className="underline">
+                                        Lihat
+                                    </Link>
+                                </p>
+                            </AlertDescription>
+                        </StatusAlert>
                     )}
 
                     {/* Barang terlaris dipisah per jenis penjualan (tugas 37). Bertumpuk, juga di kolom kanan tablet dan laptop. */}

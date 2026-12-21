@@ -49,17 +49,9 @@ test('keyboard terbuka: menu bawah disembunyikan dan panel simpan diringkas', as
     await page.setViewportSize(size);
 });
 
-test('ukuran sentuh minimal 44px di HP, ukuran biasa di tablet', async ({ page }) => {
-    const height = async (locator) => Math.round((await locator.boundingBox()).height);
-
-    await page.goto('/products/create');
-    expect(await height(page.getByLabel('Nama'))).toBeGreaterThanOrEqual(44);
-    expect(await height(page.getByLabel('Satuan'))).toBeGreaterThanOrEqual(44);
-    expect(await height(page.getByRole('button', { name: 'Simpan', exact: true }))).toBeGreaterThanOrEqual(44);
-
+test('menu bawah: setiap tujuan paling sedikit 48px', async ({ page }) => {
+    // Sejak tugas 96 tinggi kolom dan tombol mengikuti shadcn resmi (lihat shadcn-resmi.spec.js), bukan 44px.
     await page.goto('/transactions');
-    // Tombol kecil (size sm) di judul halaman.
-    expect(await height(page.getByRole('link', { name: 'Input terlewat' }))).toBeGreaterThanOrEqual(44);
     // Menu bawah: setiap tujuan paling sedikit 48px tinggi dan lebar (Material 3).
     for (const label of ['Beranda', 'Transaksi', 'Barang', 'Pelanggan']) {
         const box = await page
@@ -69,8 +61,4 @@ test('ukuran sentuh minimal 44px di HP, ukuran biasa di tablet', async ({ page }
         expect(box.height).toBeGreaterThanOrEqual(48);
         expect(box.width).toBeGreaterThanOrEqual(48);
     }
-
-    await page.setViewportSize({ width: 1024, height: 768 });
-    await page.goto('/products/create');
-    expect(await height(page.getByLabel('Nama'))).toBe(36);
 });
