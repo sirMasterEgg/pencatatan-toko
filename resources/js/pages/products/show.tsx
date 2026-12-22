@@ -115,14 +115,15 @@ export default function ProductShow({
                                 <dd>{product.sell_price === null ? '-' : rupiah(product.sell_price)}</dd>
                                 <dt className="font-medium">Harga modal</dt>
                                 <dd>{product.cost_price === null ? '-' : rupiah(product.cost_price)}</dd>
-                                <dt className="font-medium">Ongkos bongkar + kendaraan</dt>
+                                <dt className="font-medium">Ongkos kirim + bongkar</dt>
                                 <dd data-handling-cost>
                                     {product.include_handling_cost ? (
                                         <>
                                             {rupiah(product.handling_cost)}
                                             <span className="block text-xs text-muted-foreground">
-                                                Bongkar {rupiah(product.unloading_cost)} + kendaraan{' '}
-                                                {rupiah(product.vehicle_cost)}
+                                                {product.handling_cost_override === null
+                                                    ? 'Ongkos umum'
+                                                    : 'Ongkos khusus barang ini'}
                                             </span>
                                         </>
                                     ) : (

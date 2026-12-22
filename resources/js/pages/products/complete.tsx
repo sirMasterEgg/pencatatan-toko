@@ -3,7 +3,7 @@ import { useState, type FormEvent } from 'react';
 import { CheckIcon, FileTextIcon, SkipForwardIcon } from 'lucide-react';
 import AppLayout from '@/layouts/app-layout';
 import { withDraft } from '@/components/chip-input';
-import { HandlingCostSwitch, ProductFormFields, type ProductFormData } from '@/components/product-form-fields';
+import { HandlingCostFields, ProductFormFields, type ProductFormData } from '@/components/product-form-fields';
 import { StatusBadge } from '@/components/status-badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
@@ -28,6 +28,7 @@ type CompletionProduct = {
         tags: string[];
         cost_price: string;
         include_handling_cost: boolean;
+        handling_cost_override: string;
     };
 };
 
@@ -101,12 +102,13 @@ function CompletionCard({
         cost_price: item.form.cost_price,
         status: '',
         include_handling_cost: item.form.include_handling_cost,
+        handling_cost_override: item.form.handling_cost_override,
     });
     const [tagDraft, setTagDraft] = useState('');
     const [skipping, setSkipping] = useState(false);
     const busy = form.processing || skipping;
     const errors: Partial<Record<string, string>> = form.errors;
-    const handlingTotal = product.unloading_cost + product.vehicle_cost;
+    const handlingTotal = parseRupiah(form.data.handling_cost_override) ?? product.default_handling_cost;
     const typedCost = parseRupiah(form.data.cost_price);
     const handlingHint =
         `Ongkos ${rupiah(handlingTotal)} per ${form.data.unit || product.unit}.` +
@@ -122,6 +124,7 @@ function CompletionCard({
             tags: withDraft(data.tags, tagDraft),
             cost_price: data.cost_price,
             include_handling_cost: data.include_handling_cost,
+            handling_cost_override: data.handling_cost_override,
         };
     }
 
@@ -197,9 +200,11 @@ function CompletionCard({
                                 aria-invalid={!!errors.cost_price}
                             />
                         </Field>
-                        <HandlingCostSwitch
-                            checked={form.data.include_handling_cost}
-                            onCheckedChange={(checked) => form.setData('include_handling_cost', checked)}
+                        <HandlingCostFields
+                            data={form.data}
+                            setData={form.setData}
+                            error={errors.handling_cost_override}
+                            defaultHandlingCost={product.default_handling_cost}
                             description={handlingHint}
                         />
                     </FieldGroup>

@@ -131,6 +131,7 @@ class ProductCompletionService
             'tags' => ProductService::normalizeTags($data['tags'] ?? []),
             'cost_price' => (string) ($data['cost_price'] ?? ''),
             'include_handling_cost' => (bool) ($data['include_handling_cost'] ?? false),
+            'handling_cost_override' => (string) ($data['handling_cost_override'] ?? ''),
         ];
         $completion->skipped_at = null;
         $completion->updated_at = now();

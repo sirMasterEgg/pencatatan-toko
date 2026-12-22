@@ -6,9 +6,10 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * Ongkos bongkar dan ongkos kendaraan per satuan barang. Hanya ada satu baris untuk seluruh toko.
+ * Ongkos kirim + bongkar umum per satuan barang. Hanya ada satu baris untuk seluruh toko.
+ * Barang bisa menggantinya dengan ongkos khusus (products.handling_cost_override).
  */
-#[Fillable(['unloading_cost', 'vehicle_cost'])]
+#[Fillable(['amount'])]
 class HandlingCost extends Model
 {
     /**
@@ -19,25 +20,16 @@ class HandlingCost extends Model
     protected function casts(): array
     {
         return [
-            'unloading_cost' => 'integer',
-            'vehicle_cost' => 'integer',
+            'amount' => 'integer',
         ];
     }
 
     /**
-     * Ongkos yang sedang dipakai. Jika belum pernah diisi, keduanya Rp0 (belum disimpan).
+     * Ongkos yang sedang dipakai. Jika belum pernah diisi, Rp0 (belum disimpan).
      */
     public static function current(): self
     {
         return self::query()->orderBy('id')->first()
-            ?? new self(['unloading_cost' => 0, 'vehicle_cost' => 0]);
-    }
-
-    /**
-     * Ongkos bongkar + kendaraan.
-     */
-    public function total(): int
-    {
-        return (int) $this->unloading_cost + (int) $this->vehicle_cost;
+            ?? new self(['amount' => 0]);
     }
 }

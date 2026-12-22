@@ -90,6 +90,9 @@ class ProductService
             if (array_key_exists('include_handling_cost', $data)) {
                 $product->include_handling_cost = (bool) $data['include_handling_cost'];
             }
+            if (array_key_exists('handling_cost_override', $data)) {
+                $product->handling_cost_override = isset($data['handling_cost_override']) ? (int) $data['handling_cost_override'] : null;
+            }
 
             if ($product->status !== ProductStatus::NeedsReview && ! empty($data['status'])) {
                 $product->status = ProductStatus::from($data['status']);
@@ -121,8 +124,9 @@ class ProductService
         ?string $code = null,
         ?CarbonInterface $effectiveFrom = null,
         bool $includeHandlingCost = false,
+        ?int $handlingCostOverride = null,
     ): Product {
-        return DB::transaction(function () use ($name, $unit, $sellPrice, $costPrice, $status, $sourceTransactionId, $tags, $code, $effectiveFrom, $includeHandlingCost) {
+        return DB::transaction(function () use ($name, $unit, $sellPrice, $costPrice, $status, $sourceTransactionId, $tags, $code, $effectiveFrom, $includeHandlingCost, $handlingCostOverride) {
             $product = Product::create([
                 'name' => self::normalizeName($name),
                 'unit' => $unit,
@@ -130,6 +134,7 @@ class ProductService
                 'status' => $status,
                 'created_from_transaction_id' => $sourceTransactionId,
                 'include_handling_cost' => $includeHandlingCost,
+                'handling_cost_override' => $handlingCostOverride,
             ]);
 
             $this->addPrice($product, $sellPrice, $costPrice, null, $sourceTransactionId, $effectiveFrom);
