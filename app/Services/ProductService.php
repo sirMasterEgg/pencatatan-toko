@@ -91,7 +91,7 @@ class ProductService
                 $product->include_handling_cost = (bool) $data['include_handling_cost'];
             }
             if (array_key_exists('handling_cost_override', $data)) {
-                $product->handling_cost_override = isset($data['handling_cost_override']) ? (int) $data['handling_cost_override'] : null;
+                $product->handling_cost_override = isset($data['handling_cost_override']) ? max(0, (int) $data['handling_cost_override']) : null;
             }
 
             if ($product->status !== ProductStatus::NeedsReview && ! empty($data['status'])) {
