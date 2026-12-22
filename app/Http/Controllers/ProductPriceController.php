@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Product;
+use App\Models\ProductPrice;
 use App\Services\ProductService;
 use App\Support\Parse;
 use Illuminate\Http\RedirectResponse;
@@ -43,6 +44,7 @@ class ProductPriceController extends Controller
      */
     private function currentSellPrice(Product $product, ?int $costPrice): int
     {
+        /** @var ProductPrice|null $current */
         $current = $product->currentPrice;
 
         $message = match (true) {
