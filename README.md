@@ -95,6 +95,7 @@ Tes e2e berjalan dengan satu worker dan emulasi layar HP, karena semua tes berba
 - **Filter dan urutan barang**: daftar barang bisa disaring per satuan, tag, dan rentang harga, dan diurutkan menurut nama, harga, tanggal ditambahkan, atau paling laku
 - **Tag chip**: satu barang bisa punya beberapa tag (dulu bernama kategori). Di form barang, ketik tag lalu tekan Enter atau koma untuk menjadikannya chip. Filter daftar barang memakai chip yang bisa dipilih lebih dari satu (barang tampil jika punya salah satunya)
 - **Aksi massal barang**: di daftar barang, centang beberapa barang (atau pilih semua barang hasil filter), lalu tambah tag, hapus tag, ubah status, tandai sudah diperiksa, atau ubah satuan sekaligus. Barang yang tidak bisa diubah dilewati dan disebut alasannya
+- **Ekspor dan impor CSV barang**: "Ekspor CSV" di daftar barang mengunduh barang hasil filter. "Impor CSV" membaca file itu lagi (dari Excel atau Google Sheets, pemisah koma, titik koma, atau tab), menampilkan pratinjau, lalu menyimpan. Barang dicocokkan lewat nama dan satuan: yang sama diperbarui, yang belum ada ditambahkan. Sel kosong tidak mengubah data, baris bermasalah dilewati dengan alasannya, dan harga yang berubah menambah riwayat harga
 - **Cari barang per satuan**: di form transaksi, hasil cari barang dikelompokkan per satuan lalu urut nama. Pencarian barang dan pelanggan jalan sejak huruf pertama, setelah berhenti mengetik sebentar
 - **Cari barang tahan salah ketik**: di form transaksi dan daftar barang, salah ketik kecil (`gual` untuk GULA) tetap menemukan barangnya. Barang yang hanya mirip tampil jika tidak ada yang cocok persis
 - **Pelanggan huruf besar**: nama dan alamat pelanggan disimpan huruf besar dan ditampilkan sebagai "NAMA - ALAMAT"
@@ -122,7 +123,7 @@ Tes e2e berjalan dengan satu worker dan emulasi layar HP, karena semua tes berba
 - Stok, pembelian, stok opname
 - Unggah foto nota, pembacaan chat WhatsApp, antrean review
 - Gabung barang
-- Ekspor CSV, cetak struk
+- Cetak struk
 - Pendaftaran pengguna, lupa kata sandi, peran dan hak akses
 - API JSON
 - Mode offline (pernah ada, dihapus di tugas 82 sampai 85)
@@ -159,7 +160,7 @@ Semua rute selain `/login` wajib login.
 |---|---|
 | Login | `GET/POST /login`, `POST /logout` |
 | Beranda | `GET /` |
-| Barang | `/products` (daftar, tambah, detail, ubah), `POST /products/{id}/prices`, `POST /products/{id}/mark-reviewed`, `GET /products/bulk-price`, `POST /products/bulk-price/preview`, `POST /products/bulk-price`, `POST /products/bulk-action` |
+| Barang | `/products` (daftar, tambah, detail, ubah), `POST /products/{id}/prices`, `POST /products/{id}/mark-reviewed`, `GET /products/bulk-price`, `POST /products/bulk-price/preview`, `POST /products/bulk-price`, `POST /products/bulk-action`, `GET /products/export`, `GET /products/import`, `POST /products/import/preview`, `POST /products/import` |
 | Pelanggan | `/customers` (resource lengkap), `POST /customers/{id}/prices`, `POST /customers/{id}/prices/{product}/stop` |
 | Transaksi | `GET /transactions`, `GET /transactions/create`, `POST /transactions`, `GET /transactions/bulk`, `POST /transactions/bulk`, `PUT /transactions/bulk/draft`, `DELETE /transactions/bulk/draft`, `GET /transactions/{id}`, `GET /transactions/{id}/edit`, `PUT /transactions/{id}`, `DELETE /transactions/{id}` (hanya draf), `POST /transactions/{id}/cancel`, `POST /transactions/{id}/archive`, `POST /transactions/{id}/unarchive`, `POST /transactions/{id}/payment-status` |
 | Laporan | `GET /reports/daily` |

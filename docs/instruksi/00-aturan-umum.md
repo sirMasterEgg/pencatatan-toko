@@ -48,7 +48,7 @@ Yang TIDAK dibuat. Jangan membuatnya walaupun terlihat berguna:
 - Stok, pembelian, stok opname.
 - Unggah foto nota, pembacaan chat WhatsApp, antrean review.
 - Gabung barang.
-- Ekspor CSV, cetak struk.
+- Cetak struk. Ekspor CSV selain barang (ekspor dan impor CSV barang sudah ada).
 - Pendaftaran pengguna, lupa kata sandi, peran dan hak akses.
 - Mode offline dan PWA (dibuat di tugas 51 sampai 58, dihapus lagi di tugas 82 sampai 85, lihat `00f-aturan-tanpa-offline.md`).
 - API JSON (pengecualian `/sync/pull` dan `/sync/push` hanya dari tugas 51 sampai 84).
@@ -239,6 +239,10 @@ Semua rute selain login wajib memakai middleware `auth`.
 | POST | `/products/{product}/prices` | `products.prices.store` | 04 |
 | POST | `/products/{product}/mark-reviewed` | `products.mark-reviewed` | 04 |
 | POST | `/products/bulk-action` | `products.bulk-action` | 42 |
+| GET | `/products/export` | `products.export` | setelah 103 |
+| GET | `/products/import` | `products.import.create` | setelah 103 |
+| POST | `/products/import/preview` | `products.import.preview` | setelah 103 |
+| POST | `/products/import` | `products.import.store` | setelah 103 |
 | GET | `/customers` | `customers.index` | 05 |
 | GET | `/customers/create` | `customers.create` | 05 |
 | POST | `/customers` | `customers.store` | 05 |

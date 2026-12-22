@@ -269,6 +269,17 @@ export default function ProductIndex(props: Props) {
                     <Button asChild variant="outline" size="sm">
                         <Link href="/products/bulk-price">Ubah harga massal</Link>
                     </Button>
+                    <Button asChild variant="outline" size="sm">
+                        <Link href="/products/import">Impor CSV</Link>
+                    </Button>
+                    {/* Unduhan file, jadi tautan biasa, bukan Link Inertia. Yang diekspor: barang hasil filter. */}
+                    {products.total > 0 && (
+                        <Button asChild variant="outline" size="sm">
+                            <a href={`/products/export${filterQuery ? `?${filterQuery}` : ''}`} download>
+                                Ekspor CSV
+                            </a>
+                        </Button>
+                    )}
                     <Button asChild size="sm">
                         <Link href="/products/create">Tambah barang</Link>
                     </Button>
