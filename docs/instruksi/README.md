@@ -274,7 +274,7 @@ File ini untuk Anda (pemilik proyek), bukan untuk model AI. Isinya cara memakai 
 
 ## Yang sengaja belum dibuat
 
-Input dari foto nota dan chat WhatsApp, saluran pemesanan selain Toko, harga terpisah eceran/grosir, antrean review, gabung barang, analisis margin, stok, mode kasir, dan ekspor CSV. Mode offline pernah dibuat di tugas 51 sampai 58 dan dihapus di tugas 82 sampai 85. Skema database sudah menyiapkan kolom untuk sebagian fitur itu, tetapi layarnya belum ada.
+Input dari foto nota dan chat WhatsApp, saluran pemesanan selain Toko, harga terpisah eceran/grosir, antrean review, gabung barang, analisis margin, stok, mode kasir, dan ekspor CSV selain barang. Mode offline pernah dibuat di tugas 51 sampai 58 dan dihapus di tugas 82 sampai 85. Skema database sudah menyiapkan kolom untuk sebagian fitur itu, tetapi layarnya belum ada.
 
 ## Perbedaan dari dokumentasi desain
 

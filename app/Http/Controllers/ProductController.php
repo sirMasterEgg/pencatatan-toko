@@ -10,6 +10,7 @@ use App\Models\ProductPrice;
 use App\Models\Tag;
 use App\Models\TransactionItem;
 use App\Services\ProductBulkService;
+use App\Services\ProductCsvService;
 use App\Services\ProductSearchService;
 use App\Services\ProductService;
 use App\Support\Format;
@@ -18,6 +19,7 @@ use App\Support\Props;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response as HttpResponse;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -117,6 +119,29 @@ class ProductController extends Controller
             'sorts' => Props::options(self::SORTS),
             'bulkActions' => Props::options(ProductBulkService::ACTIONS),
             'filtersOpen' => $filtersOpen,
+        ]);
+    }
+
+    /**
+     * Unduh barang yang lolos filter daftar barang sebagai CSV. Bisa diubah di spreadsheet lalu diimpor lagi.
+     */
+    public function export(Request $request, ProductSearchService $productSearch, ProductCsvService $csv): HttpResponse
+    {
+        $request->merge([
+            'min_price' => Parse::rupiah($request->query('min_price')),
+            'max_price' => Parse::rupiah($request->query('max_price')),
+        ]);
+
+        $products = $this->filteredQuery($request->validate(self::filterRules()), $productSearch)
+            ->where('status', '!=', ProductStatus::Merged)
+            ->with('currentPrice', 'tags')
+            ->orderBy('name')
+            ->orderBy('unit')
+            ->get();
+
+        return response($csv->export($products), 200, [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+            'Content-Disposition' => 'attachment; filename="barang-'.now()->format('Y-m-d').'.csv"',
         ]);
     }
 
