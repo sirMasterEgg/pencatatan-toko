@@ -47,6 +47,12 @@ test('barang React: form tambah, detail, harga baru, dan ubah', async ({ page })
     await expect(page.getByRole('cell', { name: 'Rp15.000' })).toBeVisible();
     await expect(page.getByLabel('Harga jual')).toHaveValue('');
 
+    // Harga jual boleh kosong jika hanya harga modal yang berubah: harga jual tetap.
+    await page.getByLabel('Harga modal').fill('13000');
+    await page.getByRole('button', { name: 'Simpan harga' }).click();
+    await expect(page.getByRole('cell', { name: 'Rp13.000' })).toBeVisible();
+    await expect(page.getByRole('cell', { name: 'Rp16.500' })).toHaveCount(2);
+
     // Ubah: tidak ada tombol "Simpan dan tambah lagi", status bisa diganti.
     await page.getByRole('link', { name: 'Ubah' }).click();
     await expect(page.getByRole('heading', { name: 'Ubah barang' })).toBeVisible();

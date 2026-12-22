@@ -75,6 +75,44 @@ class ProductTest extends TestCase
         $this->assertSame(12000, $product->fresh()->currentPrice->sell_price);
     }
 
+    public function test_adding_cost_price_without_sell_price_keeps_current_sell_price(): void
+    {
+        $product = app(ProductService::class)->create('Gula', 'kg', 15000, 12000);
+        ProductPrice::query()->update(['effective_from' => now()->subDay()]);
+
+        $this->post("/products/{$product->id}/prices", ['sell_price' => '', 'cost_price' => '12.500', 'note' => 'modal naik'])
+            ->assertSessionDoesntHaveErrors()
+            ->assertRedirect("/products/{$product->id}");
+
+        $this->assertSame(2, $product->prices()->count());
+        $current = $product->fresh()->currentPrice;
+        $this->assertSame(15000, $current->sell_price);
+        $this->assertSame(12500, $current->cost_price);
+        $this->assertSame('modal naik', $current->note);
+    }
+
+    public function test_adding_price_without_sell_price_needs_a_new_cost_price(): void
+    {
+        $product = app(ProductService::class)->create('Gula', 'kg', 15000, 12000);
+
+        $this->post("/products/{$product->id}/prices", ['sell_price' => '', 'cost_price' => ''])
+            ->assertSessionHasErrors(['sell_price' => 'Isi harga jual atau harga modal.']);
+        $this->post("/products/{$product->id}/prices", ['sell_price' => '', 'cost_price' => '12.000'])
+            ->assertSessionHasErrors(['sell_price' => 'Isi harga jual atau ubah harga modal.']);
+
+        $this->assertSame(1, $product->prices()->count());
+    }
+
+    public function test_first_price_needs_sell_price(): void
+    {
+        $product = Product::factory()->create();
+
+        $this->post("/products/{$product->id}/prices", ['sell_price' => '', 'cost_price' => '12.000'])
+            ->assertSessionHasErrors(['sell_price' => 'Isi harga jual karena barang ini belum punya harga.']);
+
+        $this->assertSame(0, $product->prices()->count());
+    }
+
     public function test_show_page_displays_price_history(): void
     {
         $product = app(ProductService::class)->create('Gula', 'kg', 15000);

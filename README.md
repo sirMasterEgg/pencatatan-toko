@@ -81,7 +81,7 @@ Tes e2e berjalan dengan satu worker dan emulasi layar HP, karena semua tes berba
 ## Fitur tahap 1
 
 - **Login** satu pengguna (pemilik toko), dengan pembatasan percobaan masuk
-- **Barang dan riwayat harga**: tambah, ubah, cari, tandai sudah diperiksa. Harga adalah riwayat: perubahan harga menambah baris baru, baris lama tidak diubah. Barang tidak bisa dihapus, hanya dinonaktifkan
+- **Barang dan riwayat harga**: tambah, ubah, cari, tandai sudah diperiksa. Harga adalah riwayat: perubahan harga menambah baris baru, baris lama tidak diubah. Saat menambah harga di detail barang, harga jual boleh kosong jika hanya harga modal yang berubah. Barang tidak bisa dihapus, hanya dinonaktifkan
 - **Pelanggan**: tambah, ubah, cari, hapus (jika belum punya transaksi). Nomor HP dinormalkan ke format `62...` dan tidak boleh ganda
 - **Tambah beruntun**: form tambah barang dan tambah pelanggan punya tombol "Simpan" (kembali ke daftar) dan "Simpan dan tambah lagi" (membuka form kosong lagi)
 - **Jumlah desimal**: kg, gram, liter, dan meter boleh desimal (contoh `0,5`). Koma dan titik sama-sama tanda desimal. Satuan lain wajib bilangan bulat
