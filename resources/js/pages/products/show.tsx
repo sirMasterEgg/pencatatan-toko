@@ -36,13 +36,22 @@ function NewPriceForm({ product }: { product: Product }) {
     return (
         <form onSubmit={submit}>
             <FieldGroup>
-                <Field id="sell_price" label="Harga jual" error={form.errors.sell_price}>
+                <Field
+                    id="sell_price"
+                    label="Harga jual"
+                    error={form.errors.sell_price}
+                    hint={
+                        product.sell_price === null
+                            ? undefined
+                            : `Kosongkan jika hanya harga modal yang berubah. Harga jual tetap ${rupiah(product.sell_price)}.`
+                    }
+                >
                     <RupiahInput
                         id="sell_price"
                         value={form.data.sell_price}
                         onValueChange={(value) => form.setData('sell_price', value)}
                         aria-invalid={!!form.errors.sell_price}
-                        required
+                        required={product.sell_price === null}
                     />
                 </Field>
                 <Field id="cost_price" label="Harga modal" error={form.errors.cost_price}>

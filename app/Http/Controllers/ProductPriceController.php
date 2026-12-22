@@ -7,6 +7,7 @@ use App\Services\ProductService;
 use App\Support\Parse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 
 class ProductPriceController extends Controller
 {
@@ -18,18 +19,43 @@ class ProductPriceController extends Controller
         ]);
 
         $data = $request->validate([
-            'sell_price' => ['required', 'integer', 'min:0', 'max:'.config('shop.max_price')],
+            'sell_price' => ['nullable', 'integer', 'min:0', 'max:'.config('shop.max_price')],
             'cost_price' => ['nullable', 'integer', 'min:0', 'max:'.config('shop.max_price')],
             'note' => ['nullable', 'string', 'max:255'],
         ]);
 
+        $costPrice = isset($data['cost_price']) ? (int) $data['cost_price'] : null;
+
         $products->addPrice(
             $product,
-            (int) $data['sell_price'],
-            isset($data['cost_price']) ? (int) $data['cost_price'] : null,
+            isset($data['sell_price']) ? (int) $data['sell_price'] : $this->currentSellPrice($product, $costPrice),
+            $costPrice,
             $data['note'] ?? null,
         );
 
         return redirect()->route('products.show', $product)->with('success', 'Harga baru berhasil disimpan.');
+    }
+
+    /**
+     * Harga jual kosong berarti hanya harga modal yang berubah: harga jual yang berlaku sekarang dipakai lagi.
+     *
+     * @throws ValidationException
+     */
+    private function currentSellPrice(Product $product, ?int $costPrice): int
+    {
+        $current = $product->currentPrice;
+
+        $message = match (true) {
+            $costPrice === null => 'Isi harga jual atau harga modal.',
+            $current === null => 'Isi harga jual karena barang ini belum punya harga.',
+            $costPrice === $current->cost_price => 'Isi harga jual atau ubah harga modal.',
+            default => null,
+        };
+
+        if ($message !== null) {
+            throw ValidationException::withMessages(['sell_price' => $message]);
+        }
+
+        return $current->sell_price;
     }
 }
