@@ -17,6 +17,7 @@ use App\Support\Format;
 use App\Support\Parse;
 use App\Support\Props;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response as HttpResponse;
@@ -132,6 +133,7 @@ class ProductController extends Controller
             'max_price' => Parse::rupiah($request->query('max_price')),
         ]);
 
+        /** @var Collection<int, Product> $products */
         $products = $this->filteredQuery($request->validate(self::filterRules()), $productSearch)
             ->where('status', '!=', ProductStatus::Merged)
             ->with('currentPrice', 'tags')

@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Enums\ProductStatus;
 use App\Models\Product;
+use App\Models\ProductPrice;
 use App\Support\Format;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -57,10 +58,10 @@ class ProductCsvService
                 $product->name,
                 $product->unit,
                 (string) $product->code,
-                (string) $product->currentPrice?->sell_price,
-                (string) $product->currentPrice?->cost_price,
+                (string) self::price($product)?->sell_price,
+                (string) self::price($product)?->cost_price,
                 $product->tags->pluck('name')->implode(', '),
-                $product->status->label(),
+                self::status($product)->label(),
                 $product->include_handling_cost ? 'Ya' : 'Tidak',
                 (string) $product->handling_cost_override,
             ]);
@@ -108,12 +109,12 @@ class ProductCsvService
             if ($product->code !== null) {
                 $byCode[mb_strtolower($product->code)] = $product->id;
             }
-            if ($product->status === ProductStatus::Merged) {
+            if (self::status($product) === ProductStatus::Merged) {
                 continue;
             }
             // Barang nonaktif kalah oleh barang aktif bernama dan bersatuan sama.
             $key = self::key($product->name, $product->unit);
-            if (! isset($byKey[$key]) || $byKey[$key]->status === ProductStatus::Inactive) {
+            if (! isset($byKey[$key]) || self::status($byKey[$key]) === ProductStatus::Inactive) {
                 $byKey[$key] = $product;
             }
         }
@@ -146,7 +147,7 @@ class ProductCsvService
                 $codesInFile[$code] ??= $line;
             }
 
-            if (! isset($values['sell_price']) && $product?->currentPrice === null
+            if (! isset($values['sell_price']) && ($product === null || self::price($product) === null)
                 && ($product === null || isset($values['cost_price'])) && ! isset($errors['sell_price'])) {
                 $errors[] = 'Harga jual wajib diisi karena barang ini belum punya harga.';
             }
@@ -228,7 +229,7 @@ class ProductCsvService
             $this->products->syncTags($product, $values['tags']);
         }
 
-        $current = $product->currentPrice;
+        $current = self::price($product);
         $sellPrice = $values['sell_price'] ?? $current?->sell_price;
         $costPrice = $values['cost_price'] ?? $current?->cost_price;
 
@@ -247,10 +248,10 @@ class ProductCsvService
     {
         $current = $product === null ? [] : [
             'code' => $product->code,
-            'sell_price' => $product->currentPrice?->sell_price,
-            'cost_price' => $product->currentPrice?->cost_price,
+            'sell_price' => self::price($product)?->sell_price,
+            'cost_price' => self::price($product)?->cost_price,
             'tags' => $product->tags->pluck('name')->all(),
-            'status' => $product->status,
+            'status' => self::status($product),
             'include_handling_cost' => $product->include_handling_cost,
             'handling_cost_override' => $product->handling_cost_override,
         ];
@@ -462,6 +463,21 @@ class ProductCsvService
         $digits = ltrim(str_replace(['.', ','], '', $text), '0');
 
         return strlen($digits) > 18 ? PHP_INT_MAX : (int) $digits;
+    }
+
+    private static function price(Product $product): ?ProductPrice
+    {
+        $price = $product->currentPrice;
+
+        return $price instanceof ProductPrice ? $price : null;
+    }
+
+    private static function status(Product $product): ProductStatus
+    {
+        /** @var ProductStatus $status */
+        $status = $product->getAttribute('status');
+
+        return $status;
     }
 
     private static function key(string $name, string $unit): string
