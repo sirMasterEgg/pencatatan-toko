@@ -30,6 +30,15 @@ test.describe('date picker dan time picker', () => {
         expect(await overflowingElements(page)).toEqual([]);
     });
 
+    test('jam seukuran tombol tanggal di sebelahnya (14px)', async ({ page }) => {
+        await page.goto('/transactions/create');
+        const field = dateTimeField(page, 'Tanggal');
+        const time = await field.getByLabel('Jam').evaluate((el) => getComputedStyle(el).fontSize);
+        const date = await page.getByLabel('Tanggal', { exact: true }).evaluate((el) => getComputedStyle(el).fontSize);
+        expect(time).toBe('14px');
+        expect(time).toBe(date);
+    });
+
     test('placeholder seukuran teks lain (14px)', async ({ page }) => {
         await page.goto('/transactions/create');
         const size = await page
