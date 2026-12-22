@@ -120,13 +120,13 @@ class Props
 
     /**
      * Barang untuk halaman detail dan form ubah (tugas 46). Butuh relasi currentPrice dan tags sudah dimuat.
-     * Ongkos bongkar + kendaraan dari HandlingCost::current() hanya dihitung jika barang menyalakannya.
+     * Ongkos kirim + bongkar hanya dihitung jika barang menyalakannya: ongkos khusus barang, atau ongkos umum toko.
      */
     public static function product(Product $product, ?HandlingCost $handlingCost = null): array
     {
         $handlingCost ??= HandlingCost::current();
         $costPrice = $product->currentPrice?->cost_price;
-        $extra = $product->include_handling_cost ? $handlingCost->total() : 0;
+        $extra = $product->include_handling_cost ? ($product->handling_cost_override ?? $handlingCost->amount) : 0;
 
         return [
             'id' => $product->id,
@@ -139,8 +139,8 @@ class Props
             'sell_price' => $product->currentPrice?->sell_price,
             'cost_price' => $costPrice,
             'include_handling_cost' => $product->include_handling_cost,
-            'unloading_cost' => $handlingCost->unloading_cost,
-            'vehicle_cost' => $handlingCost->vehicle_cost,
+            'handling_cost_override' => $product->handling_cost_override,
+            'default_handling_cost' => $handlingCost->amount,
             'handling_cost' => $extra,
             'cost_with_handling' => $costPrice === null ? null : $costPrice + $extra,
         ];
@@ -180,6 +180,7 @@ class Props
                 'tags' => $draft['tags'] ?? $product->tags->pluck('name')->all(),
                 'cost_price' => $draft['cost_price'] ?? Format::thousands($base['cost_price']),
                 'include_handling_cost' => $draft['include_handling_cost'] ?? $product->include_handling_cost,
+                'handling_cost_override' => $draft['handling_cost_override'] ?? Format::thousands($product->handling_cost_override),
             ],
         ];
     }

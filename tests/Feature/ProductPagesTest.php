@@ -48,8 +48,8 @@ class ProductPagesTest extends TestCase
                 'sell_price' => 16000,
                 'cost_price' => 12500,
                 'include_handling_cost' => false,
-                'unloading_cost' => 0,
-                'vehicle_cost' => 0,
+                'handling_cost_override' => null,
+                'default_handling_cost' => 0,
                 'handling_cost' => 0,
                 'cost_with_handling' => 12500,
             ])

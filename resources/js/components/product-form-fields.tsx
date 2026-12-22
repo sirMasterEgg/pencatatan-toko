@@ -4,6 +4,7 @@ import { RupiahInput } from '@/components/rupiah-input';
 import { FieldContent, FieldDescription, FieldLabel, Field as FieldRoot } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { Switch } from '@/components/ui/switch';
+import { rupiah } from '@/lib/format';
 import { Combobox } from '@/components/combobox';
 
 export type ProductFormData = {
@@ -15,6 +16,7 @@ export type ProductFormData = {
     cost_price: string;
     status: string;
     include_handling_cost: boolean;
+    handling_cost_override: string;
 };
 
 // Isian form tambah dan ubah barang (padanan products/_form.blade.php, React sejak tugas 46).
@@ -29,7 +31,7 @@ export function ProductFormFields({
     setTagDraft,
     mode,
     showStatus = false,
-    showHandlingCost = false,
+    defaultHandlingCost,
 }: {
     data: ProductFormData;
     setData: <K extends keyof ProductFormData>(key: K, value: ProductFormData[K]) => void;
@@ -40,7 +42,8 @@ export function ProductFormFields({
     setTagDraft: (draft: string) => void;
     mode: 'create' | 'edit';
     showStatus?: boolean;
-    showHandlingCost?: boolean;
+    /** Ongkos umum toko. Jika tidak diisi, pilihan ongkos tidak ditampilkan. */
+    defaultHandlingCost?: number;
 }) {
     const tagError = errors.tags ?? Object.entries(errors).find(([key]) => key.startsWith('tags.'))?.[1];
 
@@ -114,10 +117,12 @@ export function ProductFormFields({
                     </Field>
                 </>
             )}
-            {showHandlingCost && (
-                <HandlingCostSwitch
-                    checked={data.include_handling_cost}
-                    onCheckedChange={(checked) => setData('include_handling_cost', checked)}
+            {defaultHandlingCost !== undefined && (
+                <HandlingCostFields
+                    data={data}
+                    setData={setData}
+                    error={errors.handling_cost_override}
+                    defaultHandlingCost={defaultHandlingCost}
                 />
             )}
             {showStatus && (
@@ -137,23 +142,49 @@ export function ProductFormFields({
     );
 }
 
-// Sakelar "Tambahkan ongkos bongkar + kendaraan" ke harga modal. Dipakai form barang dan halaman Lengkapi data.
-export function HandlingCostSwitch({
-    checked,
-    onCheckedChange,
-    description = 'Harga modal ditambah ongkos dari halaman Ongkos bongkar & kendaraan, jadi harga modal tidak perlu ditambah ongkir lagi.',
+// Sakelar "Tambahkan ongkos kirim + bongkar" ke harga modal, dan ongkos khusus barang ini jika berbeda dari ongkos umum.
+// Dipakai form barang dan halaman Lengkapi data.
+export function HandlingCostFields({
+    data,
+    setData,
+    error,
+    defaultHandlingCost,
+    description = 'Harga modal ditambah ongkos ini, jadi harga modal tidak perlu ditambah ongkir lagi.',
 }: {
-    checked: boolean;
-    onCheckedChange: (checked: boolean) => void;
+    data: Pick<ProductFormData, 'include_handling_cost' | 'handling_cost_override'>;
+    setData: <K extends 'include_handling_cost' | 'handling_cost_override'>(key: K, value: ProductFormData[K]) => void;
+    error?: string;
+    defaultHandlingCost: number;
     description?: string;
 }) {
     return (
-        <FieldRoot orientation="horizontal">
-            <Switch id="include_handling_cost" checked={checked} onCheckedChange={onCheckedChange} />
-            <FieldContent>
-                <FieldLabel htmlFor="include_handling_cost">Tambahkan ongkos bongkar + kendaraan</FieldLabel>
-                <FieldDescription>{description}</FieldDescription>
-            </FieldContent>
-        </FieldRoot>
+        <>
+            <FieldRoot orientation="horizontal">
+                <Switch
+                    id="include_handling_cost"
+                    checked={data.include_handling_cost}
+                    onCheckedChange={(checked) => setData('include_handling_cost', checked)}
+                />
+                <FieldContent>
+                    <FieldLabel htmlFor="include_handling_cost">Tambahkan ongkos kirim + bongkar</FieldLabel>
+                    <FieldDescription>{description}</FieldDescription>
+                </FieldContent>
+            </FieldRoot>
+            {(data.include_handling_cost || error) && (
+                <Field
+                    id="handling_cost_override"
+                    label="Ongkos khusus barang ini"
+                    error={error}
+                    hint={`Kosongkan untuk memakai ongkos umum ${rupiah(defaultHandlingCost)}.`}
+                >
+                    <RupiahInput
+                        id="handling_cost_override"
+                        value={data.handling_cost_override}
+                        onValueChange={(value) => setData('handling_cost_override', value)}
+                        aria-invalid={!!error}
+                    />
+                </Field>
+            )}
+        </>
     );
 }

@@ -89,11 +89,13 @@ export type Product = {
     tags: string[];
     sell_price: number | null;
     cost_price: number | null;
-    /** Ongkos bongkar + kendaraan ditambahkan ke harga modal barang ini. */
+    /** Ongkos kirim + bongkar ditambahkan ke harga modal barang ini. */
     include_handling_cost: boolean;
-    unloading_cost: number;
-    vehicle_cost: number;
-    /** Ongkos yang ditambahkan: bongkar + kendaraan jika dinyalakan, 0 jika tidak. */
+    /** Ongkos khusus barang ini, atau null jika memakai ongkos umum toko. */
+    handling_cost_override: number | null;
+    /** Ongkos umum toko. */
+    default_handling_cost: number;
+    /** Ongkos yang ditambahkan: ongkos khusus atau ongkos umum jika dinyalakan, 0 jika tidak. */
     handling_cost: number;
     cost_with_handling: number | null;
 };

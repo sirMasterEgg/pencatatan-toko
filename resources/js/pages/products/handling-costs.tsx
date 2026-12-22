@@ -6,21 +6,20 @@ import { RupiahInput } from '@/components/rupiah-input';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { FieldGroup, Field as FieldRoot } from '@/components/ui/field';
-import { parseRupiah, rupiah, thousands } from '@/lib/format';
+import { thousands } from '@/lib/format';
 
-// Ongkos bongkar dan ongkos kendaraan per satuan barang, satu nilai untuk seluruh toko.
-// Barang yang menyalakan "Tambahkan ongkos bongkar + kendaraan" menampilkan harga modal + ongkos ini.
+// Ongkos kirim + bongkar umum per satuan barang, satu nilai untuk seluruh toko.
+// Dipakai barang yang menyalakan "Tambahkan ongkos kirim + bongkar" dan tidak punya ongkos khusus.
 export default function HandlingCosts({
-    unloadingCost,
-    vehicleCost,
+    amount,
     productCount,
+    overrideCount,
 }: {
-    unloadingCost: number;
-    vehicleCost: number;
+    amount: number;
     productCount: number;
+    overrideCount: number;
 }) {
-    const form = useForm({ unloading_cost: thousands(unloadingCost), vehicle_cost: thousands(vehicleCost) });
-    const total = (parseRupiah(form.data.unloading_cost) ?? 0) + (parseRupiah(form.data.vehicle_cost) ?? 0);
+    const form = useForm({ amount: thousands(amount) });
 
     function submit(event: FormEvent) {
         event.preventDefault();
@@ -29,39 +28,29 @@ export default function HandlingCosts({
 
     return (
         <AppLayout>
-            <Head title="Ongkos Bongkar & Kendaraan" />
-            <h1 className="mb-3 text-2xl font-semibold">Ongkos bongkar &amp; kendaraan</h1>
+            <Head title="Ongkos Kirim & Bongkar" />
+            <h1 className="mb-3 text-2xl font-semibold">Ongkos kirim &amp; bongkar</h1>
             <Card className="md:max-w-2xl">
                 <CardHeader>
                     <CardTitle>
-                        <h2>Ongkos per satuan barang</h2>
+                        <h2>Ongkos umum per satuan barang</h2>
                     </CardTitle>
                     <CardDescription>
-                        Dipakai {productCount} barang. Nyalakan atau matikan ongkos ini di form ubah barang.
+                        Dinyalakan di {productCount} barang, {overrideCount} di antaranya memakai ongkos khusus. Atur
+                        per barang di form ubah barang.
                     </CardDescription>
                 </CardHeader>
                 <CardContent>
                     <form onSubmit={submit}>
                         <FieldGroup>
-                            <Field id="unloading_cost" label="Ongkos bongkar" error={form.errors.unloading_cost}>
+                            <Field id="amount" label="Ongkos kirim + bongkar" error={form.errors.amount}>
                                 <RupiahInput
-                                    id="unloading_cost"
-                                    value={form.data.unloading_cost}
-                                    onValueChange={(value) => form.setData('unloading_cost', value)}
-                                    aria-invalid={!!form.errors.unloading_cost}
+                                    id="amount"
+                                    value={form.data.amount}
+                                    onValueChange={(value) => form.setData('amount', value)}
+                                    aria-invalid={!!form.errors.amount}
                                 />
                             </Field>
-                            <Field id="vehicle_cost" label="Ongkos kendaraan" error={form.errors.vehicle_cost}>
-                                <RupiahInput
-                                    id="vehicle_cost"
-                                    value={form.data.vehicle_cost}
-                                    onValueChange={(value) => form.setData('vehicle_cost', value)}
-                                    aria-invalid={!!form.errors.vehicle_cost}
-                                />
-                            </Field>
-                            <p className="text-sm">
-                                Total ongkos: <strong data-handling-total>{rupiah(total)}</strong>
-                            </p>
                             <FieldRoot>
                                 <Button type="submit" disabled={form.processing}>
                                     Simpan

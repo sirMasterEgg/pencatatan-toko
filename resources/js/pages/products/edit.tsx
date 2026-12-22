@@ -6,6 +6,7 @@ import { ProductFormFields, type ProductFormData } from '@/components/product-fo
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Field, FieldGroup } from '@/components/ui/field';
+import { thousands } from '@/lib/format';
 import type { Product } from '@/types';
 
 // Ubah barang (tugas 04, React sejak tugas 46). Harga diubah lewat "Tambah harga baru" di halaman detail.
@@ -27,6 +28,7 @@ export default function ProductEdit({
         cost_price: '',
         status: product.status === 'inactive' ? 'inactive' : 'active',
         include_handling_cost: product.include_handling_cost,
+        handling_cost_override: thousands(product.handling_cost_override),
     });
     const [tagDraft, setTagDraft] = useState('');
     const showStatus = product.status !== 'needs_review';
@@ -39,6 +41,7 @@ export default function ProductEdit({
             tags: withDraft(data.tags, tagDraft),
             code: data.code,
             include_handling_cost: data.include_handling_cost,
+            handling_cost_override: data.handling_cost_override,
             ...(showStatus ? { status: data.status } : {}),
         }));
         form.put(`/products/${product.id}`);
@@ -61,7 +64,7 @@ export default function ProductEdit({
                                 tagOptions={tagOptions}
                                 tagDraft={tagDraft}
                                 setTagDraft={setTagDraft}
-                                showHandlingCost
+                                defaultHandlingCost={product.default_handling_cost}
                                 mode="edit"
                                 showStatus={showStatus}
                             />

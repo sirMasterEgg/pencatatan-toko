@@ -63,6 +63,7 @@ class ProductCompletionController extends Controller
             'tags.*' => ['nullable', 'string', 'max:50'],
             'cost_price' => ['nullable', 'string', 'max:20'],
             'include_handling_cost' => ['nullable', 'boolean'],
+            'handling_cost_override' => ['nullable', 'string', 'max:20'],
         ], ProductController::TAG_MESSAGES);
 
         $this->completion->saveDraft($product, $data);
@@ -78,6 +79,9 @@ class ProductCompletionController extends Controller
             'tags' => ProductService::normalizeTags((array) $request->input('tags', [])),
             'cost_price' => Parse::rupiah($request->input('cost_price')),
         ]);
+        if ($request->has('handling_cost_override')) {
+            $request->merge(['handling_cost_override' => Parse::rupiah($request->input('handling_cost_override'))]);
+        }
 
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
@@ -87,6 +91,7 @@ class ProductCompletionController extends Controller
             'code' => ['nullable', 'string', 'max:255', Rule::unique('products', 'code')->ignore($product->id)],
             'cost_price' => ['nullable', 'integer', 'min:0', 'max:'.config('shop.max_price')],
             'include_handling_cost' => ['nullable', 'boolean'],
+            'handling_cost_override' => ['nullable', 'integer', 'min:0', 'max:'.config('shop.max_price')],
         ], array_merge(ProductController::TAG_MESSAGES, [
             'tags.required' => 'Isi minimal satu tag.',
             'tags.min' => 'Isi minimal satu tag.',
