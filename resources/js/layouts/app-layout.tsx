@@ -55,7 +55,7 @@ const menu: MenuItem[] = [
         icon: Package,
         subs: [
             { href: '/products/bulk-price', label: 'Ubah harga massal' },
-            { href: '/products/handling-costs', label: 'Ongkos bongkar & kendaraan' },
+            { href: '/products/handling-costs', label: 'Ongkos kirim & bongkar' },
         ],
     },
     { href: '/customers', label: 'Pelanggan', icon: Users },

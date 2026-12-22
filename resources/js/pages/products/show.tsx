@@ -36,13 +36,22 @@ function NewPriceForm({ product }: { product: Product }) {
     return (
         <form onSubmit={submit}>
             <FieldGroup>
-                <Field id="sell_price" label="Harga jual" error={form.errors.sell_price}>
+                <Field
+                    id="sell_price"
+                    label="Harga jual"
+                    error={form.errors.sell_price}
+                    hint={
+                        product.sell_price === null
+                            ? undefined
+                            : `Kosongkan jika hanya harga modal yang berubah. Harga jual tetap ${rupiah(product.sell_price)}.`
+                    }
+                >
                     <RupiahInput
                         id="sell_price"
                         value={form.data.sell_price}
                         onValueChange={(value) => form.setData('sell_price', value)}
                         aria-invalid={!!form.errors.sell_price}
-                        required
+                        required={product.sell_price === null}
                     />
                 </Field>
                 <Field id="cost_price" label="Harga modal" error={form.errors.cost_price}>
@@ -106,14 +115,15 @@ export default function ProductShow({
                                 <dd>{product.sell_price === null ? '-' : rupiah(product.sell_price)}</dd>
                                 <dt className="font-medium">Harga modal</dt>
                                 <dd>{product.cost_price === null ? '-' : rupiah(product.cost_price)}</dd>
-                                <dt className="font-medium">Ongkos bongkar + kendaraan</dt>
+                                <dt className="font-medium">Ongkos kirim + bongkar</dt>
                                 <dd data-handling-cost>
                                     {product.include_handling_cost ? (
                                         <>
                                             {rupiah(product.handling_cost)}
                                             <span className="block text-xs text-muted-foreground">
-                                                Bongkar {rupiah(product.unloading_cost)} + kendaraan{' '}
-                                                {rupiah(product.vehicle_cost)}
+                                                {product.handling_cost_override === null
+                                                    ? 'Ongkos umum'
+                                                    : 'Ongkos khusus barang ini'}
                                             </span>
                                         </>
                                     ) : (

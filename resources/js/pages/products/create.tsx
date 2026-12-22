@@ -16,11 +16,20 @@ const empty: ProductFormData = {
     cost_price: '',
     status: 'active',
     include_handling_cost: false,
+    handling_cost_override: '',
 };
 
 // Tambah barang (tugas 04 dan 11, React sejak tugas 46).
 // "Simpan" kembali ke daftar barang, "Simpan dan tambah lagi" membuka form kosong lagi.
-export default function ProductCreate({ units, tagOptions }: { units: string[]; tagOptions: string[] }) {
+export default function ProductCreate({
+    units,
+    tagOptions,
+    defaultHandlingCost,
+}: {
+    units: string[];
+    tagOptions: string[];
+    defaultHandlingCost: number;
+}) {
     const form = useForm(empty);
     const [tagDraft, setTagDraft] = useState('');
 
@@ -33,6 +42,7 @@ export default function ProductCreate({ units, tagOptions }: { units: string[]; 
             sell_price: data.sell_price,
             cost_price: data.cost_price,
             include_handling_cost: data.include_handling_cost,
+            handling_cost_override: data.handling_cost_override,
             after_save: afterSave,
         }));
         form.post('/products', {
@@ -65,7 +75,7 @@ export default function ProductCreate({ units, tagOptions }: { units: string[]; 
                                 tagOptions={tagOptions}
                                 tagDraft={tagDraft}
                                 setTagDraft={setTagDraft}
-                                showHandlingCost
+                                defaultHandlingCost={defaultHandlingCost}
                                 mode="create"
                             />
                             <Field>

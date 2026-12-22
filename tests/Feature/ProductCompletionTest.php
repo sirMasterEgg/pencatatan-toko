@@ -79,7 +79,7 @@ class ProductCompletionTest extends TestCase
         $this->get('/products/complete')->assertInertia(fn (Assert $page) => $page
             ->where('product.product.id', $b->id)
             ->where('product.is_draft', true)
-            ->where('product.form', ['name' => 'B baru', 'unit' => 'kg', 'code' => 'X1', 'tags' => ['IKAN'], 'cost_price' => '', 'include_handling_cost' => false]));
+            ->where('product.form', ['name' => 'B baru', 'unit' => 'kg', 'code' => 'X1', 'tags' => ['IKAN'], 'cost_price' => '', 'include_handling_cost' => false, 'handling_cost_override' => '']));
     }
 
     public function test_save_applies_the_form_marks_reviewed_and_clears_the_draft(): void
@@ -181,15 +181,17 @@ class ProductCompletionTest extends TestCase
         $this->get('/products/complete')->assertInertia(fn (Assert $page) => $page
             ->where('product.form.include_handling_cost', false));
 
-        $this->put("/products/complete/{$product->id}/draft", ['name' => 'Semen', 'unit' => 'sak', 'tags' => ['Bangunan'], 'include_handling_cost' => true]);
+        $this->put("/products/complete/{$product->id}/draft", ['name' => 'Semen', 'unit' => 'sak', 'tags' => ['Bangunan'], 'include_handling_cost' => true, 'handling_cost_override' => '1.250']);
         $this->assertFalse($product->fresh()->include_handling_cost);
 
         $this->get("/products/complete?product={$product->id}")->assertInertia(fn (Assert $page) => $page
-            ->where('product.form.include_handling_cost', true));
+            ->where('product.form.include_handling_cost', true)
+            ->where('product.form.handling_cost_override', '1.250'));
 
-        $this->put("/products/complete/{$product->id}", ['name' => 'Semen', 'unit' => 'sak', 'tags' => ['Bangunan'], 'cost_price' => '50.000', 'include_handling_cost' => true])
+        $this->put("/products/complete/{$product->id}", ['name' => 'Semen', 'unit' => 'sak', 'tags' => ['Bangunan'], 'cost_price' => '50.000', 'include_handling_cost' => true, 'handling_cost_override' => '1.250'])
             ->assertRedirect('/products/complete');
         $this->assertTrue($product->fresh()->include_handling_cost);
+        $this->assertSame(1250, $product->fresh()->handling_cost_override);
     }
 
     public function test_merged_products_are_rejected(): void

@@ -141,7 +141,8 @@ export function TimePicker({
             value={value}
             onChange={(e) => onChange(e.target.value)}
             className={cn(
-                'appearance-none bg-background [&::-webkit-calendar-picker-indicator]:hidden [&::-webkit-calendar-picker-indicator]:appearance-none',
+                // text-sm: seukuran tombol tanggal di sebelahnya. Input resmi memakai 16px di HP (text-base md:text-sm).
+                'appearance-none bg-background text-sm [&::-webkit-calendar-picker-indicator]:hidden [&::-webkit-calendar-picker-indicator]:appearance-none',
                 className,
             )}
         />

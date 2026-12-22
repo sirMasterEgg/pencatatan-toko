@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Enums\ProductStatus;
 use App\Enums\TransactionStatus;
+use App\Models\HandlingCost;
 use App\Models\Product;
 use App\Models\ProductPrice;
 use App\Models\Tag;
@@ -238,6 +239,7 @@ class ProductController extends Controller
     public function create(): Response
     {
         return Inertia::render('products/create', [
+            'defaultHandlingCost' => HandlingCost::current()->amount,
             'units' => config('shop.units'),
             'tagOptions' => $this->tagOptions(),
         ]);
@@ -248,6 +250,7 @@ class ProductController extends Controller
         $request->merge([
             'sell_price' => Parse::rupiah($request->input('sell_price')),
             'cost_price' => Parse::rupiah($request->input('cost_price')),
+            'handling_cost_override' => Parse::rupiah($request->input('handling_cost_override')),
         ]);
 
         $data = $request->validate([
@@ -259,6 +262,7 @@ class ProductController extends Controller
             'tags.*' => ['nullable', 'string', 'max:50'],
             'code' => ['nullable', 'string', 'max:255', 'unique:products,code'],
             'include_handling_cost' => ['nullable', 'boolean'],
+            'handling_cost_override' => ['nullable', 'integer', 'min:0', 'max:'.config('shop.max_price')],
         ], self::TAG_MESSAGES);
 
         if ($this->products->findByNameAndUnit($data['name'], $data['unit'])) {
@@ -274,6 +278,7 @@ class ProductController extends Controller
             tags: $data['tags'] ?? [],
             code: $data['code'] ?? null,
             includeHandlingCost: (bool) ($data['include_handling_cost'] ?? false),
+            handlingCostOverride: isset($data['handling_cost_override']) ? (int) $data['handling_cost_override'] : null,
         );
 
         $route = $request->input('after_save') === 'add_another' ? 'products.create' : 'products.index';
@@ -314,6 +319,10 @@ class ProductController extends Controller
 
     public function update(Request $request, Product $product): RedirectResponse
     {
+        if ($request->has('handling_cost_override')) {
+            $request->merge(['handling_cost_override' => Parse::rupiah($request->input('handling_cost_override'))]);
+        }
+
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'unit' => ['required', Rule::in(config('shop.units'))],
@@ -322,6 +331,7 @@ class ProductController extends Controller
             'code' => ['nullable', 'string', 'max:255', Rule::unique('products', 'code')->ignore($product->id)],
             'status' => ['nullable', Rule::in([ProductStatus::Active->value, ProductStatus::Inactive->value])],
             'include_handling_cost' => ['nullable', 'boolean'],
+            'handling_cost_override' => ['nullable', 'integer', 'min:0', 'max:'.config('shop.max_price')],
         ], self::TAG_MESSAGES);
 
         $this->products->updateDetails($product, $data);
