@@ -430,13 +430,15 @@ export default function ProductIndex(props: Props) {
                                     variant="outline"
                                     size="sm"
                                     // Seluruh kartu bisa diklik: tautan nama dibentangkan menutupi kartu (after:inset-0),
-                                    // kotak centang di atasnya (relative z-10) tetap bisa dicentang sendiri.
-                                    className="relative items-start"
+                                    // kotak centang di atasnya tetap bisa dicentang sendiri. z-10 harus di ItemMedia, bukan di
+                                    // Checkbox: translate di ItemMedia mengurung z-index anaknya.
+                                    className="relative isolate items-start"
                                     data-product-row
                                 >
-                                    <ItemMedia>
+                                    <ItemMedia className="relative z-10">
+                                        {/* Area sentuh 40px (after:-inset-3), agar ketukan yang meleset sedikit tidak membuka detail. */}
                                         <Checkbox
-                                            className="relative z-10"
+                                            className="relative after:absolute after:-inset-3"
                                             checked={filtered || form.data.product_ids.includes(product.id)}
                                             disabled={filtered}
                                             onCheckedChange={() => toggleProduct(product.id)}
