@@ -253,11 +253,11 @@ test.describe('Tugas 96: komponen resmi dipasang ulang', () => {
         await page.waitForURL(/\/products$/);
         const badge = page.locator('[data-slot="badge"][data-status]').first();
         await expect(badge).toBeVisible();
-        await expect(page.getByRole('checkbox', { name: 'Pilih semua di halaman ini' })).toHaveAttribute(
+        await expect(page.getByRole('checkbox', { name: 'Pilih semua yang tampil' })).toHaveAttribute(
             'data-slot',
             'checkbox',
         );
-        await page.getByRole('checkbox', { name: 'Pilih semua di halaman ini' }).check();
+        await page.getByRole('checkbox', { name: 'Pilih semua yang tampil' }).check();
         await expect(page.getByText(/^[1-9]\d* barang dipilih$/)).toBeVisible();
     });
 });

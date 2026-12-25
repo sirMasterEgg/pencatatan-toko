@@ -102,6 +102,44 @@ class ProductIndexPageTest extends TestCase
             ->where('filterQuery', 'sort=name_desc'));
     }
 
+    public function test_next_page_is_merged_for_infinite_scroll(): void
+    {
+        foreach (range(1, 21) as $i) {
+            $this->product(sprintf('BARANG %02d', $i));
+        }
+
+        $first = $this->get('/products')->assertOk()->viewData('page');
+        $this->assertSame(
+            ['pageName' => 'page', 'previousPage' => null, 'nextPage' => 2, 'currentPage' => 1, 'reset' => false],
+            $first['scrollProps']['products'],
+        );
+
+        $this->get('/products?page=2', [
+            'X-Inertia' => 'true',
+            'X-Inertia-Version' => $first['version'],
+            'X-Inertia-Partial-Component' => 'products/index',
+            'X-Inertia-Partial-Data' => 'products',
+            'X-Inertia-Infinite-Scroll-Merge-Intent' => 'append',
+        ])->assertOk()
+            ->assertJsonPath('mergeProps', ['products.data'])
+            ->assertJsonPath('matchPropsOn', ['products.data.id'])
+            ->assertJsonPath('scrollProps.products.nextPage', null)
+            ->assertJsonPath('props.products.data.0.name', 'BARANG 21');
+    }
+
+    public function test_same_names_are_not_skipped_or_repeated_between_pages(): void
+    {
+        $ids = collect(range(1, 45))->map(fn () => Product::factory()->create(['name' => 'GULA'])->id);
+
+        foreach (['name_asc', 'name_desc', 'price_asc', 'best_selling'] as $sort) {
+            $seen = collect([1, 2, 3])->flatMap(fn (int $page) => collect(
+                $this->get("/products?sort={$sort}&page={$page}")->viewData('page')['props']['products']['data'],
+            )->pluck('id'));
+
+            $this->assertSame($ids->all(), $seen->all(), $sort);
+        }
+    }
+
     public function test_merged_products_are_hidden(): void
     {
         $this->product('LAMA', status: ProductStatus::Merged);

@@ -201,7 +201,7 @@ Livewire 4:
 - Navigasi: `SidebarProvider` + `Sidebar collapsible="icon"` + `SidebarInset` (`main[data-app-main]`). Navbar `header.navbar`: tombol "Buka menu", nama aplikasi atau "Kembali", tombol "Catat transaksi baru". Tidak ada menu bawah, `#mainNav`, `data-platform`, atau `--bottom-nav-h`.
 - Pesan flash: toast Sonner (`<Toaster theme="light" />` sebelum `<FlashMessages />`).
 - Form: `form > FieldGroup > Field`, kolom cari `InputGroup`, kotak centang dan radio di `Field orientation="horizontal"`. Isi Alert selalu `AlertTitle`/`AlertDescription`.
-- Daftar: `ItemGroup` + `Item`. Tabel: `Table` resmi, digulir ke samping di HP. Hasil kosong: `Empty`. Halaman: `Pagination` dengan `Button asChild` + `Link`.
+- Daftar: `ItemGroup` + `Item`. Tabel: `Table` resmi, digulir ke samping di HP. Hasil kosong: `Empty`. Halaman: `Pagination` dengan `Button asChild` + `Link`, kecuali daftar barang yang memakai gulir tanpa batas (`InfiniteScroll` Inertia dengan `Inertia::scroll()`).
 - Tes e2e baru di `tests/e2e/shadcn-resmi.spec.js`. Pembantu `rgbOf()`, `sameColor()`, `closeMobileMenu()` di `tests/e2e/helpers.js`.
 
 ## Batas tanggung jawab kelas
