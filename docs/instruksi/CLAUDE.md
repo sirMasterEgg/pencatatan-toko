@@ -201,7 +201,7 @@ Livewire 4:
 - Navigasi: `SidebarProvider` + `Sidebar collapsible="icon"` + `SidebarInset` (`main[data-app-main]`). Navbar `header.navbar`: tombol "Buka menu", nama aplikasi atau "Kembali", tombol "Catat transaksi baru". Tidak ada menu bawah, `#mainNav`, `data-platform`, atau `--bottom-nav-h`.
 - Pesan flash: toast Sonner (`<Toaster theme="light" />` sebelum `<FlashMessages />`).
 - Form: `form > FieldGroup > Field`, kolom cari `InputGroup`, kotak centang dan radio di `Field orientation="horizontal"`. Isi Alert selalu `AlertTitle`/`AlertDescription`.
-- Daftar: `ItemGroup` + `Item`. Tabel: `Table` resmi, digulir ke samping di HP. Hasil kosong: `Empty`. Halaman: `Pagination` dengan `Button asChild` + `Link`.
+- Daftar: `ItemGroup` + `Item`. Tabel: `Table` resmi, digulir ke samping di HP. Hasil kosong: `Empty`. Halaman: `Pagination` dengan `Button asChild` + `Link`, kecuali daftar barang yang memakai gulir tanpa batas (`InfiniteScroll` Inertia dengan `Inertia::scroll()`).
 - Tes e2e baru di `tests/e2e/shadcn-resmi.spec.js`. Pembantu `rgbOf()`, `sameColor()`, `closeMobileMenu()` di `tests/e2e/helpers.js`.
 
 ## Batas tanggung jawab kelas
@@ -215,6 +215,7 @@ Livewire 4:
 | `App\Services\CustomerPriceService` | membaca dan membuat `CustomerPrice` (harga pelanggan) |
 | `App\Services\DailyReportService` | angka laporan harian, barang terlaris (semua, eceran, grosir), dan daftar peringatan belum lunas (`outstanding`) |
 | `App\Services\ProductBulkService` | aksi massal di daftar barang (`apply`, `summary`) |
+| `App\Services\ProductCsvService` | ekspor dan impor barang lewat CSV (`export`, `plan`, `import`). Barang dan harga tetap dibuat lewat `ProductService` |
 | `App\Services\BulkPriceService` | menghitung, menyimpan, mencatat log, dan membatalkan ubah harga massal, lewat `ProductService` dan `CustomerPriceService`. Satu-satunya tempat yang boleh menghapus baris harga (tugas 79) |
 | `App\Support\Format` | `number_format` |
 | `App\Support\Parse` | mengubah isian form (jumlah, uang) menjadi angka |
@@ -270,7 +271,7 @@ Kamus lengkap ada di `docs/instruksi/00-aturan-umum.md`.
 
 ## Di luar lingkup
 
-Jangan membuat hal berikut walaupun terlihat berguna: mode gelap, stok dan pembelian, unggah foto nota, pembacaan chat WhatsApp, antrean review, gabung barang, ekspor, cetak struk, grafik, pendaftaran pengguna, lupa kata sandi, hak akses, mode offline dan penyimpanan isian di browser (dihapus di tugas 82 sampai 85), API JSON, menghapus transaksi yang bukan draf, saluran selain Toko, harga terpisah eceran/grosir, Algolia/Scout/Meilisearch/Typesense atau paket pencarian lain.
+Jangan membuat hal berikut walaupun terlihat berguna: mode gelap, stok dan pembelian, unggah foto nota, pembacaan chat WhatsApp, antrean review, gabung barang, ekspor selain CSV barang, cetak struk, grafik, pendaftaran pengguna, lupa kata sandi, hak akses, mode offline dan penyimpanan isian di browser (dihapus di tugas 82 sampai 85), API JSON, menghapus transaksi yang bukan draf, saluran selain Toko, harga terpisah eceran/grosir, Algolia/Scout/Meilisearch/Typesense atau paket pencarian lain.
 
 ## Larangan
 

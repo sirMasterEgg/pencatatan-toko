@@ -10,19 +10,24 @@ use App\Models\ProductPrice;
 use App\Models\Tag;
 use App\Models\TransactionItem;
 use App\Services\ProductBulkService;
+use App\Services\ProductCsvService;
 use App\Services\ProductSearchService;
 use App\Services\ProductService;
 use App\Support\Format;
 use App\Support\Parse;
 use App\Support\Props;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response as HttpResponse;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
+use Inertia\ScrollMetadata;
 
 class ProductController extends Controller
 {
@@ -90,16 +95,26 @@ class ProductController extends Controller
             $query->orderBy('name');
         }
 
+        // Nama boleh kembar (beda satuan). Tanpa urutan pasti, barang bisa terlewat atau dobel di antara dua halaman.
+        $query->orderBy('products.id');
+
+        $products = $query->paginate(20)->withQueryString();
+
         $filtersOpen = ! empty($validated['unit']) || $selectedTags !== []
             || isset($validated['min_price']) || isset($validated['max_price']);
 
         $statuses = [ProductStatus::Active, ProductStatus::NeedsReview, ProductStatus::Inactive];
 
         return Inertia::render('products/index', [
-            'products' => Props::paginated(
-                $query->paginate(20)->withQueryString(),
-                fn (Product $product) => Props::productRow($product),
-            ),
+            // Gulir tanpa batas: halaman berikutnya disambung ke products.data oleh <InfiniteScroll> Inertia.
+            // matchOn: barang yang bergeser halaman karena ada barang baru tidak tampil dua kali.
+            'products' => Inertia::scroll(
+                Props::paginated($products, fn (Product $product) => Props::productRow($product)),
+                metadata: ScrollMetadata::fromPaginator($products),
+            )->matchOn('data.id'),
+            // Baru setiap kali halaman dimuat penuh, tetap saat barang berikutnya disambung (permintaan itu hanya meminta
+            // products). Dipakai React untuk memulai ulang gulir setelah aksi massal.
+            'listKey' => Str::random(8),
             'filters' => [
                 'q' => $validated['q'] ?? '',
                 'status' => $validated['status'] ?? '',
@@ -117,6 +132,30 @@ class ProductController extends Controller
             'sorts' => Props::options(self::SORTS),
             'bulkActions' => Props::options(ProductBulkService::ACTIONS),
             'filtersOpen' => $filtersOpen,
+        ]);
+    }
+
+    /**
+     * Unduh barang yang lolos filter daftar barang sebagai CSV. Bisa diubah di spreadsheet lalu diimpor lagi.
+     */
+    public function export(Request $request, ProductSearchService $productSearch, ProductCsvService $csv): HttpResponse
+    {
+        $request->merge([
+            'min_price' => Parse::rupiah($request->query('min_price')),
+            'max_price' => Parse::rupiah($request->query('max_price')),
+        ]);
+
+        /** @var Collection<int, Product> $products */
+        $products = $this->filteredQuery($request->validate(self::filterRules()), $productSearch)
+            ->where('status', '!=', ProductStatus::Merged)
+            ->with('currentPrice', 'tags')
+            ->orderBy('name')
+            ->orderBy('unit')
+            ->get();
+
+        return response($csv->export($products), 200, [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+            'Content-Disposition' => 'attachment; filename="barang-'.now()->format('Y-m-d').'.csv"',
         ]);
     }
 

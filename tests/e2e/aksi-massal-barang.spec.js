@@ -89,3 +89,34 @@ test('aksi massal: ubah satuan, klik nama barang tetap membuka detail', async ({
     await page.waitForURL(/\/products\/\d+$/);
     await expect(page.getByText('dus', { exact: true })).toBeVisible();
 });
+
+test('kartu barang: centang bisa dicentang, bagian kartu lain membuka detail', async ({ page }) => {
+    const suffix = Date.now();
+    const group = `KARTU ${suffix}`;
+    const name = `Kartu A ${suffix}`.toUpperCase();
+
+    await createProduct(page, name, group);
+    await openTag(page, group);
+
+    // Klik di titik layar (bukan lewat label), agar ketahuan jika tautan kartu menutupi centang.
+    const checkbox = page.getByRole('checkbox', { name: `Pilih ${name}` });
+    await checkbox.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+    const box = await checkbox.boundingBox();
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+    await expect(checkbox).toBeChecked();
+    await expect(page.getByText('1 barang dipilih')).toBeVisible();
+
+    // Ketukan yang meleset 8px dari kotak tetap mengubah centang, tidak membuka detail.
+    // Aksi massal yang baru muncul mendorong kartu ke bawah, jadi gulir lagi.
+    await checkbox.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+    const shifted = await checkbox.boundingBox();
+    await page.mouse.click(shifted.x - 8, shifted.y + shifted.height + 8);
+    await expect(checkbox).not.toBeChecked();
+    await expect(page).toHaveURL(/\/products\?/);
+
+    // Pojok kanan bawah kartu, jauh dari nama barang.
+    const card = page.locator('[data-product-row]');
+    const cardBox = await card.boundingBox();
+    await card.click({ position: { x: cardBox.width - 6, y: cardBox.height - 6 } });
+    await page.waitForURL(/\/products\/\d+$/);
+});

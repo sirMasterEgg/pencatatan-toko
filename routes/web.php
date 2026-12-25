@@ -11,6 +11,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\HandlingCostController;
 use App\Http\Controllers\ProductCompletionController;
 use App\Http\Controllers\ProductController;
+use App\Http\Controllers\ProductImportController;
 use App\Http\Controllers\ProductPriceController;
 use App\Http\Controllers\TransactionController;
 use Illuminate\Support\Facades\Route;
@@ -58,6 +59,13 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/products/handling-costs', [HandlingCostController::class, 'edit'])->name('products.handling-costs.edit');
     Route::put('/products/handling-costs', [HandlingCostController::class, 'update'])->name('products.handling-costs.update');
+
+    Route::get('/products/export', [ProductController::class, 'export'])->name('products.export');
+    Route::get('/products/import', [ProductImportController::class, 'create'])->name('products.import.create');
+    Route::post('/products/import/preview', [ProductImportController::class, 'preview'])->name('products.import.preview');
+    // Pratinjau yang dimuat ulang: isi filenya sudah hilang, jadi kembali ke pilih file.
+    Route::get('/products/import/preview', fn () => redirect()->route('products.import.create'));
+    Route::post('/products/import', [ProductImportController::class, 'store'])->name('products.import.store');
 
     // Halaman sementara: lengkapi data barang satu per satu.
     Route::get('/products/complete', [ProductCompletionController::class, 'show'])->name('products.complete.show');

@@ -1,11 +1,10 @@
-import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
-import { useState, type FormEvent } from 'react';
+import { Head, InfiniteScroll, Link, router, useForm, usePage } from '@inertiajs/react';
+import { useRef, useState, type FormEvent } from 'react';
 import { Search } from 'lucide-react';
 import AppLayout from '@/layouts/app-layout';
 import { askConfirm } from '@/components/confirm-dialog';
 import { ChipInput, withDraft } from '@/components/chip-input';
 import { Field } from '@/components/field';
-import { Pagination } from '@/components/pagination';
 import { ProductStatusBadge } from '@/components/product-status-badge';
 import { RupiahInput } from '@/components/rupiah-input';
 import { TagList } from '@/components/tag-list';
@@ -42,6 +41,7 @@ type Filters = {
 
 type Props = {
     products: Paginated<ProductRow>;
+    listKey: string;
     filters: Filters;
     filterQuery: string;
     statuses: Option[];
@@ -62,7 +62,7 @@ function FilterForm({
     tags,
     sorts,
     filtersOpen,
-}: Omit<Props, 'products' | 'filterQuery' | 'bulkActions'>) {
+}: Omit<Props, 'products' | 'listKey' | 'filterQuery' | 'bulkActions'>) {
     const { errors } = usePage<SharedProps>().props;
     const [values, setValues] = useState<Filters>(filters);
     const [open, setOpen] = useState(filtersOpen);
@@ -207,7 +207,7 @@ function FilterForm({
 // Tiga tampilan sejak tugas 64. HP: filter, aksi massal, lalu kartu barang. Tablet: kartu barang dua kolom.
 // Laptop: filter menempel di kolom kiri; aksi massal dan tabel barang di kolom kanan.
 export default function ProductIndex(props: Props) {
-    const { products, filterQuery, units, tags, bulkActions, filters } = props;
+    const { products, listKey, filterQuery, units, tags, bulkActions, filters } = props;
     const { errors } = usePage<SharedProps>().props;
     const form = useForm({
         action: '',
@@ -219,10 +219,12 @@ export default function ProductIndex(props: Props) {
         new_unit: units[0] ?? '',
     });
     const [tagDraft, setTagDraft] = useState('');
+    const listRef = useRef<HTMLDivElement>(null);
 
     const filtered = form.data.scope === 'filtered';
-    const pageIds = products.data.map((product) => product.id);
-    const allPageChecked = pageIds.length > 0 && pageIds.every((id) => form.data.product_ids.includes(id));
+    // Barang yang sudah dimuat sejauh ini, bukan semua hasil filter.
+    const loadedIds = products.data.map((product) => product.id);
+    const allLoadedChecked = loadedIds.length > 0 && loadedIds.every((id) => form.data.product_ids.includes(id));
     const selectedCount = filtered ? products.total : form.data.product_ids.length;
     const showBulkActions = selectedCount > 0;
     const bulkError =
@@ -234,8 +236,8 @@ export default function ProductIndex(props: Props) {
         form.setData('product_ids', ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id]);
     }
 
-    function togglePage() {
-        form.setData('product_ids', allPageChecked ? [] : pageIds);
+    function toggleLoaded() {
+        form.setData('product_ids', allLoadedChecked ? [] : loadedIds);
     }
 
     async function submitBulk(event: FormEvent) {
@@ -269,6 +271,17 @@ export default function ProductIndex(props: Props) {
                     <Button asChild variant="outline" size="sm">
                         <Link href="/products/bulk-price">Ubah harga massal</Link>
                     </Button>
+                    <Button asChild variant="outline" size="sm">
+                        <Link href="/products/import">Impor CSV</Link>
+                    </Button>
+                    {/* Unduhan file, jadi tautan biasa, bukan Link Inertia. Yang diekspor: barang hasil filter. */}
+                    {products.total > 0 && (
+                        <Button asChild variant="outline" size="sm">
+                            <a href={`/products/export${filterQuery ? `?${filterQuery}` : ''}`} download>
+                                Ekspor CSV
+                            </a>
+                        </Button>
+                    )}
                     <Button asChild size="sm">
                         <Link href="/products/create">Tambah barang</Link>
                     </Button>
@@ -307,13 +320,13 @@ export default function ProductIndex(props: Props) {
                                         <FieldGroup className="gap-3">
                                             <FieldRoot orientation="horizontal">
                                                 <Checkbox
-                                                    id="bulk-check-page"
-                                                    checked={allPageChecked}
+                                                    id="bulk-check-loaded"
+                                                    checked={allLoadedChecked}
                                                     disabled={filtered}
-                                                    onCheckedChange={togglePage}
+                                                    onCheckedChange={toggleLoaded}
                                                 />
-                                                <FieldLabel htmlFor="bulk-check-page" className="font-normal">
-                                                    Pilih semua di halaman ini
+                                                <FieldLabel htmlFor="bulk-check-loaded" className="font-normal">
+                                                    Pilih semua yang tampil
                                                 </FieldLabel>
                                             </FieldRoot>
                                             <FieldRoot orientation="horizontal">
@@ -423,58 +436,88 @@ export default function ProductIndex(props: Props) {
                         </Card>
 
                         {/* Sejak tugas 100: ItemGroup dan Item resmi shadcn di semua ukuran layar (dua kolom di tablet). */}
-                        <ItemGroup className="gap-2 md:grid md:grid-cols-2 xl:grid-cols-1">
-                            {products.data.map((product) => (
-                                <Item
-                                    key={product.id}
-                                    variant="outline"
-                                    size="sm"
-                                    // Seluruh kartu bisa diklik: tautan nama dibentangkan menutupi kartu (after:inset-0),
-                                    // kotak centang di atasnya (relative z-10) tetap bisa dicentang sendiri.
-                                    className="relative items-start"
-                                    data-product-row
-                                >
-                                    <ItemMedia>
-                                        <Checkbox
-                                            className="relative z-10"
-                                            checked={filtered || form.data.product_ids.includes(product.id)}
-                                            disabled={filtered}
-                                            onCheckedChange={() => toggleProduct(product.id)}
-                                            aria-label={`Pilih ${product.name}`}
-                                        />
-                                    </ItemMedia>
-                                    <ItemContent className="min-w-0">
-                                        <ItemTitle className="wrap-anywhere" data-product-name>
-                                            <Link
-                                                href={`/products/${product.id}`}
-                                                className="after:absolute after:inset-0 after:rounded-md"
-                                            >
-                                                {product.name}
-                                            </Link>
-                                        </ItemTitle>
-                                        <ItemDescription>
-                                            {product.unit}
-                                            {filters.sort === 'best_selling' && (
-                                                <> · Terjual {quantity(product.sold_quantity)}</>
-                                            )}
-                                        </ItemDescription>
-                                        {product.tags.length > 0 && <TagList tags={product.tags} />}
-                                    </ItemContent>
-                                    <ItemActions className="flex-col items-end gap-1">
-                                        <span className="text-sm font-semibold whitespace-nowrap">
-                                            {product.sell_price === null ? '-' : rupiah(product.sell_price)}
-                                        </span>
-                                        <ProductStatusBadge status={product.status} label={product.status_label} />
-                                    </ItemActions>
-                                </Item>
-                            ))}
-                        </ItemGroup>
-                        <Pagination
-                            currentPage={products.current_page}
-                            lastPage={products.last_page}
-                            prevUrl={products.prev_page_url}
-                            nextUrl={products.next_page_url}
-                        />
+                        {/* Barang berikutnya dimuat sendiri menjelang ujung daftar (buffer). Alamat tidak diberi ?page=,
+                            agar muat ulang selalu mulai dari atas. */}
+                        <div>
+                            {/* key: setelah aksi massal daftar kembali ke 20 barang pertama, jadi hitungan halaman
+                                di InfiniteScroll harus ikut mulai lagi. */}
+                            <InfiniteScroll
+                                key={listKey}
+                                data="products"
+                                itemsElement={listRef}
+                                buffer={400}
+                                preserveUrl
+                                next={({ loading, failed, fetch }) => (
+                                    <div
+                                        role="status"
+                                        className="flex flex-col items-center gap-2 py-4 text-sm text-muted-foreground"
+                                    >
+                                        {loading
+                                            ? 'Memuat barang…'
+                                            : failed
+                                              ? 'Barang berikutnya gagal dimuat.'
+                                              : `Menampilkan ${products.data.length} dari ${products.total} barang`}
+                                        {failed && !loading && (
+                                            <Button type="button" variant="outline" size="sm" onClick={() => fetch()}>
+                                                Coba lagi
+                                            </Button>
+                                        )}
+                                    </div>
+                                )}
+                            >
+                                <ItemGroup ref={listRef} className="gap-2 md:grid md:grid-cols-2 xl:grid-cols-1">
+                                    {products.data.map((product) => (
+                                        <Item
+                                            key={product.id}
+                                            variant="outline"
+                                            size="sm"
+                                            // Seluruh kartu bisa diklik: tautan nama dibentangkan menutupi kartu (after:inset-0),
+                                            // kotak centang di atasnya tetap bisa dicentang sendiri. z-10 harus di ItemMedia, bukan di
+                                            // Checkbox: translate di ItemMedia mengurung z-index anaknya.
+                                            className="relative isolate items-start"
+                                            data-product-row
+                                        >
+                                            <ItemMedia className="relative z-10">
+                                                {/* Area sentuh 40px (after:-inset-3), agar ketukan yang meleset sedikit tidak membuka detail. */}
+                                                <Checkbox
+                                                    className="relative after:absolute after:-inset-3"
+                                                    checked={filtered || form.data.product_ids.includes(product.id)}
+                                                    disabled={filtered}
+                                                    onCheckedChange={() => toggleProduct(product.id)}
+                                                    aria-label={`Pilih ${product.name}`}
+                                                />
+                                            </ItemMedia>
+                                            <ItemContent className="min-w-0">
+                                                <ItemTitle className="wrap-anywhere" data-product-name>
+                                                    <Link
+                                                        href={`/products/${product.id}`}
+                                                        className="after:absolute after:inset-0 after:rounded-md"
+                                                    >
+                                                        {product.name}
+                                                    </Link>
+                                                </ItemTitle>
+                                                <ItemDescription>
+                                                    {product.unit}
+                                                    {filters.sort === 'best_selling' && (
+                                                        <> · Terjual {quantity(product.sold_quantity)}</>
+                                                    )}
+                                                </ItemDescription>
+                                                {product.tags.length > 0 && <TagList tags={product.tags} />}
+                                            </ItemContent>
+                                            <ItemActions className="flex-col items-end gap-1">
+                                                <span className="text-sm font-semibold whitespace-nowrap">
+                                                    {product.sell_price === null ? '-' : rupiah(product.sell_price)}
+                                                </span>
+                                                <ProductStatusBadge
+                                                    status={product.status}
+                                                    label={product.status_label}
+                                                />
+                                            </ItemActions>
+                                        </Item>
+                                    ))}
+                                </ItemGroup>
+                            </InfiniteScroll>
+                        </div>
                     </>
                 )}
             </div>
