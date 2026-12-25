@@ -79,6 +79,41 @@ class UnitSettingsTest extends TestCase
         $this->assertSame(['kg'], Unit::decimalNames());
     }
 
+    public function test_color_can_be_set_and_cleared(): void
+    {
+        $this->assertSame(['dus' => '#9333ea', 'pak' => '#db2777', 'kg' => '#ea580c', 'sak' => '#2563eb'], Unit::colors());
+        $kg = Unit::query()->where('name', 'kg')->firstOrFail();
+
+        $this->put("/settings/units/{$kg->id}", ['color' => '#0d9488'])->assertRedirect('/settings')->assertSessionHas('success');
+        $this->get('/settings')->assertInertia(fn (Assert $page) => $page
+            ->where('units.3.color', '#0d9488')
+            ->where('units.3.allows_decimal', true)
+            ->where('shop.unit_colors.kg', '#0d9488'));
+
+        $this->put("/settings/units/{$kg->id}", ['color' => null])->assertSessionDoesntHaveErrors();
+        $this->assertArrayNotHasKey('kg', Unit::colors());
+    }
+
+    public function test_new_unit_can_have_a_color(): void
+    {
+        $this->post('/settings/units', ['name' => 'botol', 'color' => '#dc2626'])->assertSessionDoesntHaveErrors();
+
+        $this->assertSame('#dc2626', Unit::colors()['botol']);
+    }
+
+    public function test_color_is_validated(): void
+    {
+        $kg = Unit::query()->where('name', 'kg')->firstOrFail();
+
+        foreach (['red', '#fff', '#12345g', '#123456;x'] as $color) {
+            $this->put("/settings/units/{$kg->id}", ['color' => $color])->assertSessionHasErrors('color');
+            $this->post('/settings/units', ['name' => 'botol', 'color' => $color])->assertSessionHasErrors('color');
+        }
+        $this->put("/settings/units/{$kg->id}", [])->assertSessionHasErrors('allows_decimal');
+
+        $this->assertSame('#ea580c', $kg->refresh()->color);
+    }
+
     public function test_only_unused_unit_can_be_deleted(): void
     {
         Product::factory()->create(['unit' => 'sak']);

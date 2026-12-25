@@ -18,6 +18,7 @@ class SettingsController extends Controller
                 'id' => $unit->id,
                 'name' => $unit->name,
                 'allows_decimal' => $unit->allows_decimal,
+                'color' => $unit->color,
                 'product_count' => (int) $unit->getAttribute('products_count'),
             ])->all(),
         ]);

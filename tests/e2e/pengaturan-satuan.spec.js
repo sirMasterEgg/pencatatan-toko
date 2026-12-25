@@ -13,11 +13,11 @@ test('pengaturan: tambah, ubah, dan hapus satuan', async ({ page }) => {
     await page.getByRole('link', { name: 'Pengaturan', exact: true }).click();
     await expect(page).toHaveTitle('Pengaturan - Catatan Toko');
 
-    await page.getByLabel('Satuan baru').fill(name);
+    await page.getByLabel('Satuan baru', { exact: true }).fill(name);
     await page.getByRole('button', { name: 'Tambah satuan' }).click();
     const row = page.locator(`[data-unit-row="${name}"]`);
     await expect(row).toContainText('Belum dipakai');
-    await expect(page.getByLabel('Satuan baru')).toHaveValue('');
+    await expect(page.getByLabel('Satuan baru', { exact: true })).toHaveValue('');
     expect(await overflowingElements(page)).toEqual([]);
 
     const decimal = row.getByRole('switch');
@@ -34,4 +34,37 @@ test('pengaturan: tambah, ubah, dan hapus satuan', async ({ page }) => {
     await expect(row).toHaveCount(0);
 
     expect(errors).toEqual([]);
+});
+
+test('pengaturan: warna satuan dipilih dari rekomendasi atau bebas', async ({ page }) => {
+    const name = `w${Date.now()}`;
+    const picker = page.locator('[data-color-picker]');
+
+    await page.setViewportSize({ width: 320, height: 568 });
+    await page.goto('/settings');
+    await page.getByLabel('Satuan baru', { exact: true }).fill(name);
+    await page.getByRole('button', { name: 'Warna satuan baru' }).click();
+    await expect(picker.getByRole('radio')).toHaveCount(9);
+    await expect(picker.getByRole('radio', { name: 'Biru, dipakai sak' })).toBeVisible();
+    await picker.getByRole('radio', { name: 'Cokelat' }).click();
+    await picker.getByRole('button', { name: 'Pakai warna ini' }).click();
+    await page.getByRole('button', { name: 'Tambah satuan' }).click();
+
+    const row = page.locator(`[data-unit-row="${name}"]`);
+    const open = row.getByRole('button', { name: `Warna satuan ${name}` });
+    await open.click();
+    await expect(picker.getByRole('radio', { name: 'Cokelat' })).toBeChecked();
+    expect(await overflowingElements(page)).toEqual([]);
+
+    await picker.getByLabel('Warna lain').fill('#ffff00');
+    await picker.getByRole('button', { name: 'Simpan warna' }).click();
+    await expect(page.getByText(`Warna satuan ${name} disimpan.`)).toBeVisible();
+    await page.reload();
+    await open.click();
+    await expect(picker.getByLabel('Warna lain')).toHaveValue('#ffff00');
+    await page.keyboard.press('Escape');
+
+    await row.getByRole('button', { name: `Hapus satuan ${name}` }).click();
+    await answerConfirm(page);
+    await expect(row).toHaveCount(0);
 });

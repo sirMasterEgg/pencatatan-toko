@@ -9,12 +9,18 @@ import { FieldGroup, FieldLabel, Field as FieldRoot } from '@/components/ui/fiel
 import { Input } from '@/components/ui/input';
 import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemTitle } from '@/components/ui/item';
 import { Switch } from '@/components/ui/switch';
+import { UnitBadge } from '@/components/unit-badge';
+import { UnitColorPicker } from '@/components/unit-color-picker';
+import { suggestColor } from '@/lib/unit-color';
 
-type UnitRow = { id: number; name: string; allows_decimal: boolean; product_count: number };
+type UnitRow = { id: number; name: string; allows_decimal: boolean; color: string | null; product_count: number };
 
 // Halaman Pengaturan: daftar satuan yang bisa dipilih di form barang, form transaksi, filter, dan impor CSV.
 export default function Settings({ units }: { units: UnitRow[] }) {
     const form = useForm({ name: '', allows_decimal: false });
+    // Warna satuan baru: undefined berarti belum dipilih, jadi dipakai rekomendasi pertama yang belum dipakai.
+    const [pickedColor, setPickedColor] = useState<string | null | undefined>(undefined);
+    const newColor = pickedColor === undefined ? suggestColor(units.map((unit) => unit.color)) : pickedColor;
     // Satu perubahan dalam satu waktu, agar ketukan ganda tidak mengirim dua permintaan.
     const [busy, setBusy] = useState(false);
     const options = {
@@ -25,7 +31,14 @@ export default function Settings({ units }: { units: UnitRow[] }) {
 
     function add(event: FormEvent) {
         event.preventDefault();
-        form.post('/settings/units', { preserveScroll: true, onSuccess: () => form.reset() });
+        form.transform((data) => ({ ...data, color: newColor }));
+        form.post('/settings/units', {
+            preserveScroll: true,
+            onSuccess: () => {
+                form.reset();
+                setPickedColor(undefined);
+            },
+        });
     }
 
     async function remove(unit: UnitRow) {
@@ -51,14 +64,24 @@ export default function Settings({ units }: { units: UnitRow[] }) {
                         {units.map((unit) => (
                             <Item key={unit.id} variant="outline" size="sm" data-unit-row={unit.name}>
                                 <ItemContent className="min-w-0 basis-40">
-                                    <ItemTitle className="wrap-anywhere">{unit.name}</ItemTitle>
+                                    <ItemTitle>
+                                        <UnitBadge unit={unit.name} />
+                                    </ItemTitle>
                                     <ItemDescription>
                                         {unit.product_count > 0
                                             ? `Dipakai ${unit.product_count} barang`
                                             : 'Belum dipakai'}
                                     </ItemDescription>
                                 </ItemContent>
-                                <ItemActions className="ml-auto">
+                                <ItemActions className="ml-auto flex-wrap justify-end">
+                                    <UnitColorPicker
+                                        unit={unit.name}
+                                        label={`Warna satuan ${unit.name}`}
+                                        value={unit.color}
+                                        usedBy={units.filter((other) => other.id !== unit.id)}
+                                        disabled={busy}
+                                        onSave={(color) => router.put(`/settings/units/${unit.id}`, { color }, options)}
+                                    />
                                     <FieldLabel htmlFor={`decimal-${unit.id}`} className="font-normal">
                                         Desimal
                                     </FieldLabel>
@@ -103,6 +126,17 @@ export default function Settings({ units }: { units: UnitRow[] }) {
                                     aria-invalid={!!form.errors.name}
                                 />
                             </Field>
+                            <div className="flex items-center gap-3">
+                                <UnitColorPicker
+                                    unit={form.data.name.trim() || 'contoh'}
+                                    label="Warna satuan baru"
+                                    value={newColor}
+                                    usedBy={units}
+                                    saveLabel="Pakai warna ini"
+                                    onSave={setPickedColor}
+                                />
+                                <UnitBadge unit={form.data.name.trim() || 'contoh'} color={newColor} />
+                            </div>
                             <FieldRoot orientation="horizontal">
                                 <Switch
                                     id="unit-decimal"

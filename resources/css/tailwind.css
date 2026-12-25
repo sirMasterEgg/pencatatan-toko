@@ -71,12 +71,6 @@
     /* Tambahan di luar tweakcn (keputusan pemilik, tugas 95): warna status untuk lencana dan peringatan saja. */
     --success: oklch(0.527 0.154 150.069);
     --warning: oklch(0.769 0.188 70.08);
-
-    /* Warna lencana satuan barang (keputusan pemilik), dipakai components/unit-badge.tsx. */
-    --unit-kg: oklch(0.47 0.157 37.304);
-    --unit-sak: oklch(0.424 0.199 265.638);
-    --unit-dus: oklch(0.438 0.218 303.724);
-    --unit-pak: oklch(0.459 0.187 3.815);
 }
 
 /* Mode gelap dari tweakcn. Aplikasi belum punya tombol mode gelap (di luar lingkup), jadi blok ini belum terpakai. */
@@ -197,10 +191,6 @@
     /* Tambahan di luar tweakcn: kelas bg-success, bg-warning, border-warning, dan seterusnya. */
     --color-success: var(--success);
     --color-warning: var(--warning);
-    --color-unit-kg: var(--unit-kg);
-    --color-unit-sak: var(--unit-sak);
-    --color-unit-dus: var(--unit-dus);
-    --color-unit-pak: var(--unit-pak);
 }
 
 @layer base {
