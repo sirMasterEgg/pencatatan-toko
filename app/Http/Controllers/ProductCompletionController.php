@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Enums\ProductStatus;
 use App\Models\Product;
 use App\Models\Tag;
+use App\Models\Unit;
 use App\Services\ProductCompletionService;
 use App\Services\ProductService;
 use App\Support\Parse;
@@ -31,7 +32,7 @@ class ProductCompletionController extends Controller
         return Inertia::render('products/complete', [
             'product' => $product ? Props::productCompletion($product) : null,
             'counts' => $this->completion->counts(),
-            'units' => config('shop.units'),
+            'units' => Unit::names(),
             'tagOptions' => Tag::query()->has('products')->orderBy('name')->pluck('name')->all(),
         ]);
     }
@@ -85,7 +86,7 @@ class ProductCompletionController extends Controller
 
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
-            'unit' => ['required', Rule::in(config('shop.units'))],
+            'unit' => ['required', Rule::in(Unit::names())],
             'tags' => ['required', 'array', 'min:1', 'max:10'],
             'tags.*' => ['string', 'max:50'],
             'code' => ['nullable', 'string', 'max:255', Rule::unique('products', 'code')->ignore($product->id)],

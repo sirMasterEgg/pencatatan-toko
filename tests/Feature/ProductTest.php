@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Enums\ProductStatus;
 use App\Models\Product;
 use App\Models\ProductPrice;
+use App\Models\Unit;
 use App\Models\User;
 use App\Services\ProductService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -52,7 +53,7 @@ class ProductTest extends TestCase
     {
         Product::factory()->create(['name' => 'Gula', 'unit' => 'kg']);
 
-        $this->post('/products', ['name' => 'Gula', 'unit' => 'karton', 'sell_price' => 1000])
+        $this->post('/products', ['name' => 'Gula', 'unit' => 'sak', 'sell_price' => 1000])
             ->assertSessionDoesntHaveErrors();
 
         $this->assertSame(2, Product::count());
@@ -195,7 +196,7 @@ class ProductTest extends TestCase
 
     public function test_store_accepts_thousand_separators(): void
     {
-        $this->post('/products', ['name' => 'Minyak', 'unit' => 'liter', 'sell_price' => '15.000', 'cost_price' => '12.500'])
+        $this->post('/products', ['name' => 'Minyak', 'unit' => 'kg', 'sell_price' => '15.000', 'cost_price' => '12.500'])
             ->assertSessionDoesntHaveErrors();
 
         $price = Product::firstOrFail()->prices()->first();
@@ -205,7 +206,7 @@ class ProductTest extends TestCase
 
     public function test_store_rejects_decimal_comma_in_price(): void
     {
-        $this->post('/products', ['name' => 'Minyak', 'unit' => 'liter', 'sell_price' => '15.000,50'])
+        $this->post('/products', ['name' => 'Minyak', 'unit' => 'kg', 'sell_price' => '15.000,50'])
             ->assertSessionHasErrors('sell_price');
 
         $this->assertSame(0, Product::count());
@@ -261,7 +262,7 @@ class ProductTest extends TestCase
     public function test_create_form_has_uppercase_class(): void
     {
         // Kolom nama berkelas "uppercase" di product-form-fields.tsx (diperiksa di tes e2e).
-        $this->get('/products/create')->assertOk()->assertInertia(fn (Assert $page) => $page->where('units', config('shop.units')));
+        $this->get('/products/create')->assertOk()->assertInertia(fn (Assert $page) => $page->where('units', Unit::names()));
     }
 
     public function test_migration_uppercases_existing_names(): void

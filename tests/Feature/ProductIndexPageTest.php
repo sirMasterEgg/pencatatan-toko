@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Enums\ProductStatus;
 use App\Models\Product;
 use App\Models\ProductPrice;
+use App\Models\Unit;
 use App\Models\User;
 use App\Services\ProductService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -74,7 +75,7 @@ class ProductIndexPageTest extends TestCase
                     'sort' => 'price_desc',
                 ])
                 ->where('filterQuery', 'q=gul&unit=kg&min_price=1000&sort=price_desc&tags%5B0%5D=SEMBAKO')
-                ->where('units', config('shop.units'))
+                ->where('units', Unit::names())
                 ->where('statuses.0', ['value' => 'active', 'label' => 'Aktif'])
                 ->has('statuses', 3)
                 ->where('sorts.0', ['value' => 'name_asc', 'label' => 'Nama A-Z'])

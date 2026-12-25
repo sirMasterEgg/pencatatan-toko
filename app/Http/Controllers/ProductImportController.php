@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Enums\ProductStatus;
+use App\Models\Unit;
 use App\Services\ProductCsvService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -23,7 +24,7 @@ class ProductImportController extends Controller
     public function create(): Response
     {
         return Inertia::render('products/import', [
-            'units' => config('shop.units'),
+            'units' => Unit::names(),
             'statuses' => array_map(fn (ProductStatus $status) => $status->label(), [ProductStatus::Active, ProductStatus::NeedsReview, ProductStatus::Inactive]),
             'maxRows' => ProductCsvService::MAX_ROWS,
         ]);

@@ -196,7 +196,7 @@ Dokumen desain memakai bahasa Indonesia. Kode memakai bahasa Inggris.
 9. Laporan hanya menghitung transaksi berstatus `confirmed`.
 10. Barang yang sudah dipakai di transaksi tidak bisa dihapus dan satuannya tidak bisa diubah.
 11. Nomor HP pelanggan unik. Pencocokan pelanggan memakai nomor HP yang sudah dinormalkan.
-12. Jumlah barang boleh desimal (paling banyak 3 angka di belakang koma) hanya untuk satuan di `config('shop.decimal_units')`. Satuan lain wajib bilangan bulat (sejak tugas 12).
+12. Jumlah barang boleh desimal (paling banyak 3 angka di belakang koma) hanya untuk satuan di `Unit::decimalNames()` (diatur di halaman Pengaturan, tabel `units`). Satuan lain wajib bilangan bulat (sejak tugas 12).
 13. Hanya draf yang boleh dihapus. Draf tidak masuk laporan (sejak tugas 15).
 14. Urutan harga di nota: harga khusus per nota (yang diketik di form), lalu harga pelanggan, lalu harga umum. Harga pelanggan berupa angka tetap. `list_price` di item transaksi tetap salinan harga umum, dan `customer_price` salinan harga pelanggan (sejak tugas 17 dan 18).
 15. Perubahan harga massal tidak boleh berlaku mundur, dan ditolak seluruhnya jika ada harga yang menjadi di bawah Rp0 (sejak tugas 19).
@@ -282,7 +282,7 @@ app/
                     Tag (sejak tugas 41, menggantikan Category dari tugas 33), BulkTransactionDraft (sejak tugas 39)
   Services/         ProductService, ProductSearchService, ProductBulkService (sejak tugas 42), CustomerService, CustomerPriceService, TransactionService, BulkPriceService, DailyReportService
   Support/          Format, Parse, Phone
-config/shop.php     nama aplikasi (sejak tugas 40), daftar satuan, satuan desimal, dan data akun pemilik
+config/shop.php     nama aplikasi (sejak tugas 40), batas angka, dan data akun pemilik
 resources/views/
   layouts/app.blade.php
   auth/ products/ customers/ transactions/ reports/ livewire/

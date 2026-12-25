@@ -220,7 +220,7 @@ File ini untuk Anda (pemilik proyek), bukan untuk model AI. Isinya cara memakai 
 | Pengguna | Satu akun pemilik, tanpa pendaftaran |
 | Tes | PHPUnit bawaan Laravel. Tes e2e Playwright di `tests/e2e/` ditambahkan di luar file tugas dan mulai dirawat lewat file tugas sejak tugas 11 |
 | Setelah tambah barang atau pelanggan | "Simpan" kembali ke daftar, "Simpan dan tambah lagi" membuka form kosong lagi (tugas 11, menggantikan redirect ke halaman detail di tugas 04 dan 05) |
-| Jumlah desimal | Hanya `kg`, `gram`, `liter`, `meter` (daftar di `config/shop.php`), maksimal 3 angka di belakang koma. Koma dan titik sama-sama tanda desimal (tugas 12) |
+| Jumlah desimal | Hanya satuan yang diatur boleh desimal di halaman Pengaturan (bawaannya `kg`), maksimal 3 angka di belakang koma. Koma dan titik sama-sama tanda desimal (tugas 12) |
 | Kolom uang | Titik ribuan otomatis saat diketik, di halaman barang dan form transaksi, termasuk diskon (tugas 13) |
 | Nama barang | Disimpan huruf besar. Data lama diubah sekali lewat migrasi (tugas 14) |
 | Draf | Bisa diubah kapan saja, tidak masuk laporan, bisa dihapus permanen. Barang baru dari draf yang dihapus tetap ada (tugas 15) |

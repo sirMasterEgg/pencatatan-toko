@@ -9,6 +9,7 @@ use App\Models\Product;
 use App\Models\ProductPrice;
 use App\Models\Tag;
 use App\Models\TransactionItem;
+use App\Models\Unit;
 use App\Services\ProductBulkService;
 use App\Services\ProductCsvService;
 use App\Services\ProductSearchService;
@@ -127,7 +128,7 @@ class ProductController extends Controller
             // Filter saat ini dalam bentuk query string, dikirim balik oleh aksi massal (tugas 42).
             'filterQuery' => http_build_query($request->except('page')),
             'statuses' => collect($statuses)->map(fn (ProductStatus $s) => ['value' => $s->value, 'label' => $s->label()])->all(),
-            'units' => config('shop.units'),
+            'units' => Unit::names(),
             'tags' => Tag::query()->has('products')->orderBy('name')->pluck('name')->all(),
             'sorts' => Props::options(self::SORTS),
             'bulkActions' => Props::options(ProductBulkService::ACTIONS),
@@ -167,7 +168,7 @@ class ProductController extends Controller
         return [
             'q' => ['nullable', 'string', 'max:255'],
             'status' => ['nullable', Rule::enum(ProductStatus::class)],
-            'unit' => ['nullable', Rule::in(config('shop.units'))],
+            'unit' => ['nullable', Rule::in(Unit::names())],
             'tags' => ['nullable', 'array'],
             'tags.*' => ['string', 'max:50'],
             'min_price' => ['nullable', 'integer', 'min:0'],
@@ -232,7 +233,7 @@ class ProductController extends Controller
             'tags' => ['required_if:action,add_tags,remove_tags', 'array', 'max:10'],
             'tags.*' => ['nullable', 'string', 'max:50'],
             'new_status' => ['required_if:action,set_status', 'nullable', Rule::in([ProductStatus::Active->value, ProductStatus::Inactive->value])],
-            'new_unit' => ['required_if:action,set_unit', 'nullable', Rule::in(config('shop.units'))],
+            'new_unit' => ['required_if:action,set_unit', 'nullable', Rule::in(Unit::names())],
         ], array_merge(self::TAG_MESSAGES, [
             'action.required' => 'Pilih aksi.',
             'product_ids.required_if' => 'Pilih minimal satu barang.',
@@ -279,7 +280,7 @@ class ProductController extends Controller
     {
         return Inertia::render('products/create', [
             'defaultHandlingCost' => HandlingCost::current()->amount,
-            'units' => config('shop.units'),
+            'units' => Unit::names(),
             'tagOptions' => $this->tagOptions(),
         ]);
     }
@@ -294,7 +295,7 @@ class ProductController extends Controller
 
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
-            'unit' => ['required', Rule::in(config('shop.units'))],
+            'unit' => ['required', Rule::in(Unit::names())],
             'sell_price' => ['required', 'integer', 'min:0', 'max:'.config('shop.max_price')],
             'cost_price' => ['nullable', 'integer', 'min:0', 'max:'.config('shop.max_price')],
             'tags' => ['nullable', 'array', 'max:10'],
@@ -351,7 +352,7 @@ class ProductController extends Controller
 
         return Inertia::render('products/edit', [
             'product' => Props::product($product),
-            'units' => config('shop.units'),
+            'units' => Unit::names(),
             'tagOptions' => $this->tagOptions(),
         ]);
     }
@@ -364,7 +365,7 @@ class ProductController extends Controller
 
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
-            'unit' => ['required', Rule::in(config('shop.units'))],
+            'unit' => ['required', Rule::in(Unit::names())],
             'tags' => ['nullable', 'array', 'max:10'],
             'tags.*' => ['nullable', 'string', 'max:50'],
             'code' => ['nullable', 'string', 'max:255', Rule::unique('products', 'code')->ignore($product->id)],

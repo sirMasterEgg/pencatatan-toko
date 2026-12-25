@@ -10,6 +10,7 @@ use App\Models\Product;
 use App\Models\ProductPrice;
 use App\Models\Transaction;
 use App\Models\TransactionItem;
+use App\Models\Unit;
 use App\Models\User;
 use App\Services\TransactionService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -289,7 +290,7 @@ class TransactionServiceTest extends TestCase
         $product = $trx->items->first()->product;
 
         $this->actingAs(User::factory()->create())
-            ->put("/products/{$product->id}", ['name' => 'Gula', 'unit' => 'karton'])
+            ->put("/products/{$product->id}", ['name' => 'Gula', 'unit' => 'sak'])
             ->assertSessionHasErrors('unit');
     }
 
@@ -305,7 +306,8 @@ class TransactionServiceTest extends TestCase
 
     public function test_every_decimal_unit_accepts_fractions(): void
     {
-        $units = config('shop.decimal_units');
+        Unit::create(['name' => 'liter', 'allows_decimal' => true]);
+        $units = Unit::decimalNames();
         $items = [];
         foreach ($units as $unit) {
             $p = $this->productWithPrice('Barang '.$unit, $unit, 1000);

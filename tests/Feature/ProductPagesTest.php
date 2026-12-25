@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Enums\ProductStatus;
+use App\Models\Unit;
 use App\Models\User;
 use App\Services\ProductService;
 use App\Services\TransactionService;
@@ -70,7 +71,7 @@ class ProductPagesTest extends TestCase
         $this->get("/products/{$product->id}/edit")->assertOk()->assertInertia(fn (Assert $page) => $page
             ->component('products/edit')
             ->where('product.status', 'needs_review')
-            ->where('units', config('shop.units')));
+            ->where('units', Unit::names()));
     }
 
     public function test_store_with_add_another_goes_back_to_create_page(): void
