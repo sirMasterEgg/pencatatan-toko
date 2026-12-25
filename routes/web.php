@@ -13,7 +13,9 @@ use App\Http\Controllers\ProductCompletionController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProductImportController;
 use App\Http\Controllers\ProductPriceController;
+use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\TransactionController;
+use App\Http\Controllers\UnitController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('guest')->group(function () {
@@ -78,4 +80,9 @@ Route::middleware('auth')->group(function () {
     Route::resource('products', ProductController::class)->except(['destroy']);
     Route::post('/products/{product}/prices', [ProductPriceController::class, 'store'])->name('products.prices.store');
     Route::post('/products/{product}/mark-reviewed', [ProductController::class, 'markReviewed'])->name('products.mark-reviewed');
+
+    Route::get('/settings', SettingsController::class)->name('settings');
+    Route::post('/settings/units', [UnitController::class, 'store'])->name('settings.units.store');
+    Route::put('/settings/units/{unit}', [UnitController::class, 'update'])->name('settings.units.update');
+    Route::delete('/settings/units/{unit}', [UnitController::class, 'destroy'])->name('settings.units.destroy');
 });

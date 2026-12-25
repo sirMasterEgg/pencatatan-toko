@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Enums\ProductStatus;
 use App\Models\Product;
 use App\Models\ProductPrice;
+use App\Models\Unit;
 use App\Models\User;
 use App\Services\ProductService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -62,16 +63,6 @@ class ProductTest extends TestCase
     {
         $this->post('/products', ['name' => 'Gula', 'unit' => 'ton', 'sell_price' => 1000])
             ->assertSessionHasErrors('unit');
-    }
-
-    public function test_removed_units_are_rejected(): void
-    {
-        foreach (['lusin', 'gram', 'liter', 'botol', 'karton', 'meter', 'rol'] as $unit) {
-            $this->post('/products', ['name' => 'Gula', 'unit' => $unit, 'sell_price' => 1000])
-                ->assertSessionHasErrors('unit');
-        }
-
-        $this->assertSame(0, Product::count());
     }
 
     public function test_adding_price_changes_current_price_and_keeps_old_row(): void
@@ -271,7 +262,7 @@ class ProductTest extends TestCase
     public function test_create_form_has_uppercase_class(): void
     {
         // Kolom nama berkelas "uppercase" di product-form-fields.tsx (diperiksa di tes e2e).
-        $this->get('/products/create')->assertOk()->assertInertia(fn (Assert $page) => $page->where('units', config('shop.units')));
+        $this->get('/products/create')->assertOk()->assertInertia(fn (Assert $page) => $page->where('units', Unit::names()));
     }
 
     public function test_migration_uppercases_existing_names(): void

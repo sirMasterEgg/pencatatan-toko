@@ -84,8 +84,8 @@ Tes e2e berjalan dengan satu worker dan emulasi layar HP, karena semua tes berba
 - **Barang dan riwayat harga**: tambah, ubah, cari, tandai sudah diperiksa. Harga adalah riwayat: perubahan harga menambah baris baru, baris lama tidak diubah. Saat menambah harga di detail barang, harga jual boleh kosong jika hanya harga modal yang berubah. Barang tidak bisa dihapus, hanya dinonaktifkan
 - **Pelanggan**: tambah, ubah, cari, hapus (jika belum punya transaksi). Nomor HP dinormalkan ke format `62...` dan tidak boleh ganda
 - **Tambah beruntun**: form tambah barang dan tambah pelanggan punya tombol "Simpan" (kembali ke daftar) dan "Simpan dan tambah lagi" (membuka form kosong lagi)
-- **Satuan**: pcs, dus, pak, kg, dan sak (daftar di `config/shop.php`)
-- **Jumlah desimal**: hanya kg yang boleh desimal (contoh `0,5`). Koma dan titik sama-sama tanda desimal. Satuan lain wajib bilangan bulat
+- **Pengaturan satuan**: menu "Pengaturan" berisi daftar satuan barang. Satuan bisa ditambah, dihapus (jika tidak dipakai barang mana pun), dan diatur boleh desimal atau tidak. Bawaannya pcs, dus, pak, kg, dan sak
+- **Jumlah desimal**: hanya untuk satuan yang diatur boleh desimal, bawaannya kg (contoh `0,5`). Koma dan titik sama-sama tanda desimal. Satuan lain wajib bilangan bulat
 - **Titik ribuan**: kolom harga, harga modal, dan diskon langsung diberi titik saat diketik (`15000` menjadi `15.000`)
 - **Nama barang huruf besar**: nama barang selalu disimpan dalam huruf besar
 - **Draf dan ubah transaksi**: transaksi bisa disimpan sebagai draf (tidak masuk laporan, bisa dihapus). Transaksi yang belum dibayar bisa diubah. Setelah dibayar sebagian atau lunas, isinya terkunci
@@ -136,10 +136,10 @@ Tes e2e berjalan dengan satu worker dan emulasi layar HP, karena semua tes berba
 ```
 app/Enums/             ProductStatus, TransactionStatus, PaymentStatus, Channel, SaleType
 app/Http/Controllers/  satu controller per bagian
-app/Models/            Product, ProductPrice, Tag, Customer, CustomerPrice, Transaction, TransactionItem, BulkPriceChange, User
+app/Models/            Product, ProductPrice, Tag, Customer, CustomerPrice, Transaction, TransactionItem, BulkPriceChange, Unit, User
 app/Services/          ProductService, CustomerService, TransactionService, DailyReportService, FormCatalogService, dan lainnya
 app/Support/           Format, Parse, Phone, Props (data untuk halaman React)
-config/shop.php        nama aplikasi, daftar satuan, dan data akun pemilik
+config/shop.php        nama aplikasi, batas angka, dan data akun pemilik
 resources/views/       inertia.blade.php (satu-satunya view Blade)
 resources/js/pages/    halaman React (Inertia)
 resources/js/components/ui/   komponen shadcn/ui resmi (jangan diubah tangan, pasang ulang lewat CLI)

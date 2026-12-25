@@ -14,6 +14,7 @@ use App\Models\Product;
 use App\Models\ProductPrice;
 use App\Models\Transaction;
 use App\Models\TransactionItem;
+use App\Models\Unit;
 use Illuminate\Pagination\LengthAwarePaginator;
 
 /**
@@ -175,7 +176,8 @@ class Props
             'was_skipped' => $completion?->skipped_at !== null,
             'form' => [
                 'name' => $draft['name'] ?? $product->name,
-                'unit' => $draft['unit'] ?? $product->unit,
+                // Satuan di draf bisa sudah dihapus dari Pengaturan: kembali ke satuan barangnya.
+                'unit' => in_array($draft['unit'] ?? null, Unit::names(), true) ? $draft['unit'] : $product->unit,
                 'code' => $draft['code'] ?? ($product->code ?? ''),
                 'tags' => $draft['tags'] ?? $product->tags->pluck('name')->all(),
                 'cost_price' => $draft['cost_price'] ?? Format::thousands($base['cost_price']),
