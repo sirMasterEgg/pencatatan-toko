@@ -14,6 +14,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { ProductPicker } from '@/components/product-picker';
 import { rupiah } from '@/lib/format';
 import type { Customer } from '@/types';
+import { UnitName, UnitPrice } from '@/components/unit-badge';
 
 type SpecialPrice = {
     product_id: number;
@@ -185,17 +186,19 @@ export default function CustomerShow({
                                     {specialPrices.map((price) => (
                                         <Item key={price.product_id} variant="outline" size="sm" data-special-price>
                                             <ItemContent className="min-w-0">
-                                                <ItemTitle className="wrap-anywhere">
-                                                    <Link href={`/products/${price.product_id}`}>{price.name}</Link>
+                                                <ItemTitle>
+                                                    <UnitName unit={price.unit}>
+                                                        <Link href={`/products/${price.product_id}`}>{price.name}</Link>
+                                                    </UnitName>
                                                 </ItemTitle>
                                                 <ItemDescription>
-                                                    {price.unit} · Harga umum:{' '}
-                                                    {price.general_price === null ? '-' : rupiah(price.general_price)}
+                                                    Harga umum:{' '}
+                                                    <UnitPrice price={price.general_price} unit={price.unit} />
                                                 </ItemDescription>
                                             </ItemContent>
                                             <ItemActions className="flex-col items-end gap-1">
                                                 <span className="text-sm font-semibold whitespace-nowrap">
-                                                    {rupiah(price.customer_price)}
+                                                    <UnitPrice price={price.customer_price} unit={price.unit} />
                                                 </span>
                                                 <Button
                                                     type="button"

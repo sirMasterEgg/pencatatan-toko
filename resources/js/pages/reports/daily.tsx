@@ -20,6 +20,7 @@ import {
 import { quantity, rupiah } from '@/lib/format';
 import type { DailyReport, Outstanding, SharedProps, TopProduct } from '@/types';
 import { DatePicker } from '@/components/date-time-picker';
+import { UnitName } from '@/components/unit-badge';
 
 type Props = {
     report: DailyReport;
@@ -48,7 +49,9 @@ function TopProductsCard({ title, rows }: { title: string; rows: TopProduct[] })
                                 {index > 0 && <ItemSeparator />}
                                 <Item size="sm" className="px-0">
                                     <ItemContent className="min-w-0">
-                                        <ItemTitle className="wrap-anywhere">{row.name}</ItemTitle>
+                                        <ItemTitle>
+                                            <UnitName unit={row.unit}>{row.name}</UnitName>
+                                        </ItemTitle>
                                         <ItemDescription>
                                             {quantity(row.quantity)} {row.unit}
                                         </ItemDescription>

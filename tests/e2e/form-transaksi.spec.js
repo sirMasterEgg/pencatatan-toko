@@ -91,16 +91,16 @@ test('form transaksi: harga barang lama bertitik ribuan dan bisa diubah', async 
         .getByRole('option', { name: new RegExp(name, 'i') })
         .first()
         .click();
-    await expect(page.getByLabel('Harga satuan')).toHaveValue('118.000');
+    await expect(page.getByLabel(/^Harga per /)).toHaveValue('118.000');
 
-    await page.getByLabel('Harga satuan').fill('');
-    await page.getByLabel('Harga satuan').pressSequentially('115000');
-    await expect(page.getByLabel('Harga satuan')).toHaveValue('115.000');
+    await page.getByLabel(/^Harga per /).fill('');
+    await page.getByLabel(/^Harga per /).pressSequentially('115000');
+    await expect(page.getByLabel(/^Harga per /)).toHaveValue('115.000');
     await page.getByLabel('Jumlah').fill('2');
     await page.getByLabel('Diskon').click();
     await expect(page.getByText('Rp230.000').first()).toBeVisible();
     await expect(page.getByLabel('Jadikan harga baru')).toBeVisible();
-    await expect(page.getByLabel('Harga satuan')).toHaveValue('115.000');
+    await expect(page.getByLabel(/^Harga per /)).toHaveValue('115.000');
 
     await page.getByRole('button', { name: 'Simpan transaksi' }).click();
     await page.waitForURL(/\/transactions\/\d+$/);

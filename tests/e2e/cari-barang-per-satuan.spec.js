@@ -26,5 +26,25 @@ test('form transaksi: hasil cari barang dikelompokkan per satuan lalu urut nama'
     expect(lines).toEqual(['pcs', `GRUP SACHET ${suffix}`, 'kg', `GRUP MERAH ${suffix}`, `GRUP PASIR ${suffix}`]);
 
     await list.getByRole('option', { name: new RegExp(`GRUP MERAH ${suffix}`) }).click();
-    await expect(page.getByLabel('Harga satuan')).toHaveValue('20.000');
+    await expect(page.getByLabel(/^Harga per /)).toHaveValue('20.000');
+});
+
+test('form transaksi: satuan tampil sebagai lencana, di harga, dan di kolom jumlah', async ({ page }) => {
+    const name = `SATUAN KEMBAR ${Date.now()}`;
+    await newProduct(page, name, 'kg', '8500');
+    await newProduct(page, name, 'sak', '410000');
+
+    const rows = page.locator('[data-product-row]').filter({ hasText: name });
+    await expect(rows.filter({ hasText: 'Rp8.500 / kg' }).locator('[data-unit="kg"]')).toBeVisible();
+    await expect(rows.filter({ hasText: 'Rp410.000 / sak' }).locator('[data-unit="sak"]')).toBeVisible();
+
+    await page.goto('/transactions/create');
+    await page.getByPlaceholder('Ketik nama barang').fill(name);
+    const option = page.getByRole('option').filter({ hasText: 'Rp410.000 / sak' });
+    await expect(option.locator('[data-unit="sak"]')).toBeVisible();
+    await option.click();
+
+    await expect(page.getByLabel('Harga per sak')).toHaveValue('410.000');
+    await expect(page.locator('[data-quantity-unit]')).toHaveText('sak');
+    await expect(page.getByLabel('Jumlah')).toHaveValue('1');
 });

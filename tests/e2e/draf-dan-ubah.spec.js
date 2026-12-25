@@ -36,7 +36,7 @@ test('draf: simpan, ubah, lalu jadikan transaksi; kunci setelah dibayar', async 
     await page.waitForURL(/\/transactions\/\d+\/edit$/);
     await expect(page.getByRole('heading', { name: /Ubah draf TRX-/ })).toBeVisible();
     await expect(page.getByLabel('Jumlah')).toHaveValue('2');
-    await expect(page.getByLabel('Harga satuan')).toHaveValue('10.000');
+    await expect(page.getByLabel(/^Harga per /)).toHaveValue('10.000');
     await noOverflow(page);
 
     await page.getByLabel('Jumlah').fill('2,5');

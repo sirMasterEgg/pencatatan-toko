@@ -45,7 +45,10 @@ test('harga pelanggan: cari barang dengan nama, kode, dan salah ketik', async ({
     // Kode, lalu Enter memilih satu-satunya hasil tanpa mengirim form.
     await search.fill(`gpc${suffix}`);
     await search.press('Enter');
-    await expect(page.locator('[data-selected-product]')).toContainText(label);
+    const selected = page.locator('[data-selected-product]');
+    await expect(selected.locator('[data-unit="kg"]')).toBeVisible();
+    await expect(selected).toContainText(product.toUpperCase());
+    await expect(selected).toContainText('Rp18.000 / kg');
     await expect(page.getByText('Harga khusus berhasil disimpan.')).toHaveCount(0);
 
     // Ganti memunculkan kolom cari lagi.

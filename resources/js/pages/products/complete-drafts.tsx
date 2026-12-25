@@ -4,6 +4,7 @@ import { TagList } from '@/components/tag-list';
 import { Button } from '@/components/ui/button';
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from '@/components/ui/empty';
 import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemTitle } from '@/components/ui/item';
+import { UnitName } from '@/components/unit-badge';
 
 /** Hasil ProductCompletionService::drafts(). */
 type Draft = {
@@ -15,6 +16,17 @@ type Draft = {
     cost_price: string;
     saved_at: string;
 };
+
+function details(draft: Draft): string {
+    return [
+        draft.draft_name !== '' && draft.draft_name.toUpperCase() !== draft.name
+            ? `Nama di draf: ${draft.draft_name.toUpperCase()}`
+            : '',
+        draft.cost_price !== '' ? `Modal Rp${draft.cost_price}` : '',
+    ]
+        .filter((text) => text !== '')
+        .join(' · ');
+}
 
 // Daftar draf dari halaman "Lengkapi data barang". Mengetuk satu draf membuka barang itu di halaman lengkapi data
 // dengan isian drafnya, tanpa menunggu gilirannya di antrean.
@@ -58,22 +70,18 @@ export default function ProductCompleteDrafts({ drafts }: { drafts: Draft[] }) {
                             data-draft-row
                         >
                             <ItemContent className="min-w-0">
-                                <ItemTitle className="wrap-anywhere">
-                                    {/* Seluruh kartu bisa diketuk: tautan dibentangkan menutupi kartu. */}
-                                    <Link
-                                        href={`/products/complete?product=${draft.id}`}
-                                        className="after:absolute after:inset-0 after:rounded-md"
-                                    >
-                                        {draft.name}
-                                    </Link>
+                                <ItemTitle>
+                                    <UnitName unit={draft.unit}>
+                                        {/* Seluruh kartu bisa diketuk: tautan dibentangkan menutupi kartu. */}
+                                        <Link
+                                            href={`/products/complete?product=${draft.id}`}
+                                            className="after:absolute after:inset-0 after:rounded-md"
+                                        >
+                                            {draft.name}
+                                        </Link>
+                                    </UnitName>
                                 </ItemTitle>
-                                <ItemDescription>
-                                    {draft.unit}
-                                    {draft.draft_name !== '' && draft.draft_name.toUpperCase() !== draft.name && (
-                                        <> · Nama di draf: {draft.draft_name.toUpperCase()}</>
-                                    )}
-                                    {draft.cost_price !== '' && <> · Modal Rp{draft.cost_price}</>}
-                                </ItemDescription>
+                                {details(draft) !== '' && <ItemDescription>{details(draft)}</ItemDescription>}
                                 {draft.tags.length > 0 && <TagList tags={draft.tags} />}
                             </ItemContent>
                             <ItemActions>

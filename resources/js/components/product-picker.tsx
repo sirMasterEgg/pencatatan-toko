@@ -5,6 +5,20 @@ import { Command, CommandGroup, CommandItem, CommandList } from '@/components/ui
 import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group';
 import { Item, ItemActions, ItemContent, ItemTitle } from '@/components/ui/item';
 import { pickerLabel, pickerResults, type PickerProduct } from '@/lib/product-picker';
+import { UnitName, UnitPrice } from '@/components/unit-badge';
+
+function PickerProductLabel({ product }: { product: PickerProduct }) {
+    return (
+        <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+            <UnitName unit={product.unit}>{product.name}</UnitName>
+            {product.sell_price !== null && product.sell_price !== undefined && (
+                <span className="font-semibold">
+                    <UnitPrice price={product.sell_price} unit={product.unit} />
+                </span>
+            )}
+        </span>
+    );
+}
 
 // Pilih satu barang dengan kolom cari, pengganti dropdown di form harga khusus (tugas 80).
 // id dipasang di kolom cari, agar <Field id> dan getByLabel('Barang') tetap menemukannya.
@@ -29,7 +43,9 @@ export function ProductPicker({
         return (
             <Item variant="outline" size="sm" data-selected-product>
                 <ItemContent>
-                    <ItemTitle className="wrap-anywhere">{pickerLabel(selected)}</ItemTitle>
+                    <ItemTitle>
+                        <PickerProductLabel product={selected} />
+                    </ItemTitle>
                 </ItemContent>
                 <ItemActions>
                     <Button
@@ -85,10 +101,10 @@ export function ProductPicker({
                                         key={product.key}
                                         value={product.key}
                                         onSelect={() => onChange(product.key)}
-                                        className="block wrap-anywhere"
+                                        aria-label={pickerLabel(product)}
                                         data-product-option
                                     >
-                                        {pickerLabel(product)}
+                                        <PickerProductLabel product={product} />
                                     </CommandItem>
                                 ))}
                             </CommandGroup>

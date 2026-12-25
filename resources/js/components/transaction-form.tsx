@@ -11,7 +11,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Command, CommandGroup, CommandItem, CommandList } from '@/components/ui/command';
 import { FieldError, FieldLabel, FieldLegend, Field as FieldRoot, FieldSet } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
-import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group';
+import { InputGroup, InputGroupAddon, InputGroupInput, InputGroupText } from '@/components/ui/input-group';
 import { Combobox } from '@/components/combobox';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Textarea } from '@/components/ui/textarea';
@@ -46,6 +46,7 @@ import {
 } from '@/lib/transaction-form';
 import type { CatalogCustomer, FormCatalog, SharedProps } from '@/types';
 import { DateTimePicker } from '@/components/date-time-picker';
+import { UnitBadge, UnitName, UnitPrice } from '@/components/unit-badge';
 
 // Kolom Jumlah dan Diskon (tugas 21): saat pertama kali disentuh dan isinya masih bawaan, langsung kosong.
 // Jika ditinggal kosong, nilai bawaan kembali.
@@ -54,12 +55,14 @@ export function ClearDefaultInput({
     defaultValue,
     onValueChange,
     rupiahFormat = false,
+    suffix,
     ...props
 }: Omit<ComponentProps<'input'>, 'value' | 'onChange' | 'defaultValue'> & {
     value: string;
     defaultValue: string;
     onValueChange: (value: string) => void;
     rupiahFormat?: boolean;
+    suffix?: string; // satuan yang menempel di ujung kolom Jumlah
 }) {
     const touched = useRef(false);
     const handlers = {
@@ -77,6 +80,24 @@ export function ClearDefaultInput({
             }
         },
     };
+
+    if (suffix !== undefined) {
+        return (
+            <InputGroup>
+                <InputGroupInput
+                    {...props}
+                    {...handlers}
+                    value={value}
+                    onChange={(event) => onValueChange(event.target.value)}
+                />
+                {suffix !== '' && (
+                    <InputGroupAddon align="inline-end" data-quantity-unit>
+                        <InputGroupText className="font-bold text-foreground">{suffix}</InputGroupText>
+                    </InputGroupAddon>
+                )}
+            </InputGroup>
+        );
+    }
 
     return rupiahFormat ? (
         <RupiahInput {...props} {...handlers} value={value} onValueChange={onValueChange} />
@@ -115,10 +136,16 @@ export function ProductResults({
                                 value={String(product.id)}
                                 onSelect={() => onPick(product)}
                                 className="justify-between"
-                                data-result-line
+                                aria-label={`${product.name} (${product.unit}) - ${rupiah(product.price)}`}
                             >
-                                <span className="min-w-0 wrap-anywhere">{product.name}</span>
-                                <small className="shrink-0 text-muted-foreground">{rupiah(product.price)}</small>
+                                <span className="flex min-w-0 items-center">
+                                    <UnitName unit={product.unit}>
+                                        <span data-result-line>{product.name}</span>
+                                    </UnitName>
+                                </span>
+                                <span className="shrink-0 font-semibold">
+                                    <UnitPrice price={product.price} unit={product.unit} />
+                                </span>
                             </CommandItem>
                         ))}
                     </CommandGroup>
@@ -683,10 +710,7 @@ export function TransactionForm({ catalog, initial }: { catalog: FormCatalog; in
                                             <div className="flex items-start justify-between gap-2">
                                                 <div className="min-w-0 wrap-anywhere">
                                                     <div className="font-semibold">
-                                                        {row.name}{' '}
-                                                        <small className="font-normal text-muted-foreground">
-                                                            ({row.unit})
-                                                        </small>
+                                                        <UnitBadge unit={row.unit} /> {row.name}
                                                     </div>
                                                     <small className="text-muted-foreground">
                                                         Harga daftar:{' '}
@@ -784,14 +808,10 @@ export function TransactionForm({ catalog, initial }: { catalog: FormCatalog; in
                                         {/* HP: Jumlah dan Harga sejajar, Diskon di bawahnya (tugas 92). Tablet ke atas: tiga kolom.
                                             Sejak tugas 96 kolom Harga lebih lebar (2:3), karena isi Card resmi berjarak 24px. */}
                                         <div className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] items-start gap-2 md:grid-cols-3">
-                                            <Field
-                                                id={`qty-${row.key}`}
-                                                label="Jumlah"
-                                                error={error('quantity')}
-                                                hint={row.unit}
-                                            >
+                                            <Field id={`qty-${row.key}`} label="Jumlah" error={error('quantity')}>
                                                 <ClearDefaultInput
                                                     id={`qty-${row.key}`}
+                                                    suffix={row.unit}
                                                     defaultValue="1"
                                                     value={row.quantity}
                                                     onValueChange={(value) => updateRow(row.key, { quantity: value })}
@@ -803,7 +823,7 @@ export function TransactionForm({ catalog, initial }: { catalog: FormCatalog; in
                                             </Field>
                                             <Field
                                                 id={`price-${row.key}`}
-                                                label={row.mode === 'new' ? 'Harga jual' : 'Harga satuan'}
+                                                label={row.mode === 'new' ? 'Harga jual' : `Harga per ${row.unit}`}
                                                 error={error('unit_price')}
                                             >
                                                 <RupiahInput

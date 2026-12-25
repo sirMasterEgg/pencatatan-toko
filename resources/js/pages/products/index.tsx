@@ -29,6 +29,7 @@ import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { quantity, rupiah } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import type { Option, Paginated, ProductRow, SharedProps } from '@/types';
+import { UnitName, UnitPrice } from '@/components/unit-badge';
 
 type Filters = {
     q: string;
@@ -489,25 +490,27 @@ export default function ProductIndex(props: Props) {
                                                 />
                                             </ItemMedia>
                                             <ItemContent className="min-w-0">
-                                                <ItemTitle className="wrap-anywhere" data-product-name>
-                                                    <Link
-                                                        href={`/products/${product.id}`}
-                                                        className="after:absolute after:inset-0 after:rounded-md"
-                                                    >
-                                                        {product.name}
-                                                    </Link>
+                                                <ItemTitle>
+                                                    <UnitName unit={product.unit}>
+                                                        <Link
+                                                            href={`/products/${product.id}`}
+                                                            data-product-name
+                                                            className="after:absolute after:inset-0 after:rounded-md"
+                                                        >
+                                                            {product.name}
+                                                        </Link>
+                                                    </UnitName>
                                                 </ItemTitle>
-                                                <ItemDescription>
-                                                    {product.unit}
-                                                    {filters.sort === 'best_selling' && (
-                                                        <> · Terjual {quantity(product.sold_quantity)}</>
-                                                    )}
-                                                </ItemDescription>
+                                                {filters.sort === 'best_selling' && (
+                                                    <ItemDescription>
+                                                        Terjual {quantity(product.sold_quantity)} {product.unit}
+                                                    </ItemDescription>
+                                                )}
                                                 {product.tags.length > 0 && <TagList tags={product.tags} />}
                                             </ItemContent>
                                             <ItemActions className="flex-col items-end gap-1">
                                                 <span className="text-sm font-semibold whitespace-nowrap">
-                                                    {product.sell_price === null ? '-' : rupiah(product.sell_price)}
+                                                    <UnitPrice price={product.sell_price} unit={product.unit} />
                                                 </span>
                                                 <ProductStatusBadge
                                                     status={product.status}

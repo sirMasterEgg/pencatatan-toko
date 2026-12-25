@@ -8,6 +8,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Item, ItemGroup } from '@/components/ui/item';
 import { rupiah } from '@/lib/format';
 import { groupChange, statusVariant, type BulkPriceLog } from '@/lib/bulk-price-log';
+import { UnitBadge } from '@/components/unit-badge';
 
 export type BulkPriceLogItem = {
     id: number;
@@ -87,10 +88,10 @@ export default function BulkPriceLogShow({ log, items }: { log: BulkPriceLog; it
                             .filter((item) => item.group === group.number)
                             .map((item) => (
                                 <Item key={item.id} variant="outline" size="sm" className="block" data-log-item>
+                                    <UnitBadge unit={item.unit} />{' '}
                                     <Link href={`/products/${item.product_id}`} className="font-semibold underline">
                                         {item.name}
-                                    </Link>{' '}
-                                    <small className="text-muted-foreground">({item.unit})</small>
+                                    </Link>
                                     <div>
                                         Harga jual: {rupiah(item.old_sell)} → <strong>{rupiah(item.new_sell)}</strong>
                                     </div>

@@ -15,6 +15,7 @@ import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, Table
 import { Combobox } from '@/components/combobox';
 import { quantity, rupiah, thousands } from '@/lib/format';
 import type { Option, SharedProps, TransactionDetail } from '@/types';
+import { UnitBadge } from '@/components/unit-badge';
 
 function PaymentForm({ transaction, paymentStatuses }: { transaction: TransactionDetail; paymentStatuses: Option[] }) {
     const form = useForm({
@@ -223,6 +224,7 @@ export default function TransactionShow({
                             {transaction.items.map((item) => (
                                 <TableRow key={item.id} data-transaction-item>
                                     <TableCell>
+                                        <UnitBadge unit={item.unit} />{' '}
                                         <Link href={`/products/${item.product_id}`} className="font-medium underline">
                                             {item.product_name}
                                         </Link>

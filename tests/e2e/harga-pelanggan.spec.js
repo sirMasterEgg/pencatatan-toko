@@ -69,15 +69,15 @@ test('harga pelanggan: dipakai di form transaksi dan bisa diperbarui dari nota',
         .getByRole('option', { name: new RegExp(product, 'i') })
         .first()
         .click();
-    await expect(page.getByLabel('Harga satuan')).toHaveValue('20.000');
+    await expect(page.getByLabel(/^Harga per /)).toHaveValue('20.000');
 
     await page.getByPlaceholder(/Cari nama atau nomor HP/).fill(customer);
     await page.getByRole('option', { name: new RegExp(customer, 'i') }).click();
-    await expect(page.getByLabel('Harga satuan')).toHaveValue('19.000');
+    await expect(page.getByLabel(/^Harga per /)).toHaveValue('19.000');
     await expect(page.getByText('Harga pelanggan: Rp19.000')).toBeVisible();
 
     // Harga diubah lalu disimpan sebagai harga pelanggan baru.
-    await page.getByLabel('Harga satuan').fill('18500');
+    await page.getByLabel(/^Harga per /).fill('18500');
     await page.getByLabel('Diskon').click();
     await page.getByLabel('Jadikan harga pelanggan').check();
     await noOverflow(page);
