@@ -2,7 +2,7 @@
 
 export type SharedProps = {
     appName: string;
-    shop: { units: string[]; decimal_units: string[] };
+    shop: { units: string[]; decimal_units: string[]; unit_colors: Record<string, string> };
     auth: { user: { id: number; name: string } | null };
     flash: { success: string | null; error: string | null };
     errors: Record<string, string>;

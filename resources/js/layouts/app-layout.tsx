@@ -8,6 +8,7 @@ import {
     Package,
     Plus,
     ReceiptText,
+    Settings,
     Users,
     type LucideIcon,
 } from 'lucide-react';
@@ -40,7 +41,7 @@ import type { SharedProps } from '@/types';
 
 type MenuItem = { href: string; label: string; icon: LucideIcon; subs?: { href: string; label: string }[] };
 
-// Lima tujuan utama (tugas 61). Transaksi dan Barang punya submenu (tugas 64).
+// Lima tujuan utama (tugas 61), ditambah Pengaturan. Transaksi dan Barang punya submenu (tugas 64).
 const menu: MenuItem[] = [
     { href: '/', label: 'Beranda', icon: House },
     {
@@ -53,13 +54,11 @@ const menu: MenuItem[] = [
         href: '/products',
         label: 'Barang',
         icon: Package,
-        subs: [
-            { href: '/products/bulk-price', label: 'Ubah harga massal' },
-            { href: '/products/handling-costs', label: 'Ongkos kirim & bongkar' },
-        ],
+        subs: [{ href: '/products/bulk-price', label: 'Ubah harga massal' }],
     },
     { href: '/customers', label: 'Pelanggan', icon: Users },
     { href: '/reports/daily', label: 'Laporan', icon: ChartColumn },
+    { href: '/settings', label: 'Pengaturan', icon: Settings },
 ];
 
 function pathOf(url: string): string {

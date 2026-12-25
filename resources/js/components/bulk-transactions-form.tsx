@@ -37,6 +37,7 @@ import { customerDisplayName, searchCustomers, searchProducts, type ProductOptio
 import { rupiah, thousands } from '@/lib/format';
 import type { CatalogCustomer, FormCatalog, SharedProps } from '@/types';
 import { DatePicker } from '@/components/date-time-picker';
+import { UnitBadge } from '@/components/unit-badge';
 
 /** Draf dari server (tugas 39 dan 84). saved_at sudah berupa teks "dd/mm/yyyy hh:mm". */
 export type BulkDraft = { saved_at: string; state: BulkState };
@@ -478,8 +479,7 @@ export function BulkTransactionsForm({ catalog, draft }: { catalog: FormCatalog;
                             {row.product_id !== null ? (
                                 <div className="flex items-center justify-between gap-2">
                                     <span className="min-w-0 text-sm font-semibold wrap-anywhere">
-                                        {row.name}{' '}
-                                        <span className="font-normal text-muted-foreground">({row.unit})</span>
+                                        <UnitBadge unit={row.unit} /> {row.name}
                                     </span>
                                     <Button
                                         type="button"
@@ -527,6 +527,7 @@ export function BulkTransactionsForm({ catalog, draft }: { catalog: FormCatalog;
                             <span className="text-xs text-muted-foreground lg:hidden">Jumlah</span>
                             <ClearDefaultInput
                                 aria-label={`Jumlah baris ${n}`}
+                                suffix={row.unit}
                                 defaultValue="1"
                                 inputMode={config.decimal_units.includes(row.unit) ? 'decimal' : 'numeric'}
                                 autoComplete="off"
@@ -540,7 +541,9 @@ export function BulkTransactionsForm({ catalog, draft }: { catalog: FormCatalog;
                         </div>
 
                         <div className="col-span-8 lg:col-span-2">
-                            <span className="text-xs text-muted-foreground lg:hidden">Harga satuan</span>
+                            <span className="text-xs text-muted-foreground lg:hidden">
+                                {row.unit === '' ? 'Harga satuan' : `Harga per ${row.unit}`}
+                            </span>
                             <RupiahInput
                                 aria-label={`Harga baris ${n}`}
                                 aria-invalid={!!fieldError(row, 'unit_price')}

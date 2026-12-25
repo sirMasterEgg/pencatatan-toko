@@ -9,6 +9,7 @@ use App\Enums\SaleType;
 use App\Enums\TransactionStatus;
 use App\Models\Product;
 use App\Models\Transaction;
+use App\Models\Unit;
 use App\Support\Format;
 use App\Support\Parse;
 use Carbon\Carbon;
@@ -400,7 +401,7 @@ class TransactionService
             'items.*.product_id' => ['nullable', 'integer', 'exists:products,id'],
             'items.*.new_product' => ['nullable', 'array'],
             'items.*.new_product.name' => ['required_without:items.*.product_id', 'nullable', 'string', 'max:255'],
-            'items.*.new_product.unit' => ['required_without:items.*.product_id', 'nullable', Rule::in(config('shop.units'))],
+            'items.*.new_product.unit' => ['required_without:items.*.product_id', 'nullable', Rule::in(Unit::names())],
             'items.*.new_product.cost_price' => ['nullable', 'integer', 'min:0', 'max:'.config('shop.max_price')],
             'items.*.quantity' => ['required', 'numeric', 'gt:0', 'max:'.config('shop.max_quantity'), 'decimal:0,3'],
             'items.*.unit_price' => ['required', 'integer', 'min:0', 'max:'.config('shop.max_price')],
@@ -431,6 +432,7 @@ class TransactionService
         Validator::make($data, $rules, $messages, $attributes)->validate();
 
         $errors = [];
+        $decimalUnits = Unit::decimalNames();
 
         foreach ($data['items'] as $index => $item) {
             $unit = $item['new_product']['unit'] ?? null;
@@ -448,7 +450,7 @@ class TransactionService
             }
 
             $quantity = (float) $item['quantity'];
-            if ($unit !== null && ! in_array($unit, config('shop.decimal_units'), true) && floor($quantity) !== $quantity) {
+            if ($unit !== null && ! in_array($unit, $decimalUnits, true) && floor($quantity) !== $quantity) {
                 $errors["items.{$index}.quantity"] = "Jumlah untuk satuan {$unit} harus bilangan bulat.";
             }
 

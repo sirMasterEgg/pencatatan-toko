@@ -5,6 +5,7 @@ import { StatusAlert } from '@/components/status-alert';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Item, ItemGroup } from '@/components/ui/item';
+import { UnitBadge } from '@/components/unit-badge';
 
 type Row = {
     line: number;
@@ -72,10 +73,13 @@ export default function ProductImportPreview({ csv, ignored, counts, rows }: Pro
                             .map((row) => (
                                 <Item key={row.line} variant="outline" size="sm" className="block">
                                     <div className="font-semibold wrap-anywhere">
+                                        {row.unit && (
+                                            <>
+                                                <UnitBadge unit={row.unit} />{' '}
+                                            </>
+                                        )}
                                         {row.name || '(tanpa nama)'}{' '}
-                                        <small className="font-normal text-muted-foreground">
-                                            {row.unit && `(${row.unit}) `}baris {row.line}
-                                        </small>
+                                        <small className="font-normal text-muted-foreground">baris {row.line}</small>
                                     </div>
                                     {row.errors.map((error) => (
                                         <div key={error} className="text-sm wrap-anywhere text-destructive">

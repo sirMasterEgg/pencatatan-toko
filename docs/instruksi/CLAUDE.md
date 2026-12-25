@@ -106,7 +106,7 @@ Livewire 4:
 9. Laporan hanya menghitung transaksi `confirmed`.
 10. Barang yang sudah dipakai di transaksi tidak bisa dihapus dan satuannya tidak bisa diubah.
 11. Nomor HP pelanggan unik setelah dinormalkan.
-12. Jumlah desimal (maks 3 angka) hanya untuk satuan di `config('shop.decimal_units')`. Satuan lain bilangan bulat.
+12. Jumlah desimal (maks 3 angka) hanya untuk satuan di `Unit::decimalNames()` (diatur di halaman Pengaturan, tabel `units`). Satuan lain bilangan bulat.
 13. Hanya draf yang boleh dihapus. Draf tidak masuk laporan.
 14. Urutan harga di nota: harga khusus per nota, lalu harga pelanggan, lalu harga umum. `list_price` = salinan harga umum, `customer_price` = salinan harga pelanggan.
 15. Ubah harga massal tidak berlaku mundur dan ditolak seluruhnya jika ada harga di bawah Rp0. Per kelompok minimal salah satu dari perubahan harga jual atau harga modal diisi (tugas 76). Satu barang hanya di satu kelompok, paling banyak 10 kelompok. Satu kali simpan menjadi satu log `bulk_price_changes` (tugas 77 dan 78).
@@ -237,7 +237,7 @@ app/Livewire/         TransactionForm, BulkTransactionForm
 app/Models/           Product, ProductPrice, Tag, Customer, CustomerPrice, Transaction, TransactionItem, BulkTransactionDraft, User
 app/Services/         ProductService, ProductSearchService, ProductBulkService, CustomerService, CustomerPriceService, TransactionService, BulkPriceService, DailyReportService
 app/Support/          Format, Parse, Phone
-config/shop.php       nama aplikasi, daftar satuan, satuan desimal, dan data akun pemilik
+config/shop.php       nama aplikasi, batas angka, dan data akun pemilik
 resources/views/      layouts, auth, products, customers, transactions, reports, livewire
 resources/js/         app.js, rupiah.js, check-all.js, clear-default.js, live-clock.js, bulk-price-filter.js, chip-input.js, product-bulk.js
 tests/Feature/        satu file tes per bagian

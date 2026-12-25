@@ -11,6 +11,7 @@ describe('backTarget (tugas 66)', () => {
             '/products',
             '/customers',
             '/reports/daily',
+            '/settings',
             '/products?q=gula',
             '/reports/daily?date=2026-12-01',
         ]) {

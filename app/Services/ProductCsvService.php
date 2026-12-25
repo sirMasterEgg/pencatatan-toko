@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Enums\ProductStatus;
 use App\Models\Product;
 use App\Models\ProductPrice;
+use App\Models\Unit;
 use App\Support\Format;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -42,7 +43,20 @@ class ProductCsvService
 
     private const STATUSES = [ProductStatus::Active, ProductStatus::NeedsReview, ProductStatus::Inactive];
 
+    /** @var list<string>|null */
+    private ?array $units = null;
+
     public function __construct(private ProductService $products) {}
+
+    /**
+     * Daftar satuan, dibaca sekali untuk seluruh baris file.
+     *
+     * @return list<string>
+     */
+    private function units(): array
+    {
+        return $this->units ??= Unit::names();
+    }
 
     /**
      * Isi file CSV. BOM di awal membuat Excel membaca huruf non-ASCII dengan benar.
@@ -383,8 +397,8 @@ class ProductCsvService
                     break;
                 case 'unit':
                     $values[$column] = mb_strtolower($text);
-                    if (! in_array($values[$column], config('shop.units'), true)) {
-                        $errors[$column] = "Satuan \"{$text}\" tidak dikenal. Pilihan: ".implode(', ', config('shop.units')).'.';
+                    if (! in_array($values[$column], $this->units(), true)) {
+                        $errors[$column] = "Satuan \"{$text}\" tidak dikenal. Pilihan: ".implode(', ', $this->units()).'.';
                     }
                     break;
                 case 'code':

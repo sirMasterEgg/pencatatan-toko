@@ -32,7 +32,7 @@ class ReactPagesCheckTest extends TestCase
             '/', '/reports/daily', '/products', '/products/create', "/products/{$product->id}", "/products/{$product->id}/edit",
             '/products/bulk-price', '/customers', '/customers/create', "/customers/{$customer->id}", "/customers/{$customer->id}/edit",
             '/transactions', "/transactions/{$transaction->id}",
-            '/transactions/create', "/transactions/{$transaction->id}/edit", '/transactions/bulk',
+            '/transactions/create', "/transactions/{$transaction->id}/edit", '/transactions/bulk', '/settings',
         ];
 
         foreach ($react as $url) {

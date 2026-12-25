@@ -5,6 +5,7 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Item, ItemGroup } from '@/components/ui/item';
 import { rupiah } from '@/lib/format';
+import { UnitBadge } from '@/components/unit-badge';
 
 type Row = {
     group: number;
@@ -78,8 +79,7 @@ export default function BulkPricePreview({
                                 .map((row) => (
                                     <Item key={row.product_id} variant="outline" size="sm" className="block">
                                         <div className="font-semibold">
-                                            {row.name}{' '}
-                                            <small className="font-normal text-muted-foreground">({row.unit})</small>
+                                            <UnitBadge unit={row.unit} /> {row.name}
                                         </div>
                                         <div>
                                             Harga jual: {rupiah(row.old_sell)} → <strong>{rupiah(row.new_sell)}</strong>

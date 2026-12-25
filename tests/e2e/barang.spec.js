@@ -63,7 +63,7 @@ test('barang: kolom harga langsung diberi titik ribuan', async ({ page }) => {
 
     await page.goto('/products/create');
     await page.getByLabel('Nama').fill(name);
-    await chooseOption(page.getByLabel('Satuan'), 'liter');
+    await chooseOption(page.getByLabel('Satuan'), 'kg');
 
     await page.getByLabel('Harga jual').pressSequentially('1500000');
     await expect(page.getByLabel('Harga jual')).toHaveValue('1.500.000');

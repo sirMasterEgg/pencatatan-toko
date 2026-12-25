@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\Unit;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -22,10 +23,11 @@ class HandleInertiaRequests extends Middleware
         return [
             ...parent::share($request),
             'appName' => config('shop.name'),
-            // Daftar satuan untuk form React (tugas 55).
-            'shop' => [
-                'units' => config('shop.units'),
-                'decimal_units' => config('shop.decimal_units'),
+            // Daftar satuan untuk form React (tugas 55), diatur di halaman Pengaturan.
+            'shop' => fn () => [
+                'units' => Unit::names(),
+                'decimal_units' => Unit::decimalNames(),
+                'unit_colors' => (object) Unit::colors(),
             ],
             'auth' => [
                 'user' => $request->user()?->only('id', 'name'),

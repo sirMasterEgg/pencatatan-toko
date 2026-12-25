@@ -62,7 +62,7 @@ class ProductListFilterTest extends TestCase
         $service = app(ProductService::class);
         $service->syncTags($this->product('GULA', 'kg', 18000), ['SEMBAKO']);
         $service->syncTags($this->product('SABUN', 'pcs', 4000), ['KEBERSIHAN']);
-        $service->syncTags($this->product('TEH BOTOL', 'botol', 5000), ['MINUMAN', 'SEMBAKO']);
+        $service->syncTags($this->product('TEH BOTOL', 'pcs', 5000), ['MINUMAN', 'SEMBAKO']);
         $this->product('TANPA TAG', 'pcs', 1000);
 
         // Sejak tugas 33, filter berupa chip (kotak centang) yang bisa dipilih lebih dari satu. Bernama "tag" sejak tugas 41.

@@ -18,6 +18,7 @@ import { rupiah } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import type { SharedProps } from '@/types';
 import { DateTimePicker } from '@/components/date-time-picker';
+import { UnitName, UnitPrice } from '@/components/unit-badge';
 
 type BulkPriceProduct = { id: number; name: string; unit: string; sell_price: number; filter_text: string };
 type GroupData = { product_ids: number[]; direction: string; sell_amount: string; cost_amount: string };
@@ -165,19 +166,13 @@ function GroupCard({
                                                 />
                                             </ItemMedia>
                                             <ItemContent className="min-w-0">
-                                                <ItemTitle className="wrap-anywhere">{product.name}</ItemTitle>
-                                                <ItemDescription>
-                                                    {product.unit}
-                                                    {other !== null && (
-                                                        <>
-                                                            {' · '}
-                                                            <span>Kelompok {other}</span>
-                                                        </>
-                                                    )}
-                                                </ItemDescription>
+                                                <ItemTitle>
+                                                    <UnitName unit={product.unit}>{product.name}</UnitName>
+                                                </ItemTitle>
+                                                {other !== null && <ItemDescription>Kelompok {other}</ItemDescription>}
                                             </ItemContent>
                                             <ItemActions className="text-sm whitespace-nowrap">
-                                                {rupiah(product.sell_price)}
+                                                <UnitPrice price={product.sell_price} unit={product.unit} />
                                             </ItemActions>
                                         </label>
                                     </Item>
