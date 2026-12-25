@@ -84,7 +84,8 @@ Tes e2e berjalan dengan satu worker dan emulasi layar HP, karena semua tes berba
 - **Barang dan riwayat harga**: tambah, ubah, cari, tandai sudah diperiksa. Harga adalah riwayat: perubahan harga menambah baris baru, baris lama tidak diubah. Saat menambah harga di detail barang, harga jual boleh kosong jika hanya harga modal yang berubah. Barang tidak bisa dihapus, hanya dinonaktifkan
 - **Pelanggan**: tambah, ubah, cari, hapus (jika belum punya transaksi). Nomor HP dinormalkan ke format `62...` dan tidak boleh ganda
 - **Tambah beruntun**: form tambah barang dan tambah pelanggan punya tombol "Simpan" (kembali ke daftar) dan "Simpan dan tambah lagi" (membuka form kosong lagi)
-- **Jumlah desimal**: kg, gram, liter, dan meter boleh desimal (contoh `0,5`). Koma dan titik sama-sama tanda desimal. Satuan lain wajib bilangan bulat
+- **Satuan**: pcs, dus, pak, kg, dan sak (daftar di `config/shop.php`)
+- **Jumlah desimal**: hanya kg yang boleh desimal (contoh `0,5`). Koma dan titik sama-sama tanda desimal. Satuan lain wajib bilangan bulat
 - **Titik ribuan**: kolom harga, harga modal, dan diskon langsung diberi titik saat diketik (`15000` menjadi `15.000`)
 - **Nama barang huruf besar**: nama barang selalu disimpan dalam huruf besar
 - **Draf dan ubah transaksi**: transaksi bisa disimpan sebagai draf (tidak masuk laporan, bisa dihapus). Transaksi yang belum dibayar bisa diubah. Setelah dibayar sebagian atau lunas, isinya terkunci

@@ -289,7 +289,7 @@ class TransactionServiceTest extends TestCase
         $product = $trx->items->first()->product;
 
         $this->actingAs(User::factory()->create())
-            ->put("/products/{$product->id}", ['name' => 'Gula', 'unit' => 'karton'])
+            ->put("/products/{$product->id}", ['name' => 'Gula', 'unit' => 'sak'])
             ->assertSessionHasErrors('unit');
     }
 

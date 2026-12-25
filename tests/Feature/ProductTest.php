@@ -52,7 +52,7 @@ class ProductTest extends TestCase
     {
         Product::factory()->create(['name' => 'Gula', 'unit' => 'kg']);
 
-        $this->post('/products', ['name' => 'Gula', 'unit' => 'karton', 'sell_price' => 1000])
+        $this->post('/products', ['name' => 'Gula', 'unit' => 'sak', 'sell_price' => 1000])
             ->assertSessionDoesntHaveErrors();
 
         $this->assertSame(2, Product::count());
@@ -62,6 +62,16 @@ class ProductTest extends TestCase
     {
         $this->post('/products', ['name' => 'Gula', 'unit' => 'ton', 'sell_price' => 1000])
             ->assertSessionHasErrors('unit');
+    }
+
+    public function test_removed_units_are_rejected(): void
+    {
+        foreach (['lusin', 'gram', 'liter', 'botol', 'karton', 'meter', 'rol'] as $unit) {
+            $this->post('/products', ['name' => 'Gula', 'unit' => $unit, 'sell_price' => 1000])
+                ->assertSessionHasErrors('unit');
+        }
+
+        $this->assertSame(0, Product::count());
     }
 
     public function test_adding_price_changes_current_price_and_keeps_old_row(): void
@@ -195,7 +205,7 @@ class ProductTest extends TestCase
 
     public function test_store_accepts_thousand_separators(): void
     {
-        $this->post('/products', ['name' => 'Minyak', 'unit' => 'liter', 'sell_price' => '15.000', 'cost_price' => '12.500'])
+        $this->post('/products', ['name' => 'Minyak', 'unit' => 'kg', 'sell_price' => '15.000', 'cost_price' => '12.500'])
             ->assertSessionDoesntHaveErrors();
 
         $price = Product::firstOrFail()->prices()->first();
@@ -205,7 +215,7 @@ class ProductTest extends TestCase
 
     public function test_store_rejects_decimal_comma_in_price(): void
     {
-        $this->post('/products', ['name' => 'Minyak', 'unit' => 'liter', 'sell_price' => '15.000,50'])
+        $this->post('/products', ['name' => 'Minyak', 'unit' => 'kg', 'sell_price' => '15.000,50'])
             ->assertSessionHasErrors('sell_price');
 
         $this->assertSame(0, Product::count());
