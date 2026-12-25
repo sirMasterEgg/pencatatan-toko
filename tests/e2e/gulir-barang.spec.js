@@ -98,3 +98,27 @@ test('gagal memuat menampilkan tombol Coba lagi', async ({ page }) => {
     await page.getByRole('button', { name: 'Coba lagi' }).click();
     await expect(rows(page)).toHaveCount(40);
 });
+
+test('tombol kembali ke atas tampil setelah digulir jauh, lalu membawa ke awal daftar', async ({ page }) => {
+    const button = page.getByRole('button', { name: 'Kembali ke atas' });
+
+    for (const viewport of [
+        { width: 320, height: 568 },
+        { width: 1440, height: 800 },
+    ]) {
+        await page.setViewportSize(viewport);
+        await page.goto(list);
+        await expect(rows(page)).toHaveCount(20);
+        await expect(button).toHaveCount(0);
+
+        await scrollDown(page);
+        await expect(button).toBeInViewport({ ratio: 1 });
+        expect(await overflowingElements(page)).toEqual([]);
+
+        await button.click();
+        await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+        await expect(button).toHaveCount(0);
+        // Barang yang sudah dimuat tidak hilang.
+        expect(await rows(page).count()).toBeGreaterThanOrEqual(40);
+    }
+});

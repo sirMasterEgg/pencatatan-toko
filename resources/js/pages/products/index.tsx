@@ -3,6 +3,7 @@ import { useRef, useState, type FormEvent } from 'react';
 import { Search } from 'lucide-react';
 import AppLayout from '@/layouts/app-layout';
 import { askConfirm } from '@/components/confirm-dialog';
+import { BackToTop } from '@/components/back-to-top';
 import { ChipInput, withDraft } from '@/components/chip-input';
 import { Field } from '@/components/field';
 import { ProductStatusBadge } from '@/components/product-status-badge';
@@ -517,6 +518,7 @@ export default function ProductIndex(props: Props) {
                                     ))}
                                 </ItemGroup>
                             </InfiniteScroll>
+                            <BackToTop />
                         </div>
                     </>
                 )}
