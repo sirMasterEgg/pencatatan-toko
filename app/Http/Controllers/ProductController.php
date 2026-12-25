@@ -22,10 +22,12 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response as HttpResponse;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
+use Inertia\ScrollMetadata;
 
 class ProductController extends Controller
 {
@@ -93,16 +95,26 @@ class ProductController extends Controller
             $query->orderBy('name');
         }
 
+        // Nama boleh kembar (beda satuan). Tanpa urutan pasti, barang bisa terlewat atau dobel di antara dua halaman.
+        $query->orderBy('products.id');
+
+        $products = $query->paginate(20)->withQueryString();
+
         $filtersOpen = ! empty($validated['unit']) || $selectedTags !== []
             || isset($validated['min_price']) || isset($validated['max_price']);
 
         $statuses = [ProductStatus::Active, ProductStatus::NeedsReview, ProductStatus::Inactive];
 
         return Inertia::render('products/index', [
-            'products' => Props::paginated(
-                $query->paginate(20)->withQueryString(),
-                fn (Product $product) => Props::productRow($product),
-            ),
+            // Gulir tanpa batas: halaman berikutnya disambung ke products.data oleh <InfiniteScroll> Inertia.
+            // matchOn: barang yang bergeser halaman karena ada barang baru tidak tampil dua kali.
+            'products' => Inertia::scroll(
+                Props::paginated($products, fn (Product $product) => Props::productRow($product)),
+                metadata: ScrollMetadata::fromPaginator($products),
+            )->matchOn('data.id'),
+            // Baru setiap kali halaman dimuat penuh, tetap saat barang berikutnya disambung (permintaan itu hanya meminta
+            // products). Dipakai React untuk memulai ulang gulir setelah aksi massal.
+            'listKey' => Str::random(8),
             'filters' => [
                 'q' => $validated['q'] ?? '',
                 'status' => $validated['status'] ?? '',
