@@ -27,6 +27,7 @@ class HandleInertiaRequests extends Middleware
             'shop' => fn () => [
                 'units' => Unit::names(),
                 'decimal_units' => Unit::decimalNames(),
+                'unit_colors' => (object) Unit::colors(),
             ],
             'auth' => [
                 'user' => $request->user()?->only('id', 'name'),

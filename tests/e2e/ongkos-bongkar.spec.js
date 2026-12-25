@@ -1,14 +1,14 @@
 import { test, expect } from '@playwright/test';
 import { chooseOption, overflowingElements } from './helpers.js';
 
-// Halaman ongkos kirim + bongkar dan pilihan per barang untuk menambahkannya ke harga modal.
+// Ongkos kirim + bongkar umum di halaman Pengaturan, dan pilihan per barang untuk menambahkannya ke harga modal.
 test('ongkos kirim + bongkar: isi ongkos umum, ongkos khusus, nyalakan dan matikan di barang', async ({ page }) => {
     const errors = [];
     page.on('pageerror', (e) => errors.push(e.message));
     const name = `ongkos barang ${Date.now()}`;
 
-    await page.goto('/products/handling-costs');
-    await expect(page).toHaveTitle('Ongkos Kirim & Bongkar - Catatan Toko');
+    await page.goto('/settings');
+    await expect(page).toHaveTitle('Pengaturan - Catatan Toko');
     await page.getByLabel('Ongkos kirim + bongkar').fill('2000');
     await page.getByRole('button', { name: 'Simpan', exact: true }).click();
     await expect(page.getByText('Ongkos kirim + bongkar disimpan.')).toBeVisible();

@@ -1,23 +1,24 @@
 import type { ReactNode } from 'react';
+import { usePage } from '@inertiajs/react';
 import { Badge } from '@/components/ui/badge';
 import { rupiah } from '@/lib/format';
+import { badgeColors } from '@/lib/unit-color';
 import { cn } from '@/lib/utils';
+import type { SharedProps } from '@/types';
 
 // Satuan barang sebagai lencana berwarna di depan nama barang, agar barang bernama sama (124P kg dan 124P sak)
-// tidak tertukar. Warnanya dari variabel --unit-* di tailwind.css. Satuan tanpa warna sendiri tampil abu-abu.
-const colors: Record<string, string> = {
-    kg: 'border-unit-kg/40 bg-unit-kg/10 text-unit-kg',
-    sak: 'border-unit-sak/40 bg-unit-sak/10 text-unit-sak',
-    dus: 'border-unit-dus/40 bg-unit-dus/10 text-unit-dus',
-    pak: 'border-unit-pak/40 bg-unit-pak/10 text-unit-pak',
-};
+// tidak tertukar. Warnanya diatur di halaman Pengaturan (shop.unit_colors). Satuan tanpa warna tampil abu-abu.
+// color hanya untuk contoh di pemilih warna, sebelum warnanya disimpan.
+export function UnitBadge({ unit, color }: { unit: string; color?: string | null }) {
+    const { shop } = usePage<SharedProps>().props;
+    const shown = color === undefined ? shop.unit_colors[unit] : color;
 
-export function UnitBadge({ unit, className }: { unit: string; className?: string }) {
     return (
         <Badge
             variant="outline"
             data-unit={unit}
-            className={cn('min-w-11 rounded-md font-bold uppercase', colors[unit] ?? 'bg-secondary', className)}
+            className={cn('min-w-11 rounded-md font-bold uppercase', !shown && 'bg-secondary')}
+            style={shown ? badgeColors(shown) : undefined}
         >
             {unit}
         </Badge>

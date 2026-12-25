@@ -27,7 +27,7 @@ Urutan tugas wajib diikuti. Setiap tugas meninggalkan aplikasi dalam keadaan bis
 | Sumber komponen | Registry resmi shadcn gaya `new-york` lewat CLI yang versinya dikunci: `npx shadcn@4.24.1 add <nama> --overwrite -y`. File di `components/ui/` dan `hooks/use-mobile.ts` tidak pernah diubah tangan |
 | Tema | tweakcn "Modern Minimal" (`https://tweakcn.com/r/themes/modern-minimal.json`): semua warna oklch, bayangan, tracking, font, dan radius 0.375rem persis. Ditulis rapi di `resources/css/tailwind.css` (tugas 95), nilainya sama dengan hasil CLI tema |
 | Tambahan di luar tweakcn | Hanya `--success` (hijau) dan `--warning` (kuning), untuk lencana dan peringatan status (keputusan pemilik) |
-| Lencana satuan | `UnitBadge` dan `UnitPrice` (`components/unit-badge.tsx`) dengan warna `--unit-kg`, `--unit-sak`, `--unit-dus`, `--unit-pak`. Satuan lain abu-abu (keputusan pemilik) |
+| Lencana satuan | `UnitBadge` dan `UnitPrice` (`components/unit-badge.tsx`). Warnanya diatur pemilik di halaman Pengaturan (`units.color`, prop `shop.unit_colors`), dan teks serta latarnya dihitung `lib/unit-color.ts`. Tanpa warna berarti abu-abu. Pemilih warnanya `components/unit-color-picker.tsx` (keputusan pemilik) |
 | Mode gelap | Blok `.dark` dari tweakcn ikut ditulis, tetapi tidak ada tombol mode gelap (di luar lingkup). `Toaster` diberi `theme="light"` |
 | Huruf | Paket `@fontsource/inter` (bobot 400, 500, 600, 700, diimpor di `app.tsx`), karena tema memanggil nama huruf `Inter`. `@fontsource-variable/inter` dicopot |
 | Ukuran di HP | Mengikuti komponen resmi: Input, NativeSelect, dan Button `h-9` (36px) di semua layar. Aturan 44px (tugas 67) dihapus |

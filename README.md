@@ -84,7 +84,7 @@ Tes e2e berjalan dengan satu worker dan emulasi layar HP, karena semua tes berba
 - **Barang dan riwayat harga**: tambah, ubah, cari, tandai sudah diperiksa. Harga adalah riwayat: perubahan harga menambah baris baru, baris lama tidak diubah. Saat menambah harga di detail barang, harga jual boleh kosong jika hanya harga modal yang berubah. Barang tidak bisa dihapus, hanya dinonaktifkan
 - **Pelanggan**: tambah, ubah, cari, hapus (jika belum punya transaksi). Nomor HP dinormalkan ke format `62...` dan tidak boleh ganda
 - **Tambah beruntun**: form tambah barang dan tambah pelanggan punya tombol "Simpan" (kembali ke daftar) dan "Simpan dan tambah lagi" (membuka form kosong lagi)
-- **Pengaturan satuan**: menu "Pengaturan" berisi daftar satuan barang. Satuan bisa ditambah, dihapus (jika tidak dipakai barang mana pun), dan diatur boleh desimal atau tidak. Bawaannya pcs, dus, pak, kg, dan sak
+- **Pengaturan satuan**: menu "Pengaturan" berisi ongkos kirim + bongkar umum dan daftar satuan barang. Satuan bisa ditambah, dihapus (jika tidak dipakai barang mana pun), diatur boleh desimal atau tidak, dan diberi warna lencana (ada rekomendasi warna dan pilihan warna bebas). Bawaannya pcs, dus, pak, kg, dan sak
 - **Jumlah desimal**: hanya untuk satuan yang diatur boleh desimal, bawaannya kg (contoh `0,5`). Koma dan titik sama-sama tanda desimal. Satuan lain wajib bilangan bulat
 - **Titik ribuan**: kolom harga, harga modal, dan diskon langsung diberi titik saat diketik (`15000` menjadi `15.000`)
 - **Nama barang huruf besar**: nama barang selalu disimpan dalam huruf besar

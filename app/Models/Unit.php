@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * Satuan barang, diatur di halaman Pengaturan. Barang dan item transaksi menyimpan nama satuannya, bukan id-nya.
  * Urutan satuan di semua pilihan mengikuti urutan ditambahkan.
  */
-#[Fillable(['name', 'allows_decimal'])]
+#[Fillable(['name', 'allows_decimal', 'color'])]
 class Unit extends Model
 {
     /**
@@ -51,5 +51,15 @@ class Unit extends Model
     public static function decimalNames(): array
     {
         return array_values(self::query()->where('allows_decimal', true)->orderBy('id')->pluck('name')->all());
+    }
+
+    /**
+     * Warna lencana per nama satuan ("#rrggbb"). Satuan tanpa warna tidak ikut dan tampil abu-abu.
+     *
+     * @return array<string, string>
+     */
+    public static function colors(): array
+    {
+        return self::query()->whereNotNull('color')->orderBy('id')->pluck('color', 'name')->all();
     }
 }
