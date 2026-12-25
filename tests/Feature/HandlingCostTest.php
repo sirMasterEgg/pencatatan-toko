@@ -22,36 +22,41 @@ class HandlingCostTest extends TestCase
         $this->actingAs(User::factory()->create());
     }
 
+    public function test_old_address_redirects_to_settings(): void
+    {
+        $this->get('/products/handling-costs')->assertRedirect('/settings');
+    }
+
     public function test_page_shows_zero_before_anything_is_saved(): void
     {
-        $this->get('/products/handling-costs')->assertOk()->assertInertia(fn (Assert $page) => $page
-            ->component('products/handling-costs')
-            ->where('amount', 0)
-            ->where('productCount', 0)
-            ->where('overrideCount', 0));
+        $this->get('/settings')->assertOk()->assertInertia(fn (Assert $page) => $page
+            ->component('settings')
+            ->where('handlingCost.amount', 0)
+            ->where('handlingCost.product_count', 0)
+            ->where('handlingCost.override_count', 0));
     }
 
     public function test_saving_costs_keeps_a_single_row(): void
     {
-        $this->put('/products/handling-costs', ['amount' => '3.500'])
-            ->assertRedirect('/products/handling-costs')
+        $this->put('/settings/handling-costs', ['amount' => '3.500'])
+            ->assertRedirect('/settings')
             ->assertSessionHas('success');
 
-        $this->put('/products/handling-costs', ['amount' => '1.000'])
-            ->assertRedirect('/products/handling-costs');
+        $this->put('/settings/handling-costs', ['amount' => '1.000'])
+            ->assertRedirect('/settings');
 
         $this->assertSame(1, HandlingCost::query()->count());
         $this->assertSame(1000, HandlingCost::current()->amount);
 
-        $this->put('/products/handling-costs', ['amount' => '']);
+        $this->put('/settings/handling-costs', ['amount' => '']);
         $this->assertSame(0, HandlingCost::current()->amount);
     }
 
     public function test_costs_are_validated(): void
     {
         foreach (['abc', '1.000.000.000'] as $amount) {
-            $this->from('/products/handling-costs')
-                ->put('/products/handling-costs', ['amount' => $amount])
+            $this->from('/settings')
+                ->put('/settings/handling-costs', ['amount' => $amount])
                 ->assertSessionHasErrors('amount');
         }
 
@@ -81,7 +86,7 @@ class HandlingCostTest extends TestCase
             ->where('product.handling_cost', 2000)
             ->where('product.cost_with_handling', 52000));
 
-        $this->get('/products/handling-costs')->assertInertia(fn (Assert $page) => $page->where('productCount', 1));
+        $this->get('/settings')->assertInertia(fn (Assert $page) => $page->where('handlingCost.product_count', 1));
 
         $this->put("/products/{$product->id}", [
             'name' => 'Semen',
@@ -101,7 +106,7 @@ class HandlingCostTest extends TestCase
     {
         $product = app(ProductService::class)->create('Pasir', 'kg', 2000, 1000, includeHandlingCost: true);
 
-        $this->put('/products/handling-costs', ['amount' => '300']);
+        $this->put('/settings/handling-costs', ['amount' => '300']);
 
         $this->get("/products/{$product->id}")->assertInertia(fn (Assert $page) => $page
             ->where('product.cost_with_handling', 1300));
@@ -130,9 +135,9 @@ class HandlingCostTest extends TestCase
             ->where('product.handling_cost_override', 3500)
             ->where('product.handling_cost', 3500)
             ->where('product.cost_with_handling', 53500));
-        $this->get('/products/handling-costs')->assertInertia(fn (Assert $page) => $page
-            ->where('productCount', 1)
-            ->where('overrideCount', 1));
+        $this->get('/settings')->assertInertia(fn (Assert $page) => $page
+            ->where('handlingCost.product_count', 1)
+            ->where('handlingCost.override_count', 1));
 
         // Permintaan tanpa isian ongkos khusus tidak mengubahnya.
         $this->put("/products/{$product->id}", $data)->assertSessionDoesntHaveErrors();

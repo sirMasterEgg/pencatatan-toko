@@ -59,8 +59,8 @@ Route::middleware('auth')->group(function () {
     Route::post('/products/bulk-price/logs/{bulkPriceChange}/cancel', [BulkPriceLogController::class, 'cancel'])->name('products.bulk-price.logs.cancel');
     Route::post('/products/bulk-price/logs/{bulkPriceChange}/items/{bulkPriceChangeItem}/cancel', [BulkPriceLogController::class, 'cancelItem'])->name('products.bulk-price.logs.items.cancel');
 
-    Route::get('/products/handling-costs', [HandlingCostController::class, 'edit'])->name('products.handling-costs.edit');
-    Route::put('/products/handling-costs', [HandlingCostController::class, 'update'])->name('products.handling-costs.update');
+    // Ongkos kirim + bongkar pindah ke halaman Pengaturan. Alamat lama dialihkan.
+    Route::redirect('/products/handling-costs', '/settings');
 
     Route::get('/products/export', [ProductController::class, 'export'])->name('products.export');
     Route::get('/products/import', [ProductImportController::class, 'create'])->name('products.import.create');
@@ -82,6 +82,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/products/{product}/mark-reviewed', [ProductController::class, 'markReviewed'])->name('products.mark-reviewed');
 
     Route::get('/settings', SettingsController::class)->name('settings');
+    Route::put('/settings/handling-costs', [HandlingCostController::class, 'update'])->name('settings.handling-costs.update');
     Route::post('/settings/units', [UnitController::class, 'store'])->name('settings.units.store');
     Route::put('/settings/units/{unit}', [UnitController::class, 'update'])->name('settings.units.update');
     Route::delete('/settings/units/{unit}', [UnitController::class, 'destroy'])->name('settings.units.destroy');
