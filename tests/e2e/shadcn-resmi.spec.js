@@ -112,7 +112,7 @@ test.describe('Tugas 102: form transaksi memakai komponen resmi', () => {
 
         await page.getByPlaceholder('Ketik nama barang').fill(name);
         await page.getByRole('option', { name: new RegExp(name, 'i') }).click();
-        await page.getByLabel('Harga satuan').fill('4500');
+        await page.getByLabel(/^Harga per /).fill('4500');
         const newPrice = page.getByRole('radio', { name: 'Jadikan harga baru' });
         await expect(newPrice).toHaveAttribute('data-slot', 'radio-group-item');
         await newPrice.check();

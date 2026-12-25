@@ -17,7 +17,7 @@ test('cari barang tahan salah ketik di form transaksi dan daftar barang', async 
     const result = page.getByRole('option', { name: new RegExp(`KERUPUK UDANG ${tag}`) });
     await expect(result).toBeVisible();
     await result.click();
-    await expect(page.getByLabel('Harga satuan')).toHaveValue('12.000');
+    await expect(page.getByLabel(/^Harga per /)).toHaveValue('12.000');
 
     await page.goto('/products');
     await page.getByPlaceholder('Cari nama atau kode').fill(`kerupk ${tag}`);

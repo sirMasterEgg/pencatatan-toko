@@ -13,6 +13,7 @@ import { RupiahInput } from '@/components/rupiah-input';
 import { FieldGroup } from '@/components/ui/field';
 import { parseRupiah, rupiah } from '@/lib/format';
 import type { Product } from '@/types';
+import { UnitName, UnitPrice } from '@/components/unit-badge';
 
 /** Hasil App\Support\Props::productCompletion(). */
 type CompletionProduct = {
@@ -154,11 +155,13 @@ function CompletionCard({
         >
             <CardHeader>
                 <CardTitle>
-                    <h2 className="text-lg wrap-anywhere">{product.name}</h2>
+                    <h2 className="flex items-center gap-2 text-lg">
+                        <UnitName unit={product.unit}>{product.name}</UnitName>
+                    </h2>
                 </CardTitle>
                 <CardDescription className="flex flex-col gap-2">
                     <span>
-                        {product.unit} · Harga jual {product.sell_price === null ? '-' : rupiah(product.sell_price)}
+                        Harga jual <UnitPrice price={product.sell_price} unit={product.unit} />
                         {product.code ? ` · Kode ${product.code}` : ''}
                     </span>
                     <span className="flex flex-wrap gap-1">

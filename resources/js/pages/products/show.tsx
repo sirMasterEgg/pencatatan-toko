@@ -13,6 +13,7 @@ import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemTitle }
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { quantity, rupiah, thousands } from '@/lib/format';
 import type { Product } from '@/types';
+import { UnitBadge, UnitPrice } from '@/components/unit-badge';
 
 type Price = { id: number; effective_from: string; sell_price: number; cost_price: number | null; note: string | null };
 type Sale = {
@@ -106,13 +107,17 @@ export default function ProductShow({
                         <CardContent>
                             <dl className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-x-3 gap-y-2 text-sm [&>dd]:wrap-anywhere">
                                 <dt className="font-medium">Satuan</dt>
-                                <dd>{product.unit}</dd>
+                                <dd>
+                                    <UnitBadge unit={product.unit} />
+                                </dd>
                                 <dt className="font-medium">Tag</dt>
                                 <dd>{product.tags.length === 0 ? '-' : <TagList tags={product.tags} />}</dd>
                                 <dt className="font-medium">Kode</dt>
                                 <dd>{product.code || '-'}</dd>
                                 <dt className="font-medium">Harga jual saat ini</dt>
-                                <dd>{product.sell_price === null ? '-' : rupiah(product.sell_price)}</dd>
+                                <dd>
+                                    <UnitPrice price={product.sell_price} unit={product.unit} />
+                                </dd>
                                 <dt className="font-medium">Harga modal</dt>
                                 <dd>{product.cost_price === null ? '-' : rupiah(product.cost_price)}</dd>
                                 <dt className="font-medium">Ongkos kirim + bongkar</dt>

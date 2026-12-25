@@ -118,7 +118,7 @@ test.describe('Tugas 91: hasil cari memakai Command', () => {
         const results = page.getByRole('listbox', { name: 'Hasil cari barang' });
         await expect(results.getByRole('option')).toHaveCount(1);
         await results.getByRole('option', { name: new RegExp(name) }).click();
-        await expect(page.getByLabel('Harga satuan')).toHaveValue('4.000');
+        await expect(page.getByLabel(/^Harga per /)).toHaveValue('4.000');
 
         // Barang baru yang mirip: daftar "Barang yang mirip" tetap di dalam kotak peringatannya.
         await page.getByPlaceholder('Ketik nama barang').last().fill(`Cari Command ${suffix}`);
@@ -150,12 +150,12 @@ test.describe('Tugas 92: form transaksi di HP kecil', () => {
 
         // Jumlah dan Harga satuan sejajar, Diskon di baris berikutnya.
         const quantity = await page.getByLabel('Jumlah').boundingBox();
-        const price = await page.getByLabel('Harga satuan').boundingBox();
+        const price = await page.getByLabel(/^Harga per /).boundingBox();
         const discount = await page.getByLabel('Diskon').boundingBox();
         expect(Math.round(price.y)).toBe(Math.round(quantity.y));
         expect(discount.y).toBeGreaterThan(quantity.y + quantity.height);
         // Isi kolom harga tidak terpotong.
-        expect(await page.getByLabel('Harga satuan').evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+        expect(await page.getByLabel(/^Harga per /).evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
 
         // Panel yang menempel: total dan Simpan transaksi sebaris, Simpan & transaksi baru di bawahnya.
         // Simpan draf di luar panel.
