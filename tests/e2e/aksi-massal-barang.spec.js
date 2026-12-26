@@ -39,7 +39,7 @@ test('aksi massal: centang barang lalu tambah tag dan ubah status', async ({ pag
     await page.getByRole('checkbox', { name: `Pilih ${names[1]}` }).check();
     await expect(page.getByText('2 barang dipilih')).toBeVisible();
     await chooseOption(page.getByLabel('Aksi', { exact: true }), 'add_tags');
-    await page.getByRole('combobox', { name: 'Tag' }).fill(`PROMO ${suffix}`);
+    await page.getByRole('combobox', { name: 'Tag', exact: true }).fill(`PROMO ${suffix}`);
 
     // Rapi di layar HP.
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);

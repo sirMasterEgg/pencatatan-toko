@@ -14,18 +14,10 @@ import { Button } from '@/components/ui/button';
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Empty, EmptyHeader, EmptyTitle } from '@/components/ui/empty';
-import {
-    FieldDescription,
-    FieldGroup,
-    FieldLabel,
-    FieldLegend,
-    Field as FieldRoot,
-    FieldSet,
-} from '@/components/ui/field';
+import { FieldDescription, FieldGroup, FieldLabel, Field as FieldRoot } from '@/components/ui/field';
 import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group';
 import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemMedia, ItemTitle } from '@/components/ui/item';
 import { Combobox } from '@/components/combobox';
-import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { quantity, rupiah } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import type { Option, Paginated, ProductRow, SharedProps } from '@/types';
@@ -68,12 +60,15 @@ function FilterForm({
     const { errors } = usePage<SharedProps>().props;
     const [values, setValues] = useState<Filters>(filters);
     const [open, setOpen] = useState(filtersOpen);
+    const [tagDraft, setTagDraft] = useState('');
 
     const set = <K extends keyof Filters>(key: K, value: Filters[K]) =>
         setValues((current) => ({ ...current, [key]: value }));
 
     function submit(event: FormEvent) {
         event.preventDefault();
+        // Hanya tag yang sudah menjadi chip yang dipakai menyaring; sisa ketikan dibuang.
+        setTagDraft('');
         // Kolom kosong tidak ikut dikirim, agar URL tetap pendek seperti form GET biasa.
         const query = Object.fromEntries(
             Object.entries(values).filter(([, value]) => (Array.isArray(value) ? value.length > 0 : value !== '')),
@@ -89,7 +84,7 @@ function FilterForm({
                 </CardTitle>
             </CardHeader>
             <CardContent>
-                {/* Sejak tugas 99: FieldGroup, InputGroup, dan ToggleGroup resmi shadcn. */}
+                {/* Sejak tugas 99: FieldGroup, dan InputGroup resmi shadcn. Filter tag memakai ChipInput. */}
                 <form onSubmit={submit}>
                     <FieldGroup>
                         <InputGroup>
@@ -137,31 +132,22 @@ function FilterForm({
                                     onChange={(value) => set('unit', value)}
                                 />
                             </Field>
-                            <FieldSet>
-                                <FieldLegend variant="label">
-                                    Tag{' '}
-                                    <span className="font-normal text-muted-foreground">(pilih satu atau lebih)</span>
-                                </FieldLegend>
-                                {tags.length === 0 ? (
-                                    <FieldDescription>Belum ada tag.</FieldDescription>
-                                ) : (
-                                    <ToggleGroup
-                                        type="multiple"
-                                        variant="outline"
-                                        size="sm"
-                                        spacing={1}
-                                        className="flex-wrap"
-                                        value={values.tags}
-                                        onValueChange={(value) => set('tags', value)}
-                                    >
-                                        {tags.map((tag) => (
-                                            <ToggleGroupItem key={tag} value={tag} className="max-w-full">
-                                                <span className="truncate">{tag}</span>
-                                            </ToggleGroupItem>
-                                        ))}
-                                    </ToggleGroup>
-                                )}
-                            </FieldSet>
+                            {tags.length === 0 ? (
+                                <FieldDescription>Belum ada tag.</FieldDescription>
+                            ) : (
+                                <Field id="filter-tags" label="Tag (pilih satu atau lebih)">
+                                    <ChipInput
+                                        id="filter-tags"
+                                        tags={values.tags}
+                                        onTagsChange={(value) => set('tags', value)}
+                                        draft={tagDraft}
+                                        onDraftChange={setTagDraft}
+                                        options={tags}
+                                        allowNew={false}
+                                        placeholder="Cari tag"
+                                    />
+                                </Field>
+                            )}
                             <div className="grid grid-cols-2 items-start gap-3">
                                 <Field id="filter-min-price" label="Harga minimal" error={errors.min_price}>
                                     <RupiahInput

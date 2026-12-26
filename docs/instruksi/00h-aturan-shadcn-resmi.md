@@ -39,7 +39,7 @@ Urutan tugas wajib diikuti. Setiap tugas meninggalkan aplikasi dalam keadaan bis
 | Form | `FieldGroup` + `Field` resmi. `components/field.tsx` tetap dipakai, sekarang disusun dari `Field`, `FieldLabel`, `FieldError`, `FieldDescription`, dengan prop `hideLabel` (label `sr-only`) untuk kolom yang dulu hanya punya `aria-label` |
 | Kolom cari | `InputGroup` + `InputGroupInput` + `InputGroupAddon` berisi ikon `Search` |
 | Kolom tag | shadcn tidak punya kolom tag. Disusun dari `InputGroup`, `InputGroupAddon align="block-start"` berisi chip, dan setiap chip `Badge variant="secondary" asChild` berupa tombol "Hapus tag ..." (keputusan pemilik) |
-| Filter tag | `ToggleGroup type="multiple" variant="outline" size="sm" spacing={1}` |
+| Filter tag | `ChipInput` dengan `allowNew={false}`: cari tag yang sudah ada, yang dipilih menjadi chip di dalam kolom (keputusan pemilik, dulu `ToggleGroup`) |
 | Pilihan harga di form transaksi | `RadioGroup` + `RadioGroupItem` + `FieldLabel` |
 | Daftar | `ItemGroup` + `Item` resmi di semua ukuran (dua kolom di tablet). Bukan tabel di laptop |
 | Tabel | `Table` resmi untuk riwayat harga, riwayat harga khusus, dan isi nota. Di HP tabel digulir ke samping di dalam wadahnya (`overflow-x-auto` bawaan Table). Kartu berlabel `data-stack` dihapus |

@@ -51,17 +51,38 @@ test('tag chip: banyak tag di form barang dan filter daftar barang', async ({ pa
     await page.getByRole('button', { name: 'Simpan', exact: true }).click();
     await page.waitForURL(/\/products$/);
 
-    // Filter: Sembako saja, lalu Sembako ATAU Dapur. Sejak tugas 99 pilihan tag memakai ToggleGroup resmi (tombol).
+    // Filter: Sembako saja, lalu Sembako ATAU Dapur. Tag dicari di kolom filter, yang ditekan menjadi chip.
     await page.getByRole('button', { name: 'Filter lainnya' }).click();
-    await page.getByRole('button', { name: sembako, exact: true }).click();
+    const filters = page.locator('#productFilters');
+    const tagFilter = filters.getByRole('combobox', { name: 'Tag' });
+    // Daftar tag tidak dipajang sebelum kolomnya disentuh.
+    await expect(page.getByRole('option', { name: sembako })).toHaveCount(0);
+    await tagFilter.fill(sembako.toLowerCase());
+    await page.getByRole('option', { name: sembako }).click();
+    await expect(filters.locator('[data-chip]')).toHaveText([sembako]);
+    await expect(tagFilter).toHaveValue('');
+
+    // Tag yang tidak ada tidak bisa dijadikan chip, dan sisa ketikan tidak ikut menyaring.
+    await tagFilter.fill(`TIDAK ADA ${suffix}`);
+    await expect(page.getByText('Tag tidak ditemukan.')).toBeVisible();
+    await tagFilter.press('Enter');
+    await expect(filters.locator('[data-chip]')).toHaveCount(1);
+    await tagFilter.press('Escape');
     await page.getByRole('button', { name: 'Cari' }).click();
     await expect(page.getByText(name.toUpperCase())).toBeVisible();
     await expect(page.getByText(other.toUpperCase())).toHaveCount(0);
 
-    await page.getByRole('button', { name: dapur, exact: true }).click();
+    // Setelah mencari, chip yang dipakai menyaring tetap tampil di kolom.
+    await expect(filters.locator('[data-chip]')).toHaveText([sembako]);
+    await tagFilter.fill(dapur);
+    await page.getByRole('option', { name: dapur }).click();
     await page.getByRole('button', { name: 'Cari' }).click();
     await expect(page.getByText(name.toUpperCase())).toBeVisible();
     await expect(page.getByText(other.toUpperCase())).toBeVisible();
+
+    // Menekan chip mengeluarkannya dari filter.
+    await filters.getByRole('button', { name: `Hapus tag ${sembako}` }).click();
+    await expect(filters.locator('[data-chip]')).toHaveText([dapur]);
 
     // Detail barang menampilkan chipnya.
     await page.getByText(name.toUpperCase()).click();

@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState, type ChangeEvent, type KeyboardEvent } from 'react';
 import { PlusIcon, TagIcon, X } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
-import { Command, CommandGroup, CommandItem, CommandList } from '@/components/ui/command';
+import { Command, CommandEmpty, CommandGroup, CommandItem, CommandList } from '@/components/ui/command';
 import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group';
 import { Popover, PopoverAnchor, PopoverContent } from '@/components/ui/popover';
 
@@ -13,6 +13,8 @@ import { Popover, PopoverAnchor, PopoverContent } from '@/components/ui/popover'
 // - Koma: teks menjadi chip. Nama tag selalu huruf kapital; nama ganda diabaikan.
 // - Backspace di kolom kosong menghapus chip terakhir. Mengetuk chip menghapus chip itu.
 // - Teks yang belum menjadi chip disimpan di "draft". Saat form dikirim, pakai withDraft(tags, draft).
+// - allowNew={false} (filter daftar barang): hanya tag yang sudah ada yang bisa dipilih. Teks yang tidak cocok tidak
+//   menjadi chip, dan Enter di kolom kosong mengirim form.
 // Chip adalah Badge resmi berbentuk tombol (Badge asChild) di InputGroupAddon di atas kolom.
 
 // Nama tag selalu huruf kapital, sama dengan ProductService::normalizeTags().
@@ -39,8 +41,9 @@ export type TagSuggestion = { value: string; name: string; isNew: boolean };
 /**
  * Pilihan di bawah kolom tag. Jika ada teks: pilihan pertama adalah tag yang persis sama (ejaan lama dipakai)
  * atau tag baru, lalu tag lain yang mengandung teks itu. Tanpa teks: semua tag yang belum dipilih.
+ * allowNew = false: tag baru tidak ditawarkan.
  */
-export function tagSuggestions(options: string[], tags: string[], draft: string): TagSuggestion[] {
+export function tagSuggestions(options: string[], tags: string[], draft: string, allowNew = true): TagSuggestion[] {
     const query = clean(draft);
     const chosen = new Set(tags.map((tag) => tag.toUpperCase()));
     const available = options.filter((option) => !chosen.has(option.toUpperCase()));
@@ -54,7 +57,7 @@ export function tagSuggestions(options: string[], tags: string[], draft: string)
 
     if (exact !== undefined) {
         result.push({ value: `tag:${exact}`, name: exact, isNew: false });
-    } else if (!chosen.has(query)) {
+    } else if (allowNew && !chosen.has(query)) {
         result.push({ value: `new:${query}`, name: query, isNew: true });
     }
 
@@ -75,6 +78,8 @@ export function ChipInput({
     onDraftChange,
     options,
     invalid = false,
+    allowNew = true,
+    placeholder = 'Ketik untuk cari atau tambah tag',
 }: {
     id: string;
     tags: string[];
@@ -83,6 +88,8 @@ export function ChipInput({
     onDraftChange: (draft: string) => void;
     options: string[];
     invalid?: boolean;
+    allowNew?: boolean;
+    placeholder?: string;
 }) {
     const listId = useId();
     const anchorRef = useRef<HTMLDivElement>(null);
@@ -90,9 +97,10 @@ export function ChipInput({
     const [open, setOpen] = useState(false);
     const [active, setActive] = useState('');
 
-    const suggestions = tagSuggestions(options, tags, draft);
+    const suggestions = tagSuggestions(options, tags, draft, allowNew);
     const highlighted = suggestions.some((item) => item.value === active) ? active : (suggestions[0]?.value ?? '');
-    const showList = open && suggestions.length > 0;
+    const notFound = !allowNew && suggestions.length === 0 && draft.trim() !== '';
+    const showList = open && (suggestions.length > 0 || notFound);
 
     // Pilihan yang disorot dengan panah tetap terlihat di daftar yang digulir.
     useEffect(() => {
@@ -121,6 +129,13 @@ export function ChipInput({
         }
     }, [showList]);
 
+    /** Teks yang diketik menjadi chip. Tanpa allowNew hanya jika tagnya ada. */
+    function addTyped(current: string[], text: string): string[] {
+        return allowNew || options.some((option) => option.toUpperCase() === clean(text))
+            ? addTag(current, text)
+            : current;
+    }
+
     function pick(item: TagSuggestion) {
         onTagsChange(addTag(tags, item.name));
         onDraftChange('');
@@ -144,18 +159,22 @@ export function ChipInput({
             event.preventDefault();
             move(event.key === 'ArrowDown' ? 1 : -1);
         } else if (event.key === 'Enter') {
+            if (!allowNew && draft.trim() === '' && active === '') {
+                return;
+            }
+
             event.preventDefault();
             const item = showList ? suggestions.find((s) => s.value === highlighted) : undefined;
 
             if (item) {
                 pick(item);
-            } else {
-                onTagsChange(addTag(tags, draft));
+            } else if (!notFound) {
+                onTagsChange(addTyped(tags, draft));
                 onDraftChange('');
             }
         } else if (event.key === ',') {
             event.preventDefault();
-            onTagsChange(addTag(tags, draft));
+            onTagsChange(addTyped(tags, draft));
             onDraftChange('');
         } else if (event.key === 'Backspace' && draft === '' && tags.length > 0) {
             onTagsChange(tags.slice(0, -1));
@@ -173,7 +192,7 @@ export function ChipInput({
         if (value.includes(',')) {
             const parts = value.split(',');
             const last = parts.pop() ?? '';
-            onTagsChange(parts.reduce(addTag, tags));
+            onTagsChange(parts.reduce(addTyped, tags));
             onDraftChange(last.trimStart());
 
             return;
@@ -214,7 +233,7 @@ export function ChipInput({
                             autoCapitalize="characters"
                             className="uppercase"
                             enterKeyHint="enter"
-                            placeholder="Ketik untuk cari atau tambah tag"
+                            placeholder={placeholder}
                             value={draft}
                             onFocus={() => setOpen(true)}
                             onClick={() => setOpen(true)}
@@ -243,6 +262,7 @@ export function ChipInput({
             >
                 <Command shouldFilter={false} value={highlighted} onValueChange={setActive}>
                     <CommandList id={listId} ref={listRef} aria-label="Saran tag">
+                        {notFound && <CommandEmpty>Tag tidak ditemukan.</CommandEmpty>}
                         <CommandGroup heading={draft.trim() === '' ? 'Tag yang sudah ada' : undefined}>
                             {suggestions.map((item) => (
                                 <CommandItem key={item.value} value={item.value} onSelect={() => pick(item)}>
