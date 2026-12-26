@@ -170,7 +170,7 @@ test.describe('Tugas 100: daftar memakai Item, Empty, dan Pagination resmi', () 
     });
 });
 
-test.describe('Tugas 99: form memakai FieldGroup, InputGroup, dan ToggleGroup', () => {
+test.describe('Tugas 99: form memakai FieldGroup dan InputGroup', () => {
     test('form barang, kolom tag, dan filter tag memakai komponen resmi', async ({ page }) => {
         const suffix = Date.now();
         await page.goto('/products/create');
@@ -194,10 +194,14 @@ test.describe('Tugas 99: form memakai FieldGroup, InputGroup, dan ToggleGroup', 
         await expect(page.getByLabel('Cari', { exact: true })).toHaveAttribute('data-slot', 'input-group-control');
         await expect(page.getByLabel('Urutkan')).toBeVisible();
         await page.getByRole('button', { name: 'Filter lainnya' }).click();
-        const toggle = page.getByRole('button', { name: `Rak ${suffix}`, exact: true });
-        await expect(toggle).toHaveAttribute('data-slot', 'toggle-group-item');
-        await toggle.click();
-        await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+        const tagFilter = page.locator('#productFilters').getByRole('combobox', { name: 'Tag' });
+        await expect(tagFilter).toHaveAttribute('data-slot', 'input-group-control');
+        await tagFilter.fill(`rak ${suffix}`);
+        await page.getByRole('option', { name: `RAK ${suffix}` }).click();
+        await expect(page.getByRole('button', { name: `Hapus tag Rak ${suffix}` })).toHaveAttribute(
+            'data-slot',
+            'badge',
+        );
     });
 });
 
