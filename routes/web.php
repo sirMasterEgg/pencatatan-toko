@@ -37,6 +37,7 @@ Route::middleware(['auth', 'auth.session', EnsureUserIsActive::class])->group(fu
     // Beranda terbuka untuk semua; isinya mengikuti hak akses.
     Route::get('/', DashboardController::class)->name('dashboard');
     Route::get('/account', [AccountController::class, 'show'])->name('account');
+    Route::put('/account', [AccountController::class, 'update'])->name('account.update');
     Route::put('/account/password', [AccountController::class, 'updatePassword'])->middleware('throttle:10,1')->name('account.password');
 
     Route::get('/reports/daily', DailyReportController::class)->middleware('can:reports.view')->name('reports.daily');

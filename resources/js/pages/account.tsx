@@ -7,7 +7,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { FieldGroup, Field as FieldRoot } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 
-type Account = { name: string; login: string | null; group: string | null };
+type Account = { name: string; username: string | null; email: string | null; group: string | null };
 
 const PASSWORD_FIELDS = [
     { key: 'current_password', label: 'Kata sandi sekarang', autoComplete: 'current-password' },
@@ -15,7 +15,85 @@ const PASSWORD_FIELDS = [
     { key: 'password_confirmation', label: 'Ulangi kata sandi baru', autoComplete: 'new-password' },
 ] as const;
 
-// Akun saya: siapa yang sedang masuk, dan ganti kata sandi sendiri.
+function ProfileCard({ account }: { account: Account }) {
+    const form = useForm({
+        name: account.name,
+        username: account.username ?? '',
+        email: account.email ?? '',
+    });
+
+    function submit(event: FormEvent) {
+        event.preventDefault();
+        form.put('/account', { preserveScroll: true });
+    }
+
+    return (
+        <Card className="mb-3 md:max-w-2xl">
+            <CardHeader>
+                <CardTitle>
+                    <h2>Profil</h2>
+                </CardTitle>
+                <CardDescription>
+                    Grup: {account.group ?? '-'}. Grup dan hak akses hanya bisa diubah Pemilik.
+                </CardDescription>
+            </CardHeader>
+            <CardContent>
+                <form onSubmit={submit}>
+                    <FieldGroup>
+                        <Field id="name" label="Nama" error={form.errors.name}>
+                            <Input
+                                id="name"
+                                autoComplete="name"
+                                value={form.data.name}
+                                onChange={(e) => form.setData('name', e.target.value)}
+                                aria-invalid={!!form.errors.name}
+                                required
+                            />
+                        </Field>
+                        <Field
+                            id="username"
+                            label="Username"
+                            error={form.errors.username}
+                            hint="Dipakai untuk masuk. Huruf kecil dan angka, tanpa spasi."
+                        >
+                            <Input
+                                id="username"
+                                autoComplete="username"
+                                autoCapitalize="none"
+                                maxLength={30}
+                                value={form.data.username}
+                                onChange={(e) => form.setData('username', e.target.value)}
+                                aria-invalid={!!form.errors.username}
+                            />
+                        </Field>
+                        <Field
+                            id="email"
+                            label="Email (opsional)"
+                            error={form.errors.email}
+                            hint="Jika diisi, bisa juga dipakai untuk masuk."
+                        >
+                            <Input
+                                id="email"
+                                type="email"
+                                autoComplete="email"
+                                value={form.data.email}
+                                onChange={(e) => form.setData('email', e.target.value)}
+                                aria-invalid={!!form.errors.email}
+                            />
+                        </Field>
+                        <FieldRoot>
+                            <Button type="submit" disabled={form.processing}>
+                                Simpan profil
+                            </Button>
+                        </FieldRoot>
+                    </FieldGroup>
+                </form>
+            </CardContent>
+        </Card>
+    );
+}
+
+// Akun saya: ubah profil dan ganti kata sandi sendiri.
 export default function AccountPage({ account }: { account: Account }) {
     const form = useForm({ current_password: '', password: '', password_confirmation: '' });
 
@@ -28,18 +106,7 @@ export default function AccountPage({ account }: { account: Account }) {
         <AppLayout>
             <Head title="Akun saya" />
             <h1 className="mb-3 text-2xl font-semibold">Akun saya</h1>
-            <Card className="mb-3 md:max-w-2xl">
-                <CardContent>
-                    <dl className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-x-3 gap-y-2 text-sm [&>dd]:wrap-anywhere">
-                        <dt className="font-medium">Nama</dt>
-                        <dd>{account.name}</dd>
-                        <dt className="font-medium">Masuk dengan</dt>
-                        <dd>{account.login ?? '-'}</dd>
-                        <dt className="font-medium">Grup</dt>
-                        <dd>{account.group ?? '-'}</dd>
-                    </dl>
-                </CardContent>
-            </Card>
+            <ProfileCard account={account} />
             <Card className="md:max-w-2xl">
                 <CardHeader>
                     <CardTitle>

@@ -58,3 +58,14 @@ test('grup baru: mencentang hak akses ikut mencentang syaratnya', async ({ page 
     await page.getByRole('button', { name: 'Simpan' }).click();
     await expect(page.locator('[data-group-row]', { hasText: name })).toContainText('2 dari 11 hak akses');
 });
+
+test('akun saya: ubah profil', async ({ page }) => {
+    await page.goto('/account');
+    await page.getByLabel('Nama', { exact: true }).fill('Pemilik Baru');
+    await page.getByRole('button', { name: 'Simpan profil' }).click();
+    await expect(page.getByText('Profil berhasil disimpan.')).toBeVisible();
+    expect(await overflowingElements(page)).toEqual([]);
+    // Nama di menu ikut berubah.
+    await page.getByRole('button', { name: 'Buka menu' }).click();
+    await expect(page.getByRole('link', { name: 'Pemilik Baru' })).toBeVisible();
+});

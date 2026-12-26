@@ -19,7 +19,33 @@ use Inertia\Response;
  */
 class UserController extends Controller
 {
-    public const USERNAME_RULES = ['string', 'min:3', 'max:30', 'regex:/^[a-z0-9._-]+$/D'];
+    private const USERNAME_RULES = ['string', 'min:3', 'max:30', 'regex:/^[a-z0-9._-]+$/D'];
+
+    public const PROFILE_MESSAGES = [
+        'username.required_without' => 'Isi username.',
+        'username.regex' => 'Username hanya boleh huruf kecil, angka, titik, garis bawah, dan tanda hubung.',
+    ];
+
+    /**
+     * Rapikan username dan email, lalu kembalikan aturan nama, username, dan email.
+     * Dipakai di sini dan di halaman Akun saya.
+     *
+     * @return array<string, list<mixed>>
+     */
+    public static function profileRules(Request $request, ?User $user = null): array
+    {
+        $request->merge([
+            'username' => mb_strtolower(trim((string) $request->input('username'))) ?: null,
+            'email' => trim((string) $request->input('email')) ?: null,
+        ]);
+
+        return [
+            'name' => ['required', 'string', 'max:255'],
+            // Akun pemilik yang lama masuk dengan email dan boleh tetap tanpa username.
+            'username' => ['required_without:email', 'nullable', ...self::USERNAME_RULES, Rule::unique('users', 'username')->ignore($user?->id)],
+            'email' => ['nullable', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user?->id)],
+        ];
+    }
 
     public function index(): Response
     {
@@ -133,24 +159,13 @@ class UserController extends Controller
      */
     private function validated(Request $request, ?User $user = null): array
     {
-        $request->merge([
-            'username' => mb_strtolower(trim((string) $request->input('username'))) ?: null,
-            'email' => trim((string) $request->input('email')) ?: null,
-        ]);
-
         $data = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            // Akun pemilik yang lama masuk dengan email dan boleh tetap tanpa username.
-            'username' => ['required_without:email', 'nullable', ...self::USERNAME_RULES, Rule::unique('users', 'username')->ignore($user?->id)],
-            'email' => ['nullable', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user?->id)],
+            ...self::profileRules($request, $user),
             'user_group_id' => ['required', 'integer', Rule::exists('user_groups', 'id')],
             'overrides' => ['nullable', 'array'],
             'overrides.*' => ['boolean'],
             ...($user === null ? ['password' => ['required', 'string', Password::min(8)]] : []),
-        ], [
-            'username.required_without' => 'Isi username.',
-            'username.regex' => 'Username hanya boleh huruf kecil, angka, titik, garis bawah, dan tanda hubung.',
-        ], ['user_group_id' => 'grup', 'username' => 'username']);
+        ], self::PROFILE_MESSAGES, ['user_group_id' => 'grup', 'username' => 'username']);
 
         // Pemilik selalu punya semua akses, jadi tidak ada hak akses khusus.
         $overrides = (int) $data['user_group_id'] === UserGroup::owner()->id ? [] : ($data['overrides'] ?? []);

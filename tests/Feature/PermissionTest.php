@@ -49,7 +49,7 @@ class PermissionTest extends TestCase
 
     public function test_every_app_route_checks_a_permission(): void
     {
-        $open = ['login', 'login.store', 'logout', 'dashboard', 'account', 'account.password'];
+        $open = ['login', 'login.store', 'logout', 'dashboard', 'account', 'account.update', 'account.password'];
 
         foreach (Route::getRoutes() as $route) {
             if (! str_starts_with($route->getActionName(), 'App\\') || in_array($route->getName(), $open, true)) {

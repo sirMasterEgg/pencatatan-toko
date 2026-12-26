@@ -10,7 +10,7 @@ use Inertia\Inertia;
 use Inertia\Response;
 
 /**
- * Akun saya: setiap pengguna bisa mengganti kata sandinya sendiri.
+ * Akun saya: setiap pengguna bisa mengubah profil dan kata sandinya sendiri. Grup dan hak akses hanya diubah Pemilik.
  */
 class AccountController extends Controller
 {
@@ -22,10 +22,20 @@ class AccountController extends Controller
         return Inertia::render('account', [
             'account' => [
                 'name' => $user->name,
-                'login' => $user->username ?? $user->email,
+                'username' => $user->username,
+                'email' => $user->email,
                 'group' => $user->group?->name,
             ],
         ]);
+    }
+
+    public function update(Request $request): RedirectResponse
+    {
+        /** @var User $user */
+        $user = $request->user();
+        $user->update($request->validate(UserController::profileRules($request, $user), UserController::PROFILE_MESSAGES));
+
+        return redirect()->route('account')->with('success', 'Profil berhasil disimpan.');
     }
 
     public function updatePassword(Request $request): RedirectResponse

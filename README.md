@@ -82,7 +82,7 @@ Tes e2e berjalan dengan satu worker dan emulasi layar HP, karena semua tes berba
 
 ## Fitur tahap 1
 
-- **Login multi-user**: masuk dengan username atau email, dengan pembatasan percobaan masuk. Setiap orang bisa mengganti kata sandinya di "Akun saya". Pemilik bisa mengatur ulang kata sandi dan menonaktifkan akun; perangkat orang itu langsung keluar
+- **Login multi-user**: masuk dengan username atau email, dengan pembatasan percobaan masuk. Setiap orang bisa mengubah nama, username, email, dan kata sandinya di "Akun saya" (tekan nama di bagian bawah menu). Pemilik bisa mengatur ulang kata sandi dan menonaktifkan akun; perangkat orang itu langsung keluar
 - **Grup dan hak akses**: setiap pengguna masuk satu grup (bawaannya Pemilik, Admin, dan Kasir). Hak akses grup bisa diubah, grup baru bisa dibuat, dan hak akses bisa ditambah atau dicabut khusus untuk satu orang. Grup Pemilik selalu punya semua akses, dan hanya Pemilik yang bisa mengelola pengguna
 - **Pencatat transaksi**: detail transaksi menampilkan nama orang yang mencatatnya (kosong untuk transaksi lama)
 - **Barang dan riwayat harga**: tambah, ubah, cari, tandai sudah diperiksa. Harga adalah riwayat: perubahan harga menambah baris baru, baris lama tidak diubah. Saat menambah harga di detail barang, harga jual boleh kosong jika hanya harga modal yang berubah. Barang tidak bisa dihapus, hanya dinonaktifkan
@@ -172,7 +172,7 @@ Semua rute selain `/login` wajib login. Hak akses tiap rute diperiksa dengan mid
 | Transaksi | `GET /transactions`, `GET /transactions/create`, `POST /transactions`, `GET /transactions/bulk`, `POST /transactions/bulk`, `PUT /transactions/bulk/draft`, `DELETE /transactions/bulk/draft`, `GET /transactions/{id}`, `GET /transactions/{id}/edit`, `PUT /transactions/{id}`, `DELETE /transactions/{id}` (hanya draf), `POST /transactions/{id}/cancel`, `POST /transactions/{id}/archive`, `POST /transactions/{id}/unarchive`, `POST /transactions/{id}/payment-status` |
 | Laporan | `GET /reports/daily` |
 | Pengguna dan grup | `/users` (daftar, tambah, ubah), `PUT /users/{id}/password`, `POST /users/{id}/disable`, `POST /users/{id}/enable`, `/groups` (daftar, tambah, ubah, hapus) |
-| Akun saya | `GET /account`, `PUT /account/password` |
+| Akun saya | `GET /account`, `PUT /account`, `PUT /account/password` |
 
 Daftar lengkap ada di `php artisan route:list`.
 

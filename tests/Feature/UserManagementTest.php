@@ -119,6 +119,26 @@ class UserManagementTest extends TestCase
         $this->get('/account')->assertOk();
     }
 
+    public function test_user_changes_own_profile_but_not_own_access(): void
+    {
+        User::factory()->create(['username' => 'ani']);
+        $budi = User::factory()->inGroup('Kasir')->create(['username' => 'budi', 'email' => null]);
+        $this->actingAs($budi);
+
+        $this->put('/account', ['name' => 'Budi', 'username' => 'ani'])->assertSessionHasErrors('username');
+        $this->put('/account', ['name' => 'Budi'])->assertSessionHasErrors('username');
+        $this->put('/account', [
+            'name' => 'Budi Santoso', 'username' => ' Budi.S ', 'email' => 'budi@toko.test',
+            'user_group_id' => UserGroup::owner()->id, 'permission_overrides' => ['reports.view' => true], 'disabled_at' => now(),
+        ])->assertRedirect('/account')->assertSessionHasNoErrors();
+
+        $budi->refresh();
+        $this->assertSame(['Budi Santoso', 'budi.s', 'budi@toko.test'], [$budi->name, $budi->username, $budi->email]);
+        $this->assertFalse($budi->isOwner());
+        $this->assertNull($budi->permission_overrides);
+        $this->assertFalse($budi->isDisabled());
+    }
+
     public function test_groups_can_be_added_changed_and_deleted_when_empty(): void
     {
         $this->post('/groups', ['name' => 'Gudang', 'permissions' => ['products.view', 'products.manage']])->assertRedirect('/groups');
