@@ -3,6 +3,7 @@ import { useState, type FormEvent } from 'react';
 import AppLayout from '@/layouts/app-layout';
 import { withDraft } from '@/components/chip-input';
 import { ProductFormFields, type ProductFormData } from '@/components/product-form-fields';
+import { useUnsavedGuard } from '@/lib/back';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Field, FieldGroup } from '@/components/ui/field';
@@ -31,6 +32,7 @@ export default function ProductEdit({
         handling_cost_override: thousands(product.handling_cost_override),
     });
     const [tagDraft, setTagDraft] = useState('');
+    useUnsavedGuard(form.isDirty || tagDraft.trim() !== '');
     const showStatus = product.status !== 'needs_review';
 
     function submit(event: FormEvent) {

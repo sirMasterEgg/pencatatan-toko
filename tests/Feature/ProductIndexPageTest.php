@@ -128,6 +128,25 @@ class ProductIndexPageTest extends TestCase
             ->assertJsonPath('props.products.data.0.name', 'BARANG 21');
     }
 
+    public function test_back_button_refresh_loads_all_scrolled_pages_at_once(): void
+    {
+        foreach (range(1, 45) as $i) {
+            $this->product(sprintf('BARANG %02d', $i));
+        }
+
+        $two = $this->get('/products', ['X-Loaded-Pages' => '2'])->assertOk()->viewData('page');
+        $this->assertCount(40, $two['props']['products']['data']);
+        $this->assertSame(
+            ['pageName' => 'page', 'previousPage' => null, 'nextPage' => 3, 'currentPage' => 2, 'reset' => false],
+            $two['scrollProps']['products'],
+        );
+
+        $all = $this->get('/products', ['X-Loaded-Pages' => '9'])->assertOk()->viewData('page');
+        $this->assertCount(45, $all['props']['products']['data']);
+        $this->assertNull($all['scrollProps']['products']['nextPage']);
+        $this->assertSame(3, $all['scrollProps']['products']['currentPage']);
+    }
+
     public function test_same_names_are_not_skipped_or_repeated_between_pages(): void
     {
         $ids = collect(range(1, 45))->map(fn () => Product::factory()->create(['name' => 'GULA'])->id);

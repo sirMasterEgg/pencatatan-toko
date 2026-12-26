@@ -2,6 +2,7 @@ import { Head, useForm } from '@inertiajs/react';
 import type { FormEvent } from 'react';
 import AppLayout from '@/layouts/app-layout';
 import { CustomerFormFields, type CustomerFormData } from '@/components/customer-form-fields';
+import { useUnsavedGuard } from '@/lib/back';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Field, FieldGroup } from '@/components/ui/field';
@@ -16,6 +17,7 @@ export default function CustomerEdit({ customer, saleTypes }: { customer: Custom
         sale_type: customer.sale_type,
         note: customer.note ?? '',
     });
+    useUnsavedGuard(form.isDirty);
 
     function submit(event: FormEvent) {
         event.preventDefault();

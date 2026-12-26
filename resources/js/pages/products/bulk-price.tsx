@@ -241,14 +241,15 @@ export default function BulkPrice({
     maxGroups: number;
 }) {
     const { errors } = usePage<SharedProps>().props;
-    const form = useForm({
+    // Nama form: isian diingat, jadi kembali dari pratinjau tidak mengosongkannya.
+    const form = useForm('ubah-harga-massal', {
         groups: [emptyGroup()],
         effective_from: now,
         include_customer_prices: true,
     });
     // Kunci tetap per kartu, agar isi kolom cari tidak pindah ke kartu lain saat satu kelompok dihapus.
-    const nextKey = useRef(2);
-    const [keys, setKeys] = useState([1]);
+    const [keys, setKeys] = useState(() => form.data.groups.map((_, i) => i + 1));
+    const nextKey = useRef(keys.length + 1);
 
     // Barang mana dipilih di kelompok mana (indeks mulai 0).
     const owner = new Map<number, number>();
