@@ -68,7 +68,7 @@ class BulkTransactionController extends Controller
                         'payment_status' => $nota['payment_status'] ?? null,
                         'customer' => $nota['customer'] ?? null,
                         'items' => $nota['items'],
-                    ], TransactionStatus::Confirmed, 'bulk');
+                    ], TransactionStatus::Confirmed, 'bulk', $request->user());
 
                 $saved[] = ['uuid' => $nota['uuid'], 'id' => $transaction->id, 'number' => $transaction->number];
             } catch (ValidationException $e) {

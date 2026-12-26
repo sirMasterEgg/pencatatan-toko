@@ -20,12 +20,22 @@ class LoginController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $credentials = $request->validate([
-            'email' => ['required', 'email'],
-            'password' => ['required'],
-        ]);
+            'login' => ['required', 'string', 'max:255'],
+            'password' => ['required', 'string'],
+        ], [], ['login' => 'username atau email']);
 
-        if (! Auth::attempt($credentials, $request->boolean('remember'))) {
-            throw ValidationException::withMessages(['email' => __('auth.failed')]);
+        // Username tidak boleh memuat "@", jadi isian dengan "@" pasti email.
+        $login = trim($credentials['login']);
+        $by = str_contains($login, '@') ? ['email' => $login] : ['username' => mb_strtolower($login)];
+
+        if (! Auth::attempt([...$by, 'password' => $credentials['password']], $request->boolean('remember'))) {
+            throw ValidationException::withMessages(['login' => __('auth.failed')]);
+        }
+
+        if ($request->user()?->isDisabled()) {
+            Auth::logout();
+
+            throw ValidationException::withMessages(['login' => __('auth.disabled')]);
         }
 
         $request->session()->regenerate();

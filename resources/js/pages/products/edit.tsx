@@ -3,6 +3,7 @@ import { useState, type FormEvent } from 'react';
 import AppLayout from '@/layouts/app-layout';
 import { withDraft } from '@/components/chip-input';
 import { ProductFormFields, type ProductFormData } from '@/components/product-form-fields';
+import { useCan } from '@/hooks/use-can';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Field, FieldGroup } from '@/components/ui/field';
@@ -30,6 +31,7 @@ export default function ProductEdit({
         include_handling_cost: product.include_handling_cost,
         handling_cost_override: thousands(product.handling_cost_override),
     });
+    const canSeeCost = useCan()('products.cost');
     const [tagDraft, setTagDraft] = useState('');
     const showStatus = product.status !== 'needs_review';
 
@@ -64,7 +66,7 @@ export default function ProductEdit({
                                 tagOptions={tagOptions}
                                 tagDraft={tagDraft}
                                 setTagDraft={setTagDraft}
-                                defaultHandlingCost={product.default_handling_cost}
+                                defaultHandlingCost={canSeeCost ? product.default_handling_cost : undefined}
                                 mode="edit"
                                 showStatus={showStatus}
                             />

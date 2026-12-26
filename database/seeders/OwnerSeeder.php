@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\User;
+use App\Models\UserGroup;
 use Illuminate\Database\Seeder;
 use RuntimeException;
 
@@ -18,7 +19,7 @@ class OwnerSeeder extends Seeder
 
         User::updateOrCreate(
             ['email' => $owner['email']],
-            ['name' => $owner['name'], 'password' => $owner['password']],
+            ['name' => $owner['name'], 'password' => $owner['password'], 'user_group_id' => UserGroup::owner()->id],
         );
     }
 }

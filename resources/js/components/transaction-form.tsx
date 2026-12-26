@@ -44,6 +44,7 @@ import {
     type PriceMode,
     type SaveStatus,
 } from '@/lib/transaction-form';
+import { useCan } from '@/hooks/use-can';
 import type { CatalogCustomer, FormCatalog, SharedProps } from '@/types';
 import { DateTimePicker } from '@/components/date-time-picker';
 import { UnitBadge, UnitName, UnitPrice } from '@/components/unit-badge';
@@ -181,6 +182,9 @@ export function TransactionForm({ catalog, initial }: { catalog: FormCatalog; in
     const [customerResults, setCustomerResults] = useState<CatalogCustomer[]>([]);
     const config = usePage<SharedProps>().props.shop;
     const [saving, setSaving] = useState(false);
+    const can = useCan();
+    // Tanpa hak ini nota hanya memakai harga yang berlaku: tanpa barang baru, harga khusus, atau diskon.
+    const canSetPrices = can('transactions.prices');
 
     const update = (patch: Partial<FormState>) => setState((current) => ({ ...current, ...patch }));
     const updateRow = (key: string, patch: Partial<FormRow>) =>
@@ -692,7 +696,13 @@ export function TransactionForm({ catalog, initial }: { catalog: FormCatalog; in
                                                 onPick={(product) => pickProduct(row, product)}
                                             />
                                         )}
-                                        {row.search.trim() !== '' && searchReady && (
+                                        {!canSetPrices &&
+                                            row.search.trim() !== '' &&
+                                            searchReady &&
+                                            rowResults.length === 0 && (
+                                                <p className="text-sm text-muted-foreground">Barang tidak ditemukan.</p>
+                                            )}
+                                        {canSetPrices && row.search.trim() !== '' && searchReady && (
                                             <Button
                                                 type="button"
                                                 variant="outline"
@@ -774,19 +784,21 @@ export function TransactionForm({ catalog, initial }: { catalog: FormCatalog; in
                                                             onChange={(value) => updateRow(row.key, { unit: value })}
                                                         />
                                                     </Field>
-                                                    <Field
-                                                        id={`cost-${row.key}`}
-                                                        label="Harga modal"
-                                                        error={error('new_product.cost_price')}
-                                                    >
-                                                        <RupiahInput
+                                                    {can('products.cost') && (
+                                                        <Field
                                                             id={`cost-${row.key}`}
-                                                            value={row.cost_price}
-                                                            onValueChange={(value) =>
-                                                                updateRow(row.key, { cost_price: value })
-                                                            }
-                                                        />
-                                                    </Field>
+                                                            label="Harga modal"
+                                                            error={error('new_product.cost_price')}
+                                                        >
+                                                            <RupiahInput
+                                                                id={`cost-${row.key}`}
+                                                                value={row.cost_price}
+                                                                onValueChange={(value) =>
+                                                                    updateRow(row.key, { cost_price: value })
+                                                                }
+                                                            />
+                                                        </Field>
+                                                    )}
                                                 </div>
                                                 {rowResults.length > 0 && (
                                                     <StatusAlert variant="warning">
@@ -828,22 +840,28 @@ export function TransactionForm({ catalog, initial }: { catalog: FormCatalog; in
                                             >
                                                 <RupiahInput
                                                     id={`price-${row.key}`}
+                                                    readOnly={!canSetPrices}
                                                     value={row.unit_price}
                                                     onValueChange={(value) => updateRow(row.key, { unit_price: value })}
                                                 />
                                             </Field>
-                                            <Field id={`disc-${row.key}`} label="Diskon" error={error('discount')}>
-                                                <ClearDefaultInput
-                                                    id={`disc-${row.key}`}
-                                                    defaultValue="0"
-                                                    rupiahFormat
-                                                    value={row.discount}
-                                                    onValueChange={(value) => updateRow(row.key, { discount: value })}
-                                                />
-                                            </Field>
+                                            {(canSetPrices || row.discount !== '0') && (
+                                                <Field id={`disc-${row.key}`} label="Diskon" error={error('discount')}>
+                                                    <ClearDefaultInput
+                                                        readOnly={!canSetPrices}
+                                                        id={`disc-${row.key}`}
+                                                        defaultValue="0"
+                                                        rupiahFormat
+                                                        value={row.discount}
+                                                        onValueChange={(value) =>
+                                                            updateRow(row.key, { discount: value })
+                                                        }
+                                                    />
+                                                </Field>
+                                            )}
                                         </div>
 
-                                        {needsPriceChoice(row) && (
+                                        {canSetPrices && needsPriceChoice(row) && (
                                             <FieldSet>
                                                 <FieldLegend variant="label" className="sr-only">
                                                     Harga untuk
@@ -857,8 +875,10 @@ export function TransactionForm({ catalog, initial }: { catalog: FormCatalog; in
                                                     {(
                                                         [
                                                             ['this_only', 'Hanya nota ini'],
-                                                            ['new_price', 'Jadikan harga baru'],
-                                                            ...(state.customerMode !== 'none'
+                                                            ...(can('products.manage')
+                                                                ? [['new_price', 'Jadikan harga baru']]
+                                                                : []),
+                                                            ...(can('customers.prices') && state.customerMode !== 'none'
                                                                 ? [['customer_price', 'Jadikan harga pelanggan']]
                                                                 : []),
                                                         ] as [PriceMode, string][]

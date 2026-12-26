@@ -4,12 +4,15 @@ namespace App\Services;
 
 use App\Enums\Channel;
 use App\Enums\PaymentStatus;
+use App\Enums\Permission;
 use App\Enums\ProductStatus;
 use App\Enums\SaleType;
 use App\Enums\TransactionStatus;
 use App\Models\Product;
 use App\Models\Transaction;
+use App\Models\TransactionItem;
 use App\Models\Unit;
+use App\Models\User;
 use App\Support\Format;
 use App\Support\Parse;
 use Carbon\Carbon;
@@ -34,14 +37,15 @@ class TransactionService
     /**
      * $inputSource 'form' (form transaksi) atau 'bulk' (input transaksi terlewat, sejak tugas 30).
      * Untuk 'bulk', harga acuan item diambil pada tanggal transaksi dan riwayat harga tidak pernah bertambah.
+     * $actor: pengguna yang mencatat. Hak aksesnya membatasi harga dan barang baru di nota. null: tanpa batasan.
      */
-    public function create(array $data, TransactionStatus $status = TransactionStatus::Confirmed, string $inputSource = 'form'): Transaction
+    public function create(array $data, TransactionStatus $status = TransactionStatus::Confirmed, string $inputSource = 'form', ?User $actor = null): Transaction
     {
         $this->assertSavableStatus($status);
         $data = $this->normalize($data);
         $this->validate($data);
 
-        return DB::transaction(function () use ($data, $status, $inputSource) {
+        return DB::transaction(function () use ($data, $status, $inputSource, $actor) {
             $transactedAt = Carbon::parse($data['transacted_at']);
 
             $saleType = SaleType::from($data['sale_type'] ?? SaleType::Retail->value);
@@ -58,9 +62,10 @@ class TransactionService
                 'payment_status' => $data['payment_status'],
                 'total' => 0,
                 'note' => $data['note'] ?? null,
+                'created_by' => $actor?->id,
             ]);
 
-            $total = $this->createItems($transaction, $data['items'], atTransactionTime: $inputSource === 'bulk');
+            $total = $this->createItems($transaction, $data['items'], atTransactionTime: $inputSource === 'bulk', actor: $actor);
             $transaction->update([
                 'total' => $total,
                 'paid_amount' => $this->paidAmountFor($data['payment_status'], $total, $data['paid_amount'] ?? null),
@@ -74,7 +79,7 @@ class TransactionService
      * $version: nomor versi transaksi saat form dibuka (tugas 81). Jika sudah berbeda, transaksi ini disimpan dari tempat lain
      * sesudahnya dan perubahan ini ditolak. null: tanpa pemeriksaan versi.
      */
-    public function update(Transaction $transaction, array $data, TransactionStatus $status, ?int $version = null): Transaction
+    public function update(Transaction $transaction, array $data, TransactionStatus $status, ?int $version = null, ?User $actor = null): Transaction
     {
         if ($version !== null && $version !== (int) $transaction->getAttribute('version')) {
             throw ValidationException::withMessages(['status' => 'Transaksi ini sudah diubah di perangkat lain atau sudah tersimpan sebelumnya. Muat ulang halaman untuk melihat isi terbaru.']);
@@ -93,9 +98,15 @@ class TransactionService
         $data = $this->normalize($data);
         $this->validate($data);
 
-        return DB::transaction(function () use ($transaction, $data, $status) {
+        return DB::transaction(function () use ($transaction, $data, $status, $actor) {
             // Barang yang lahir dari transaksi ini tetap ditandai "Barang baru" (list_price null).
             $newProductIds = $transaction->items()->whereNull('list_price')->pluck('product_id')->all();
+
+            // Harga dan diskon yang sudah ada di nota boleh dipertahankan oleh pengguna tanpa hak harga khusus.
+            $keptPrices = [];
+            foreach (TransactionItem::query()->where('transaction_id', $transaction->id)->get() as $item) {
+                $keptPrices[] = self::priceKey($item->product_id, $item->unit_price, $item->discount);
+            }
 
             $transaction->items()->delete();
             // Versi selalu naik, juga jika yang berubah hanya barangnya (tugas 81).
@@ -111,7 +122,7 @@ class TransactionService
                 'note' => $data['note'] ?? null,
             ]);
 
-            $total = $this->createItems($transaction, $data['items']);
+            $total = $this->createItems($transaction, $data['items'], actor: $actor, keptPrices: $keptPrices);
 
             $transaction->items()->whereIn('product_id', $newProductIds)->update(['list_price' => null]);
             $transaction->update([
@@ -140,8 +151,10 @@ class TransactionService
      *
      * $atTransactionTime true (input transaksi terlewat): list_price dan customer_price disalin
      * dari harga yang berlaku pada tanggal transaksi, price_mode diabaikan, dan riwayat harga tidak bertambah.
+     *
+     * @param  list<string>  $keptPrices  priceKey() item yang sudah ada di nota ini
      */
-    private function createItems(Transaction $transaction, array $items, bool $atTransactionTime = false): int
+    private function createItems(Transaction $transaction, array $items, bool $atTransactionTime = false, ?User $actor = null, array $keptPrices = []): int
     {
         $total = 0;
 
@@ -149,6 +162,7 @@ class TransactionService
             $unitPrice = (int) $item['unit_price'];
             $discount = (int) ($item['discount'] ?? 0);
             $priceMode = $item['price_mode'] ?? 'this_only';
+            $this->assertMayUsePriceMode($actor, $priceMode, $index);
 
             if (! empty($item['product_id']) && $atTransactionTime) {
                 $product = Product::findOrFail($item['product_id']);
@@ -164,6 +178,11 @@ class TransactionService
                 $listPrice = $this->applyExistingProduct($product, $unitPrice, $priceMode, $transaction, $customerPrice);
             } else {
                 $new = $item['new_product'];
+
+                if ($actor && ! $actor->hasPermission(Permission::CustomNotePrices)) {
+                    throw ValidationException::withMessages(["items.{$index}.new_product.name" => 'Anda tidak punya akses untuk membuat barang baru.']);
+                }
+
                 $product = $this->products->findByNameAndUnit($new['name'], $new['unit']);
 
                 if ($product) {
@@ -175,13 +194,17 @@ class TransactionService
                         name: $new['name'],
                         unit: $new['unit'],
                         sellPrice: $unitPrice,
-                        costPrice: isset($new['cost_price']) && $new['cost_price'] !== '' ? (int) $new['cost_price'] : null,
+                        costPrice: isset($new['cost_price']) && $new['cost_price'] !== '' && ($actor === null || $actor->hasPermission(Permission::ViewCost)) ? (int) $new['cost_price'] : null,
                         status: ProductStatus::NeedsReview,
                         sourceTransactionId: $transaction->id,
                     );
                     $listPrice = null;
                     $customerPrice = null;
                 }
+            }
+
+            if (! in_array(self::priceKey((int) ($item['product_id'] ?? 0), $unitPrice, $discount), $keptPrices, true)) {
+                $this->assertMayUsePrice($actor, $unitPrice, $customerPrice ?? $listPrice, $discount, $index);
             }
 
             $subtotal = self::calculateSubtotal($item['quantity'], $unitPrice, $discount);
@@ -205,6 +228,47 @@ class TransactionService
         }
 
         return $total;
+    }
+
+    private static function priceKey(int $productId, int $unitPrice, int $discount): string
+    {
+        return "{$productId}:{$unitPrice}:{$discount}";
+    }
+
+    /**
+     * Mengubah harga umum atau harga pelanggan dari nota butuh hak akses yang sama dengan mengubahnya di halamannya.
+     */
+    private function assertMayUsePriceMode(?User $actor, string $priceMode, int|string $index): void
+    {
+        $required = match ($priceMode) {
+            'new_price' => Permission::ManageProducts,
+            'customer_price' => Permission::ManageCustomerPrices,
+            default => null,
+        };
+
+        if ($actor && $required && ! $actor->hasPermission($required)) {
+            throw ValidationException::withMessages(["items.{$index}.price_mode" => 'Anda hanya bisa memakai harga ini untuk nota ini saja.']);
+        }
+    }
+
+    /**
+     * Tanpa hak harga khusus, nota hanya boleh memakai harga yang berlaku dan tanpa diskon.
+     */
+    private function assertMayUsePrice(?User $actor, int $unitPrice, ?int $currentPrice, int $discount, int|string $index): void
+    {
+        if ($actor === null || $actor->hasPermission(Permission::CustomNotePrices)) {
+            return;
+        }
+
+        if ($unitPrice !== $currentPrice) {
+            throw ValidationException::withMessages(["items.{$index}.unit_price" => $currentPrice === null
+                ? 'Barang ini belum punya harga. Minta pemilik mengisinya dulu.'
+                : 'Harga harus '.Format::rupiah($currentPrice).'. Anda tidak punya akses untuk mengubah harga.']);
+        }
+
+        if ($discount > 0) {
+            throw ValidationException::withMessages(["items.{$index}.discount" => 'Anda tidak punya akses untuk memberi diskon.']);
+        }
     }
 
     private function assertSavableStatus(TransactionStatus $status): void

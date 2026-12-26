@@ -1,6 +1,6 @@
 # Catatan Toko
 
-Aplikasi pencatatan penjualan untuk satu toko kecil, dipakai pemilik lewat HP. Prinsipnya transaction-first: pemilik langsung mencatat transaksi, dan barang serta harga yang belum ada dibuat di layar transaksi yang sama.
+Aplikasi pencatatan penjualan untuk satu toko kecil, dipakai pemilik dan karyawan lewat HP. Prinsipnya transaction-first: pemilik langsung mencatat transaksi, dan barang serta harga yang belum ada dibuat di layar transaksi yang sama.
 
 Status: **tahap 1, migrasi ke React, ubah harga massal lanjutan, tema Modern Minimal untuk HP kecil, dan komponen shadcn/ui resmi selesai**. Mode offline dari tugas 51 sampai 58 sudah dihapus (Tugas 01 sampai 103 di `docs/instruksi/`).
 
@@ -41,7 +41,9 @@ npm run build
 
 Centang "Ingat saya" saat masuk. Tanpa itu, sesi berakhir setelah 2 jam tidak dipakai, dan form yang dibiarkan terbuka lebih lama dari itu tidak bisa disimpan (halaman login terbuka dan isiannya hilang).
 
-Seeder membuat satu akun pemilik dari `OWNER_NAME`, `OWNER_EMAIL`, dan `OWNER_PASSWORD`. Tidak ada pendaftaran pengguna.
+Seeder membuat satu akun pemilik dari `OWNER_NAME`, `OWNER_EMAIL`, dan `OWNER_PASSWORD`. Tidak ada pendaftaran sendiri: akun karyawan dibuat pemilik di menu "Pengguna".
+
+Saat memperbarui aplikasi yang sudah berjalan, jalankan `php artisan migrate`. Akun yang sudah ada otomatis masuk grup Pemilik dan tetap masuk dengan email yang sama.
 
 ## Cara menjalankan
 
@@ -80,7 +82,9 @@ Tes e2e berjalan dengan satu worker dan emulasi layar HP, karena semua tes berba
 
 ## Fitur tahap 1
 
-- **Login** satu pengguna (pemilik toko), dengan pembatasan percobaan masuk
+- **Login multi-user**: masuk dengan username atau email, dengan pembatasan percobaan masuk. Setiap orang bisa mengganti kata sandinya di "Akun saya". Pemilik bisa mengatur ulang kata sandi dan menonaktifkan akun; perangkat orang itu langsung keluar
+- **Grup dan hak akses**: setiap pengguna masuk satu grup (bawaannya Pemilik, Admin, dan Kasir). Hak akses grup bisa diubah, grup baru bisa dibuat, dan hak akses bisa ditambah atau dicabut khusus untuk satu orang. Grup Pemilik selalu punya semua akses, dan hanya Pemilik yang bisa mengelola pengguna
+- **Pencatat transaksi**: detail transaksi menampilkan nama orang yang mencatatnya (kosong untuk transaksi lama)
 - **Barang dan riwayat harga**: tambah, ubah, cari, tandai sudah diperiksa. Harga adalah riwayat: perubahan harga menambah baris baru, baris lama tidak diubah. Saat menambah harga di detail barang, harga jual boleh kosong jika hanya harga modal yang berubah. Barang tidak bisa dihapus, hanya dinonaktifkan
 - **Pelanggan**: tambah, ubah, cari, hapus (jika belum punya transaksi). Nomor HP dinormalkan ke format `62...` dan tidak boleh ganda
 - **Tambah beruntun**: form tambah barang dan tambah pelanggan punya tombol "Simpan" (kembali ke daftar) dan "Simpan dan tambah lagi" (membuka form kosong lagi)
@@ -127,7 +131,7 @@ Tes e2e berjalan dengan satu worker dan emulasi layar HP, karena semua tes berba
 - Unggah foto nota, pembacaan chat WhatsApp, antrean review
 - Gabung barang
 - Cetak struk
-- Pendaftaran pengguna, lupa kata sandi, peran dan hak akses
+- Pendaftaran pengguna sendiri dan lupa kata sandi lewat email
 - API JSON
 - Mode offline (pernah ada, dihapus di tugas 82 sampai 85)
 - Hapus transaksi yang sudah dikonfirmasi, grafik
@@ -135,9 +139,9 @@ Tes e2e berjalan dengan satu worker dan emulasi layar HP, karena semua tes berba
 ## Struktur proyek
 
 ```
-app/Enums/             ProductStatus, TransactionStatus, PaymentStatus, Channel, SaleType
+app/Enums/             ProductStatus, TransactionStatus, PaymentStatus, Channel, SaleType, Permission
 app/Http/Controllers/  satu controller per bagian
-app/Models/            Product, ProductPrice, Tag, Customer, CustomerPrice, Transaction, TransactionItem, BulkPriceChange, Unit, User
+app/Models/            Product, ProductPrice, Tag, Customer, CustomerPrice, Transaction, TransactionItem, BulkPriceChange, Unit, User, UserGroup
 app/Services/          ProductService, CustomerService, TransactionService, DailyReportService, FormCatalogService, dan lainnya
 app/Support/           Format, Parse, Phone, Props (data untuk halaman React)
 config/shop.php        nama aplikasi, batas angka, dan data akun pemilik
@@ -157,7 +161,7 @@ Penulisan data transaksi hanya lewat `TransactionService`, dan pembuatan barang 
 
 ## Rute
 
-Semua rute selain `/login` wajib login.
+Semua rute selain `/login` wajib login. Hak akses tiap rute diperiksa dengan middleware `can:` di `routes/web.php`.
 
 | Bagian | Rute |
 |---|---|
@@ -167,6 +171,8 @@ Semua rute selain `/login` wajib login.
 | Pelanggan | `/customers` (resource lengkap), `POST /customers/{id}/prices`, `POST /customers/{id}/prices/{product}/stop` |
 | Transaksi | `GET /transactions`, `GET /transactions/create`, `POST /transactions`, `GET /transactions/bulk`, `POST /transactions/bulk`, `PUT /transactions/bulk/draft`, `DELETE /transactions/bulk/draft`, `GET /transactions/{id}`, `GET /transactions/{id}/edit`, `PUT /transactions/{id}`, `DELETE /transactions/{id}` (hanya draf), `POST /transactions/{id}/cancel`, `POST /transactions/{id}/archive`, `POST /transactions/{id}/unarchive`, `POST /transactions/{id}/payment-status` |
 | Laporan | `GET /reports/daily` |
+| Pengguna dan grup | `/users` (daftar, tambah, ubah), `PUT /users/{id}/password`, `POST /users/{id}/disable`, `POST /users/{id}/enable`, `/groups` (daftar, tambah, ubah, hapus) |
+| Akun saya | `GET /account`, `PUT /account/password` |
 
 Daftar lengkap ada di `php artisan route:list`.
 

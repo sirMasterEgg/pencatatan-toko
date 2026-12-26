@@ -11,7 +11,7 @@ import { Input } from '@/components/ui/input';
 // Halaman masuk (tugas 03, React sejak tugas 43).
 // Sejak tugas 99 mengikuti pola form login resmi shadcn: Card (CardHeader, CardContent) dan FieldGroup.
 export default function Login() {
-    const form = useForm({ email: '', password: '', remember: false });
+    const form = useForm({ login: '', password: '', remember: false });
 
     function submit(event: FormEvent) {
         event.preventDefault();
@@ -30,13 +30,15 @@ export default function Login() {
                 <CardContent>
                     <form onSubmit={submit}>
                         <FieldGroup>
-                            <Field id="email" label="Email" error={form.errors.email}>
+                            <Field id="login" label="Username atau email" error={form.errors.login}>
                                 <Input
-                                    id="email"
-                                    type="email"
-                                    value={form.data.email}
-                                    onChange={(e) => form.setData('email', e.target.value)}
-                                    aria-invalid={!!form.errors.email}
+                                    id="login"
+                                    autoCapitalize="none"
+                                    autoCorrect="off"
+                                    autoComplete="username"
+                                    value={form.data.login}
+                                    onChange={(e) => form.setData('login', e.target.value)}
+                                    aria-invalid={!!form.errors.login}
                                     required
                                     autoFocus
                                 />
@@ -45,6 +47,7 @@ export default function Login() {
                                 <Input
                                     id="password"
                                     type="password"
+                                    autoComplete="current-password"
                                     value={form.data.password}
                                     onChange={(e) => form.setData('password', e.target.value)}
                                     aria-invalid={!!form.errors.password}

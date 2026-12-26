@@ -1,9 +1,27 @@
 // Tipe data bersama halaman React (tugas 43).
 
+/** Nilai App\Enums\Permission, ditambah 'users.manage' yang hanya dimiliki grup Pemilik. */
+export type Permission =
+    | 'transactions.record'
+    | 'transactions.prices'
+    | 'transactions.cancel'
+    | 'transactions.bulk'
+    | 'products.view'
+    | 'products.cost'
+    | 'products.manage'
+    | 'customers.manage'
+    | 'customers.prices'
+    | 'reports.view'
+    | 'settings.manage'
+    | 'users.manage';
+
+/** Satu hak akses di form grup dan pengguna, dari App\Enums\Permission::options(). */
+export type PermissionOption = { value: string; label: string; description: string | null; requires: string | null };
+
 export type SharedProps = {
     appName: string;
     shop: { units: string[]; decimal_units: string[]; unit_colors: Record<string, string> };
-    auth: { user: { id: number; name: string } | null };
+    auth: { user: { id: number; name: string } | null; permissions: Permission[] };
     flash: { success: string | null; error: string | null };
     errors: Record<string, string>;
 };
@@ -147,6 +165,8 @@ export type TransactionItemDetail = {
 export type TransactionDetail = TransactionRow & {
     paid_amount: number;
     note: string | null;
+    /** Nama pencatat, atau null untuk transaksi lama. */
+    created_by: string | null;
     customer: { id: number; display_name: string; phone: string | null } | null;
     cancelled_at: string | null;
     cancel_reason: string | null;

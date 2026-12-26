@@ -9,6 +9,8 @@ import {
     Plus,
     ReceiptText,
     Settings,
+    UserRound,
+    UserRoundCog,
     Users,
     type LucideIcon,
 } from 'lucide-react';
@@ -37,28 +39,51 @@ import {
     useSidebar,
 } from '@/components/ui/sidebar';
 import { backTarget } from '@/lib/navigation';
-import type { SharedProps } from '@/types';
+import { useCan } from '@/hooks/use-can';
+import type { Permission, SharedProps } from '@/types';
 
-type MenuItem = { href: string; label: string; icon: LucideIcon; subs?: { href: string; label: string }[] };
+// needs: hak akses yang dibutuhkan. Menu tanpa hak akses tidak ditampilkan.
+type MenuItem = {
+    href: string;
+    label: string;
+    icon: LucideIcon;
+    needs?: Permission[];
+    subs?: { href: string; label: string; needs?: Permission[] }[];
+};
 
-// Lima tujuan utama (tugas 61), ditambah Pengaturan. Transaksi dan Barang punya submenu (tugas 64).
+// Lima tujuan utama (tugas 61), ditambah Pengaturan dan Pengguna. Transaksi dan Barang punya submenu (tugas 64).
 const menu: MenuItem[] = [
     { href: '/', label: 'Beranda', icon: House },
     {
         href: '/transactions',
         label: 'Transaksi',
         icon: ReceiptText,
-        subs: [{ href: '/transactions/bulk', label: 'Input transaksi terlewat' }],
+        needs: ['transactions.record'],
+        subs: [{ href: '/transactions/bulk', label: 'Input transaksi terlewat', needs: ['transactions.bulk'] }],
     },
     {
         href: '/products',
         label: 'Barang',
         icon: Package,
-        subs: [{ href: '/products/bulk-price', label: 'Ubah harga massal' }],
+        needs: ['products.view'],
+        subs: [
+            {
+                href: '/products/bulk-price',
+                label: 'Ubah harga massal',
+                needs: ['products.manage', 'products.cost'],
+            },
+        ],
     },
-    { href: '/customers', label: 'Pelanggan', icon: Users },
-    { href: '/reports/daily', label: 'Laporan', icon: ChartColumn },
-    { href: '/settings', label: 'Pengaturan', icon: Settings },
+    { href: '/customers', label: 'Pelanggan', icon: Users, needs: ['customers.manage'] },
+    { href: '/reports/daily', label: 'Laporan', icon: ChartColumn, needs: ['reports.view'] },
+    { href: '/settings', label: 'Pengaturan', icon: Settings, needs: ['settings.manage'] },
+    {
+        href: '/users',
+        label: 'Pengguna',
+        icon: UserRoundCog,
+        needs: ['users.manage'],
+        subs: [{ href: '/groups', label: 'Grup dan hak akses' }],
+    },
 ];
 
 function pathOf(url: string): string {
@@ -85,6 +110,12 @@ function isActive(url: string, entry: MenuItem): boolean {
 // Submenu tidak tampil saat diciutkan; tujuannya tetap bisa dibuka dari halaman induknya.
 function AppSidebar({ url, appName }: { url: string; appName: string }) {
     const { setOpenMobile } = useSidebar();
+    const can = useCan();
+    const { user } = usePage<SharedProps>().props.auth;
+    const visibleMenu = menu
+        .filter((entry) => can(...(entry.needs ?? [])))
+        .map((entry) => ({ ...entry, subs: entry.subs?.filter((sub) => can(...(sub.needs ?? []))) }));
+    const accountActive = pathOf(url) === '/account';
 
     // Lembar menu di HP tertutup setiap kali pindah halaman.
     useEffect(() => router.on('navigate', () => setOpenMobile(false)), [setOpenMobile]);
@@ -103,19 +134,21 @@ function AppSidebar({ url, appName }: { url: string; appName: string }) {
                             </Link>
                         </SidebarMenuButton>
                     </SidebarMenuItem>
-                    <SidebarMenuItem>
-                        {/* Tombol utama di sidebar, pola "Quick Create" dari blok resmi dashboard-01. */}
-                        <SidebarMenuButton
-                            asChild
-                            tooltip="Transaksi baru"
-                            className="min-w-8 bg-primary text-primary-foreground duration-200 ease-linear hover:bg-primary/90 hover:text-primary-foreground active:bg-primary/90 active:text-primary-foreground"
-                        >
-                            <Link href="/transactions/create">
-                                <Plus />
-                                <span>Transaksi baru</span>
-                            </Link>
-                        </SidebarMenuButton>
-                    </SidebarMenuItem>
+                    {can('transactions.record') && (
+                        <SidebarMenuItem>
+                            {/* Tombol utama di sidebar, pola "Quick Create" dari blok resmi dashboard-01. */}
+                            <SidebarMenuButton
+                                asChild
+                                tooltip="Transaksi baru"
+                                className="min-w-8 bg-primary text-primary-foreground duration-200 ease-linear hover:bg-primary/90 hover:text-primary-foreground active:bg-primary/90 active:text-primary-foreground"
+                            >
+                                <Link href="/transactions/create">
+                                    <Plus />
+                                    <span>Transaksi baru</span>
+                                </Link>
+                            </SidebarMenuButton>
+                        </SidebarMenuItem>
+                    )}
                 </SidebarMenu>
             </SidebarHeader>
             <SidebarContent>
@@ -123,7 +156,7 @@ function AppSidebar({ url, appName }: { url: string; appName: string }) {
                     <SidebarGroup>
                         <SidebarGroupContent>
                             <SidebarMenu>
-                                {menu.map((entry) => {
+                                {visibleMenu.map((entry) => {
                                     const Icon = entry.icon;
                                     const active = isActive(url, entry);
 
@@ -135,7 +168,7 @@ function AppSidebar({ url, appName }: { url: string; appName: string }) {
                                                     <span>{entry.label}</span>
                                                 </Link>
                                             </SidebarMenuButton>
-                                            {entry.subs && (
+                                            {entry.subs && entry.subs.length > 0 && (
                                                 <SidebarMenuSub>
                                                     {entry.subs.map((sub) => {
                                                         const subActive = pathOf(url) === sub.href;
@@ -166,6 +199,14 @@ function AppSidebar({ url, appName }: { url: string; appName: string }) {
             <SidebarFooter>
                 <SidebarMenu>
                     <SidebarMenuItem>
+                        <SidebarMenuButton asChild isActive={accountActive} tooltip="Akun saya">
+                            <Link href="/account" aria-current={accountActive ? 'page' : undefined}>
+                                <UserRound />
+                                <span className="truncate">{user?.name ?? 'Akun saya'}</span>
+                            </Link>
+                        </SidebarMenuButton>
+                    </SidebarMenuItem>
+                    <SidebarMenuItem>
                         <SidebarMenuButton tooltip="Keluar" onClick={() => router.post('/logout')}>
                             <LogOut />
                             <span>Keluar</span>
@@ -184,6 +225,7 @@ function AppSidebar({ url, appName }: { url: string; appName: string }) {
 export default function AppLayout({ children }: { children: ReactNode }) {
     const { props, url } = usePage<SharedProps>();
     const { appName } = props;
+    const can = useCan();
     const back = backTarget(url);
     // Sidebar yang diciutkan tetap ciut di halaman berikutnya: SidebarProvider menyimpan keadaannya di cookie sidebar_state.
     const defaultOpen = !document.cookie.split('; ').includes('sidebar_state=false');
@@ -212,7 +254,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
                                 {appName}
                             </Link>
                         )}
-                        {!back && (
+                        {!back && can('transactions.record') && (
                             <Button asChild size="sm" className="ml-auto">
                                 <Link href="/transactions/create" aria-label="Catat transaksi baru">
                                     <Plus />

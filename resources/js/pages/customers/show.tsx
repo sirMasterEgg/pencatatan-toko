@@ -12,6 +12,8 @@ import { Input } from '@/components/ui/input';
 import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemTitle } from '@/components/ui/item';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { ProductPicker } from '@/components/product-picker';
+import { useCan } from '@/hooks/use-can';
+import { LinkIf } from '@/components/link-if';
 import { rupiah } from '@/lib/format';
 import type { Customer } from '@/types';
 import { UnitName, UnitPrice } from '@/components/unit-badge';
@@ -43,7 +45,8 @@ type CustomerTransaction = {
 type Props = {
     customer: Customer;
     transactionCount: number;
-    totalSpent: number;
+    /** null: tanpa hak akses laporan. */
+    totalSpent: number | null;
     transactions: CustomerTransaction[];
     specialPrices: SpecialPrice[];
     selectableProducts: SelectableProduct[];
@@ -123,6 +126,8 @@ export default function CustomerShow({
     selectableProducts,
     priceHistory,
 }: Props) {
+    const can = useCan();
+    const canManagePrices = can('customers.prices');
     async function destroy() {
         if (await askConfirm('Hapus pelanggan ini?')) {
             router.delete(`/customers/${customer.id}`);
@@ -144,9 +149,11 @@ export default function CustomerShow({
                     <Button asChild variant="outline" size="sm">
                         <Link href={`/customers/${customer.id}/edit`}>Ubah</Link>
                     </Button>
-                    <Button type="button" variant="destructive" size="sm" onClick={destroy}>
-                        Hapus
-                    </Button>
+                    {canManagePrices && (
+                        <Button type="button" variant="destructive" size="sm" onClick={destroy}>
+                            Hapus
+                        </Button>
+                    )}
                 </div>
             </div>
 
@@ -166,8 +173,12 @@ export default function CustomerShow({
                                 <dd>{customer.note || '-'}</dd>
                                 <dt className="font-medium">Jumlah transaksi</dt>
                                 <dd>{transactionCount}</dd>
-                                <dt className="font-medium">Total belanja</dt>
-                                <dd>{rupiah(totalSpent)}</dd>
+                                {totalSpent !== null && (
+                                    <>
+                                        <dt className="font-medium">Total belanja</dt>
+                                        <dd>{rupiah(totalSpent)}</dd>
+                                    </>
+                                )}
                             </dl>
                         </CardContent>
                     </Card>
@@ -188,7 +199,12 @@ export default function CustomerShow({
                                             <ItemContent className="min-w-0">
                                                 <ItemTitle>
                                                     <UnitName unit={price.unit}>
-                                                        <Link href={`/products/${price.product_id}`}>{price.name}</Link>
+                                                        <LinkIf
+                                                            allowed={can('products.view')}
+                                                            href={`/products/${price.product_id}`}
+                                                        >
+                                                            {price.name}
+                                                        </LinkIf>
                                                     </UnitName>
                                                 </ItemTitle>
                                                 <ItemDescription>
@@ -200,25 +216,29 @@ export default function CustomerShow({
                                                 <span className="text-sm font-semibold whitespace-nowrap">
                                                     <UnitPrice price={price.customer_price} unit={price.unit} />
                                                 </span>
-                                                <Button
-                                                    type="button"
-                                                    variant="outline"
-                                                    size="sm"
-                                                    onClick={() => stop(price.product_id)}
-                                                >
-                                                    Hentikan
-                                                </Button>
+                                                {canManagePrices && (
+                                                    <Button
+                                                        type="button"
+                                                        variant="outline"
+                                                        size="sm"
+                                                        onClick={() => stop(price.product_id)}
+                                                    >
+                                                        Hentikan
+                                                    </Button>
+                                                )}
                                             </ItemActions>
                                         </Item>
                                     ))}
                                 </ItemGroup>
                             )}
                             {/* key: form kembali kosong setelah harga tersimpan. */}
-                            <SpecialPriceForm
-                                key={priceHistory.length}
-                                customer={customer}
-                                products={selectableProducts}
-                            />
+                            {canManagePrices && (
+                                <SpecialPriceForm
+                                    key={priceHistory.length}
+                                    customer={customer}
+                                    products={selectableProducts}
+                                />
+                            )}
                         </CardContent>
                     </Card>
 
@@ -252,33 +272,35 @@ export default function CustomerShow({
                         </>
                     )}
                 </div>
-                <div>
-                    <h2 className="mb-2 font-semibold">Transaksi terakhir</h2>
-                    {transactions.length === 0 ? (
-                        <p className="text-sm text-muted-foreground">Belum ada transaksi.</p>
-                    ) : (
-                        <ItemGroup className="gap-2">
-                            {transactions.map((transaction) => (
-                                <Item key={transaction.id} asChild variant="outline" size="sm">
-                                    <Link href={`/transactions/${transaction.id}`}>
-                                        <ItemContent>
-                                            <ItemTitle>{transaction.number}</ItemTitle>
-                                            <ItemDescription>{transaction.transacted_at}</ItemDescription>
-                                        </ItemContent>
-                                        <ItemActions className="flex-col items-end gap-1">
-                                            <span className="text-sm font-semibold whitespace-nowrap">
-                                                {rupiah(transaction.total)}
-                                            </span>
-                                            <StatusBadge variant={statusVariant(transaction.status)}>
-                                                {transaction.status_label}
-                                            </StatusBadge>
-                                        </ItemActions>
-                                    </Link>
-                                </Item>
-                            ))}
-                        </ItemGroup>
-                    )}
-                </div>
+                {can('transactions.record') && (
+                    <div>
+                        <h2 className="mb-2 font-semibold">Transaksi terakhir</h2>
+                        {transactions.length === 0 ? (
+                            <p className="text-sm text-muted-foreground">Belum ada transaksi.</p>
+                        ) : (
+                            <ItemGroup className="gap-2">
+                                {transactions.map((transaction) => (
+                                    <Item key={transaction.id} asChild variant="outline" size="sm">
+                                        <Link href={`/transactions/${transaction.id}`}>
+                                            <ItemContent>
+                                                <ItemTitle>{transaction.number}</ItemTitle>
+                                                <ItemDescription>{transaction.transacted_at}</ItemDescription>
+                                            </ItemContent>
+                                            <ItemActions className="flex-col items-end gap-1">
+                                                <span className="text-sm font-semibold whitespace-nowrap">
+                                                    {rupiah(transaction.total)}
+                                                </span>
+                                                <StatusBadge variant={statusVariant(transaction.status)}>
+                                                    {transaction.status_label}
+                                                </StatusBadge>
+                                            </ItemActions>
+                                        </Link>
+                                    </Item>
+                                ))}
+                            </ItemGroup>
+                        )}
+                    </div>
+                )}
             </div>
         </AppLayout>
     );

@@ -2,6 +2,9 @@
 
 namespace App\Providers;
 
+use App\Enums\Permission;
+use App\Models\User;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -19,6 +22,11 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        // Dipakai rute lewat middleware "can:<nilai Permission>".
+        foreach (Permission::cases() as $permission) {
+            Gate::define($permission->value, fn (User $user) => $user->hasPermission($permission));
+        }
+
+        Gate::define('users.manage', fn (User $user) => $user->isOwner());
     }
 }

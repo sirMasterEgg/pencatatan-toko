@@ -1,5 +1,15 @@
 // Halaman utama yang tampil di menu (tugas 61). Halaman ini tidak punya tombol kembali.
-const TOP_LEVEL = ['/', '/transactions', '/products', '/customers', '/reports/daily', '/settings'];
+const TOP_LEVEL = [
+    '/',
+    '/transactions',
+    '/products',
+    '/customers',
+    '/reports/daily',
+    '/settings',
+    '/users',
+    '/groups',
+    '/account',
+];
 
 // Tujuan tombol "Kembali" di navbar (tugas 66): satu tingkat di atas halaman sekarang.
 // /products/5/edit -> /products/5, /transactions/create -> /transactions. Halaman utama: null (tanpa tombol).
