@@ -103,7 +103,7 @@ class TransactionController extends Controller
         }
 
         $status = TransactionStatus::from($input['status']);
-        $transaction = $service->create(['uuid' => $input['uuid'], ...self::formData($request)], $status);
+        $transaction = $service->create(['uuid' => $input['uuid'], ...self::formData($request)], $status, actor: $request->user());
 
         return self::afterSave($request, $transaction, $status === TransactionStatus::Draft
             ? "Draf {$transaction->number} berhasil disimpan."
@@ -122,7 +122,7 @@ class TransactionController extends Controller
 
         $status = TransactionStatus::from($input['status']);
         $wasConfirmed = $transaction->getAttribute('status') === TransactionStatus::Confirmed;
-        $transaction = $service->update($transaction, self::formData($request), $status, (int) $input['version']);
+        $transaction = $service->update($transaction, self::formData($request), $status, (int) $input['version'], $request->user());
 
         return self::afterSave($request, $transaction, match (true) {
             $status === TransactionStatus::Draft => "Draf {$transaction->number} berhasil disimpan.",
@@ -175,7 +175,7 @@ class TransactionController extends Controller
 
     public function show(Transaction $transaction): Response
     {
-        $transaction->load('items.product', 'customer');
+        $transaction->load('items.product', 'customer', 'creator');
 
         return Inertia::render('transactions/show', [
             'transaction' => Props::transactionDetail($transaction),

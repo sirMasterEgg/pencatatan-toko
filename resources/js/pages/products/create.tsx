@@ -3,6 +3,7 @@ import { useState, type FormEvent } from 'react';
 import AppLayout from '@/layouts/app-layout';
 import { withDraft } from '@/components/chip-input';
 import { ProductFormFields, type ProductFormData } from '@/components/product-form-fields';
+import { useCan } from '@/hooks/use-can';
 import { useUnsavedGuard } from '@/lib/back';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -32,6 +33,7 @@ export default function ProductCreate({
     defaultHandlingCost: number;
 }) {
     const form = useForm(empty);
+    const canSeeCost = useCan()('products.cost');
     const [tagDraft, setTagDraft] = useState('');
     useUnsavedGuard(form.isDirty || tagDraft.trim() !== '');
 
@@ -77,7 +79,8 @@ export default function ProductCreate({
                                 tagOptions={tagOptions}
                                 tagDraft={tagDraft}
                                 setTagDraft={setTagDraft}
-                                defaultHandlingCost={defaultHandlingCost}
+                                defaultHandlingCost={canSeeCost ? defaultHandlingCost : undefined}
+                                showCost={canSeeCost}
                                 mode="create"
                             />
                             <Field>

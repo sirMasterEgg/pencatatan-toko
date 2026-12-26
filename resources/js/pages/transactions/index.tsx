@@ -14,6 +14,7 @@ import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/in
 import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemTitle } from '@/components/ui/item';
 import { Combobox } from '@/components/combobox';
 import { rupiah } from '@/lib/format';
+import { useCan } from '@/hooks/use-can';
 import { cn } from '@/lib/utils';
 import type { Option, Paginated, TransactionRow } from '@/types';
 import { DatePicker } from '@/components/date-time-picker';
@@ -33,6 +34,7 @@ export default function TransactionIndex({
     statuses: Option[];
     paymentStatuses: Option[];
 }) {
+    const can = useCan();
     const [values, setValues] = useState<Filters>(filters);
     const set = (key: keyof Filters, value: string) => setValues((current) => ({ ...current, [key]: value }));
 
@@ -47,9 +49,11 @@ export default function TransactionIndex({
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                 <h1 className="text-2xl font-semibold">Transaksi</h1>
                 <div className="flex flex-wrap gap-2">
-                    <Button asChild variant="outline" size="sm">
-                        <Link href="/transactions/bulk">Input terlewat</Link>
-                    </Button>
+                    {can('transactions.bulk') && (
+                        <Button asChild variant="outline" size="sm">
+                            <Link href="/transactions/bulk">Input terlewat</Link>
+                        </Button>
+                    )}
                     <Button asChild size="sm">
                         <Link href="/transactions/create">Transaksi baru</Link>
                     </Button>

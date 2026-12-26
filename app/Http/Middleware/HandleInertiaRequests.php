@@ -31,6 +31,8 @@ class HandleInertiaRequests extends Middleware
             ],
             'auth' => [
                 'user' => $request->user()?->only('id', 'name'),
+                // Hak akses yang berlaku, untuk menyembunyikan menu dan tombol. Penolakannya tetap di server (routes/web.php).
+                'permissions' => fn () => $request->user()?->permissionValues() ?? [],
             ],
             'flash' => [
                 'success' => fn () => $request->session()->get('success'),

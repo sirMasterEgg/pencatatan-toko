@@ -13,7 +13,8 @@ return [
     |
     */
 
-    'failed' => 'Email atau kata sandi salah.',
+    'failed' => 'Username, email, atau kata sandi salah.',
+    'disabled' => 'Akun ini dinonaktifkan. Hubungi pemilik toko.',
     'password' => 'The provided password is incorrect.',
     'throttle' => 'Terlalu banyak percobaan. Coba lagi dalam :seconds detik.',
 

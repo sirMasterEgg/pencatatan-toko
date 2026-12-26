@@ -37,6 +37,7 @@ import { useUnsavedGuard } from '@/lib/back';
 import { applyResult, checkNotas, referencePrice, refreshPrices, type BulkResult } from '@/lib/bulk-save';
 import { customerDisplayName, searchCustomers, searchProducts, type ProductOption } from '@/lib/catalog';
 import { rupiah, thousands } from '@/lib/format';
+import { useCan } from '@/hooks/use-can';
 import type { CatalogCustomer, FormCatalog, SharedProps } from '@/types';
 import { DatePicker } from '@/components/date-time-picker';
 import { UnitBadge } from '@/components/unit-badge';
@@ -72,6 +73,7 @@ export function BulkTransactionsForm({ catalog, draft }: { catalog: FormCatalog;
     const [productResults, setProductResults] = useState<Record<string, { term: string; items: ProductOption[] }>>({});
     const [customerResults, setCustomerResults] = useState<Record<string, CatalogCustomer[]>>({});
     const [saving, setSaving] = useState(false);
+    const canSetPrices = useCan()('transactions.prices');
     // Isi yang terakhir tersimpan sebagai draf. Yang berbeda dari ini hilang jika halaman ditinggal.
     const [savedContent, setSavedContent] = useState(() => bulkContent(state.rows));
     useUnsavedGuard(bulkContent(state.rows) !== savedContent);
@@ -553,6 +555,7 @@ export function BulkTransactionsForm({ catalog, draft }: { catalog: FormCatalog;
                             </span>
                             <RupiahInput
                                 aria-label={`Harga baris ${n}`}
+                                readOnly={!canSetPrices}
                                 aria-invalid={!!fieldError(row, 'unit_price')}
                                 value={row.unit_price}
                                 onValueChange={(value) => setRow(i, { unit_price: value })}

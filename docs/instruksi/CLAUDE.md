@@ -296,3 +296,11 @@ Hal yang tidak bisa dikerjakan atau menyimpang dari instruksi: <daftar, atau "ti
 ```
 
 Jika ada langkah yang tidak benar-benar diperiksa, misalnya tampilan di browser, tulis apa adanya.
+
+## Sejak multi-user (Desember 2026)
+
+- Hak akses ada di enum `App\Enums\Permission` (nilainya sama dengan tipe `Permission` di `resources/js/types/index.ts`). Setiap rute baru wajib punya middleware `can:<hak akses>` di `routes/web.php`; `PermissionTest` gagal jika lupa.
+- `User::hasPermission()`: hak akses khusus orang (`users.permission_overrides`) menang atas hak akses grup (`user_groups.permissions`). Grup Pemilik (`is_owner`) selalu punya semuanya. `users.manage` hanya untuk Pemilik dan tidak bisa diberikan.
+- Di React pakai `useCan()` untuk menyembunyikan menu dan tombol. Data rahasia (harga modal, omzet) tidak dikirim dari controller, bukan hanya disembunyikan.
+- `TransactionService::create()` dan `update()` menerima `$actor`: mengisi `created_by` dan membatasi harga khusus, diskon, dan barang baru di nota.
+- Pengguna tidak dihapus, hanya dinonaktifkan (`disabled_at`).

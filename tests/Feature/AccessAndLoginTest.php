@@ -56,14 +56,14 @@ class AccessAndLoginTest extends TestCase
         $user = User::factory()->create(['password' => 'benar-123']);
 
         for ($i = 0; $i < 5; $i++) {
-            $this->post('/login', ['email' => $user->email, 'password' => 'salah'])->assertSessionHasErrors('email');
+            $this->post('/login', ['login' => $user->email, 'password' => 'salah'])->assertSessionHasErrors('login');
         }
 
-        $this->post('/login', ['email' => $user->email, 'password' => 'benar-123'])->assertTooManyRequests();
+        $this->post('/login', ['login' => $user->email, 'password' => 'benar-123'])->assertTooManyRequests();
         $this->assertGuest();
 
         $this->travel(61)->seconds();
-        $this->post('/login', ['email' => $user->email, 'password' => 'benar-123'])->assertRedirect('/');
+        $this->post('/login', ['login' => $user->email, 'password' => 'benar-123'])->assertRedirect('/');
         $this->assertAuthenticated();
     }
 
@@ -72,7 +72,7 @@ class AccessAndLoginTest extends TestCase
         $user = User::factory()->create(['password' => 'benar-123']);
 
         $this->get('/reports/daily?date=2026-12-01')->assertRedirect('/login');
-        $this->post('/login', ['email' => $user->email, 'password' => 'benar-123'])
+        $this->post('/login', ['login' => $user->email, 'password' => 'benar-123'])
             ->assertRedirect('/reports/daily?date=2026-12-01');
     }
 }
