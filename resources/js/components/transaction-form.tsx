@@ -23,12 +23,14 @@ import {
     searchProducts,
     type ProductOption,
 } from '@/lib/catalog';
+import { useUnsavedGuard } from '@/lib/back';
 import { rupiah, thousands } from '@/lib/format';
 import {
     applyCustomerPrices,
     emptyForm,
     emptyRow,
     ensureTrailingRow,
+    formContent,
     formPayload,
     isBlankRow,
     localDateTime,
@@ -181,6 +183,8 @@ export function TransactionForm({ catalog, initial }: { catalog: FormCatalog; in
     const [customerResults, setCustomerResults] = useState<CatalogCustomer[]>([]);
     const config = usePage<SharedProps>().props.shop;
     const [saving, setSaving] = useState(false);
+    const [savedContent] = useState(() => formContent(state));
+    useUnsavedGuard(formContent(state) !== savedContent || customerSearch.trim() !== '');
 
     const update = (patch: Partial<FormState>) => setState((current) => ({ ...current, ...patch }));
     const updateRow = (key: string, patch: Partial<FormRow>) =>

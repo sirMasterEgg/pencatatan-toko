@@ -101,6 +101,7 @@ test('harga massal: log tersimpan dan bisa dibuka (tugas 78)', async ({ page }) 
     await page.getByRole('button', { name: 'Lihat pratinjau' }).click();
     await page.getByRole('button', { name: 'Simpan perubahan harga (1 barang)' }).click();
     await page.waitForURL(/\/products$/);
+    await expect(page.getByText(/barang berhasil diubah/)).toBeVisible();
 
     await page.goto('/products/bulk-price');
     await page.getByRole('link', { name: 'Log ubah harga massal' }).click();
@@ -128,6 +129,7 @@ test('harga massal: batalkan dari detail log (tugas 79)', async ({ page }) => {
     await page.getByRole('button', { name: 'Lihat pratinjau' }).click();
     await page.getByRole('button', { name: 'Simpan perubahan harga (2 barang)' }).click();
     await page.waitForURL(/\/products$/);
+    await expect(page.getByText(/barang berhasil diubah/)).toBeVisible();
 
     await page.goto('/products/bulk-price/logs');
     await page.locator('[data-bulk-price-log]').first().click();

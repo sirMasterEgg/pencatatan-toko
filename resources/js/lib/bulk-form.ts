@@ -111,6 +111,11 @@ export function isBlankRow(row: BulkRow): boolean {
     return row.product_id === null && row.product_search.trim() === '';
 }
 
+/** Isi tabel untuk dibandingkan dengan yang terakhir disimpan. Baris kosong tidak dihitung. */
+export function bulkContent(rows: BulkRow[]): string {
+    return JSON.stringify(rows.filter((row) => !isBlankRow(row)));
+}
+
 function headerValues(
     row: BulkRow,
 ): Pick<BulkRow, 'date' | 'customer_id' | 'customer_label' | 'sale_type' | 'payment_status'> {
@@ -264,7 +269,7 @@ export function validateNota(rows: BulkRow[], decimalUnits: string[], now: Date 
     const header = rows[0];
     const errors: BulkErrors = {};
     const add = (row: BulkRow, field: string, message: string) => {
-        errors[row.key] = { ...(errors[row.key] ?? {}), [field]: errors[row.key]?.[field] ?? message };
+        errors[row.key] = { ...errors[row.key], [field]: errors[row.key]?.[field] ?? message };
     };
 
     if (notaKey(header.nota) === null) {

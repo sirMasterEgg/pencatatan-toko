@@ -5,6 +5,7 @@ import AppLayout from '@/layouts/app-layout';
 import { withDraft } from '@/components/chip-input';
 import { HandlingCostFields, ProductFormFields, type ProductFormData } from '@/components/product-form-fields';
 import { StatusBadge } from '@/components/status-badge';
+import { useUnsavedGuard } from '@/lib/back';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from '@/components/ui/empty';
@@ -106,6 +107,7 @@ function CompletionCard({
         handling_cost_override: item.form.handling_cost_override,
     });
     const [tagDraft, setTagDraft] = useState('');
+    useUnsavedGuard(form.isDirty || tagDraft.trim() !== '');
     const [skipping, setSkipping] = useState(false);
     const busy = form.processing || skipping;
     const errors: Partial<Record<string, string>> = form.errors;

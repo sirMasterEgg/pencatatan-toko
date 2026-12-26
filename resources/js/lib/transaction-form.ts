@@ -111,6 +111,15 @@ export function ensureTrailingRow(items: FormRow[]): FormRow[] {
     return last && isBlankRow(last) ? items : [...items, emptyRow()];
 }
 
+/** Isi form untuk dibandingkan (sudah diubah atau belum), tanpa baris kosong dan waktu yang berjalan sendiri. */
+export function formContent(state: FormState): string {
+    return JSON.stringify({
+        ...state,
+        transactedAt: state.autoTime ? null : state.transactedAt,
+        items: state.items.filter((row) => !isBlankRow(row)),
+    });
+}
+
 /** Padanan TransactionService::calculateSubtotal. */
 export function calculateSubtotal(quantity: number, unitPrice: number, discount = 0): number {
     return Math.round(quantity * unitPrice) - discount;

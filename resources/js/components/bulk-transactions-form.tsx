@@ -13,6 +13,7 @@ import { Input } from '@/components/ui/input';
 import { Combobox } from '@/components/combobox';
 import {
     addNota,
+    bulkContent,
     changeDefaultPaymentStatus,
     changeNota,
     dateOnly,
@@ -32,6 +33,7 @@ import {
     type BulkRow,
     type BulkState,
 } from '@/lib/bulk-form';
+import { useUnsavedGuard } from '@/lib/back';
 import { applyResult, checkNotas, referencePrice, refreshPrices, type BulkResult } from '@/lib/bulk-save';
 import { customerDisplayName, searchCustomers, searchProducts, type ProductOption } from '@/lib/catalog';
 import { rupiah, thousands } from '@/lib/format';
@@ -70,6 +72,9 @@ export function BulkTransactionsForm({ catalog, draft }: { catalog: FormCatalog;
     const [productResults, setProductResults] = useState<Record<string, { term: string; items: ProductOption[] }>>({});
     const [customerResults, setCustomerResults] = useState<Record<string, CatalogCustomer[]>>({});
     const [saving, setSaving] = useState(false);
+    // Isi yang terakhir tersimpan sebagai draf. Yang berbeda dari ini hilang jika halaman ditinggal.
+    const [savedContent, setSavedContent] = useState(() => bulkContent(state.rows));
+    useUnsavedGuard(bulkContent(state.rows) !== savedContent);
 
     // Cari barang dan pelanggan per baris (300 ms, sejak huruf pertama).
     const searchKey = state.rows
@@ -165,6 +170,7 @@ export function BulkTransactionsForm({ catalog, draft }: { catalog: FormCatalog;
             { default_payment_status: state.defaultPaymentStatus, rows: draftRows(rows) },
             {
                 preserveScroll: true,
+                onSuccess: () => setSavedContent(bulkContent(rows)),
                 onError: (received) => setTableError(Object.values(received)[0]),
                 onFinish: () => setSaving(false),
             },
@@ -195,6 +201,7 @@ export function BulkTransactionsForm({ catalog, draft }: { catalog: FormCatalog;
                 setSaved([]);
                 setTableError(null);
                 setState(freshState());
+                setSavedContent(bulkContent([]));
             },
         });
     }

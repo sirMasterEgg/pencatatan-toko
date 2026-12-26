@@ -9,12 +9,16 @@ import '@fontsource/inter/700.css';
 import { createInertiaApp } from '@inertiajs/react';
 import { createRoot } from 'react-dom/client';
 import type { ComponentType } from 'react';
+import { watchBackButton } from '@/lib/back';
 import { waitForFonts } from '@/lib/fonts';
 import { watchKeyboard } from '@/lib/keyboard';
 import { removeOfflineData } from '@/lib/remove-offline-data';
 
 // Tandai <html data-keyboard="open"> selama keyboard HP terbuka (tugas 67).
 watchKeyboard();
+
+// Sebelum createInertiaApp: tombol kembali diperiksa di sini dulu, baru diteruskan ke Inertia.
+watchBackButton();
 
 const appName = document.querySelector('meta[name="application-name"]')?.getAttribute('content') ?? 'Catatan Toko';
 const pages = import.meta.glob<{ default: ComponentType }>('./pages/**/*.tsx');
