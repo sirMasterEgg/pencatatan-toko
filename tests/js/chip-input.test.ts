@@ -26,6 +26,11 @@ describe('kolom tag combobox', () => {
         expect(tagSuggestions(options, ['SEMBAKO'], 'sembako')).toEqual([]);
     });
 
+    it('allowNew = false (filter): hanya tag yang sudah ada', () => {
+        expect(tagSuggestions(options, [], 'pakan', false).map((s) => s.name)).toEqual(['PAKAN BURUNG', 'PAKAN IKAN']);
+        expect(tagSuggestions(options, [], 'sabun', false)).toEqual([]);
+    });
+
     it('addTag dan withDraft membuat huruf kapital dan mengabaikan nama ganda', () => {
         expect(addTag(['SEMBAKO'], ' sembako ')).toEqual(['SEMBAKO']);
         expect(addTag([], 'bumbu   dapur')).toEqual(['BUMBU DAPUR']);
