@@ -25,3 +25,25 @@ export function backTarget(url: string): string | null {
     // /reports bukan halaman. Laporan harian dibuka dari beranda.
     return parent === '/reports' ? '/' : parent;
 }
+
+// Halaman form: setelah disimpan, tombol kembali tidak membukanya lagi.
+export function isFormUrl(url: string): boolean {
+    const path = url.split(/[?#]/)[0];
+
+    // Pengguna dan grup tidak punya halaman detail: /users/5 dan /groups/5 langsung form ubah.
+    return /\/(create|edit|bulk|bulk-price|import|preview|complete)$|^\/(users|groups)\/\d+$/.test(path);
+}
+
+// Jumlah entri riwayat di belakang halaman sekarang yang dilepas setelah menyimpan. trail: alamat entri sebelumnya,
+// yang terdekat paling akhir. Form yang berurutan dilepas (jika menyimpan dari form), lalu halaman yang sama dengan tujuan.
+export function entriesToDrop(trail: string[], landing: string, fromForm: boolean): number {
+    let drop = 0;
+
+    if (fromForm && !isFormUrl(landing)) {
+        while (drop < trail.length && isFormUrl(trail[trail.length - 1 - drop])) {
+            drop++;
+        }
+    }
+
+    return trail[trail.length - 1 - drop] === landing ? drop + 1 : drop;
+}

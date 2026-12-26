@@ -8,6 +8,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { FieldContent, FieldDescription, FieldGroup, FieldLabel, Field as FieldRoot } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { Switch } from '@/components/ui/switch';
+import { useUnsavedGuard } from '@/lib/back';
 import { togglePermission } from '@/lib/permissions';
 import type { PermissionOption } from '@/types';
 
@@ -16,6 +17,7 @@ type Group = { id: number; name: string; permissions: string[]; user_count: numb
 // Tambah dan ubah grup beserta hak aksesnya. Perubahan langsung berlaku untuk semua anggotanya.
 export default function GroupForm({ group, permissions }: { group: Group | null; permissions: PermissionOption[] }) {
     const form = useForm({ name: group?.name ?? '', permissions: group?.permissions ?? [] });
+    useUnsavedGuard(form.isDirty);
     const title = group ? 'Ubah grup' : 'Tambah grup';
 
     function submit(event: FormEvent) {

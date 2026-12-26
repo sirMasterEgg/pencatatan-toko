@@ -4,6 +4,7 @@ import AppLayout from '@/layouts/app-layout';
 import { withDraft } from '@/components/chip-input';
 import { ProductFormFields, type ProductFormData } from '@/components/product-form-fields';
 import { useCan } from '@/hooks/use-can';
+import { useUnsavedGuard } from '@/lib/back';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Field, FieldGroup } from '@/components/ui/field';
@@ -34,6 +35,7 @@ export default function ProductCreate({
     const form = useForm(empty);
     const canSeeCost = useCan()('products.cost');
     const [tagDraft, setTagDraft] = useState('');
+    useUnsavedGuard(form.isDirty || tagDraft.trim() !== '');
 
     function save(afterSave: 'index' | 'add_another') {
         form.transform((data) => ({

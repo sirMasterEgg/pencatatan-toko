@@ -23,12 +23,14 @@ import {
     searchProducts,
     type ProductOption,
 } from '@/lib/catalog';
+import { useUnsavedGuard } from '@/lib/back';
 import { rupiah, thousands } from '@/lib/format';
 import {
     applyCustomerPrices,
     emptyForm,
     emptyRow,
     ensureTrailingRow,
+    formContent,
     formPayload,
     isBlankRow,
     localDateTime,
@@ -185,6 +187,8 @@ export function TransactionForm({ catalog, initial }: { catalog: FormCatalog; in
     const can = useCan();
     // Tanpa hak ini nota hanya memakai harga yang berlaku: tanpa barang baru, harga khusus, atau diskon.
     const canSetPrices = can('transactions.prices');
+    const [savedContent] = useState(() => formContent(state));
+    useUnsavedGuard(formContent(state) !== savedContent || customerSearch.trim() !== '');
 
     const update = (patch: Partial<FormState>) => setState((current) => ({ ...current, ...patch }));
     const updateRow = (key: string, patch: Partial<FormRow>) =>

@@ -100,7 +100,15 @@ class ProductController extends Controller
         // Nama boleh kembar (beda satuan). Tanpa urutan pasti, barang bisa terlewat atau dobel di antara dua halaman.
         $query->orderBy('products.id');
 
-        $products = $query->paginate(20)->withQueryString();
+        // Dibuka lagi lewat tombol kembali: semua halaman yang sudah digulir dimuat sekaligus dengan data terbaru.
+        $loaded = max(1, min(50, (int) $request->header('X-Loaded-Pages')));
+        $products = $query->paginate(20 * $loaded)->withQueryString();
+        $scroll = ScrollMetadata::fromPaginator($products);
+
+        if ($loaded > 1) {
+            $page = min($loaded, max(1, (int) ceil($products->total() / 20)));
+            $scroll = new ScrollMetadata('page', null, $products->hasMorePages() ? $page + 1 : null, $page);
+        }
 
         $filtersOpen = ! empty($validated['unit']) || $selectedTags !== []
             || isset($validated['min_price']) || isset($validated['max_price']);
@@ -112,7 +120,7 @@ class ProductController extends Controller
             // matchOn: barang yang bergeser halaman karena ada barang baru tidak tampil dua kali.
             'products' => Inertia::scroll(
                 Props::paginated($products, fn (Product $product) => Props::productRow($product)),
-                metadata: ScrollMetadata::fromPaginator($products),
+                metadata: $scroll,
             )->matchOn('data.id'),
             // Baru setiap kali halaman dimuat penuh, tetap saat barang berikutnya disambung (permintaan itu hanya meminta
             // products). Dipakai React untuk memulai ulang gulir setelah aksi massal.

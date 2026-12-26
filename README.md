@@ -119,6 +119,7 @@ Tes e2e berjalan dengan satu worker dan emulasi layar HP, karena semua tes berba
 - **Satu pintu pemesanan**: semua transaksi tercatat lewat satu saluran (Toko). Pilihan saluran WhatsApp dan Telepon sudah dihapus, dan transaksi lama ikut dipindah ke Toko
 - **Beranda dan laporan harian**: omzet, jumlah transaksi, rata-rata nota, piutang, dan barang terlaris (dipisah eceran dan grosir). Hanya transaksi yang dikonfirmasi yang dihitung
 - **Peringatan belum lunas**: laporan harian dan beranda menampilkan peringatan berisi semua transaksi yang belum bayar atau baru dibayar sebagian, dari tanggal berapa pun, beserta total piutangnya. Yang terlama tampil paling atas
+- **Tombol kembali**: tombol "Kembali" di navbar dan tombol kembali HP menuju halaman asal yang sama, dengan data terbaru dan posisi gulir semula. Form yang sudah disimpan tidak terbuka lagi, form yang terisi menanyakan dulu sebelum isiannya dibuang, dan menu samping yang terbuka ditutup tanpa pindah halaman (`resources/js/lib/back.ts`)
 - **Layar utama HP**: aplikasi bisa dipasang di layar utama HP seperti aplikasi biasa. Aplikasi butuh internet; saat internet putus, pita peringatan tampil di atas layar
 - **Beberapa perangkat**: HP dan laptop memakai data yang sama di server. Jika transaksi yang sama diubah di dua perangkat, yang disimpan lebih dulu yang berlaku, dan perangkat kedua diminta memuat ulang halaman
 - **Batas angka**: jumlah paling banyak 999.999 dan harga paling banyak Rp999.999.999, agar barcode yang terketik di kolom Jumlah langsung ditolak

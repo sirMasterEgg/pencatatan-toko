@@ -10,6 +10,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { FieldGroup, Field as FieldRoot } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemTitle } from '@/components/ui/item';
+import { useUnsavedGuard } from '@/lib/back';
 import { effectivePermissions, type Overrides } from '@/lib/permissions';
 import type { PermissionOption } from '@/types';
 
@@ -94,6 +95,7 @@ export default function UserForm({
         user_group_id: user?.user_group_id ? String(user.user_group_id) : '',
         overrides: { ...user?.overrides } as Overrides,
     });
+    useUnsavedGuard(form.isDirty);
     const group = groups.find((item) => String(item.id) === form.data.user_group_id);
     const effective = effectivePermissions(permissions, group?.permissions ?? [], form.data.overrides);
     const title = user ? 'Ubah pengguna' : 'Tambah pengguna';
