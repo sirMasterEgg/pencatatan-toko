@@ -12,11 +12,11 @@ test.describe('Tugas 03: login', () => {
 
     test('kata sandi salah menampilkan galat', async ({ page }) => {
         await page.goto('/login');
-        await page.getByLabel('Email').fill(owner.email);
+        await page.getByLabel('Username atau email').fill(owner.email);
         await page.getByLabel('Kata sandi').fill('salah-sekali');
         await page.getByRole('button', { name: 'Masuk' }).click();
 
-        await expect(page.getByText('Email atau kata sandi salah.')).toBeVisible();
+        await expect(page.getByText('Username, email, atau kata sandi salah.')).toBeVisible();
         await expect(page).toHaveURL(/\/login$/);
     });
 

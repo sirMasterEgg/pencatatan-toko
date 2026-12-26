@@ -18,6 +18,7 @@ import {
     ItemTitle,
 } from '@/components/ui/item';
 import { quantity, rupiah } from '@/lib/format';
+import { useCan } from '@/hooks/use-can';
 import type { DailyReport, Outstanding, SharedProps, TopProduct } from '@/types';
 import { DatePicker } from '@/components/date-time-picker';
 import { UnitName } from '@/components/unit-badge';
@@ -72,6 +73,7 @@ function TopProductsCard({ title, rows }: { title: string; rows: TopProduct[] })
 // Laporan harian (tugas 09, React sejak tugas 44, tiga tampilan sejak tugas 62).
 // Tablet dan laptop: daftar transaksi di kiri; peringatan dan barang terlaris di kanan.
 export default function DailyReportPage({ report, outstanding, previousDate, nextDate, isToday }: Props) {
+    const canViewProducts = useCan()('products.view');
     const { errors } = usePage<SharedProps>().props;
     const [date, setDate] = useState(report.date);
 
@@ -118,9 +120,11 @@ export default function DailyReportPage({ report, outstanding, previousDate, nex
                             <AlertDescription>
                                 <p>
                                     {report.new_products_count} barang baru perlu dirapikan.{' '}
-                                    <Link href="/products?status=needs_review" className="underline">
-                                        Lihat
-                                    </Link>
+                                    {canViewProducts && (
+                                        <Link href="/products?status=needs_review" className="underline">
+                                            Lihat
+                                        </Link>
+                                    )}
                                 </p>
                             </AlertDescription>
                         </StatusAlert>

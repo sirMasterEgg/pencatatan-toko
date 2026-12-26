@@ -18,6 +18,7 @@ import { FieldDescription, FieldGroup, FieldLabel, Field as FieldRoot } from '@/
 import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group';
 import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemMedia, ItemTitle } from '@/components/ui/item';
 import { Combobox } from '@/components/combobox';
+import { useCan } from '@/hooks/use-can';
 import { quantity, rupiah } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import type { Option, Paginated, ProductRow, SharedProps } from '@/types';
@@ -207,6 +208,10 @@ export default function ProductIndex(props: Props) {
         new_unit: units[0] ?? '',
     });
     const [tagDraft, setTagDraft] = useState('');
+    const can = useCan();
+    const canManage = can('products.manage');
+    // Lengkapi data, harga massal, dan CSV memuat harga modal.
+    const canManageCost = can('products.manage', 'products.cost');
     const listRef = useRef<HTMLDivElement>(null);
 
     const filtered = form.data.scope === 'filtered';
@@ -253,26 +258,32 @@ export default function ProductIndex(props: Props) {
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                 <h1 className="text-2xl font-semibold">Barang</h1>
                 <div className="flex flex-wrap gap-2">
-                    <Button asChild variant="outline" size="sm">
-                        <Link href="/products/complete">Lengkapi data</Link>
-                    </Button>
-                    <Button asChild variant="outline" size="sm">
-                        <Link href="/products/bulk-price">Ubah harga massal</Link>
-                    </Button>
-                    <Button asChild variant="outline" size="sm">
-                        <Link href="/products/import">Impor CSV</Link>
-                    </Button>
-                    {/* Unduhan file, jadi tautan biasa, bukan Link Inertia. Yang diekspor: barang hasil filter. */}
-                    {products.total > 0 && (
-                        <Button asChild variant="outline" size="sm">
-                            <a href={`/products/export${filterQuery ? `?${filterQuery}` : ''}`} download>
-                                Ekspor CSV
-                            </a>
+                    {canManageCost && (
+                        <>
+                            <Button asChild variant="outline" size="sm">
+                                <Link href="/products/complete">Lengkapi data</Link>
+                            </Button>
+                            <Button asChild variant="outline" size="sm">
+                                <Link href="/products/bulk-price">Ubah harga massal</Link>
+                            </Button>
+                            <Button asChild variant="outline" size="sm">
+                                <Link href="/products/import">Impor CSV</Link>
+                            </Button>
+                            {/* Unduhan file, jadi tautan biasa, bukan Link Inertia. Yang diekspor: barang hasil filter. */}
+                            {products.total > 0 && (
+                                <Button asChild variant="outline" size="sm">
+                                    <a href={`/products/export${filterQuery ? `?${filterQuery}` : ''}`} download>
+                                        Ekspor CSV
+                                    </a>
+                                </Button>
+                            )}
+                        </>
+                    )}
+                    {canManage && (
+                        <Button asChild size="sm">
+                            <Link href="/products/create">Tambah barang</Link>
                         </Button>
                     )}
-                    <Button asChild size="sm">
-                        <Link href="/products/create">Tambah barang</Link>
-                    </Button>
                 </div>
             </div>
 
@@ -288,140 +299,148 @@ export default function ProductIndex(props: Props) {
                 ) : (
                     <>
                         {/* Aksi massal (tugas 42). */}
-                        <Card className="mb-3">
-                            <CardHeader>
-                                <CardTitle>
-                                    <h2>Aksi massal</h2>
-                                </CardTitle>
-                                <CardAction className="text-sm text-muted-foreground">
-                                    {selectedCount} barang dipilih
-                                </CardAction>
-                            </CardHeader>
-                            <CardContent>
-                                <form onSubmit={submitBulk}>
-                                    <FieldGroup>
-                                        {bulkError && (
-                                            <Alert variant="destructive">
-                                                <AlertDescription>{bulkError}</AlertDescription>
-                                            </Alert>
-                                        )}
-                                        <FieldGroup className="gap-3">
-                                            <FieldRoot orientation="horizontal">
-                                                <Checkbox
-                                                    id="bulk-check-loaded"
-                                                    checked={allLoadedChecked}
-                                                    disabled={filtered}
-                                                    onCheckedChange={toggleLoaded}
-                                                />
-                                                <FieldLabel htmlFor="bulk-check-loaded" className="font-normal">
-                                                    Pilih semua yang tampil
-                                                </FieldLabel>
-                                            </FieldRoot>
-                                            <FieldRoot orientation="horizontal">
-                                                <Checkbox
-                                                    id="bulk-scope-filtered"
-                                                    checked={filtered}
-                                                    onCheckedChange={(checked) =>
-                                                        form.setData(
-                                                            'scope',
-                                                            checked === true ? 'filtered' : 'selected',
-                                                        )
-                                                    }
-                                                />
-                                                <FieldLabel htmlFor="bulk-scope-filtered" className="font-normal">
-                                                    Pilih semua {products.total} barang hasil filter
-                                                </FieldLabel>
-                                            </FieldRoot>
-                                        </FieldGroup>
-                                        {/* Pilihan aksi baru tampil setelah ada barang yang dipilih. */}
-                                        {showBulkActions && (
-                                            <>
-                                                <div className="grid grid-cols-1 items-start gap-3 md:grid-cols-3 xl:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
-                                                    <Field id="bulk-action" label="Aksi">
-                                                        <Combobox
-                                                            id="bulk-action"
-                                                            value={form.data.action}
-                                                            options={[
-                                                                { value: '', label: 'Pilih aksi' },
-                                                                ...bulkActions.map((action) => ({
-                                                                    value: action.value,
-                                                                    label: action.label,
-                                                                })),
-                                                            ]}
-                                                            onChange={(value) => form.setData('action', value)}
-                                                        />
-                                                    </Field>
-                                                    {(form.data.action === 'add_tags' ||
-                                                        form.data.action === 'remove_tags') && (
-                                                        <Field
-                                                            id="bulk-tag-input"
-                                                            label="Tag"
-                                                            className="md:col-span-2"
-                                                        >
-                                                            <ChipInput
-                                                                id="bulk-tag-input"
-                                                                tags={form.data.tags}
-                                                                onTagsChange={(value) => form.setData('tags', value)}
-                                                                draft={tagDraft}
-                                                                onDraftChange={setTagDraft}
-                                                                options={tags}
-                                                            />
-                                                        </Field>
-                                                    )}
-                                                    {form.data.action === 'set_status' && (
-                                                        <Field
-                                                            id="bulk-status"
-                                                            label="Status baru"
-                                                            className="md:col-span-2"
-                                                        >
-                                                            <Combobox
-                                                                id="bulk-status"
-                                                                value={form.data.new_status}
-                                                                options={[
-                                                                    { value: 'active', label: 'Aktif' },
-                                                                    { value: 'inactive', label: 'Nonaktif' },
-                                                                ]}
-                                                                onChange={(value) => form.setData('new_status', value)}
-                                                            />
-                                                        </Field>
-                                                    )}
-                                                    {form.data.action === 'set_unit' && (
-                                                        <Field
-                                                            id="bulk-unit"
-                                                            label="Satuan baru"
-                                                            hint="Barang yang sudah dipakai di transaksi dilewati."
-                                                            className="md:col-span-2"
-                                                        >
-                                                            <Combobox
-                                                                id="bulk-unit"
-                                                                value={form.data.new_unit}
-                                                                options={units.map((unit) => ({
-                                                                    value: unit,
-                                                                    label: unit,
-                                                                }))}
-                                                                onChange={(value) => form.setData('new_unit', value)}
-                                                            />
-                                                        </Field>
-                                                    )}
-                                                </div>
+                        {canManage && (
+                            <Card className="mb-3">
+                                <CardHeader>
+                                    <CardTitle>
+                                        <h2>Aksi massal</h2>
+                                    </CardTitle>
+                                    <CardAction className="text-sm text-muted-foreground">
+                                        {selectedCount} barang dipilih
+                                    </CardAction>
+                                </CardHeader>
+                                <CardContent>
+                                    <form onSubmit={submitBulk}>
+                                        <FieldGroup>
+                                            {bulkError && (
+                                                <Alert variant="destructive">
+                                                    <AlertDescription>{bulkError}</AlertDescription>
+                                                </Alert>
+                                            )}
+                                            <FieldGroup className="gap-3">
                                                 <FieldRoot orientation="horizontal">
-                                                    <Button
-                                                        type="submit"
-                                                        disabled={
-                                                            selectedCount === 0 ||
-                                                            form.data.action === '' ||
-                                                            form.processing
-                                                        }
-                                                    >
-                                                        Terapkan
-                                                    </Button>
+                                                    <Checkbox
+                                                        id="bulk-check-loaded"
+                                                        checked={allLoadedChecked}
+                                                        disabled={filtered}
+                                                        onCheckedChange={toggleLoaded}
+                                                    />
+                                                    <FieldLabel htmlFor="bulk-check-loaded" className="font-normal">
+                                                        Pilih semua yang tampil
+                                                    </FieldLabel>
                                                 </FieldRoot>
-                                            </>
-                                        )}
-                                    </FieldGroup>
-                                </form>
-                            </CardContent>
-                        </Card>
+                                                <FieldRoot orientation="horizontal">
+                                                    <Checkbox
+                                                        id="bulk-scope-filtered"
+                                                        checked={filtered}
+                                                        onCheckedChange={(checked) =>
+                                                            form.setData(
+                                                                'scope',
+                                                                checked === true ? 'filtered' : 'selected',
+                                                            )
+                                                        }
+                                                    />
+                                                    <FieldLabel htmlFor="bulk-scope-filtered" className="font-normal">
+                                                        Pilih semua {products.total} barang hasil filter
+                                                    </FieldLabel>
+                                                </FieldRoot>
+                                            </FieldGroup>
+                                            {/* Pilihan aksi baru tampil setelah ada barang yang dipilih. */}
+                                            {showBulkActions && (
+                                                <>
+                                                    <div className="grid grid-cols-1 items-start gap-3 md:grid-cols-3 xl:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+                                                        <Field id="bulk-action" label="Aksi">
+                                                            <Combobox
+                                                                id="bulk-action"
+                                                                value={form.data.action}
+                                                                options={[
+                                                                    { value: '', label: 'Pilih aksi' },
+                                                                    ...bulkActions.map((action) => ({
+                                                                        value: action.value,
+                                                                        label: action.label,
+                                                                    })),
+                                                                ]}
+                                                                onChange={(value) => form.setData('action', value)}
+                                                            />
+                                                        </Field>
+                                                        {(form.data.action === 'add_tags' ||
+                                                            form.data.action === 'remove_tags') && (
+                                                            <Field
+                                                                id="bulk-tag-input"
+                                                                label="Tag"
+                                                                className="md:col-span-2"
+                                                            >
+                                                                <ChipInput
+                                                                    id="bulk-tag-input"
+                                                                    tags={form.data.tags}
+                                                                    onTagsChange={(value) =>
+                                                                        form.setData('tags', value)
+                                                                    }
+                                                                    draft={tagDraft}
+                                                                    onDraftChange={setTagDraft}
+                                                                    options={tags}
+                                                                />
+                                                            </Field>
+                                                        )}
+                                                        {form.data.action === 'set_status' && (
+                                                            <Field
+                                                                id="bulk-status"
+                                                                label="Status baru"
+                                                                className="md:col-span-2"
+                                                            >
+                                                                <Combobox
+                                                                    id="bulk-status"
+                                                                    value={form.data.new_status}
+                                                                    options={[
+                                                                        { value: 'active', label: 'Aktif' },
+                                                                        { value: 'inactive', label: 'Nonaktif' },
+                                                                    ]}
+                                                                    onChange={(value) =>
+                                                                        form.setData('new_status', value)
+                                                                    }
+                                                                />
+                                                            </Field>
+                                                        )}
+                                                        {form.data.action === 'set_unit' && (
+                                                            <Field
+                                                                id="bulk-unit"
+                                                                label="Satuan baru"
+                                                                hint="Barang yang sudah dipakai di transaksi dilewati."
+                                                                className="md:col-span-2"
+                                                            >
+                                                                <Combobox
+                                                                    id="bulk-unit"
+                                                                    value={form.data.new_unit}
+                                                                    options={units.map((unit) => ({
+                                                                        value: unit,
+                                                                        label: unit,
+                                                                    }))}
+                                                                    onChange={(value) =>
+                                                                        form.setData('new_unit', value)
+                                                                    }
+                                                                />
+                                                            </Field>
+                                                        )}
+                                                    </div>
+                                                    <FieldRoot orientation="horizontal">
+                                                        <Button
+                                                            type="submit"
+                                                            disabled={
+                                                                selectedCount === 0 ||
+                                                                form.data.action === '' ||
+                                                                form.processing
+                                                            }
+                                                        >
+                                                            Terapkan
+                                                        </Button>
+                                                    </FieldRoot>
+                                                </>
+                                            )}
+                                        </FieldGroup>
+                                    </form>
+                                </CardContent>
+                            </Card>
+                        )}
 
                         {/* Sejak tugas 100: ItemGroup dan Item resmi shadcn di semua ukuran layar (dua kolom di tablet). */}
                         {/* Barang berikutnya dimuat sendiri menjelang ujung daftar (buffer). Alamat tidak diberi ?page=,
@@ -465,16 +484,18 @@ export default function ProductIndex(props: Props) {
                                             className="relative isolate items-start"
                                             data-product-row
                                         >
-                                            <ItemMedia className="relative z-10">
-                                                {/* Area sentuh 40px (after:-inset-3), agar ketukan yang meleset sedikit tidak membuka detail. */}
-                                                <Checkbox
-                                                    className="relative after:absolute after:-inset-3"
-                                                    checked={filtered || form.data.product_ids.includes(product.id)}
-                                                    disabled={filtered}
-                                                    onCheckedChange={() => toggleProduct(product.id)}
-                                                    aria-label={`Pilih ${product.name}`}
-                                                />
-                                            </ItemMedia>
+                                            {canManage && (
+                                                <ItemMedia className="relative z-10">
+                                                    {/* Area sentuh 40px (after:-inset-3), agar ketukan yang meleset sedikit tidak membuka detail. */}
+                                                    <Checkbox
+                                                        className="relative after:absolute after:-inset-3"
+                                                        checked={filtered || form.data.product_ids.includes(product.id)}
+                                                        disabled={filtered}
+                                                        onCheckedChange={() => toggleProduct(product.id)}
+                                                        aria-label={`Pilih ${product.name}`}
+                                                    />
+                                                </ItemMedia>
+                                            )}
                                             <ItemContent className="min-w-0">
                                                 <ItemTitle>
                                                     <UnitName unit={product.unit}>

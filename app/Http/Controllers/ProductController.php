@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\Permission;
 use App\Enums\ProductStatus;
 use App\Enums\TransactionStatus;
 use App\Models\HandlingCost;
@@ -284,10 +285,10 @@ class ProductController extends Controller
         return redirect()->to($back)->with('success', ProductBulkService::summary($result));
     }
 
-    public function create(): Response
+    public function create(Request $request): Response
     {
         return Inertia::render('products/create', [
-            'defaultHandlingCost' => HandlingCost::current()->amount,
+            'defaultHandlingCost' => self::canSeeCost($request) ? HandlingCost::current()->amount : 0,
             'units' => Unit::names(),
             'tagOptions' => $this->tagOptions(),
         ]);
@@ -317,6 +318,8 @@ class ProductController extends Controller
             throw ValidationException::withMessages(['name' => 'Barang dengan nama dan satuan ini sudah ada.']);
         }
 
+        $data = self::withoutCost($request, $data);
+
         $this->products->create(
             name: $data['name'],
             unit: $data['unit'],
@@ -334,11 +337,30 @@ class ProductController extends Controller
         return redirect()->route($route)->with('success', 'Barang berhasil ditambahkan.');
     }
 
-    public function show(Product $product): Response
+    /**
+     * Pengguna tanpa hak "Lihat harga modal" tidak bisa mengisi atau mengubah harga modal dan ongkos.
+     *
+     * @param  array<string, mixed>  $data
+     * @return array<string, mixed>
+     */
+    private static function withoutCost(Request $request, array $data): array
+    {
+        return self::canSeeCost($request)
+            ? $data
+            : array_diff_key($data, array_flip(['cost_price', 'include_handling_cost', 'handling_cost_override']));
+    }
+
+    private static function canSeeCost(Request $request): bool
+    {
+        return (bool) $request->user()?->hasPermission(Permission::ViewCost);
+    }
+
+    public function show(Request $request, Product $product): Response
     {
         $product->load('currentPrice', 'tags');
+        $withCost = self::canSeeCost($request);
 
-        $recentItems = TransactionItem::query()
+        $recentItems = ! $request->user()?->hasPermission(Permission::RecordTransactions) ? collect() : TransactionItem::query()
             ->where('product_id', $product->id)
             ->whereHas('transaction', fn ($q) => $q->where('status', TransactionStatus::Confirmed))
             ->with('transaction')
@@ -347,19 +369,19 @@ class ProductController extends Controller
             ->get();
 
         return Inertia::render('products/show', [
-            'product' => Props::product($product),
+            'product' => Props::product($product, withCost: $withCost),
             'prices' => $product->prices()->orderByDesc('effective_from')->orderByDesc('id')->get()
-                ->map(fn (ProductPrice $price) => Props::productPrice($price))->all(),
+                ->map(fn (ProductPrice $price) => Props::productPrice($price, $withCost))->all(),
             'recentItems' => $recentItems->map(fn (TransactionItem $item) => Props::productSale($item))->all(),
         ]);
     }
 
-    public function edit(Product $product): Response
+    public function edit(Request $request, Product $product): Response
     {
         $product->load('currentPrice', 'tags');
 
         return Inertia::render('products/edit', [
-            'product' => Props::product($product),
+            'product' => Props::product($product, withCost: self::canSeeCost($request)),
             'units' => Unit::names(),
             'tagOptions' => $this->tagOptions(),
         ]);
@@ -382,7 +404,7 @@ class ProductController extends Controller
             'handling_cost_override' => ['nullable', 'integer', 'min:0', 'max:'.config('shop.max_price')],
         ], self::TAG_MESSAGES);
 
-        $this->products->updateDetails($product, $data);
+        $this->products->updateDetails($product, self::withoutCost($request, $data));
 
         return redirect()->route('products.show', $product)->with('success', 'Barang berhasil diperbarui.');
     }

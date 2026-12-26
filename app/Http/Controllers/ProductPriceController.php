@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\Permission;
 use App\Models\Product;
 use App\Models\ProductPrice;
 use App\Services\ProductService;
@@ -27,14 +28,25 @@ class ProductPriceController extends Controller
 
         $costPrice = isset($data['cost_price']) ? (int) $data['cost_price'] : null;
 
+        // Tanpa hak "Lihat harga modal", isian harga modal diabaikan dan harga modal yang berlaku tetap dipakai.
+        $canSetCost = (bool) $request->user()?->hasPermission(Permission::ViewCost);
+
         $products->addPrice(
             $product,
-            isset($data['sell_price']) ? (int) $data['sell_price'] : $this->currentSellPrice($product, $costPrice),
-            $costPrice,
+            isset($data['sell_price']) ? (int) $data['sell_price'] : $this->currentSellPrice($product, $canSetCost ? $costPrice : null),
+            $canSetCost ? $costPrice : $this->currentPrice($product)?->cost_price,
             $data['note'] ?? null,
         );
 
         return redirect()->route('products.show', $product)->with('success', 'Harga baru berhasil disimpan.');
+    }
+
+    private function currentPrice(Product $product): ?ProductPrice
+    {
+        /** @var ProductPrice|null $current */
+        $current = $product->currentPrice;
+
+        return $current;
     }
 
     /**
@@ -44,8 +56,7 @@ class ProductPriceController extends Controller
      */
     private function currentSellPrice(Product $product, ?int $costPrice): int
     {
-        /** @var ProductPrice|null $current */
-        $current = $product->currentPrice;
+        $current = $this->currentPrice($product);
 
         $message = match (true) {
             $costPrice === null => 'Isi harga jual atau harga modal.',

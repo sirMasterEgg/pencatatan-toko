@@ -31,6 +31,7 @@ export function ProductFormFields({
     setTagDraft,
     mode,
     showStatus = false,
+    showCost = true,
     defaultHandlingCost,
 }: {
     data: ProductFormData;
@@ -42,6 +43,8 @@ export function ProductFormFields({
     setTagDraft: (draft: string) => void;
     mode: 'create' | 'edit';
     showStatus?: boolean;
+    /** false: tanpa hak akses "Lihat harga modal". */
+    showCost?: boolean;
     /** Ongkos umum toko. Jika tidak diisi, pilihan ongkos tidak ditampilkan. */
     defaultHandlingCost?: number;
 }) {
@@ -107,14 +110,16 @@ export function ProductFormFields({
                             required
                         />
                     </Field>
-                    <Field id="cost_price" label="Harga modal" error={errors.cost_price}>
-                        <RupiahInput
-                            id="cost_price"
-                            value={data.cost_price}
-                            onValueChange={(value) => setData('cost_price', value)}
-                            aria-invalid={!!errors.cost_price}
-                        />
-                    </Field>
+                    {showCost && (
+                        <Field id="cost_price" label="Harga modal" error={errors.cost_price}>
+                            <RupiahInput
+                                id="cost_price"
+                                value={data.cost_price}
+                                onValueChange={(value) => setData('cost_price', value)}
+                                aria-invalid={!!errors.cost_price}
+                            />
+                        </Field>
+                    )}
                 </>
             )}
             {defaultHandlingCost !== undefined && (

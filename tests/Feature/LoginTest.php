@@ -28,7 +28,7 @@ class LoginTest extends TestCase
     {
         $user = User::factory()->create(['password' => 'rahasia-123']);
 
-        $this->post('/login', ['email' => $user->email, 'password' => 'rahasia-123'])
+        $this->post('/login', ['login' => $user->email, 'password' => 'rahasia-123'])
             ->assertRedirect('/');
 
         $this->assertAuthenticatedAs($user);
@@ -39,9 +39,9 @@ class LoginTest extends TestCase
         $user = User::factory()->create(['password' => 'rahasia-123']);
 
         $this->from('/login')
-            ->post('/login', ['email' => $user->email, 'password' => 'salah'])
+            ->post('/login', ['login' => $user->email, 'password' => 'salah'])
             ->assertRedirect('/login')
-            ->assertSessionHasErrors('email');
+            ->assertSessionHasErrors('login');
 
         $this->assertGuest();
     }

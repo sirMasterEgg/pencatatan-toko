@@ -122,14 +122,15 @@ class Props
     /**
      * Barang untuk halaman detail dan form ubah (tugas 46). Butuh relasi currentPrice dan tags sudah dimuat.
      * Ongkos kirim + bongkar hanya dihitung jika barang menyalakannya: ongkos khusus barang, atau ongkos umum toko.
+     * $withCost false (tanpa hak "Lihat harga modal"): harga modal dan ongkos tidak dikirim sama sekali.
      */
-    public static function product(Product $product, ?HandlingCost $handlingCost = null): array
+    public static function product(Product $product, ?HandlingCost $handlingCost = null, bool $withCost = true): array
     {
         $handlingCost ??= HandlingCost::current();
         $costPrice = $product->currentPrice?->cost_price;
         $extra = $product->include_handling_cost ? ($product->handling_cost_override ?? $handlingCost->amount) : 0;
 
-        return [
+        $props = [
             'id' => $product->id,
             'name' => $product->name,
             'unit' => $product->unit,
@@ -144,6 +145,16 @@ class Props
             'default_handling_cost' => $handlingCost->amount,
             'handling_cost' => $extra,
             'cost_with_handling' => $costPrice === null ? null : $costPrice + $extra,
+        ];
+
+        return $withCost ? $props : [
+            ...$props,
+            'cost_price' => null,
+            'include_handling_cost' => false,
+            'handling_cost_override' => null,
+            'default_handling_cost' => 0,
+            'handling_cost' => 0,
+            'cost_with_handling' => null,
         ];
     }
 
@@ -190,13 +201,13 @@ class Props
     /**
      * Satu baris riwayat harga barang (tugas 46).
      */
-    public static function productPrice(ProductPrice $price): array
+    public static function productPrice(ProductPrice $price, bool $withCost = true): array
     {
         return [
             'id' => $price->id,
             'effective_from' => $price->effective_from->format('d/m/Y H:i'),
             'sell_price' => $price->sell_price,
-            'cost_price' => $price->cost_price,
+            'cost_price' => $withCost ? $price->cost_price : null,
             'note' => $price->note,
         ];
     }
@@ -294,7 +305,7 @@ class Props
     }
 
     /**
-     * Detail transaksi beserta itemnya (tugas 49). Butuh relasi items.product dan customer.
+     * Detail transaksi beserta itemnya (tugas 49). Butuh relasi items.product, customer, dan creator.
      */
     public static function transactionDetail(Transaction $transaction): array
     {
@@ -302,6 +313,7 @@ class Props
             ...self::transactionRow($transaction),
             'paid_amount' => $transaction->paid_amount,
             'note' => $transaction->note,
+            'created_by' => $transaction->creator?->name,
             'customer' => $transaction->customer ? [
                 'id' => $transaction->customer->id,
                 'display_name' => $transaction->customer->displayName(),

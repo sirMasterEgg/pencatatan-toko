@@ -24,7 +24,7 @@ test.describe('Tugas 43: Inertia dan React', () => {
 
     test('login lewat React lalu pindah ke beranda Blade', async ({ page }) => {
         await page.goto('/login');
-        await page.getByLabel('Email').fill(owner.email);
+        await page.getByLabel('Username atau email').fill(owner.email);
         await page.getByLabel('Kata sandi').fill(owner.password);
         await page.getByLabel('Ingat saya').check();
         await page.getByRole('button', { name: 'Masuk' }).click();
@@ -36,13 +36,13 @@ test.describe('Tugas 43: Inertia dan React', () => {
 
     test('galat validasi tampil tanpa muat ulang', async ({ page }) => {
         await page.goto('/login');
-        await page.getByLabel('Email').fill(owner.email);
+        await page.getByLabel('Username atau email').fill(owner.email);
         await page.getByLabel('Kata sandi').fill('salah-sekali');
         await page.getByRole('button', { name: 'Masuk' }).click();
 
-        await expect(page.getByText('Email atau kata sandi salah.')).toBeVisible();
+        await expect(page.getByText('Username, email, atau kata sandi salah.')).toBeVisible();
         // Kata sandi dikosongkan kembali, email tetap.
         await expect(page.getByLabel('Kata sandi')).toHaveValue('');
-        await expect(page.getByLabel('Email')).toHaveValue(owner.email);
+        await expect(page.getByLabel('Username atau email')).toHaveValue(owner.email);
     });
 });

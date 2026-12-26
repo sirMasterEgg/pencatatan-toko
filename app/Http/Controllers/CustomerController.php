@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\Permission;
 use App\Enums\SaleType;
 use App\Enums\TransactionStatus;
 use App\Models\Customer;
@@ -59,16 +60,18 @@ class CustomerController extends Controller
         return redirect()->route($route)->with('success', 'Pelanggan berhasil ditambahkan.');
     }
 
-    public function show(Customer $customer, CustomerPriceService $prices): Response
+    public function show(Request $request, Customer $customer, CustomerPriceService $prices): Response
     {
         $confirmed = $customer->transactions()->where('status', TransactionStatus::Confirmed);
         $specialPrices = $prices->activeForCustomer($customer->id);
+        $can = fn (Permission $permission) => (bool) $request->user()?->hasPermission($permission);
 
         return Inertia::render('customers/show', [
             'customer' => Props::customer($customer),
             'transactionCount' => (clone $confirmed)->count(),
-            'totalSpent' => (int) (clone $confirmed)->sum('total'),
-            'transactions' => $customer->transactions()->notArchived()->latest('transacted_at')->latest('id')->limit(20)->get()
+            // null: tanpa hak "Lihat omzet, piutang, dan laporan".
+            'totalSpent' => $can(Permission::ViewReports) ? (int) (clone $confirmed)->sum('total') : null,
+            'transactions' => ! $can(Permission::RecordTransactions) ? [] : $customer->transactions()->notArchived()->latest('transacted_at')->latest('id')->limit(20)->get()
                 ->map(fn ($transaction) => Props::customerTransaction($transaction))->all(),
             // Harga khusus yang berlaku: barang, harga umum saat ini, dan harga pelanggan.
             'specialPrices' => Product::with('currentPrice')->whereKey(array_keys($specialPrices))->orderBy('name')->get()
@@ -79,7 +82,7 @@ class CustomerController extends Controller
                     'general_price' => $product->currentPrice?->sell_price,
                     'customer_price' => $specialPrices[$product->id],
                 ])->all(),
-            'selectableProducts' => Product::selectable()->with('currentPrice')->orderBy('name')->get()
+            'selectableProducts' => ! $can(Permission::ManageCustomerPrices) ? [] : Product::selectable()->with('currentPrice')->orderBy('name')->get()
                 ->map(fn (Product $product) => [
                     'id' => $product->id,
                     'name' => $product->name,

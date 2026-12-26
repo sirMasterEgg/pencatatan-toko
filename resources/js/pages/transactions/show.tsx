@@ -13,6 +13,8 @@ import { FieldGroup, Field as FieldRoot } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Combobox } from '@/components/combobox';
+import { useCan } from '@/hooks/use-can';
+import { LinkIf } from '@/components/link-if';
 import { quantity, rupiah, thousands } from '@/lib/format';
 import type { Option, SharedProps, TransactionDetail } from '@/types';
 import { UnitBadge } from '@/components/unit-badge';
@@ -103,6 +105,8 @@ export default function TransactionShow({
     paymentStatuses: Option[];
 }) {
     const { errors } = usePage<SharedProps>().props;
+    const can = useCan();
+    const canCancel = can('transactions.cancel');
     const cancelled = transaction.status === 'cancelled';
     const draft = transaction.status === 'draft';
     const errorMessages = Object.entries(errors)
@@ -186,9 +190,13 @@ export default function TransactionShow({
                             <dd>
                                 {transaction.customer ? (
                                     <>
-                                        <Link href={`/customers/${transaction.customer.id}`} className="underline">
+                                        <LinkIf
+                                            allowed={can('customers.manage')}
+                                            href={`/customers/${transaction.customer.id}`}
+                                            className="underline"
+                                        >
                                             {transaction.customer.display_name}
-                                        </Link>
+                                        </LinkIf>
                                         {transaction.customer.phone && (
                                             <div className="text-sm text-muted-foreground">
                                                 {transaction.customer.phone}
@@ -199,6 +207,12 @@ export default function TransactionShow({
                                     'Pembeli umum'
                                 )}
                             </dd>
+                            {transaction.created_by && (
+                                <>
+                                    <dt className="font-medium">Dicatat oleh</dt>
+                                    <dd>{transaction.created_by}</dd>
+                                </>
+                            )}
                             {transaction.note && (
                                 <>
                                     <dt className="font-medium">Catatan</dt>
@@ -225,9 +239,14 @@ export default function TransactionShow({
                                 <TableRow key={item.id} data-transaction-item>
                                     <TableCell>
                                         <UnitBadge unit={item.unit} />{' '}
-                                        <Link href={`/products/${item.product_id}`} className="font-medium underline">
+                                        <LinkIf
+                                            allowed={can('products.view')}
+                                            href={`/products/${item.product_id}`}
+                                            className="font-medium underline"
+                                            textClassName="font-medium"
+                                        >
                                             {item.product_name}
-                                        </Link>
+                                        </LinkIf>
                                         {item.list_price === null ? (
                                             <div>
                                                 <StatusBadge variant="warning">Barang baru</StatusBadge>
@@ -271,6 +290,7 @@ export default function TransactionShow({
                     )}
 
                     {cancelled &&
+                        canCancel &&
                         (transaction.archived ? (
                             <Button
                                 type="button"
@@ -311,11 +331,11 @@ export default function TransactionShow({
                                         transaction={transaction}
                                         paymentStatuses={paymentStatuses}
                                     />
-                                    <CancelForm transaction={transaction} />
+                                    {canCancel && <CancelForm transaction={transaction} />}
                                     <p className="mt-2 text-sm text-muted-foreground">
                                         {transaction.editable
                                             ? 'Transaksi ini masih bisa diubah selama status bayarnya Belum bayar.'
-                                            : 'Transaksi yang sudah dibayar tidak bisa diubah. Untuk koreksi, ubah status bayar ke Belum bayar, atau batalkan lalu buat transaksi baru.'}
+                                            : `Transaksi yang sudah dibayar tidak bisa diubah. Untuk koreksi, ubah status bayar ke Belum bayar${canCancel ? ', atau batalkan lalu buat transaksi baru' : ''}.`}
                                     </p>
                                 </CardContent>
                             </Card>

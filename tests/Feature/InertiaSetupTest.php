@@ -43,8 +43,8 @@ class InertiaSetupTest extends TestCase
     public function test_login_validation_error_is_shared_with_react(): void
     {
         $this->from('/login')
-            ->post('/login', ['email' => 'bukan-email', 'password' => ''])
+            ->post('/login', ['login' => '', 'password' => ''])
             ->assertRedirect('/login')
-            ->assertSessionHasErrors(['email', 'password']);
+            ->assertSessionHasErrors(['login', 'password']);
     }
 }
