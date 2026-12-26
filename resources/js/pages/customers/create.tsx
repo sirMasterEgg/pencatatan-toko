@@ -2,6 +2,7 @@ import { Head, useForm } from '@inertiajs/react';
 import type { FormEvent } from 'react';
 import AppLayout from '@/layouts/app-layout';
 import { CustomerFormFields, type CustomerFormData } from '@/components/customer-form-fields';
+import { useUnsavedGuard } from '@/lib/back';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Field, FieldGroup } from '@/components/ui/field';
@@ -12,6 +13,7 @@ const empty: CustomerFormData = { name: '', phone: '', address: '', sale_type: '
 // Tambah pelanggan (tugas 05 dan 11, React sejak tugas 48).
 export default function CustomerCreate({ saleTypes }: { saleTypes: Option[] }) {
     const form = useForm(empty);
+    useUnsavedGuard(form.isDirty);
 
     function save(afterSave: 'index' | 'add_another') {
         form.transform((data) => ({ ...data, after_save: afterSave }));

@@ -1,5 +1,5 @@
 import { Link, router, usePage } from '@inertiajs/react';
-import { useEffect, type ReactNode } from 'react';
+import type { MouseEvent, ReactNode } from 'react';
 import {
     ChartColumn,
     ChevronLeft,
@@ -36,6 +36,7 @@ import {
     SidebarTrigger,
     useSidebar,
 } from '@/components/ui/sidebar';
+import { canGoBack, useBackClosesMenu } from '@/lib/back';
 import { backTarget } from '@/lib/navigation';
 import type { SharedProps } from '@/types';
 
@@ -84,10 +85,10 @@ function isActive(url: string, entry: MenuItem): boolean {
 // - Tablet dan laptop: tampil di kiri. Bisa diciutkan menjadi ikon (collapsible="icon") lewat tombol yang sama.
 // Submenu tidak tampil saat diciutkan; tujuannya tetap bisa dibuka dari halaman induknya.
 function AppSidebar({ url, appName }: { url: string; appName: string }) {
-    const { setOpenMobile } = useSidebar();
+    const { openMobile, setOpenMobile } = useSidebar();
 
-    // Lembar menu di HP tertutup setiap kali pindah halaman.
-    useEffect(() => router.on('navigate', () => setOpenMobile(false)), [setOpenMobile]);
+    // Lembar menu di HP tertutup sendiri saat pindah halaman, karena tata letak dipasang ulang.
+    useBackClosesMenu(openMobile, setOpenMobile);
 
     return (
         <Sidebar collapsible="icon">
@@ -177,9 +178,18 @@ function AppSidebar({ url, appName }: { url: string; appName: string }) {
     );
 }
 
+// "Kembali" menuju halaman asal, sama dengan tombol kembali HP. Halaman yang dibuka langsung dari alamatnya tidak punya
+// halaman asal, jadi href (satu tingkat di atasnya) yang dibuka.
+function goBack(event: MouseEvent) {
+    if (canGoBack() && !event.ctrlKey && !event.metaKey && !event.shiftKey) {
+        event.preventDefault();
+        window.history.back();
+    }
+}
+
 // Tata letak halaman setelah masuk (tugas 44). Sejak tugas 97: SidebarProvider + Sidebar + SidebarInset resmi shadcn.
 // Navbar (header.navbar, penanda tes e2e) hanya satu: tombol menu, lalu nama aplikasi (halaman utama, HP saja) atau tombol
-// "Kembali" ke satu tingkat di atasnya (tugas 66), lalu tombol Catat di kanan (halaman utama menu saja).
+// "Kembali" (tugas 66, lihat goBack), lalu tombol Catat di kanan (halaman utama menu saja).
 // SidebarInset adalah <main data-app-main>; navbar dan isi halaman ada di dalamnya, seperti blok resmi sidebar-07.
 export default function AppLayout({ children }: { children: ReactNode }) {
     const { props, url } = usePage<SharedProps>();
@@ -202,7 +212,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
                         <Separator orientation="vertical" className="mr-2 data-[orientation=vertical]:h-4" />
                         {back ? (
                             <Button asChild variant="ghost" size="sm" className="-ml-2">
-                                <Link href={back}>
+                                <Link href={back} replace onClick={goBack}>
                                     <ChevronLeft />
                                     Kembali
                                 </Link>
